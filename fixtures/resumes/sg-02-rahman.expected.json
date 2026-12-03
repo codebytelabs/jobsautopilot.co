@@ -1,0 +1,25 @@
+{
+  "fixture_id": "sg-02-rahman",
+  "country_pack": "sg_apac",
+  "filename": "sg-02-rahman.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Grab Holdings",
+      "title": "Product Manager",
+      "dates": "Feb 2018 - Dec 2023"
+    },
+    {
+      "employer": "DBS Bank",
+      "title": "Analyst",
+      "dates": "Jun 2015 - Jan 2018"
+    }
+  ],
+  "education": [
+    {
+      "institution": "NTU Singapore",
+      "degree": "B.B.A. Marketing",
+      "dates": "2011 - 2015"
+    }
+  ]
+}

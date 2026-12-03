@@ -1,0 +1,25 @@
+{
+  "fixture_id": "de-03-berg",
+  "country_pack": "de_dach",
+  "filename": "de-03-berg.docx",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Otto Group",
+      "title": "Product Owner",
+      "dates": "May 2020 - Present"
+    },
+    {
+      "employer": "XING GmbH",
+      "title": "Analyst",
+      "dates": "Jan 2017 - Apr 2020"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Uni Hamburg",
+      "degree": "B.A. Business",
+      "dates": "2013 - 2016"
+    }
+  ]
+}

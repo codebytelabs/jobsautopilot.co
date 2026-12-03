@@ -1,0 +1,25 @@
+{
+  "fixture_id": "au-01-grant",
+  "country_pack": "au",
+  "filename": "au-01-grant.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Canva Design",
+      "title": "Developer",
+      "dates": "Sep 2019 - Present"
+    },
+    {
+      "employer": "Atlassian Sydney",
+      "title": "Engineer",
+      "dates": "Feb 2016 - Aug 2019"
+    }
+  ],
+  "education": [
+    {
+      "institution": "UNSW Sydney",
+      "degree": "B.E. Software",
+      "dates": "2012 - 2015"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "fixture_id": "de-02-vogel",
+  "country_pack": "de_dach",
+  "filename": "de-02-vogel.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Zalando SE",
+      "title": "Data Scientist",
+      "dates": "Aug 2019 - Present"
+    },
+    {
+      "employer": "N26 Bank",
+      "title": "Analyst",
+      "dates": "Feb 2016 - Jul 2019"
+    }
+  ],
+  "education": [
+    {
+      "institution": "TU Berlin",
+      "degree": "B.Sc. Mathematics",
+      "dates": "2012 - 2016"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "fixture_id": "au-02-callahan",
+  "country_pack": "au",
+  "filename": "au-02-callahan.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "REA Group",
+      "title": "Data Lead",
+      "dates": "May 2018 - Present"
+    },
+    {
+      "employer": "NAB Digital",
+      "title": "Analyst",
+      "dates": "Jan 2015 - Apr 2018"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Uni Melbourne",
+      "degree": "B.Sc. Data Science",
+      "dates": "2011 - 2014"
+    }
+  ]
+}

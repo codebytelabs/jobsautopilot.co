@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src __tests__ drizzle.config.ts",
     "test": "vitest run --passWithNoTests",
-    "migrate": "node scripts/migrate.mjs"
+    "migrate": "node scripts/migrate.mjs",
+    "seed:skills": "node --experimental-strip-types seeds/skills_taxonomy.ts"
   },
   "dependencies": {
     "@ja/core": "workspace:*",

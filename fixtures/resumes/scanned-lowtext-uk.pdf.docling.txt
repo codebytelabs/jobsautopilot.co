@@ -1,0 +1,31 @@
+Quinn Adeyemi
+Leeds UK
+quinn.adeyemi@example.com
+EXPERIENCE
+Editor
+Guardian Media
+Mar 2018 - Present
+Edited 120 features a year.
+---
+Reporter
+BBC Leeds
+Jan 2014 - Feb 2018
+Filed 30 stories a month.
+---
+EDUCATION
+B.A. Journalism
+Leeds Beckett
+2010 - 2013
+---
+LANGUAGES
+English - Native
+SKILLS
+Editing
+CMS
+SEO
+CERTIFICATIONS
+NCTJ Diploma 2013
+DOB: 1992-01-01
+NATIONALITY: Britain
+MARITAL_STATUS: Single
+PHOTO: quinn.jpg

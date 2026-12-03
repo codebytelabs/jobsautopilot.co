@@ -1,0 +1,25 @@
+{
+  "fixture_id": "sg-03-menon",
+  "country_pack": "sg_apac",
+  "filename": "sg-03-menon.docx",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Shopee SG",
+      "title": "Site Reliability",
+      "dates": "Aug 2019 - Present"
+    },
+    {
+      "employer": "Lazada Tech",
+      "title": "Engineer",
+      "dates": "Jan 2016 - Jul 2019"
+    }
+  ],
+  "education": [
+    {
+      "institution": "NUS Singapore",
+      "degree": "B.Eng. Electrical",
+      "dates": "2012 - 2016"
+    }
+  ]
+}

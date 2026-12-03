@@ -1,0 +1,38 @@
+{
+  "pack_id": "in",
+  "ruleset_version": "2.0.0",
+  "validation_status": "verified_schema_pending_local_recruiter_signoff",
+  "countries": ["IN"],
+  "default_currency": "INR",
+  "salary_display_period": "lpa",
+  "salary_includes_allowances_note": false,
+  "locales": ["en-GB"],
+  "rtl_supported": false,
+  "paper_size": "a4",
+  "max_pages_junior": 1,
+  "max_pages_senior": 2,
+  "date_format": "MMM YYYY",
+  "rendercv_theme": "classic",
+  "forbidden_fields": ["photo", "dob", "marital_status", "nationality", "caste", "parent_details"],
+  "opt_in_only_fields": [],
+  "recommended_fields": ["skills_matrix", "certifications", "notice_period", "lpa_salary"],
+  "section_order": ["skills", "employment", "projects", "certifications", "education"],
+  "lint_rules": {
+    "require_explicit_opt_in_consent_for_protected": true,
+    "flag_employment_gaps_months_gt": 6,
+    "require_cefr_for_languages": false,
+    "max_bullet_words": 24,
+    "enforce_rtl_logical_layout_when_arabic": false
+  },
+  "payments": {
+    "primary_provider": "razorpay",
+    "methods": ["upi", "card"],
+    "ppp_multiplier": 0.38
+  },
+  "regulatory_regime": {
+    "primary_laws": ["IN_DPDP_Act_2023", "IN_DPDP_Rules_2025"],
+    "requires_transfer_risk_assessment": true,
+    "requires_sdaia_sccs": false,
+    "retention_default_days": 90
+  }
+}

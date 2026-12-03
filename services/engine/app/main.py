@@ -12,6 +12,9 @@ import structlog
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from app.routers.resumes import router as resumes_router
+from app.routers.sponsors import router as sponsors_router
+
 
 def configure_logging() -> None:
     """Configure structured JSON logging with zero PII exposure."""
@@ -67,6 +70,8 @@ app = FastAPI(
     redoc_url=None,
     lifespan=lifespan,
 )
+app.include_router(resumes_router)
+app.include_router(sponsors_router)
 
 
 @app.get("/healthz", response_model=HealthResponse, tags=["ops"])

@@ -1,0 +1,25 @@
+{
+  "fixture_id": "us-03-chen",
+  "country_pack": "us",
+  "filename": "us-03-chen.docx",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Adventure Works",
+      "title": "Data Engineer",
+      "dates": "May 2019 - Nov 2023"
+    },
+    {
+      "employer": "Wide World Imps",
+      "title": "Analyst",
+      "dates": "Aug 2016 - Apr 2019"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Pacific University",
+      "degree": "B.S. Statistics",
+      "dates": "2012 - 2016"
+    }
+  ]
+}

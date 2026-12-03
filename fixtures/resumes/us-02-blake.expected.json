@@ -1,0 +1,25 @@
+{
+  "fixture_id": "us-02-blake",
+  "country_pack": "us",
+  "filename": "us-02-blake.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Fabrikam Cloud",
+      "title": "Product Manager",
+      "dates": "Mar 2020 - Present"
+    },
+    {
+      "employer": "Tailspin Toys",
+      "title": "Business Analyst",
+      "dates": "Jan 2017 - Feb 2020"
+    }
+  ],
+  "education": [
+    {
+      "institution": "State College",
+      "degree": "B.A. Economics",
+      "dates": "2013 - 2017"
+    }
+  ]
+}

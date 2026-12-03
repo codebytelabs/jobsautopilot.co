@@ -1,0 +1,34 @@
+{
+  "jobs": [
+    {
+      "id": "ash-1",
+      "title": "Product Engineer",
+      "department": "Product",
+      "location": "Remote",
+      "isListed": true,
+      "applyUrl": "https://jobs.ashbyhq.com/openai/ash-1/application",
+      "descriptionPlain": "Ship carefully.",
+      "publishedAt": "2026-02-01T00:00:00.000Z",
+      "compensation": {
+        "summaryComponents": [
+          {
+            "compensationType": "Salary",
+            "interval": "1 YEAR",
+            "currencyCode": "USD",
+            "minValue": 180000,
+            "maxValue": 240000
+          }
+        ]
+      }
+    },
+    {
+      "id": "ash-hidden",
+      "title": "Secret Role",
+      "department": "Product",
+      "location": "Remote",
+      "isListed": false,
+      "applyUrl": "https://jobs.ashbyhq.com/openai/ash-hidden/application",
+      "descriptionPlain": "Do not list."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "fixture_id": "de-01-hoffmann",
+  "country_pack": "de_dach",
+  "filename": "de-01-hoffmann.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Siemens Health",
+      "title": "Backend Engineer",
+      "dates": "Mar 2018 - Nov 2022"
+    },
+    {
+      "employer": "SAP Walldorf",
+      "title": "Consultant",
+      "dates": "Jan 2015 - Feb 2018"
+    }
+  ],
+  "education": [
+    {
+      "institution": "TU Munich",
+      "degree": "M.Sc. Informatics",
+      "dates": "2012 - 2014"
+    }
+  ]
+}

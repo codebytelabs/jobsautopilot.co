@@ -1,0 +1,13 @@
+{
+  "offers": [
+    {
+      "id": 42,
+      "title": "Data Engineer",
+      "location": "Amsterdam, Netherlands",
+      "department": "Data",
+      "careers_apply_url": "https://acme.recruitee.com/o/data-engineer/c/new",
+      "description": "<p>Model the warehouse.</p>",
+      "updated_at": "2026-03-01 12:00:00 UTC"
+    }
+  ]
+}

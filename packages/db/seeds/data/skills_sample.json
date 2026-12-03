@@ -1,0 +1,58 @@
+[
+  {
+    "canonicalName": "Programming",
+    "sourceStandard": "ONET",
+    "category": "skills",
+    "aliases": ["Computer programming", "Software programming"],
+    "externalUri": null
+  },
+  {
+    "canonicalName": "Critical Thinking",
+    "sourceStandard": "ONET",
+    "category": "skills",
+    "aliases": ["Critical thinking"],
+    "externalUri": null
+  },
+  {
+    "canonicalName": "Complex Problem Solving",
+    "sourceStandard": "ONET",
+    "category": "skills",
+    "aliases": ["Complex problem solving"],
+    "externalUri": null
+  },
+  {
+    "canonicalName": "Systems Analysis",
+    "sourceStandard": "ONET",
+    "category": "skills",
+    "aliases": ["Systems analysis"],
+    "externalUri": null
+  },
+  {
+    "canonicalName": "Python (computer programming)",
+    "sourceStandard": "ESCO",
+    "category": "programming",
+    "aliases": ["Python", "Python programming"],
+    "externalUri": null
+  },
+  {
+    "canonicalName": "SQL",
+    "sourceStandard": "ESCO",
+    "category": "programming",
+    "aliases": ["Structured Query Language"],
+    "externalUri": null
+  },
+  {
+    "canonicalName": "project management",
+    "sourceStandard": "ESCO",
+    "category": "management",
+    "aliases": ["Project Management"],
+    "externalUri": null
+  },
+  {
+    "canonicalName": "JavaScript",
+    "sourceStandard": "ESCO",
+    "category": "programming",
+    "aliases": ["JavaScript programming"],
+    "externalUri": null
+  }
+]

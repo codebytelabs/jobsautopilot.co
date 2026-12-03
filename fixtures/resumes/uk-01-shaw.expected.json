@@ -1,0 +1,25 @@
+{
+  "fixture_id": "uk-01-shaw",
+  "country_pack": "uk",
+  "filename": "uk-01-shaw.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Monzo Bank",
+      "title": "Product Designer",
+      "dates": "Sep 2019 - Jun 2023"
+    },
+    {
+      "employer": "NHS Digital",
+      "title": "UX Designer",
+      "dates": "Jan 2016 - Aug 2019"
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Leeds",
+      "degree": "B.A. Design",
+      "dates": "2012 - 2015"
+    }
+  ]
+}

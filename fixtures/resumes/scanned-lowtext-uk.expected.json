@@ -1,0 +1,25 @@
+{
+  "fixture_id": "scanned-lowtext-uk",
+  "country_pack": "uk",
+  "filename": "scanned-lowtext-uk.pdf",
+  "layout": "scanned",
+  "experience": [
+    {
+      "employer": "Guardian Media",
+      "title": "Editor",
+      "dates": "Mar 2018 - Present"
+    },
+    {
+      "employer": "BBC Leeds",
+      "title": "Reporter",
+      "dates": "Jan 2014 - Feb 2018"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Leeds Beckett",
+      "degree": "B.A. Journalism",
+      "dates": "2010 - 2013"
+    }
+  ]
+}

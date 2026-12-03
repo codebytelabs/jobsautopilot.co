@@ -1,0 +1,25 @@
+{
+  "fixture_id": "layout-2col-us",
+  "country_pack": "us",
+  "filename": "layout-2col-us.pdf",
+  "layout": "two_column",
+  "experience": [
+    {
+      "employer": "Northwind Studio",
+      "title": "Designer",
+      "dates": "Jan 2020 - Present"
+    },
+    {
+      "employer": "Contoso Media",
+      "title": "Producer",
+      "dates": "Jun 2016 - Dec 2019"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Metro College",
+      "degree": "B.A. Communications",
+      "dates": "2012 - 2016"
+    }
+  ]
+}

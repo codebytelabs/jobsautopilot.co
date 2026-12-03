@@ -1,0 +1,31 @@
+Casey Morgan
+Denver CO
+casey.morgan@example.com
+EXPERIENCE
+Designer
+Northwind Studio
+Jan 2020 - Present
+Raised NPS by 9 points.
+---
+Producer
+Contoso Media
+Jun 2016 - Dec 2019
+Shipped 10 campaign sites.
+---
+EDUCATION
+B.A. Communications
+Metro College
+2012 - 2016
+---
+LANGUAGES
+English - Native
+SKILLS
+Figma
+HTML
+CSS
+CERTIFICATIONS
+Scrum Master 2020
+DOB: 1994-04-04
+NATIONALITY: USA
+MARITAL_STATUS: Single
+PHOTO: casey.jpg

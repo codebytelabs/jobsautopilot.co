@@ -1,0 +1,25 @@
+{
+  "fixture_id": "gulf-01-hassan",
+  "country_pack": "gulf_mena",
+  "filename": "gulf-01-hassan.docx",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Emirates NBD",
+      "title": "Engineer",
+      "dates": "Aug 2018 - Present"
+    },
+    {
+      "employer": "Careem Tech",
+      "title": "Analyst",
+      "dates": "Jan 2015 - Jul 2018"
+    }
+  ],
+  "education": [
+    {
+      "institution": "AUS Sharjah",
+      "degree": "B.Sc. Computer Science",
+      "dates": "2011 - 2015"
+    }
+  ]
+}

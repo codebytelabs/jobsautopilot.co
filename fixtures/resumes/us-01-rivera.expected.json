@@ -1,0 +1,25 @@
+{
+  "fixture_id": "us-01-rivera",
+  "country_pack": "us",
+  "filename": "us-01-rivera.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Northwind Labs",
+      "title": "Senior Software Engineer",
+      "dates": "Jan 2021 - Mar 2024"
+    },
+    {
+      "employer": "Contoso Systems",
+      "title": "Software Engineer",
+      "dates": "Jun 2018 - Dec 2020"
+    }
+  ],
+  "education": [
+    {
+      "institution": "State University",
+      "degree": "B.S. Computer Science",
+      "dates": "2014 - 2018"
+    }
+  ]
+}

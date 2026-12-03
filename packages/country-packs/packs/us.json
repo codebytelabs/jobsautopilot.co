@@ -1,0 +1,44 @@
+{
+  "pack_id": "us",
+  "ruleset_version": "2.0.0",
+  "validation_status": "verified_schema_pending_local_recruiter_signoff",
+  "countries": ["US"],
+  "default_currency": "USD",
+  "salary_display_period": "year",
+  "salary_includes_allowances_note": false,
+  "locales": ["en-US"],
+  "rtl_supported": false,
+  "paper_size": "letter",
+  "max_pages_junior": 1,
+  "max_pages_senior": 2,
+  "date_format": "MMM YYYY",
+  "rendercv_theme": "classic",
+  "forbidden_fields": ["photo", "dob", "marital_status", "nationality"],
+  "opt_in_only_fields": [],
+  "recommended_fields": [
+    "quantified_bullets",
+    "work_auth_citizen",
+    "work_auth_green_card",
+    "work_auth_h1b",
+    "work_auth_opt"
+  ],
+  "section_order": ["summary", "skills", "employment", "education", "projects"],
+  "lint_rules": {
+    "require_explicit_opt_in_consent_for_protected": true,
+    "flag_employment_gaps_months_gt": 6,
+    "require_cefr_for_languages": false,
+    "max_bullet_words": 24,
+    "enforce_rtl_logical_layout_when_arabic": false
+  },
+  "payments": {
+    "primary_provider": "stripe",
+    "methods": ["card"],
+    "ppp_multiplier": 1
+  },
+  "regulatory_regime": {
+    "primary_laws": ["CCPA", "NYC_LL144_candidate_notice"],
+    "requires_transfer_risk_assessment": false,
+    "requires_sdaia_sccs": false,
+    "retention_default_days": 90
+  }
+}

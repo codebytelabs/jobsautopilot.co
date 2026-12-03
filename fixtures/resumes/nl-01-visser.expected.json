@@ -1,0 +1,25 @@
+{
+  "fixture_id": "nl-01-visser",
+  "country_pack": "nl_eu",
+  "filename": "nl-01-visser.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Adyen Payments",
+      "title": "Platform Engineer",
+      "dates": "Jan 2019 - Present"
+    },
+    {
+      "employer": "Booking.com",
+      "title": "Developer",
+      "dates": "Jun 2016 - Dec 2018"
+    }
+  ],
+  "education": [
+    {
+      "institution": "TU Delft",
+      "degree": "B.Sc. Computer Science",
+      "dates": "2012 - 2016"
+    }
+  ]
+}

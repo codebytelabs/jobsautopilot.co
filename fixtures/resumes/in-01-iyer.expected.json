@@ -1,0 +1,40 @@
+{
+  "fixture_id": "in-01-iyer",
+  "country_pack": "in",
+  "filename": "in-01-iyer.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Razorpay Tech",
+      "title": "Platform Engineer",
+      "dates": "Jul 2021 - Present"
+    },
+    {
+      "employer": "Flipkart Labs",
+      "title": "Backend Engineer",
+      "dates": "Jan 2019 - Jun 2021"
+    },
+    {
+      "employer": "Infosys Digital",
+      "title": "Software Engineer",
+      "dates": "Aug 2016 - Dec 2018"
+    },
+    {
+      "employer": "TCS Innovation",
+      "title": "Intern Developer",
+      "dates": "May 2015 - Jul 2016"
+    }
+  ],
+  "education": [
+    {
+      "institution": "IIT Bombay",
+      "degree": "B.Tech Computer Science",
+      "dates": "2009 - 2013"
+    },
+    {
+      "institution": "BITS Pilani",
+      "degree": "M.Tech Software Systems",
+      "dates": "2013 - 2015"
+    }
+  ]
+}

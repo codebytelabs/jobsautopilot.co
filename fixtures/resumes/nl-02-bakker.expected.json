@@ -1,0 +1,25 @@
+{
+  "fixture_id": "nl-02-bakker",
+  "country_pack": "nl_eu",
+  "filename": "nl-02-bakker.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Philips Hue",
+      "title": "Researcher",
+      "dates": "Mar 2018 - Aug 2023"
+    },
+    {
+      "employer": "Erasmus MC",
+      "title": "Lab Tech",
+      "dates": "Jan 2015 - Feb 2018"
+    }
+  ],
+  "education": [
+    {
+      "institution": "TU Delft",
+      "degree": "M.Sc. Physics",
+      "dates": "2013 - 2015"
+    }
+  ]
+}

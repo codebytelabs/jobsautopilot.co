@@ -1,0 +1,25 @@
+{
+  "fixture_id": "in-02-mehta",
+  "country_pack": "in",
+  "filename": "in-02-mehta.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "TCS Pune",
+      "title": "Consultant",
+      "dates": "Jan 2018 - Present"
+    },
+    {
+      "employer": "Wipro Digital",
+      "title": "Developer",
+      "dates": "Jun 2014 - Dec 2017"
+    }
+  ],
+  "education": [
+    {
+      "institution": "COEP Pune",
+      "degree": "B.E. Information Tech",
+      "dates": "2010 - 2014"
+    }
+  ]
+}

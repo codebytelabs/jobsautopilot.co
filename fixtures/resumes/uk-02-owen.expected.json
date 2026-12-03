@@ -1,0 +1,25 @@
+{
+  "fixture_id": "uk-02-owen",
+  "country_pack": "uk",
+  "filename": "uk-02-owen.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Arm Cambridge",
+      "title": "Backend Engineer",
+      "dates": "Feb 2018 - Dec 2022"
+    },
+    {
+      "employer": "BBC Digital",
+      "title": "Support Engineer",
+      "dates": "Jun 2015 - Jan 2018"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Imperial College",
+      "degree": "B.Eng. Computing",
+      "dates": "2011 - 2015"
+    }
+  ]
+}

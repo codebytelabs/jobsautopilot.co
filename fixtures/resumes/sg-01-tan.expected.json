@@ -1,0 +1,25 @@
+{
+  "fixture_id": "sg-01-tan",
+  "country_pack": "sg_apac",
+  "filename": "sg-01-tan.pdf",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "GovTech Singapore",
+      "title": "Software Engineer",
+      "dates": "Apr 2020 - Present"
+    },
+    {
+      "employer": "Sea Group",
+      "title": "Developer",
+      "dates": "Jan 2017 - Mar 2020"
+    }
+  ],
+  "education": [
+    {
+      "institution": "NUS Singapore",
+      "degree": "B.Comp. Computer Science",
+      "dates": "2013 - 2017"
+    }
+  ]
+}

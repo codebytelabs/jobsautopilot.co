@@ -1,0 +1,25 @@
+{
+  "fixture_id": "uk-03-nair",
+  "country_pack": "uk",
+  "filename": "uk-03-nair.docx",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Barclays UK",
+      "title": "Finance Manager",
+      "dates": "Apr 2017 - Present"
+    },
+    {
+      "employer": "Lloyds Digital",
+      "title": "Analyst",
+      "dates": "Jan 2014 - Mar 2017"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Bristol University",
+      "degree": "B.Sc. Accounting",
+      "dates": "2010 - 2013"
+    }
+  ]
+}

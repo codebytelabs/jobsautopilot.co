@@ -1,0 +1,25 @@
+{
+  "fixture_id": "au-03-nguyen",
+  "country_pack": "au",
+  "filename": "au-03-nguyen.docx",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "QLD Health",
+      "title": "Nurse Informaticist",
+      "dates": "Jul 2017 - Present"
+    },
+    {
+      "employer": "Flight Centre",
+      "title": "Analyst",
+      "dates": "Feb 2014 - Jun 2017"
+    }
+  ],
+  "education": [
+    {
+      "institution": "QUT Brisbane",
+      "degree": "B.Nurs. Health",
+      "dates": "2010 - 2013"
+    }
+  ]
+}

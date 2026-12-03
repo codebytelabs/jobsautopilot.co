@@ -1,0 +1,25 @@
+{
+  "fixture_id": "in-03-kapoor",
+  "country_pack": "in",
+  "filename": "in-03-kapoor.docx",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Deloitte IN",
+      "title": "Analyst",
+      "dates": "Mar 2019 - Present"
+    },
+    {
+      "employer": "EY India",
+      "title": "Associate",
+      "dates": "Jan 2016 - Feb 2019"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Osmania University",
+      "degree": "B.Com. Accounting",
+      "dates": "2012 - 2015"
+    }
+  ]
+}

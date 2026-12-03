@@ -1,0 +1,43 @@
+{
+  "pack_id": "de_dach",
+  "ruleset_version": "2.0.0",
+  "validation_status": "verified_schema_pending_local_recruiter_signoff",
+  "countries": ["DE", "AT", "CH"],
+  "default_currency": "EUR",
+  "salary_display_period": "year",
+  "salary_includes_allowances_note": false,
+  "locales": ["de-DE", "en-GB"],
+  "rtl_supported": false,
+  "paper_size": "a4",
+  "max_pages_junior": 2,
+  "max_pages_senior": 3,
+  "date_format": "MM/YYYY",
+  "rendercv_theme": "classic",
+  "forbidden_fields": ["dob", "marital_status", "religion"],
+  "opt_in_only_fields": ["photo", "nationality"],
+  "recommended_fields": [
+    "cefr_languages",
+    "degree_title",
+    "work_auth_eu_blue_card",
+    "work_auth_chancenkarte"
+  ],
+  "section_order": ["summary", "employment", "education", "skills", "languages"],
+  "lint_rules": {
+    "require_explicit_opt_in_consent_for_protected": true,
+    "flag_employment_gaps_months_gt": 3,
+    "require_cefr_for_languages": true,
+    "max_bullet_words": 24,
+    "enforce_rtl_logical_layout_when_arabic": false
+  },
+  "payments": {
+    "primary_provider": "stripe",
+    "methods": ["card"],
+    "ppp_multiplier": 0.9
+  },
+  "regulatory_regime": {
+    "primary_laws": ["EU_AI_Act_Art_50", "GDPR"],
+    "requires_transfer_risk_assessment": true,
+    "requires_sdaia_sccs": false,
+    "retention_default_days": 90
+  }
+}

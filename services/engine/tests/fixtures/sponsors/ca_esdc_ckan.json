@@ -1,0 +1,24 @@
+{
+  "package_id": "90fed587-1364-4f33-a9ee-208181dc0b97",
+  "success": true,
+  "result": {
+    "records": [
+      {
+        "province_territory": "Ontario",
+        "employer": "Maple Vector Inc",
+        "occupation": "Software engineers",
+        "noc_2021": "21232",
+        "program_stream": "Global Talent Stream",
+        "approved_positions": 4
+      },
+      {
+        "province_territory": "British Columbia",
+        "employer": "Pacific Cedar Ltd",
+        "occupation": "Cooks",
+        "noc_2021": "63200",
+        "program_stream": "High-wage",
+        "approved_positions": 2
+      }
+    ]
+  }
+}

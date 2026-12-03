@@ -1,0 +1,25 @@
+{
+  "fixture_id": "nl-03-dejong",
+  "country_pack": "nl_eu",
+  "filename": "nl-03-dejong.docx",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "ING Bank",
+      "title": "Consultant",
+      "dates": "Jul 2017 - Present"
+    },
+    {
+      "employer": "KPN Digital",
+      "title": "Analyst",
+      "dates": "Jan 2014 - Jun 2017"
+    }
+  ],
+  "education": [
+    {
+      "institution": "Utrecht University",
+      "degree": "B.Sc. Economics",
+      "dates": "2010 - 2013"
+    }
+  ]
+}

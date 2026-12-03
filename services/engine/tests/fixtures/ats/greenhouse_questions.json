@@ -1,0 +1,7 @@
+{
+  "questions": [
+    {"label": "Work authorization", "required": true},
+    {"label": "  ", "required": false},
+    {"required": true}
+  ]
+}

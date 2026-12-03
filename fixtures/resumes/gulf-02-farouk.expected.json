@@ -1,0 +1,25 @@
+{
+  "fixture_id": "gulf-02-farouk",
+  "country_pack": "gulf_mena",
+  "filename": "gulf-02-farouk.docx",
+  "layout": "single",
+  "experience": [
+    {
+      "employer": "Aramco Digital",
+      "title": "Data Analyst",
+      "dates": "May 2019 - Present"
+    },
+    {
+      "employer": "ADNOC Digital",
+      "title": "Consultant",
+      "dates": "Feb 2016 - Apr 2019"
+    }
+  ],
+  "education": [
+    {
+      "institution": "KFUPM Dhahran",
+      "degree": "B.Sc. Statistics",
+      "dates": "2012 - 2016"
+    }
+  ]
+}

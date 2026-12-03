@@ -1,0 +1,44 @@
+{
+  "pack_id": "au",
+  "ruleset_version": "2.0.0",
+  "validation_status": "verified_schema_pending_local_recruiter_signoff",
+  "countries": ["AU"],
+  "default_currency": "AUD",
+  "salary_display_period": "year",
+  "salary_includes_allowances_note": false,
+  "locales": ["en-GB"],
+  "rtl_supported": false,
+  "paper_size": "a4",
+  "max_pages_junior": 2,
+  "max_pages_senior": 3,
+  "date_format": "MMM YYYY",
+  "rendercv_theme": "classic",
+  "forbidden_fields": ["photo", "dob", "marital_status", "nationality"],
+  "opt_in_only_fields": [],
+  "recommended_fields": [
+    "capability_summary",
+    "work_auth_citizen_pr",
+    "work_auth_tss_482",
+    "work_auth_sid",
+    "work_auth_485"
+  ],
+  "section_order": ["summary", "skills", "employment", "education", "achievements"],
+  "lint_rules": {
+    "require_explicit_opt_in_consent_for_protected": true,
+    "flag_employment_gaps_months_gt": 6,
+    "require_cefr_for_languages": false,
+    "max_bullet_words": 24,
+    "enforce_rtl_logical_layout_when_arabic": false
+  },
+  "payments": {
+    "primary_provider": "stripe",
+    "methods": ["card"],
+    "ppp_multiplier": 0.95
+  },
+  "regulatory_regime": {
+    "primary_laws": ["AU_Privacy_Act", "AU_Section_140GD"],
+    "requires_transfer_risk_assessment": true,
+    "requires_sdaia_sccs": false,
+    "retention_default_days": 90
+  }
+}

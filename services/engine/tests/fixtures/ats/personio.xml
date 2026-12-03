@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workzag-jobs>
+  <position>
+    <id>555</id>
+    <office>Berlin</office>
+    <department>Engineering</department>
+    <name>Backend Engineer</name>
+    <jobDescriptions>
+      <jobDescription>
+        <name>Description</name>
+        <value><![CDATA[<p>Ship the ledger.</p>]]></value>
+      </jobDescription>
+    </jobDescriptions>
+    <createdAt>2026-04-01T00:00:00+00:00</createdAt>
+  </position>
+</workzag-jobs>

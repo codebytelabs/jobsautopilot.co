@@ -1,0 +1,606 @@
+{
+  "registries": [
+    {
+      "country_code": "GB",
+      "registry_source": "UK_HOME_OFFICE",
+      "legal_name": "Zufafirekewifu Vodoleyesagumo"
+    },
+    {
+      "country_code": "US",
+      "registry_source": "US_USCIS_H1B",
+      "legal_name": "Vukacodoripohe Qojojilomoyopa"
+    },
+    {
+      "country_code": "NL",
+      "registry_source": "NL_IND_KVK",
+      "legal_name": "Qupamuqalotuko Lonogoxatudufi"
+    },
+    {
+      "country_code": "CA",
+      "registry_source": "CA_ESDC_LMIA",
+      "legal_name": "Lutakaqusumoma Gosoqexubawahi"
+    },
+    {
+      "country_code": "IE",
+      "registry_source": "IE_DETE_PERMITS",
+      "legal_name": "Guyatecezaruci Boxonikevepeku"
+    },
+    {
+      "country_code": "AU",
+      "registry_source": "AU_HOME_AFFAIRS_FOI",
+      "legal_name": "Budaripotokafu Wocolowocitame"
+    },
+    {
+      "country_code": "GB",
+      "registry_source": "UK_HOME_OFFICE",
+      "legal_name": "Wujapobabucehe Rohevujakamepo"
+    },
+    {
+      "country_code": "US",
+      "registry_source": "US_USCIS_H1B",
+      "legal_name": "Runoyebujahako Momesaviderira"
+    },
+    {
+      "country_code": "NL",
+      "registry_source": "NL_IND_KVK",
+      "legal_name": "Musowinecezema Horecevelikohi"
+    },
+    {
+      "country_code": "CA",
+      "registry_source": "CA_ESDC_LMIA",
+      "legal_name": "Huxotozokifipa Cowezihofopiku"
+    },
+    {
+      "country_code": "IE",
+      "registry_source": "IE_DETE_PERMITS",
+      "legal_name": "Cucodumaraxofi Xobexotamuhome"
+    },
+    {
+      "country_code": "AU",
+      "registry_source": "AU_HOME_AFFAIRS_FOI",
+      "legal_name": "Xuhobayilecihu Sogehugitamupo"
+    },
+    {
+      "country_code": "GB",
+      "registry_source": "UK_HOME_OFFICE",
+      "legal_name": "Sumoleyesivoke Nolefagunoforo"
+    },
+    {
+      "country_code": "US",
+      "registry_source": "US_USCIS_H1B",
+      "legal_name": "Nurojilomozumo Joqepesovukuta"
+    },
+    {
+      "country_code": "NL",
+      "registry_source": "NL_IND_KVK",
+      "legal_name": "Juwogoxatusopa Dovumifacacaki"
+    },
+    {
+      "country_code": "CA",
+      "registry_source": "CA_ESDC_LMIA",
+      "legal_name": "Dubequkibaxufi Yozukoriwevemu"
+    },
+    {
+      "country_code": "IE",
+      "registry_source": "IE_DETE_PERMITS",
+      "legal_name": "Yugenakuvoqahu Tofuterudizape"
+    },
+    {
+      "country_code": "AU",
+      "registry_source": "AU_HOME_AFFAIRS_FOI",
+      "legal_name": "Tulexewocujeke Pokuridolasero"
+    },
+    {
+      "country_code": "GB",
+      "registry_source": "UK_HOME_OFFICE",
+      "legal_name": "Puqevijakaname Kopupoqafexita"
+    },
+    {
+      "country_code": "US",
+      "registry_source": "US_USCIS_H1B",
+      "legal_name": "Kuvesovidegepo Fotuyucimiqoki"
+    },
+    {
+      "country_code": "NL",
+      "registry_source": "NL_IND_KVK",
+      "legal_name": "Fuzecevulilira Zoyuwacugovimu"
+    },
+    {
+      "country_code": "CA",
+      "registry_source": "CA_ESDC_LMIA",
+      "legal_name": "Zufezihosadohi Vodigepenunopu"
+    },
+    {
+      "country_code": "IE",
+      "registry_source": "IE_DETE_PERMITS",
+      "legal_name": "Vukexotamejiku Qojidibavasure"
+    },
+    {
+      "country_code": "AU",
+      "registry_source": "AU_HOME_AFFAIRS_FOI",
+      "legal_name": "Qupuhugitibome Lonibonipoloto"
+    },
+    {
+      "country_code": "GB",
+      "registry_source": "UK_HOME_OFFICE",
+      "legal_name": "Lutufagunogupo Gosilunuwuquwa"
+    },
+    {
+      "country_code": "US",
+      "registry_source": "US_USCIS_H1B",
+      "legal_name": "Guyupesevuyora Boxijazedajami"
+    },
+    {
+      "country_code": "NL",
+      "registry_source": "NL_IND_KVK",
+      "legal_name": "Budumifacaduhi Wocisemoxebepu"
+    },
+    {
+      "country_code": "CA",
+      "registry_source": "CA_ESDC_LMIA",
+      "legal_name": "Wujukoriwowaki Rohiqiyifigare"
+    },
+    {
+      "country_code": "IE",
+      "registry_source": "IE_DETE_PERMITS",
+      "legal_name": "Runuturudupemu Mominayumayeto"
+    },
+    {
+      "country_code": "AU",
+      "registry_source": "AU_HOME_AFFAIRS_FOI",
+      "legal_name": "Musuradelatape Hodaxelegediwa"
+    },
+    {
+      "country_code": "GB",
+      "registry_source": "UK_HOME_OFFICE",
+      "legal_name": "Huxibeqofemero Cojavixoniwoya"
+    },
+    {
+      "country_code": "US",
+      "registry_source": "US_USCIS_H1B",
+      "legal_name": "Cuciyicimirita Xonasokahobipi"
+    },
+    {
+      "country_code": "NL",
+      "registry_source": "NL_IND_KVK",
+      "legal_name": "Xuhiwacutakoki Sosacukuputoru"
+    },
+    {
+      "country_code": "CA",
+      "registry_source": "CA_ESDC_LMIA",
+      "legal_name": "Sumigepenepimu Noxazawewayute"
+    },
+    {
+      "country_code": "IE",
+      "registry_source": "IE_DETE_PERMITS",
+      "legal_name": "Nuridibovihope Jocakejoqorowo"
+    },
+    {
+      "country_code": "AU",
+      "registry_source": "AU_HOME_AFFAIRS_FOI",
+      "legal_name": "Juwibonapomuro Dohahivaxuwuya"
+    },
+    {
+      "country_code": "GB",
+      "registry_source": "UK_HOME_OFFICE",
+      "legal_name": "Dubilunuwufoto Yomafovufapapi"
+    },
+    {
+      "country_code": "US",
+      "registry_source": "US_USCIS_H1B",
+      "legal_name": "Yugijazedakuwa Toropuheyeheru"
+    },
+    {
+      "country_code": "NL",
+      "registry_source": "NL_IND_KVK",
+      "legal_name": "Tuxasemoxocami Powomatogimate"
+    },
+    {
+      "country_code": "CA",
+      "registry_source": "CA_ESDC_LMIA",
+      "legal_name": "Pucaqiyafuvepu Koboweganafewe"
+    },
+    {
+      "country_code": "IE",
+      "registry_source": "IE_DETE_PERMITS",
+      "legal_name": "Kuhanoyumazare Fogotusihekiyo"
+    },
+    {
+      "country_code": "AU",
+      "registry_source": "AU_HOME_AFFAIRS_FOI",
+      "legal_name": "Fumaxulegeseto Zolorasepicoba"
+    },
+    {
+      "country_code": "GB",
+      "registry_source": "UK_HOME_OFFICE",
+      "legal_name": "Zuravaxonixiwa Voqobefojohiri"
+    },
+    {
+      "country_code": "US",
+      "registry_source": "US_USCIS_H1B",
+      "legal_name": "Vuwafekavaqomi Qovoyiraquzotu"
+    },
+    {
+      "country_code": "NL",
+      "registry_source": "NL_IND_KVK",
+      "legal_name": "Qubaciwipevipu Lozowodixafuwe"
+    },
+    {
+      "country_code": "CA",
+      "registry_source": "CA_ESDC_LMIA",
+      "legal_name": "Lugazawewinoru Gofeguduroxoyo"
+    },
+    {
+      "country_code": "IE",
+      "registry_source": "IE_DETE_PERMITS",
+      "legal_name": "Gulokejoqosute Bokedaqoyucuba"
+    },
+    {
+      "country_code": "AU",
+      "registry_source": "AU_HOME_AFFAIRS_FOI",
+      "legal_name": "Buqohivaxulowo Wopenecagavari"
+    },
+    {
+      "country_code": "GB",
+      "registry_source": "UK_HOME_OFFICE",
+      "legal_name": "Wuvofohifaquya Rotelipizenetu"
+    },
+    {
+      "country_code": "US",
+      "registry_source": "US_USCIS_H1B",
+      "legal_name": "Ruzopuhuyojapi Moyejopuhisawu"
+    }
+  ],
+  "cases": [
+    {
+      "country_code": "GB",
+      "legal_name": "Zufafirekewifu Vodoleyesagum",
+      "expected_legal_name": "Zufafirekewifu Vodoleyesagumo",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "US",
+      "legal_name": "Vukacodoripohe Qojojilomoyop",
+      "expected_legal_name": "Vukacodoripohe Qojojilomoyopa",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "NL",
+      "legal_name": "Qupamuqalotuko Lonogoxatuduf",
+      "expected_legal_name": "Qupamuqalotuko Lonogoxatudufi",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "CA",
+      "legal_name": "Lutakaqusumoma Gosoqexubawah",
+      "expected_legal_name": "Lutakaqusumoma Gosoqexubawahi",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "IE",
+      "legal_name": "Guyatecezaruci Boxonikevepek",
+      "expected_legal_name": "Guyatecezaruci Boxonikevepeku",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "AU",
+      "legal_name": "Budaripotokafu Wocolowocitam",
+      "expected_legal_name": "Budaripotokafu Wocolowocitame",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "GB",
+      "legal_name": "Wujapobabucehe Rohevujakamep",
+      "expected_legal_name": "Wujapobabucehe Rohevujakamepo",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "US",
+      "legal_name": "Runoyebujahako Momesaviderir",
+      "expected_legal_name": "Runoyebujahako Momesaviderira",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "NL",
+      "legal_name": "Musowinecezema Horecevelikoh",
+      "expected_legal_name": "Musowinecezema Horecevelikohi",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "CA",
+      "legal_name": "Huxotozokifipa Cowezihofopik",
+      "expected_legal_name": "Huxotozokifipa Cowezihofopiku",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "IE",
+      "legal_name": "Cucodumaraxofi Xobexotamuhom",
+      "expected_legal_name": "Cucodumaraxofi Xobexotamuhome",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "AU",
+      "legal_name": "Xuhobayilecihu Sogehugitamup",
+      "expected_legal_name": "Xuhobayilecihu Sogehugitamupo",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "GB",
+      "legal_name": "Sumoleyesivoke Nolefagunofor",
+      "expected_legal_name": "Sumoleyesivoke Nolefagunoforo",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "US",
+      "legal_name": "Nurojilomozumo Joqepesovukut",
+      "expected_legal_name": "Nurojilomozumo Joqepesovukuta",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "NL",
+      "legal_name": "Juwogoxatusopa Dovumifacacak",
+      "expected_legal_name": "Juwogoxatusopa Dovumifacacaki",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "CA",
+      "legal_name": "Dubequkibaxufi Yozukoriwevem",
+      "expected_legal_name": "Dubequkibaxufi Yozukoriwevemu",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "IE",
+      "legal_name": "Yugenakuvoqahu Tofuterudizap",
+      "expected_legal_name": "Yugenakuvoqahu Tofuterudizape",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "AU",
+      "legal_name": "Tulexewocujeke Pokuridolaser",
+      "expected_legal_name": "Tulexewocujeke Pokuridolasero",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "GB",
+      "legal_name": "Puqevijakaname Kopupoqafexit",
+      "expected_legal_name": "Puqevijakaname Kopupoqafexita",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "US",
+      "legal_name": "Kuvesovidegepo Fotuyucimiqok",
+      "expected_legal_name": "Kuvesovidegepo Fotuyucimiqoki",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "NL",
+      "legal_name": "Fuzecevulilira Zoyuwacugovim",
+      "expected_legal_name": "Fuzecevulilira Zoyuwacugovimu",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "CA",
+      "legal_name": "Zufezihosadohi Vodigepenunop",
+      "expected_legal_name": "Zufezihosadohi Vodigepenunopu",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "IE",
+      "legal_name": "Vukexotamejiku Qojidibavasur",
+      "expected_legal_name": "Vukexotamejiku Qojidibavasure",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "AU",
+      "legal_name": "Qupuhugitibome Lonibonipolot",
+      "expected_legal_name": "Qupuhugitibome Lonibonipoloto",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "GB",
+      "legal_name": "Lutufagunogupo Gosilunuwuquw",
+      "expected_legal_name": "Lutufagunogupo Gosilunuwuquwa",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "US",
+      "legal_name": "Guyupesevuyora Boxijazedajam",
+      "expected_legal_name": "Guyupesevuyora Boxijazedajami",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "NL",
+      "legal_name": "Budumifacaduhi Wocisemoxebep",
+      "expected_legal_name": "Budumifacaduhi Wocisemoxebepu",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "CA",
+      "legal_name": "Wujukoriwowaki Rohiqiyifigar",
+      "expected_legal_name": "Wujukoriwowaki Rohiqiyifigare",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "IE",
+      "legal_name": "Runuturudupemu Mominayumayet",
+      "expected_legal_name": "Runuturudupemu Mominayumayeto",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "AU",
+      "legal_name": "Musuradelatape Hodaxelegediw",
+      "expected_legal_name": "Musuradelatape Hodaxelegediwa",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "GB",
+      "legal_name": "Huxibeqofemero Cojavixoniwoy",
+      "expected_legal_name": "Huxibeqofemero Cojavixoniwoya",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "US",
+      "legal_name": "Cuciyicimirita Xonasokahobip",
+      "expected_legal_name": "Cuciyicimirita Xonasokahobipi",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "NL",
+      "legal_name": "Xuhiwacutakoki Sosacukuputor",
+      "expected_legal_name": "Xuhiwacutakoki Sosacukuputoru",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "CA",
+      "legal_name": "Sumigepenepimu Noxazawewayut",
+      "expected_legal_name": "Sumigepenepimu Noxazawewayute",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "IE",
+      "legal_name": "Nuridibovihope Jocakejoqorow",
+      "expected_legal_name": "Nuridibovihope Jocakejoqorowo",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "AU",
+      "legal_name": "Juwibonapomuro Dohahivaxuwuy",
+      "expected_legal_name": "Juwibonapomuro Dohahivaxuwuya",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "GB",
+      "legal_name": "Dubilunuwufoto Yomafovufapap",
+      "expected_legal_name": "Dubilunuwufoto Yomafovufapapi",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "US",
+      "legal_name": "Yugijazedakuwa Toropuheyeher",
+      "expected_legal_name": "Yugijazedakuwa Toropuheyeheru",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "NL",
+      "legal_name": "Tuxasemoxocami Powomatogimat",
+      "expected_legal_name": "Tuxasemoxocami Powomatogimate",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "CA",
+      "legal_name": "Pucaqiyafuvepu Koboweganafew",
+      "expected_legal_name": "Pucaqiyafuvepu Koboweganafewe",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "IE",
+      "legal_name": "Kuhanoyumazare Fogotusihekiy",
+      "expected_legal_name": "Kuhanoyumazare Fogotusihekiyo",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "AU",
+      "legal_name": "Fumaxulegeseto Zolorasepicob",
+      "expected_legal_name": "Fumaxulegeseto Zolorasepicoba",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "GB",
+      "legal_name": "Zuravaxonixiwa Voqobefojohir",
+      "expected_legal_name": "Zuravaxonixiwa Voqobefojohiri",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "US",
+      "legal_name": "Vuwafekavaqomi Qovoyiraquzot",
+      "expected_legal_name": "Vuwafekavaqomi Qovoyiraquzotu",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "NL",
+      "legal_name": "Qubaciwipevipu Lozowodixafuw",
+      "expected_legal_name": "Qubaciwipevipu Lozowodixafuwe",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "CA",
+      "legal_name": "Lugazawewinoru Gofeguduroxoy",
+      "expected_legal_name": "Lugazawewinoru Gofeguduroxoyo",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "IE",
+      "legal_name": "Gulokejoqosute Bokedaqoyucub",
+      "expected_legal_name": "Gulokejoqosute Bokedaqoyucuba",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "AU",
+      "legal_name": "Buqohivaxulowo Wopenecagavar",
+      "expected_legal_name": "Buqohivaxulowo Wopenecagavari",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "GB",
+      "legal_name": "Wuvofohifaquya Rotelipizenet",
+      "expected_legal_name": "Wuvofohifaquya Rotelipizenetu",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    },
+    {
+      "country_code": "US",
+      "legal_name": "Ruzopuhuyojapi Moyejopuhisaw",
+      "expected_legal_name": "Ruzopuhuyojapi Moyejopuhisawu",
+      "expected_confidence": "verified_sponsor",
+      "expected_method": "trgm"
+    }
+  ]
+}

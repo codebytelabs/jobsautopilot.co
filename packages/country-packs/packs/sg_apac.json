@@ -1,0 +1,47 @@
+{
+  "pack_id": "sg_apac",
+  "ruleset_version": "2.0.0",
+  "validation_status": "verified_schema_pending_local_recruiter_signoff",
+  "countries": ["SG"],
+  "default_currency": "SGD",
+  "salary_display_period": "month",
+  "salary_includes_allowances_note": true,
+  "locales": ["en-GB"],
+  "rtl_supported": false,
+  "paper_size": "a4",
+  "max_pages_junior": 2,
+  "max_pages_senior": 2,
+  "date_format": "MMM YYYY",
+  "rendercv_theme": "classic",
+  "forbidden_fields": ["dob", "marital_status"],
+  "opt_in_only_fields": ["photo"],
+  "recommended_fields": [
+    "work_pass_citizen_pr_ep_spass_one_pass",
+    "notice_period",
+    "compass_guidance",
+    "monthly_salary"
+  ],
+  "section_order": ["summary", "work_pass", "employment", "skills", "education"],
+  "lint_rules": {
+    "require_explicit_opt_in_consent_for_protected": true,
+    "flag_employment_gaps_months_gt": 6,
+    "require_cefr_for_languages": false,
+    "max_bullet_words": 24,
+    "enforce_rtl_logical_layout_when_arabic": false
+  },
+  "payments": {
+    "primary_provider": "stripe",
+    "methods": ["card", "paynow"],
+    "ppp_multiplier": 0.85
+  },
+  "regulatory_regime": {
+    "primary_laws": [
+      "SG_PDPA_2012",
+      "PDPC_AI_Advisory_Guidelines_2024-03-01",
+      "manual_copy_kit_only: true"
+    ],
+    "requires_transfer_risk_assessment": true,
+    "requires_sdaia_sccs": false,
+    "retention_default_days": 90
+  }
+}
