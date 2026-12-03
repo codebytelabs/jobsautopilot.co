@@ -21,21 +21,6 @@ export const SESSION_COOKIE_NAMES = [
 ] as const;
 
 const SECURITY_HEADER_VALUES: readonly (readonly [string, string])[] = [
-  [
-    'Content-Security-Policy',
-    [
-      "default-src 'self'",
-      "script-src 'self'",
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https:",
-      "font-src 'self'",
-      "connect-src 'self'",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "object-src 'none'",
-    ].join('; '),
-  ],
   ['Strict-Transport-Security', 'max-age=63072000; includeSubDomains'],
   ['X-Frame-Options', 'DENY'],
   ['X-Content-Type-Options', 'nosniff'],
@@ -83,7 +68,24 @@ export function hasPresentedCredential(headers: Headers): boolean {
   return hasSessionCookie(headers.get('cookie'));
 }
 
-export function applySecurityHeaders(headers: Headers, requestId: string): void {
+export function contentSecurityPolicy(nonce: string): string {
+  const devEval = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '';
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ].join('; ');
+}
+
+export function applySecurityHeaders(headers: Headers, requestId: string, csp: string): void {
   headers.set('x-request-id', requestId);
+  headers.set('Content-Security-Policy', csp);
   for (const [key, value] of SECURITY_HEADER_VALUES) headers.set(key, value);
 }

@@ -147,6 +147,8 @@ export function createS3Client(config: R2StorageConfig): S3Client {
     ...(resolved.endpoint !== undefined ? { endpoint: resolved.endpoint } : {}),
     forcePathStyle: config.forcePathStyle ?? resolved.forcePathStyle,
     credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
   });
 }
 

@@ -1,0 +1,31 @@
+import { AutopilotWorkspaceStateSchema } from '@ja/core/types';
+import { z } from 'zod';
+import { readJson } from '../../../../../lib/auth/http';
+import { executeAutopilotBatch } from '../../../../../lib/autopilot/engine-runner';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const RunCycleRequestSchema = z.object({
+  state: AutopilotWorkspaceStateSchema,
+});
+
+export async function POST(request: Request): Promise<Response> {
+  const rawBody = await readJson(request);
+  const parsed = RunCycleRequestSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return Response.json(
+      { ok: false, error: 'VALIDATION_FAILED', details: parsed.error.flatten() },
+      { status: 400 },
+    );
+  }
+  const { nextState, summary } = executeAutopilotBatch(parsed.data.state);
+  return Response.json(
+    {
+      ok: true,
+      data: nextState,
+      summary,
+    },
+    { status: 200 },
+  );
+}

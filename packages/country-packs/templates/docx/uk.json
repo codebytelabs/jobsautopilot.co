@@ -1,0 +1,13 @@
+{
+  "pack_id": "uk",
+  "paper": "a4",
+  "page_width_twips": 11906,
+  "page_height_twips": 16838,
+  "date_format": "MMM YYYY",
+  "rtl": false,
+  "font_family": "Source Sans 3",
+  "section_order": ["summary", "competencies", "employment", "education", "skills"],
+  "single_column": true,
+  "contact_in_body": true,
+  "floating_text_boxes": false
+}

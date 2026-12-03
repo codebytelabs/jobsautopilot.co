@@ -27,9 +27,9 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
 const RTL_LOCALES = new Set(['ar', 'ar-AE', 'ar-SA']);
 
 export const metadata: Metadata = {
-  title: 'JobsAutopilot — The Truth-First Career OS',
+  title: 'JobsAutopilot — Put Your Global Job Hunt on Autopilot',
   description:
-    'Aim sharp. Tailor truthfully. Apply in control. Grounded career ledger, deterministic scoring, and human-in-the-loop application workflows.',
+    'Upload your CV once, spin up parallel Role Loops across global regions, dynamically re-stitch your real experience for every role, and auto-apply 24/7 with full transparency.',
 };
 
 function resolveDocumentDirection(locale: string): 'rtl' | 'ltr' {
@@ -49,7 +49,7 @@ export default function RootLayout({
   ].join(' ');
 
   return (
-    <html lang={locale} dir={dir} className={fontClasses}>
+    <html lang={locale} dir={dir} data-theme="dark" suppressHydrationWarning className={fontClasses}>
       <body className="min-h-dvh bg-canvas font-sans text-ink antialiased">
         {children}
       </body>

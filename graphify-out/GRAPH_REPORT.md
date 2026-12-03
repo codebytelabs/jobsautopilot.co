@@ -1,53 +1,63 @@
-# Graph Report - /Users/vishnuvardhanmedara/jobsautopilot.co/Docs  (2026-12-03)
+# Graph Report - Docs  (2026-12-04)
 
 ## Corpus Check
-- 7 files · ~96,505 words
+- 8 files · ~105,541 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 62 nodes · 114 edges · 6 communities
-- Extraction: 73% EXTRACTED · 26% INFERRED · 1% AMBIGUOUS · INFERRED: 30 edges (avg confidence: 0.93)
+- 427 nodes · 601 edges · 25 communities (19 shown, 6 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.91)
 - Token cost: 92,500 input · 16,300 output
 
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Bullseye Product & Tech Sp & 4-Tier Apply Engine|Bullseye Product & Tech Sp & 4-Tier Apply Engine]]
-- [[_COMMUNITY_BorderlessApply Product &  & RenderCV v2.8+ Sandboxed O|BorderlessApply Product &  & RenderCV v2.8+ Sandboxed O]]
-- [[_COMMUNITY_02-TECHNICAL-PAPER & truth_nodes|02-TECHNICAL-PAPER & truth_nodes]]
-- [[_COMMUNITY_03-UIUX-DESIGN-SYSTEM & Deterministic Country Comp|03-UIUX-DESIGN-SYSTEM & Deterministic Country Comp]]
-- [[_COMMUNITY_00-EXECUTIVE-INDEX & 04-BURST-AGENT-EXECUTION-P|00-EXECUTIVE-INDEX & 04-BURST-AGENT-EXECUTION-P]]
-- [[_COMMUNITY_01-PRODUCT-PAPER & Sprint Pass|01-PRODUCT-PAPER & Sprint Pass]]
+- [[_COMMUNITY_Cluster 0|Cluster 0]]
+- [[_COMMUNITY_Cluster 1|Cluster 1]]
+- [[_COMMUNITY_Cluster 2|Cluster 2]]
+- [[_COMMUNITY_Cluster 3|Cluster 3]]
+- [[_COMMUNITY_Cluster 4|Cluster 4]]
+- [[_COMMUNITY_Cluster 5|Cluster 5]]
+- [[_COMMUNITY_Cluster 6|Cluster 6]]
+- [[_COMMUNITY_Cluster 7|Cluster 7]]
+- [[_COMMUNITY_Cluster 8|Cluster 8]]
+- [[_COMMUNITY_Cluster 9|Cluster 9]]
+- [[_COMMUNITY_Cluster 10|Cluster 10]]
+- [[_COMMUNITY_Cluster 11|Cluster 11]]
+- [[_COMMUNITY_Cluster 12|Cluster 12]]
+- [[_COMMUNITY_Cluster 13|Cluster 13]]
+- [[_COMMUNITY_Cluster 14|Cluster 14]]
+- [[_COMMUNITY_Cluster 15|Cluster 15]]
+- [[_COMMUNITY_Cluster 16|Cluster 16]]
+- [[_COMMUNITY_Cluster 17|Cluster 17]]
+- [[_COMMUNITY_Cluster 18|Cluster 18]]
+- [[_COMMUNITY_Cluster 19|Cluster 19]]
+- [[_COMMUNITY_Cluster 20|Cluster 20]]
+- [[_COMMUNITY_Cluster 21|Cluster 21]]
+- [[_COMMUNITY_Cluster 23|Cluster 23]]
+- [[_COMMUNITY_Cluster 24|Cluster 24]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `02-TECHNICAL-PAPER (38-Table PG16 Architecture)` - 14 edges
-2. `Bullseye Product & Tech Spec` - 13 edges
-3. `BorderlessApply Product & Tech Spec` - 12 edges
-4. `00-EXECUTIVE-INDEX (Synthesis & gstack Review)` - 8 edges
-5. `03-UIUX-DESIGN-SYSTEM (Archival Ledger x Flight Instrument)` - 7 edges
-6. `04-BURST-AGENT-EXECUTION-PLAYBOOK (30 Tickets / 6 Waves)` - 7 edges
-7. `01-PRODUCT-PAPER (Vision, ICPs, Pricing, GTM)` - 6 edges
-8. `RenderCV v2.8+ Sandboxed Offline Typst Compiler + pdfplumber QA` - 5 edges
-9. `truth_nodes (11 enums) + truth_evidence & Profile Projections` - 5 edges
-10. `Facts Ledger (Atomic Confirmed Facts)` - 4 edges
-11. `Ghost-Job Risk Engine` - 4 edges
-12. `Truth-Checked Tailoring Pipeline` - 4 edges
+1. `useAutopilot()` - 30 edges
+2. `02-TECHNICAL-PAPER (38-Table PG16 Architecture)` - 14 edges
+3. `Bullseye Product & Tech Spec` - 13 edges
+4. `BorderlessApply Product & Tech Spec` - 12 edges
+5. `restitchCvForJob()` - 10 edges
+6. `00-EXECUTIVE-INDEX (Synthesis & gstack Review)` - 8 edges
+7. `scoreJobAgainstLoop()` - 8 edges
+8. `03-UIUX-DESIGN-SYSTEM (Archival Ledger x Flight Instrument)` - 7 edges
+9. `04-BURST-AGENT-EXECUTION-PLAYBOOK (30 Tickets / 6 Waves)` - 7 edges
+10. `01-PRODUCT-PAPER (Vision, ICPs, Pricing, GTM)` - 6 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `buildApplicationFromJob()` --calls--> `restitchCvForJob()`  [INFERRED]
+  apps/web/src/lib/autopilot/engine-runner.ts → packages/core/src/tailoring/restitcher.ts
+- `buildSeedApplication()` --calls--> `restitchCvForJob()`  [INFERRED]
+  apps/web/src/lib/autopilot/seed-state.ts → packages/core/src/tailoring/restitcher.ts
+- `processBatchJob()` --calls--> `scoreJobAgainstLoop()`  [INFERRED]
+  apps/web/src/lib/autopilot/engine-runner.ts → packages/core/src/scoring/loop-matcher.ts
+- `buildImportedPortalJob()` --calls--> `scoreJobAgainstLoop()`  [INFERRED]
+  apps/web/src/lib/autopilot/engine-runner.ts → packages/core/src/scoring/loop-matcher.ts
 - `Facts Ledger (Atomic Confirmed Facts)` --semantically_similar_to--> `Master Truth Graph + 5-Min Adaptive Interview`  [INFERRED] [semantically similar]
   Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md → Docs/Gemini-Research-product_technical_specification_borderlessapply.md
-- `Deterministic A-F Fit Scoring` --semantically_similar_to--> `3-Stage Match Funnel (SQL -> pgvector HNSW -> 10-Dim Rubric)`  [INFERRED] [semantically similar]
-  Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md → Docs/Gemini-Research-product_technical_specification_borderlessapply.md
-- `4-Tier Apply Engine (T0-T3)` --semantically_similar_to--> `WXT Chrome Extension MV3 HITL (Shadow DOM + DataTransfer PDF)`  [INFERRED] [semantically similar]
-  Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md → Docs/Gemini-Research-product_technical_specification_borderlessapply.md
-- `TypeScript Monorepo (Next.js + Drizzle + Inngest + Playwright PDF)` --conceptually_related_to--> `Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2)`  [AMBIGUOUS]
-  Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md → Docs/Gemini-Research-product_technical_specification_borderlessapply.md
-- `00-EXECUTIVE-INDEX (Synthesis & gstack Review)` --consolidates--> `Bullseye Product & Tech Spec`  [INFERRED]
-  Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md → Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md
-- `Facts Ledger (Atomic Confirmed Facts)` --evolves_into--> `truth_nodes (11 enums) + truth_evidence & Profile Projections`  [INFERRED]
-  Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md → Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md
-- `Ghost-Job Risk Engine` --conceptually_related_to--> `Official Visa Sponsor Registry ETL & Entity Resolution`  [INFERRED]
-  Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md → Docs/Gemini-Research-product_technical_specification_borderlessapply.md
-- `Ghost-Job Risk Engine` --strengthened_by--> `Zero-CASA Cloudflare Email Worker + n>=15 Ghost Telemetry`  [INFERRED]
-  Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md → Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md
 
 ## Hyperedges (group relationships)
 - **Zero-Hallucination Grounding & Verification Core** — bullseye_facts_ledger, bullseye_tailor_verify, borderless_truth_graph, borderless_rendercv [INFERRED 0.93]
@@ -57,52 +67,103 @@
 - **Zero-Hallucination & RLS Security Foundation** — bp_truth_ledger_schema, bp_rls_4roles, bp_export_guard_db, bp_rendercv_airgap, bp_promptfoo_gates [EXTRACTED 1.00]
 - **Zero-Ambiguity Wave 0-5 Agent Delivery Spine** — bp_claude_md, bp_wave0_2_dag, bp_wave3_5_dag, bp_compose_env_bootstrap, bp_versioned_prompts [EXTRACTED 1.00]
 
-## Communities (6 total, 0 thin omitted)
+## Communities (25 total, 6 thin omitted)
 
-### Community 0 - "Bullseye Product & Tech Sp & 4-Tier Apply Engine"
-Cohesion: 0.21
-Nodes (13): Mobile Triage (/relay) -> 15m QR PKCE Desktop Apply Relay, 4-Layer Indirect Prompt Injection & SSRF Isolation, 8 Immutable Versioned Prompts (packages/ai/prompts/v1/*.v1.md), 4-Tier Apply Engine (T0-T3), Deterministic A-F Fit Scoring, Facts Ledger (Atomic Confirmed Facts), Ghost-Job Risk Engine, Singapore MyCareersFuture & APAC Wedge (+5 more)
+### Community 0 - "Cluster 0"
+Cohesion: 0.06
+Nodes (64): 3-Stage Match Funnel (SQL -> pgvector HNSW -> 10-Dim Rubric), Direct Public ATS Connectors (7 Engines) + Pinned JobSpy, Deterministic Country Compliance Engine (7 Jurisdictions), Multi-Model Tiered LLM Routing (LiteLLM + Langfuse), WXT Chrome Extension MV3 HITL (Shadow DOM + DataTransfer PDF), Post-Apply Retention (Inbound Email Alias + Interview Dossier + $5 Radar), Transparent Multi-Tier Pricing ($0 / $29 mo / $69 90d Pass / $5 Radar), Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2) (+56 more)
 
-### Community 1 - "BorderlessApply Product &  & RenderCV v2.8+ Sandboxed O"
-Cohesion: 0.27
-Nodes (10): 3-Stage Match Funnel (SQL -> pgvector HNSW -> 10-Dim Rubric), Direct Public ATS Connectors (7 Engines) + Pinned JobSpy, Multi-Model Tiered LLM Routing (LiteLLM + Langfuse), WXT Chrome Extension MV3 HITL (Shadow DOM + DataTransfer PDF), Post-Apply Retention (Inbound Email Alias + Interview Dossier + $5 Radar), Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2), RenderCV v2.8+ Sandboxed Offline Typst Compiler + pdfplumber QA, BorderlessApply Product & Tech Spec (+2 more)
+### Community 1 - "Cluster 1"
+Cohesion: 0.05
+Nodes (59): buildSeedApplication(), buildReasons(), collectVerifiedJobSkills(), computeScore(), hasCountryAlignment(), hasTitleAlignment(), LoopMatchResult, scoreJobAgainstLoop() (+51 more)
 
-### Community 2 - "02-TECHNICAL-PAPER & truth_nodes"
-Cohesion: 0.31
-Nodes (10): Banned OSS & Supply-Chain Firewall (9 Rejects), 2-Tier Permissive Parser (pdfplumber/mammoth -> MIT docling), Hatchet MIT Postgres-Native Polyglot Workflows, All-in-PG16 Search (pgvector HNSW + pg_textsearch BM25 + pg_trgm), Air-Gapped RenderCV v2.8+ Typst (--network=none) + dolanmiu/docx, 02-TECHNICAL-PAPER (38-Table PG16 Architecture), truth_nodes (11 enums) + truth_evidence & Profile Projections, 6-Country Official Visa ETL + AU ABF Sanction Flag + SG Guidance (+2 more)
+### Community 2 - "Cluster 2"
+Cohesion: 0.06
+Nodes (21): ActionHoldTray(), getHoldMeta(), HoldApplicationCard(), HoldMeta, ActiveLoopsGrid(), QuickDraftState, CommandHeader(), CycleStatusBanner() (+13 more)
 
-### Community 3 - "03-UIUX-DESIGN-SYSTEM & Deterministic Country Comp"
-Cohesion: 0.27
-Nodes (10): Deterministic Country Compliance Engine (7 Jurisdictions), Calm <-> Command Density (Cmd+.) & Superhuman J/K/A/S/B, WXT MV3 Narrow Host Permissions + Build-Time VITE Ed25519 Key, OKLCH Dual-Mode Tokens (--signal-* / 9.21:1 Cobalt), Canonical REST & 5-Stage Tailoring SSE Contracts + Zod, 100% Logical RTL CSS + <BdiRun> + WCAG 2.2 AA Parity, mount-isolated-hud.ts + AdoptedStyleSheets @property Hoisting, 03-UIUX-DESIGN-SYSTEM (Archival Ledger x Flight Instrument) (+2 more)
+### Community 3 - "Cluster 3"
+Cohesion: 0.06
+Nodes (16): CustomJobImportInput, ImportJobModal(), ImportJobModalProps, useEscapeClose(), DEFAULT_FILTERS, JobsPortalView(), COUNTRY_OPTIONS, LoopPillsRow() (+8 more)
 
-### Community 4 - "00-EXECUTIVE-INDEX & 04-BURST-AGENT-EXECUTION-P"
+### Community 4 - "Cluster 4"
+Cohesion: 0.09
+Nodes (12): ApplicationDrawer(), DrawerTab, formatPacketText(), triggerPacketDownload(), AppliedBoard(), BOARD_COLUMNS, STAGE_OPTIONS, StageColumnDef (+4 more)
+
+### Community 5 - "Cluster 5"
+Cohesion: 0.1
+Nodes (10): AppTopbar(), AUTOPILOT_MODES, COUNTRIES, DEFAULT_DRAFT, LoopFormDraft, NewLoopModal(), STRETCH_MODES, useEscapeClose() (+2 more)
+
+### Community 6 - "Cluster 6"
+Cohesion: 0.15
+Nodes (17): AutopilotContext, AutopilotContextValue, AutopilotProvider(), OnboardingCompletionPayload, StateUpdater, useCycleAndApplyActions(), useLoopAndProfileActions(), useWorkspaceFlowActions() (+9 more)
+
+### Community 7 - "Cluster 7"
+Cohesion: 0.16
+Nodes (17): classifyCompanionStatus(), collectFieldValues(), CompanionCandidateBasics, CompanionFieldInput, CompanionPageSignals, CompanionStatus, fieldBlob(), pickScreeningAnswer() (+9 more)
+
+### Community 8 - "Cluster 8"
+Cohesion: 0.13
+Nodes (5): BaseCvEditor(), COUNTRY_OPTIONS, LoopStudioPanel(), WORK_MODES, ProfilesStudio()
+
+### Community 9 - "Cluster 9"
+Cohesion: 0.22
+Nodes (8): SEED_BASE_CV, SEED_LOOPS, AppSpecTuple, EventTuple, INITIAL_AUTOPILOT_STATE, SEED_ACTIVITY_ROWS, SEED_APPLICATION_SPECS, SEED_SETTINGS
+
+### Community 10 - "Cluster 10"
+Cohesion: 0.2
+Nodes (3): DEMO_SCENARIOS, DemoLoopScenario, DemoStatusItem
+
+### Community 11 - "Cluster 11"
+Cohesion: 0.28
+Nodes (5): OnboardingWizard(), renderActiveStep(), useWizardState(), WIZARD_STEPS, WizardConfig
+
+### Community 12 - "Cluster 12"
+Cohesion: 0.22
+Nodes (4): COUNTRY_CHIPS, StepRegionsComp(), StepRegionsCompProps, WORK_MODE_OPTIONS
+
+### Community 13 - "Cluster 13"
+Cohesion: 0.29
+Nodes (5): AtsProvider, JobStatus, JobTuple, RAW_JOB_TUPLES, SEED_PORTAL_JOBS
+
+### Community 14 - "Cluster 14"
+Cohesion: 0.29
+Nodes (3): StepRoleLoops(), StepRoleLoopsProps, STRETCH_OPTIONS
+
+### Community 15 - "Cluster 15"
+Cohesion: 0.29
+Nodes (4): MODE_OPTIONS, ModeOption, StepAutonomyLaunch(), StepAutonomyLaunchProps
+
+### Community 16 - "Cluster 16"
 Cohesion: 0.33
-Nodes (10): CLAUDE.md Agent Router & Invariants, Docker Compose, init-roles-and-dbs.sql & .env.example Matrix, 00-EXECUTIVE-INDEX (Synthesis & gstack Review), assert_document_exportable(doc_id, require_compiled) DB Gate, gstack 4-Lens Audit (12 P0 + 9 P1 Reconciled), 04-BURST-AGENT-EXECUTION-PLAYBOOK (30 Tickets / 6 Waves), Split promptfoo.{golden,fabrication,injection} + Release Gates, 4-Role Least Privilege & FORCE RLS + gdpr_purge Bypass (+2 more)
+Nodes (4): badgeToneClass(), BentoCard(), CAPABILITIES, CapabilityCard
 
-### Community 5 - "01-PRODUCT-PAPER & Sprint Pass"
-Cohesion: 0.25
-Nodes (9): Transparent Multi-Tier Pricing ($0 / $29 mo / $69 90d Pass / $5 Radar), Sprint Pass ($39/₹1299), 90d ($79), Pro ($29, 75 CVs) & Radar ($49/yr), B2B2C Cohorts (k>=5 Aggregate RPC & Coach Review Queue), Direct LLM Router (vercel/ai + pydantic-ai + Langfuse, No LiteLLM), 6 Global PMET/Switchers ICPs & 8 Corridors, 4 Public Zero-Signup Viral Tools (Visa/Ghost/CV/LinkedIn), 01-PRODUCT-PAPER (Vision, ICPs, Pricing, GTM), Wave 1 Tier A/B/C Explicit Cut Priority (+1 more)
+### Community 20 - "Cluster 20"
+Cohesion: 0.33
+Nodes (3): FooterLink, PRODUCT_LINKS, UTILITY_LINKS
 
 ## Ambiguous Edges - Review These
 - `TypeScript Monorepo (Next.js + Drizzle + Inngest + Playwright PDF)` → `Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2)`  [AMBIGUOUS]
   Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **3 isolated node(s):** `Post-Apply Retention (Inbound Email Alias + Interview Dossier + $5 Radar)`, `6 Global PMET/Switchers ICPs & 8 Corridors`, `Wave 1 Tier A/B/C Explicit Cut Priority`
+- **112 isolated node(s):** `Post-Apply Retention (Inbound Email Alias + Interview Dossier + $5 Radar)`, `6 Global PMET/Switchers ICPs & 8 Corridors`, `Wave 1 Tier A/B/C Explicit Cut Priority`, `05 Autopilot v2 Burst Spec`, `Multi-Profile Role Loops (profile_loops)` (+107 more)
   These have ≤1 connection - possible missing edges or undocumented components.
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `TypeScript Monorepo (Next.js + Drizzle + Inngest + Playwright PDF)` and `Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `00-EXECUTIVE-INDEX (Synthesis & gstack Review)` connect `00-EXECUTIVE-INDEX & 04-BURST-AGENT-EXECUTION-P` to `Bullseye Product & Tech Sp & 4-Tier Apply Engine`, `BorderlessApply Product &  & RenderCV v2.8+ Sandboxed O`, `02-TECHNICAL-PAPER & truth_nodes`, `03-UIUX-DESIGN-SYSTEM & Deterministic Country Comp`, `01-PRODUCT-PAPER & Sprint Pass`?**
-  _High betweenness centrality (0.415) - this node is a cross-community bridge._
-- **Why does `02-TECHNICAL-PAPER (38-Table PG16 Architecture)` connect `02-TECHNICAL-PAPER & truth_nodes` to `Bullseye Product & Tech Sp & 4-Tier Apply Engine`, `03-UIUX-DESIGN-SYSTEM & Deterministic Country Comp`, `00-EXECUTIVE-INDEX & 04-BURST-AGENT-EXECUTION-P`, `01-PRODUCT-PAPER & Sprint Pass`?**
-  _High betweenness centrality (0.251) - this node is a cross-community bridge._
-- **Why does `Bullseye Product & Tech Spec` connect `Bullseye Product & Tech Sp & 4-Tier Apply Engine` to `02-TECHNICAL-PAPER & truth_nodes`, `03-UIUX-DESIGN-SYSTEM & Deterministic Country Comp`, `00-EXECUTIVE-INDEX & 04-BURST-AGENT-EXECUTION-P`, `01-PRODUCT-PAPER & Sprint Pass`?**
-  _High betweenness centrality (0.246) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `00-EXECUTIVE-INDEX (Synthesis & gstack Review)` (e.g. with `Bullseye Product & Tech Spec` and `BorderlessApply Product & Tech Spec`) actually correct?**
-  _`00-EXECUTIVE-INDEX (Synthesis & gstack Review)` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `useAutopilot()` connect `Cluster 2` to `Cluster 3`, `Cluster 4`, `Cluster 5`, `Cluster 6`, `Cluster 8`, `Cluster 11`?**
+  _High betweenness centrality (0.109) - this node is a cross-community bridge._
+- **Why does `scoreJobAgainstLoop()` connect `Cluster 1` to `Cluster 6`?**
+  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+- **Why does `buildImportedPortalJob()` connect `Cluster 6` to `Cluster 1`?**
+  _High betweenness centrality (0.087) - this node is a cross-community bridge._
+- **Are the 2 inferred relationships involving `restitchCvForJob()` (e.g. with `buildApplicationFromJob()` and `buildSeedApplication()`) actually correct?**
+  _`restitchCvForJob()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Post-Apply Retention (Inbound Email Alias + Interview Dossier + $5 Radar)`, `6 Global PMET/Switchers ICPs & 8 Corridors`, `Wave 1 Tier A/B/C Explicit Cut Priority` to the rest of the system?**
-  _3 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _112 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Cluster 0` be split into smaller, more focused modules?**
+  _Cohesion score 0.06 - nodes in this community are weakly interconnected._

@@ -1,0 +1,51 @@
+# pack_id: de_dach
+# paper: a4
+# date_format: MM/YYYY
+# section_order: [summary, employment, education, skills, languages]
+# single_column: true
+# floating_text_boxes: false
+# Contact stays in the cv body. The page footer is off so it is not the only copy.
+design:
+  theme: classic
+  page:
+    size: a4
+    top_margin: 0.7in
+    bottom_margin: 0.7in
+    left_margin: 0.7in
+    right_margin: 0.7in
+    show_footer: false
+    show_top_note: false
+  typography:
+    alignment: left
+    font_family: Source Sans 3
+  header:
+    alignment: left
+  section_titles:
+    type: with_partial_line
+  sections:
+    allow_page_break: true
+  templates:
+    single_date: MONTH_ABBREVIATION/YEAR
+    normal_entry:
+      main_column: |-
+        **NAME**
+        LOCATION
+        DATE
+        SUMMARY
+        HIGHLIGHTS
+      date_and_location_column: DATE
+locale:
+  language: german
+  month_abbreviations:
+    - "01"
+    - "02"
+    - "03"
+    - "04"
+    - "05"
+    - "06"
+    - "07"
+    - "08"
+    - "09"
+    - "10"
+    - "11"
+    - "12"

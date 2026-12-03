@@ -1,0 +1,104 @@
+'use client';
+
+import type { ProfileLoop } from '@ja/core/types';
+import { LayoutGrid, Search, Table2 } from 'lucide-react';
+import { useMemo, useState, type ReactElement } from 'react';
+import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { ApplicationDrawer } from './application-drawer';
+import { AppliedBoard } from './applied-board';
+import { AppliedTable } from './applied-table';
+
+type ViewMode = 'board' | 'table';
+
+function AppliedHeader({
+  totalCount,
+  viewMode,
+  onChangeView,
+}: {
+  totalCount: number;
+  viewMode: ViewMode;
+  onChangeView: (mode: ViewMode) => void;
+}): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div className="flex items-center gap-2.5">
+          <h1 className="font-sans text-2xl font-semibold tracking-tight text-ink">Applied</h1>
+          <bdi dir="ltr" className="tabular-telemetry rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-ink-secondary">{totalCount} tracked</bdi>
+        </div>
+        <p className="mt-1 text-sm text-ink-secondary">Click any application to inspect the exact re-stitched CV, screening answers, and interview prep.</p>
+      </div>
+      <div className="inline-flex rounded-lg border border-border bg-surface p-1">
+        <button type="button" onClick={() => onChangeView('board')} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === 'board' ? 'bg-cobalt text-surface' : 'text-ink-secondary hover:text-ink'}`}>
+          <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" /><span>Pipeline Board</span>
+        </button>
+        <button type="button" onClick={() => onChangeView('table')} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === 'table' ? 'bg-cobalt text-surface' : 'text-ink-secondary hover:text-ink'}`}>
+          <Table2 className="h-3.5 w-3.5" aria-hidden="true" /><span>Table</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AppliedFilters({
+  loops,
+  selectedLoopId,
+  searchQuery,
+  onSelectLoop,
+  onSearchChange,
+}: {
+  loops: readonly ProfileLoop[];
+  selectedLoopId: string;
+  searchQuery: string;
+  onSelectLoop: (id: string) => void;
+  onSearchChange: (q: string) => void;
+}): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => onSelectLoop('all')} className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${selectedLoopId === 'all' ? 'border-cobalt bg-cobalt-tint text-cobalt' : 'border-border bg-surface text-ink-secondary hover:text-ink'}`}>
+          All Loops
+        </button>
+        {loops.map((loop) => (
+          <button key={loop.id} type="button" onClick={() => onSelectLoop(loop.id)} className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${selectedLoopId === loop.id ? 'border-cobalt bg-cobalt-tint text-cobalt' : 'border-border bg-surface text-ink-secondary hover:text-ink'}`}>
+            {loop.name}
+          </button>
+        ))}
+      </div>
+      <label className="relative block w-full sm:w-64">
+        <Search className="pointer-events-none absolute inset-y-0 start-3 my-auto h-3.5 w-3.5 text-ink-tertiary" aria-hidden="true" />
+        <input type="search" value={searchQuery} onChange={(e) => onSearchChange(e.target.value)} placeholder="Search company or role..." aria-label="Search applied jobs" className="w-full rounded-lg border border-border bg-surface py-1.5 pe-3 ps-8 text-sm text-ink placeholder:text-ink-tertiary" />
+      </label>
+    </div>
+  );
+}
+
+export function AppliedView(): ReactElement {
+  const { state, moveApplicationStage, applyOrApproveJob } = useAutopilot();
+  const [viewMode, setViewMode] = useState<ViewMode>('board');
+  const [selectedLoopId, setSelectedLoopId] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
+  const filtered = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return state.applications.filter((app) => {
+      if (selectedLoopId !== 'all' && app.loopId !== selectedLoopId) return false;
+      return !query || app.company.toLowerCase().includes(query) || app.roleTitle.toLowerCase().includes(query);
+    });
+  }, [state.applications, selectedLoopId, searchQuery]);
+  const selectedApp = useMemo(() => state.applications.find((app) => app.id === selectedAppId) ?? null, [state.applications, selectedAppId]);
+  const handleApprove = (jobId: string): void => applyOrApproveJob(jobId, '1click_approved');
+
+  return (
+    <div className="space-y-5">
+      <AppliedHeader totalCount={filtered.length} viewMode={viewMode} onChangeView={setViewMode} />
+      <AppliedFilters loops={state.loops} selectedLoopId={selectedLoopId} searchQuery={searchQuery} onSelectLoop={setSelectedLoopId} onSearchChange={setSearchQuery} />
+      {viewMode === 'board' ? (
+        <AppliedBoard applications={filtered} onSelect={setSelectedAppId} onMoveStage={moveApplicationStage} onApproveJob={handleApprove} />
+      ) : (
+        <AppliedTable applications={filtered} onSelect={setSelectedAppId} onMoveStage={moveApplicationStage} onApproveJob={handleApprove} />
+      )}
+      <ApplicationDrawer app={selectedApp} onClose={() => setSelectedAppId(null)} />
+    </div>
+  );
+}

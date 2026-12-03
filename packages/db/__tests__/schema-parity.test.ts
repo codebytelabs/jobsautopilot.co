@@ -50,10 +50,10 @@ describe('Schema Parity, Extensions & Migration Tooling', () => {
     expect(extSql).not.toMatch(/\b(paradedb|pg_search)\b/i);
   });
 
-  it('verifies 0002_core_tables.sql & Drizzle schema parity across all 38 tables and columns', () => {
-    const coreSql = readMigration('0002_core_tables.sql');
+  it('verifies 0002_core_tables.sql + 0005_profile_loops.sql & Drizzle schema parity across all 39 tables and columns', () => {
+    const coreSql = `${readMigration('0002_core_tables.sql')}\n${readMigration('0005_profile_loops.sql')}`;
     const sqlTables = Array.from(coreSql.matchAll(/CREATE TABLE ([a-z_]+) \(/g), (m) => m[1] ?? '');
-    expect(sqlTables).toHaveLength(38);
+    expect(sqlTables).toHaveLength(39);
 
     const drizzleTables = Object.values(schema).filter(
       (v): v is typeof users =>

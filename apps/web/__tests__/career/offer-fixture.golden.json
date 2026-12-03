@@ -1,0 +1,20 @@
+{
+  "fixture": {
+    "currency": "USD",
+    "base": 100000,
+    "bonus": 10000,
+    "signOn": 5000,
+    "rsu4yr": 40000
+  },
+  "usdNet": {
+    "annualGrossEstimate": 125000,
+    "annualNetEstimate": 90000
+  },
+  "directionSample": {
+    "base": 120000,
+    "bonus": 0,
+    "signOn": 0,
+    "rsu4yr": 0
+  },
+  "rsuDelta": 20000
+}

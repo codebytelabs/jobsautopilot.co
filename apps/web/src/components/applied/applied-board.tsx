@@ -1,0 +1,132 @@
+'use client';
+
+import type { ApplicationStage, AppliedApplication } from '@ja/core/types';
+import { Zap } from 'lucide-react';
+import type { ReactElement } from 'react';
+
+interface StageColumnDef {
+  stage: ApplicationStage;
+  label: string;
+  accentClass: string;
+}
+
+const BOARD_COLUMNS: readonly StageColumnDef[] = [
+  { stage: 'needs_1click', label: 'Needs 1-Click', accentClass: 'bg-amber-tint text-amber' },
+  { stage: 'auto_applied', label: 'Auto-Applied', accentClass: 'bg-emerald-tint text-emerald' },
+  { stage: 'screening', label: 'Screening', accentClass: 'bg-cobalt-tint text-cobalt' },
+  { stage: 'interview', label: 'Interview', accentClass: 'bg-cobalt-tint text-cobalt' },
+  { stage: 'offer', label: 'Offer', accentClass: 'bg-emerald-tint text-emerald' },
+];
+
+const STAGE_OPTIONS: ReadonlyArray<{ value: ApplicationStage; label: string }> = [
+  { value: 'needs_1click', label: 'Needs 1-Click' },
+  { value: 'auto_applied', label: 'Auto-Applied' },
+  { value: 'screening', label: 'Screening' },
+  { value: 'interview', label: 'Interview' },
+  { value: 'offer', label: 'Offer' },
+  { value: 'archived', label: 'Archived' },
+];
+
+function BoardCardActions({
+  app,
+  onMoveStage,
+  onApproveJob,
+}: {
+  app: AppliedApplication;
+  onMoveStage: (id: string, stage: ApplicationStage) => void;
+  onApproveJob: (jobId: string) => void;
+}): ReactElement {
+  return (
+    <div className="mt-3 space-y-2 border-t border-border pt-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <bdi dir="ltr" className="tabular-telemetry text-xs text-ink-tertiary">{app.appliedAtLabel}</bdi>
+        <select aria-label={`Move ${app.company} stage`} value={app.stage} onChange={(e) => onMoveStage(app.id, e.target.value as ApplicationStage)} className="rounded-md border border-border bg-canvas px-2 py-1 text-xs text-ink-secondary">
+          {STAGE_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
+      </div>
+      {app.stage === 'needs_1click' ? (
+        <button type="button" onClick={() => onApproveJob(app.jobId)} className="inline-flex min-h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-cobalt px-2.5 py-1.5 text-xs font-medium text-surface hover:opacity-95">
+          <Zap className="h-3.5 w-3.5" aria-hidden="true" /><span>Approve &amp; Send</span>
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function BoardCard({
+  app,
+  onSelect,
+  onMoveStage,
+  onApproveJob,
+}: {
+  app: AppliedApplication;
+  onSelect: (id: string) => void;
+  onMoveStage: (id: string, stage: ApplicationStage) => void;
+  onApproveJob: (jobId: string) => void;
+}): ReactElement {
+  return (
+    <article className="rounded-xl border border-border bg-surface p-3.5 transition-colors hover:border-border-strong">
+      <button type="button" onClick={() => onSelect(app.id)} className="w-full text-start">
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-xs font-semibold text-ink">{app.company}</span>
+          <bdi dir="ltr" className="tabular-telemetry shrink-0 rounded bg-surface-subtle px-1.5 py-0.5 text-xs font-semibold text-emerald">{app.matchScore}%</bdi>
+        </div>
+        <p className="mt-1 line-clamp-2 text-sm font-medium text-ink">{app.roleTitle}</p>
+        <p className="mt-1 truncate text-xs text-ink-tertiary">{app.loopName}</p>
+      </button>
+      <BoardCardActions app={app} onMoveStage={onMoveStage} onApproveJob={onApproveJob} />
+    </article>
+  );
+}
+
+function BoardColumn({
+  col,
+  items,
+  onSelect,
+  onMoveStage,
+  onApproveJob,
+}: {
+  col: StageColumnDef;
+  items: readonly AppliedApplication[];
+  onSelect: (id: string) => void;
+  onMoveStage: (id: string, stage: ApplicationStage) => void;
+  onApproveJob: (jobId: string) => void;
+}): ReactElement {
+  return (
+    <section aria-label={col.label} className="flex flex-col rounded-xl border border-border bg-surface-subtle p-3">
+      <header className="mb-3 flex items-center justify-between gap-2">
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${col.accentClass}`}>{col.label}</span>
+        <bdi dir="ltr" className="tabular-telemetry text-xs font-medium text-ink-tertiary">{items.length}</bdi>
+      </header>
+      <div className="space-y-2.5">
+        {items.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-xs text-ink-tertiary">No applications in {col.label}</p>
+        ) : (
+          items.map((app) => <BoardCard key={app.id} app={app} onSelect={onSelect} onMoveStage={onMoveStage} onApproveJob={onApproveJob} />)
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function AppliedBoard({
+  applications,
+  onSelect,
+  onMoveStage,
+  onApproveJob,
+}: {
+  applications: readonly AppliedApplication[];
+  onSelect: (id: string) => void;
+  onMoveStage: (id: string, stage: ApplicationStage) => void;
+  onApproveJob: (jobId: string) => void;
+}): ReactElement {
+  return (
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+      {BOARD_COLUMNS.map((col) => (
+        <BoardColumn key={col.stage} col={col} items={applications.filter((app) => app.stage === col.stage)} onSelect={onSelect} onMoveStage={onMoveStage} onApproveJob={onApproveJob} />
+      ))}
+    </div>
+  );
+}

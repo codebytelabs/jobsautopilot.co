@@ -7,6 +7,7 @@ const testEnv = {
 };
 
 export default defineConfig({
+  esbuild: { jsx: 'automatic' },
   test: {
     projects: [
       {
@@ -18,10 +19,12 @@ export default defineConfig({
         },
       },
       {
+        esbuild: { jsx: 'automatic' },
         test: {
           name: 'dom',
           environment: 'jsdom',
           include: ['__tests__/**/*.test.tsx'],
+          setupFiles: ['./vitest.setup.ts'],
           env: testEnv,
         },
       },

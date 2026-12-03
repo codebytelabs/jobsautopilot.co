@@ -1,0 +1,199 @@
+import { z } from 'zod';
+
+export const AutopilotModeSchema = z.enum(['full_autopilot', 'dream_review', 'copilot']);
+export type AutopilotMode = z.infer<typeof AutopilotModeSchema>;
+
+export const StretchModeSchema = z.enum(['strict', 'smart_restitch', 'stretch_pivot']);
+export type StretchMode = z.infer<typeof StretchModeSchema>;
+
+export const WorkArrangementSchema = z.enum(['remote', 'hybrid', 'onsite']);
+export type WorkArrangement = z.infer<typeof WorkArrangementSchema>;
+
+export const ActionHoldReasonSchema = z.enum([
+  'dream_role_hold',
+  'captcha_or_login',
+  'portal_1click',
+  'copilot_review',
+]);
+export type ActionHoldReason = z.infer<typeof ActionHoldReasonSchema>;
+
+export const ApplicationStageSchema = z.enum([
+  'auto_applied',
+  'needs_1click',
+  'screening',
+  'interview',
+  'offer',
+  'archived',
+]);
+export type ApplicationStage = z.infer<typeof ApplicationStageSchema>;
+
+export const BaseCvExperienceSchema = z.object({
+  id: z.string().min(1),
+  roleTitle: z.string().min(1),
+  company: z.string().min(1),
+  period: z.string().min(1),
+  location: z.string().min(1),
+  bullets: z.array(z.string().min(1)).min(1),
+});
+export type BaseCvExperience = z.infer<typeof BaseCvExperienceSchema>;
+
+export const BaseCvProfileSchema = z.object({
+  fullName: z.string().min(1),
+  headline: z.string().min(1),
+  location: z.string().min(1),
+  summary: z.string().min(1),
+  skills: z.array(z.string().min(1)),
+  education: z.string().min(1),
+  languages: z.array(z.string().min(1)),
+  experiences: z.array(BaseCvExperienceSchema),
+  sourceFileName: z.string().min(1),
+  updatedAt: z.string().min(1),
+});
+export type BaseCvProfile = z.infer<typeof BaseCvProfileSchema>;
+
+export const ProfileLoopStatsSchema = z.object({
+  matchedCount: z.number().int().nonnegative(),
+  restitchedCount: z.number().int().nonnegative(),
+  autoAppliedCount: z.number().int().nonnegative(),
+  needsActionCount: z.number().int().nonnegative(),
+  repliesCount: z.number().int().nonnegative(),
+});
+export type ProfileLoopStats = z.infer<typeof ProfileLoopStatsSchema>;
+
+export const ProfileLoopSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  roleTitles: z.array(z.string().min(1)).min(1),
+  targetCountries: z.array(z.string().min(1)).min(1),
+  workModes: z.array(WorkArrangementSchema).min(1),
+  minSalaryUsd: z.number().int().nonnegative(),
+  currency: z.string().length(3),
+  stretchMode: StretchModeSchema,
+  autopilotMode: AutopilotModeSchema,
+  dreamThreshold: z.number().int().min(75).max(99),
+  dailyLimit: z.number().int().min(1).max(30),
+  visaSponsorshipNeeded: z.boolean(),
+  isActive: z.boolean(),
+  highlightedSkills: z.array(z.string().min(1)),
+  accentAngle: z.string().min(1),
+  stats: ProfileLoopStatsSchema,
+});
+export type ProfileLoop = z.infer<typeof ProfileLoopSchema>;
+
+export const RestitchedBulletDiffSchema = z.object({
+  id: z.string().min(1),
+  experienceLabel: z.string().min(1),
+  originalBullet: z.string().min(1),
+  restitchedBullet: z.string().min(1),
+  matchedKeywords: z.array(z.string()),
+  groundedFactLabel: z.string().min(1),
+});
+export type RestitchedBulletDiff = z.infer<typeof RestitchedBulletDiffSchema>;
+
+export const ScreeningQaItemSchema = z.object({
+  id: z.string().min(1),
+  question: z.string().min(1),
+  answer: z.string().min(1),
+  needsHumanInput: z.boolean(),
+});
+export type ScreeningQaItem = z.infer<typeof ScreeningQaItemSchema>;
+
+export const RestitchedCvPacketSchema = z.object({
+  tailoredHeadline: z.string().min(1),
+  tailoredSummary: z.string().min(1),
+  reorderedSkills: z.array(z.string().min(1)),
+  bulletDiffs: z.array(RestitchedBulletDiffSchema),
+  screeningQa: z.array(ScreeningQaItemSchema),
+  atsCompatibilityScore: z.number().int().min(0).max(100),
+});
+export type RestitchedCvPacket = z.infer<typeof RestitchedCvPacketSchema>;
+
+export const PortalJobSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  company: z.string().min(1),
+  location: z.string().min(1),
+  countryCode: z.string().min(2).max(12),
+  workMode: WorkArrangementSchema,
+  salaryLabel: z.string().min(1),
+  salaryMinUsd: z.number().int().nonnegative(),
+  atsProvider: z.enum(['Greenhouse', 'Lever', 'Ashby', 'SmartRecruiters', 'Workday', 'Direct']),
+  directAutoApplySupported: z.boolean(),
+  hasCaptchaOrLoginWall: z.boolean(),
+  visaFriendly: z.boolean(),
+  verifiedActive: z.boolean(),
+  postedAgo: z.string().min(1),
+  matchedLoopId: z.string().min(1),
+  matchScore: z.number().int().min(0).max(100),
+  matchReasons: z.array(z.string().min(1)),
+  requiredSkills: z.array(z.string().min(1)),
+  descriptionSummary: z.string().min(1),
+  sourceUrl: z.string().min(1),
+  status: z.enum(['discovered', 'queued', 'needs_1click', 'applied', 'skipped']),
+});
+export type PortalJob = z.infer<typeof PortalJobSchema>;
+
+export const AutopilotActivityEventSchema = z.object({
+  id: z.string().min(1),
+  timestampLabel: z.string().min(1),
+  loopId: z.string().min(1),
+  loopName: z.string().min(1),
+  jobId: z.string().optional(),
+  company: z.string().min(1),
+  roleTitle: z.string().min(1),
+  actionType: z.enum([
+    'discovered',
+    'restitched',
+    'auto_applied',
+    'held_dream_role',
+    'paused_captcha',
+    'reply_received',
+  ]),
+  summary: z.string().min(1),
+});
+export type AutopilotActivityEvent = z.infer<typeof AutopilotActivityEventSchema>;
+
+export const AppliedApplicationSchema = z.object({
+  id: z.string().min(1),
+  jobId: z.string().min(1),
+  loopId: z.string().min(1),
+  loopName: z.string().min(1),
+  company: z.string().min(1),
+  roleTitle: z.string().min(1),
+  location: z.string().min(1),
+  salaryLabel: z.string().min(1),
+  atsProvider: z.string().min(1),
+  matchScore: z.number().int().min(0).max(100),
+  stage: ApplicationStageSchema,
+  holdReason: ActionHoldReasonSchema.optional(),
+  appliedVia: z.enum(['autopilot_24_7', '1click_approved', 'browser_companion']),
+  appliedAtLabel: z.string().min(1),
+  latestNote: z.string().min(1),
+  restitchedPacket: RestitchedCvPacketSchema,
+  interviewPrepPoints: z.array(z.string().min(1)),
+});
+export type AppliedApplication = z.infer<typeof AppliedApplicationSchema>;
+
+export const AutopilotGlobalSettingsSchema = z.object({
+  masterAutopilotEnabled: z.boolean(),
+  dailyApplicationCap: z.number().int().min(1).max(30),
+  dreamRoleThreshold: z.number().int().min(80).max(99),
+  holdDreamRolesForReview: z.boolean(),
+  pauseOnCaptchaOrLogin: z.boolean(),
+  preferVisaSponsors: z.boolean(),
+  blockedCompanies: z.array(z.string()),
+  inboundTrackingEmail: z.string().email(),
+  onboardingCompleted: z.boolean(),
+  lastCycleAtLabel: z.string().min(1),
+});
+export type AutopilotGlobalSettings = z.infer<typeof AutopilotGlobalSettingsSchema>;
+
+export const AutopilotWorkspaceStateSchema = z.object({
+  baseCv: BaseCvProfileSchema,
+  loops: z.array(ProfileLoopSchema),
+  jobs: z.array(PortalJobSchema),
+  applications: z.array(AppliedApplicationSchema),
+  activityFeed: z.array(AutopilotActivityEventSchema),
+  settings: AutopilotGlobalSettingsSchema,
+});
+export type AutopilotWorkspaceState = z.infer<typeof AutopilotWorkspaceStateSchema>;

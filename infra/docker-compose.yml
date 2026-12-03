@@ -22,8 +22,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres_dev_only}
       POSTGRES_DB: ${POSTGRES_DB:-jobsautopilot}
       HATCHET_DB: ${HATCHET_DB:-hatchet}
+    # Host Homebrew Postgres 14 owns 5432. PG16 is published on 5433.
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pg_data:/home/postgres/pgdata/data
       - ./postgres/init-roles-and-dbs.sql:/docker-entrypoint-initdb.d/01-init.sql:ro

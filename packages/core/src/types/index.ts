@@ -4,3 +4,4 @@ export * from './jobs';
 export * from './country';
 export * from './tailoring';
 export * from './applications';
+export * from './autopilot';

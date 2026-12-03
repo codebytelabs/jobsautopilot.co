@@ -1,0 +1,15 @@
+description: JobsAutopilot fabrication gate. Unsupported claims must stay at 0.0.
+prompts:
+  - file://packages/ai/prompts/v1/resume-drafter.v1.md
+providers:
+  - echo
+tests:
+  - description: unverified metric is blocked
+    assert:
+      - type: equals
+        value: 0.0
+      - type: contains
+        value: EXPORT_BLOCKED_UNVERIFIED_CLAIM
+defaultTest:
+  options:
+    fabrication_rate_max: 0.0

@@ -1,0 +1,6 @@
+# Host Homebrew Postgres 14 already listens on 5432. Do not stop it.
+# Publish the PG16 container on 5433 instead.
+services:
+  postgres:
+    ports: !reset
+      - "5433:5432"

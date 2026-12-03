@@ -1,0 +1,13 @@
+{
+  "pack_id": "us",
+  "paper": "letter",
+  "page_width_twips": 12240,
+  "page_height_twips": 15840,
+  "date_format": "MMM YYYY",
+  "rtl": false,
+  "font_family": "Source Sans 3",
+  "section_order": ["summary", "skills", "employment", "education", "projects"],
+  "single_column": true,
+  "contact_in_body": true,
+  "floating_text_boxes": false
+}

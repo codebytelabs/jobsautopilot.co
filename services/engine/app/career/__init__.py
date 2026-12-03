@@ -1,0 +1,1 @@
+"""Career OS pure functions — dossier, offers, LinkedIn audit, skill gaps."""

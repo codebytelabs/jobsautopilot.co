@@ -79,14 +79,10 @@ describe('RLS & Tenant Transaction Context (Offline Verification)', () => {
     const { pool, queries, getReleaseCount } = createRecordingPool();
     const db = createDb(pool);
 
-    const out = await withTenantContext(
-      USER_A,
-      async (tx) => {
-        await tx.execute(sql`SELECT 1 AS ok`);
-        return 'ok';
-      },
-      db,
-    );
+    const out = await withTenantContext(USER_A, async (tx) => {
+      await tx.execute(sql`SELECT 1 AS ok`);
+      return 'ok';
+    }, db);
 
     expect(out).toBe('ok');
     expect(getReleaseCount()).toBe(1);
@@ -114,13 +110,7 @@ describe('RLS & Tenant Transaction Context (Offline Verification)', () => {
 
     const directPool = createRecordingPool(false);
     await expect(
-      withTenantContext(
-        USER_A,
-        async () => {
-          throw new Error('direct_callback_error');
-        },
-        createDb(directPool.pool),
-      ),
+      withTenantContext(USER_A, async () => { throw new Error('direct_callback_error'); }, createDb(directPool.pool)),
     ).rejects.toThrow('direct_callback_error');
     expect(directPool.getReleaseCount()).toBe(1);
     expect(directPool.queries.at(-1)?.text.toLowerCase()).toBe('rollback');
@@ -131,9 +121,9 @@ describe('RLS & Tenant Transaction Context (Offline Verification)', () => {
     const connectSpy = vi.spyOn(pool, 'connect');
     const db = createDb(pool);
 
-    await expect(
-      withTenantContext("'; DROP TABLE users; --", async () => 'nope', db),
-    ).rejects.toThrow('Invalid tenant userId UUID');
+    await expect(withTenantContext("'; DROP TABLE users; --", async () => 'nope', db)).rejects.toThrow(
+      'Invalid tenant userId UUID',
+    );
     expect(connectSpy).not.toHaveBeenCalled();
     expect(getReleaseCount()).toBe(0);
   });
@@ -142,13 +132,9 @@ describe('RLS & Tenant Transaction Context (Offline Verification)', () => {
     const { pool, queries, getReleaseCount } = createRecordingPool();
     const db = createDb(pool);
 
-    await withGdprPurgeContext(
-      USER_B,
-      async (tx) => {
-        await tx.execute(sql`DELETE FROM users WHERE id = ${USER_B}::uuid`);
-      },
-      db,
-    );
+    await withGdprPurgeContext(USER_B, async (tx) => {
+      await tx.execute(sql`DELETE FROM users WHERE id = ${USER_B}::uuid`);
+    }, db);
 
     expect(getReleaseCount()).toBe(1);
     expect(queries[1]?.text).toBe("SELECT set_config('app.user_id', $1, true)");
@@ -159,51 +145,22 @@ describe('RLS & Tenant Transaction Context (Offline Verification)', () => {
 
   it('verifies 0000_roles.sql keeps app/worker/auth roles NOBYPASSRLS and revokes public CREATE', () => {
     const rolesSql = readMigration('0000_roles.sql');
-    expect(rolesSql).toMatch(
-      /CREATE ROLE ja_app LOGIN NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;/,
-    );
-    expect(rolesSql).toMatch(
-      /CREATE ROLE ja_worker LOGIN NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;/,
-    );
-    expect(rolesSql).toMatch(
-      /CREATE ROLE ja_auth_webhook LOGIN NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;/,
-    );
-    expect(rolesSql).toMatch(
-      /CREATE ROLE ja_analytics NOLOGIN BYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;/,
-    );
+    expect(rolesSql).toMatch(/CREATE ROLE ja_app LOGIN NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;/);
+    expect(rolesSql).toMatch(/CREATE ROLE ja_worker LOGIN NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;/);
+    expect(rolesSql).toMatch(/CREATE ROLE ja_auth_webhook LOGIN NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;/);
+    expect(rolesSql).toMatch(/CREATE ROLE ja_analytics NOLOGIN BYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;/);
     expect(rolesSql).toMatch(/REVOKE CREATE ON SCHEMA public FROM PUBLIC;/);
   });
 
   it('verifies 0003_rls_policies.sql enables + forces RLS on all 27 sensitive tables and enforces k>=5 privacy', () => {
     const rlsSql = readMigration('0003_rls_policies.sql');
     const sensitiveTables = [
-      'users',
-      'sessions',
-      'accounts',
-      'passkeys',
-      'extension_pair_codes',
-      'profiles',
-      'truth_nodes',
-      'truth_evidence',
-      'user_preferences',
-      'consents',
-      'job_scores',
-      'tailored_documents',
-      'resume_claims',
-      'applications',
-      'application_events',
-      'inbound_emails',
-      'relay_sessions',
-      'entitlements',
-      'purchases',
-      'coach_access_grants',
-      'orgs',
-      'org_cohorts',
-      'org_members',
-      'org_seats',
-      'llm_calls',
-      'audit_log',
-      'org_cohort_metrics_snapshots',
+      'users', 'sessions', 'accounts', 'passkeys', 'extension_pair_codes', 'profiles',
+      'truth_nodes', 'truth_evidence', 'user_preferences', 'consents', 'job_scores',
+      'tailored_documents', 'resume_claims', 'applications', 'application_events',
+      'inbound_emails', 'relay_sessions', 'entitlements', 'purchases',
+      'coach_access_grants', 'orgs', 'org_cohorts', 'org_members', 'org_seats',
+      'llm_calls', 'audit_log', 'org_cohort_metrics_snapshots',
     ];
 
     for (const table of sensitiveTables) {
@@ -216,6 +173,17 @@ describe('RLS & Tenant Transaction Context (Offline Verification)', () => {
     expect(rlsSql).toContain('CREATE OR REPLACE FUNCTION resolve_user_id_by_inbound_token');
     expect(rlsSql).toContain('CREATE OR REPLACE FUNCTION resolve_user_by_stripe_customer');
     expect(rlsSql).toContain('CREATE OR REPLACE FUNCTION consume_relay_session');
+  });
+
+  it('verifies 0005_profile_loops.sql enables + forces RLS on profile_loops', () => {
+    const loopsSql = readMigration('0005_profile_loops.sql');
+    expect(loopsSql).toContain('ALTER TABLE profile_loops ENABLE ROW LEVEL SECURITY;');
+    expect(loopsSql).toContain('ALTER TABLE profile_loops FORCE ROW LEVEL SECURITY;');
+    expect(loopsSql).toContain('CREATE POLICY p_profile_loops_owner');
+    expect(loopsSql).toContain('TO ja_app, ja_worker');
+    expect(loopsSql).toContain('USING (user_id = current_app_user_id())');
+    expect(loopsSql).toContain('WITH CHECK (user_id = current_app_user_id())');
+    expect(loopsSql).toContain('GRANT SELECT, INSERT, UPDATE, DELETE ON profile_loops TO ja_app, ja_worker;');
   });
 });
 

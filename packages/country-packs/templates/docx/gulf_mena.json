@@ -1,0 +1,13 @@
+{
+  "pack_id": "gulf_mena",
+  "paper": "a4",
+  "page_width_twips": 11906,
+  "page_height_twips": 16838,
+  "date_format": "MMM YYYY",
+  "rtl": true,
+  "font_family": "IBM Plex Sans Arabic",
+  "section_order": ["summary", "employment", "skills", "certifications", "education", "languages"],
+  "single_column": true,
+  "contact_in_body": true,
+  "floating_text_boxes": false
+}

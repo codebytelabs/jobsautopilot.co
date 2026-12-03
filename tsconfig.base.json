@@ -25,6 +25,7 @@
       "@ja/core/jobs": ["packages/core/src/jobs/index.ts"],
       "@ja/core/scoring": ["packages/core/src/scoring/index.ts"],
       "@ja/core/tailoring": ["packages/core/src/tailoring/index.ts"],
+      "@ja/core/product": ["packages/core/src/product/index.ts"],
       "@ja/core/server/docx": ["packages/core/src/docx/index.ts"],
       "@ja/core/server/workflows": ["packages/core/src/workflows/index.ts"],
       "@ja/core/server/storage": ["packages/core/src/storage/index.ts"],

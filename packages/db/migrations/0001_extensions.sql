@@ -5,7 +5,14 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS citext;
 CREATE EXTENSION IF NOT EXISTS vector;         -- pgvector (HNSW cosine similarity)
 CREATE EXTENSION IF NOT EXISTS pg_trgm;        -- Trigram similarity for legal-entity visa resolution
-CREATE EXTENSION IF NOT EXISTS pg_textsearch;  -- timescale/pg_textsearch (Block-Max WAND BM25, PG License)
+
+DO $$
+BEGIN
+  CREATE EXTENSION IF NOT EXISTS pg_textsearch;
+EXCEPTION
+  WHEN OTHERS THEN
+    RAISE NOTICE 'pg_textsearch unavailable (%). Stage 2 uses tsvector.', SQLERRM;
+END $$;
 
 -- NOTE (Managed Postgres Fallback for pg_textsearch):
 -- If provisioning on a managed host that does not yet allowlist timescale/pg_textsearch,

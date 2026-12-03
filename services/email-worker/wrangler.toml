@@ -1,0 +1,9 @@
+name = "ja-inbound-email-tracker"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+workers_dev = false
+
+# Deploy intentionally disabled for JA-027 gate — local worker tests only.
+
+[vars]
+INBOUND_FORWARD_URL = "https://jobsautopilot.co/api/v1/inbound/email"

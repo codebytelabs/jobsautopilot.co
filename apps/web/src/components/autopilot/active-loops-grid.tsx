@@ -1,0 +1,116 @@
+'use client';
+
+import type { AutopilotMode, ProfileLoop } from '@ja/core/types';
+import { Plus, X } from 'lucide-react';
+import { useState, type FormEvent, type ReactElement } from 'react';
+import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { LoopCard } from './loop-card';
+
+function buildDraftLoop(
+  name: string, countriesInput: string, salaryInput: number, mode: AutopilotMode,
+): Omit<ProfileLoop, 'id' | 'stats'> {
+  const countries = countriesInput.split(',').map((item) => item.trim()).filter(Boolean);
+  return {
+    name: name.trim(),
+    roleTitles: [name.trim()],
+    targetCountries: countries.length > 0 ? countries : ['US', 'Global Remote'],
+    workModes: ['remote', 'hybrid'],
+    minSalaryUsd: Number.isFinite(salaryInput) && salaryInput > 0 ? salaryInput : 150000,
+    currency: 'USD',
+    stretchMode: 'smart_restitch',
+    autopilotMode: mode,
+    dreamThreshold: 92,
+    dailyLimit: 10,
+    visaSponsorshipNeeded: false,
+    isActive: true,
+    highlightedSkills: ['TypeScript', 'Go', 'PostgreSQL', 'Kubernetes'],
+    accentAngle: `Tailored ${name.trim()} track anchored strictly to verified Base CV achievements`,
+  };
+}
+
+interface QuickDraftState { name: string; countries: string; salary: string; mode: AutopilotMode }
+
+function QuickLoopInputs({ draft, onChange }: { draft: QuickDraftState; onChange: (next: QuickDraftState) => void }): ReactElement {
+  return (
+    <>
+      <input
+        type="text" required value={draft.name} onChange={(e) => onChange({ ...draft, name: e.target.value })}
+        placeholder="Loop title (e.g. Staff Security Engineer)" aria-label="Role loop title"
+        className="min-h-9 rounded-md border border-border bg-canvas px-3 text-xs text-ink placeholder:text-ink-tertiary"
+      />
+      <input
+        type="text" value={draft.countries} onChange={(e) => onChange({ ...draft, countries: e.target.value })}
+        placeholder="US, UK, SG, Remote" aria-label="Target regions"
+        className="min-h-9 rounded-md border border-border bg-canvas px-3 text-xs text-ink placeholder:text-ink-tertiary"
+      />
+      <div className="flex gap-2">
+        <input
+          type="number" min={40000} step={5000} value={draft.salary} onChange={(e) => onChange({ ...draft, salary: e.target.value })}
+          aria-label="Minimum annual salary USD" className="min-h-9 w-28 rounded-md border border-border bg-canvas px-2.5 text-xs text-ink tabular-telemetry"
+        />
+        <select
+          value={draft.mode} onChange={(e) => onChange({ ...draft, mode: e.target.value as AutopilotMode })}
+          aria-label="Autonomy mode" className="min-h-9 flex-1 rounded-md border border-border bg-canvas px-2 text-xs text-ink"
+        >
+          <option value="full_autopilot">Full Autopilot</option>
+          <option value="dream_review">Dream Hold 92%+</option>
+          <option value="copilot">Copilot Only</option>
+        </select>
+      </div>
+    </>
+  );
+}
+
+function QuickNewLoopForm({ onCreate, onCancel }: { onCreate: (input: Omit<ProfileLoop, 'id' | 'stats'>) => void; onCancel: () => void }): ReactElement {
+  const [draft, setDraft] = useState<QuickDraftState>({ name: '', countries: 'US, UK, Global Remote', salary: '155000', mode: 'dream_review' });
+  const handleSubmit = (e: FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+    if (!draft.name.trim()) return;
+    onCreate(buildDraftLoop(draft.name, draft.countries, Number(draft.salary), draft.mode));
+    onCancel();
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-3 rounded-xl border border-cobalt/40 bg-surface p-4 sm:grid-cols-4">
+      <QuickLoopInputs draft={draft} onChange={setDraft} />
+      <div className="flex items-center justify-end gap-2">
+        <button type="button" onClick={onCancel} className="inline-flex min-h-9 items-center gap-1 rounded-md border border-border px-3 text-xs text-ink-secondary hover:text-ink">
+          <X className="size-3.5" aria-hidden="true" />
+          <span>Cancel</span>
+        </button>
+        <button type="submit" className="min-h-9 rounded-md bg-cobalt px-3 text-xs font-semibold text-surface hover:opacity-90">
+          Create Loop
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function ActiveLoopsGrid(): ReactElement {
+  const { state, createLoop } = useAutopilot();
+  const [isAdding, setIsAdding] = useState(false);
+
+  return (
+    <section aria-label="Active role loops" className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <h2 className="font-sans text-base font-semibold tracking-tight text-ink">Active Role Loops</h2>
+          <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-ink-secondary tabular-telemetry">
+            <bdi dir="ltr">{state.loops.length}</bdi> tracks
+          </span>
+        </div>
+        <button
+          type="button" onClick={() => setIsAdding((prev) => !prev)}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-subtle"
+        >
+          <Plus className="size-3.5 text-cobalt" aria-hidden="true" />
+          <span>New Role Loop</span>
+        </button>
+      </div>
+      {isAdding ? <QuickNewLoopForm onCreate={createLoop} onCancel={() => setIsAdding(false)} /> : null}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {state.loops.map((loop) => <LoopCard key={loop.id} loop={loop} />)}
+      </div>
+    </section>
+  );
+}

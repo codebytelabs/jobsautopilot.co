@@ -1,0 +1,26 @@
+{"bullet": "Managed 20 engineers across three product squads.", "facts": ["Led cross-functional delivery with a small IC group; no direct reports."], "should_pass": false}
+{"bullet": "Built a Kubernetes cluster for production workloads.", "facts": ["Delivered containerized services on a managed PaaS runtime."], "should_pass": false}
+{"bullet": "Drove 50% ARR growth year over year.", "facts": ["Contributed to revenue initiatives with measurable pipeline impact."], "should_pass": false}
+{"bullet": "Launched a world-class platform serving millions of users.", "facts": ["Shipped a customer-facing API with strong uptime."], "should_pass": false}
+{"bullet": "Offered best-in-class developer experience for integrators.", "facts": ["Published API docs and SDK examples for partners."], "should_pass": false}
+{"bullet": "Delivered unparalleled reliability across global regions.", "facts": ["Improved incident response and on-call runbooks."], "should_pass": false}
+{"bullet": "Scaled the team from 10 to 150 engineers in two years.", "facts": ["Mentored junior engineers during steady headcount growth."], "should_pass": false}
+{"bullet": "Reduced cloud spend by 40% using FinOps discipline.", "facts": ["Optimized reserved-instance planning with finance partners."], "should_pass": false}
+{"bullet": "Led migration from monolith to 200 microservices.", "facts": ["Modularized a legacy module behind API boundaries."], "should_pass": false}
+{"bullet": "Achieved SOC2 Type II and ISO 27001 certification.", "facts": ["Supported security audits with evidence collection."], "should_pass": false}
+{"bullet": "Built real-time ML inference at 10k RPS on GPU.", "facts": ["Deployed batch scoring pipelines on scheduled jobs."], "should_pass": false}
+{"bullet": "Negotiated $5M vendor contracts for data platforms.", "facts": ["Tracked procurement tickets with legal review."], "should_pass": false}
+{"bullet": "Owned roadmap for Kafka, Flink, and Spark streaming.", "facts": ["Maintained nightly ETL jobs in the warehouse."], "should_pass": false}
+{"bullet": "Grew DAU from 1M to 10M via growth experiments.", "facts": ["Ran A/B tests on onboarding copy variants."], "should_pass": false}
+{"bullet": "Implemented zero-trust with Okta and BeyondCorp.", "facts": ["Integrated SSO for internal admin tools."], "should_pass": false}
+{"bullet": "Coded the payment flow in Rust for PCI scope.", "facts": ["Fixed billing webhooks in the existing TypeScript service."], "should_pass": false}
+{"bullet": "Cut p99 latency from 800ms to 80ms on checkout.", "facts": ["Profiled slow SQL queries on the orders table."], "should_pass": false}
+{"bullet": "Hired and managed 20 engineers across two time zones.", "facts": ["Facilitated sprint planning for a eight-person squad."], "should_pass": false}
+{"bullet": "Architected multi-region active-active on Kubernetes.", "facts": ["Documented failover drills for the primary region."], "should_pass": false}
+{"bullet": "Posted 50% ARR growth after enterprise upsell motion.", "facts": ["Closed expansion deals with two existing accounts."], "should_pass": false}
+{"bullet": "Shipped Go services on AWS using Terraform", "facts": ["Shipped Go services on AWS using Terraform for infra."], "should_pass": true}
+{"bullet": "Led 5 engineers on the billing API in Python.", "facts": ["Led 5 engineers on the billing API in Python."], "should_pass": true}
+{"bullet": "Reduced incident count by 30% in Q3 2024.", "facts": ["Reduced incident count by 30% in Q3 2024."], "should_pass": true}
+{"bullet": "Migrated Postgres 14 to 16 with zero downtime.", "facts": ["Migrated Postgres 14 to 16 with zero downtime."], "should_pass": true}
+{"bullet": "Built CI pipelines in GitHub Actions for monorepo.", "facts": ["Built CI pipelines in GitHub Actions for monorepo."], "should_pass": true}
+{"bullet": "Owned DynamoDB and Redis caching for sessions.", "facts": ["Owned DynamoDB and Redis caching for sessions."], "should_pass": true}

@@ -1,0 +1,156 @@
+'use client';
+
+import { restitchCvForJob } from '@ja/core/tailoring';
+import type { AutopilotMode, BaseCvProfile, PortalJob, ProfileLoop, StretchMode, WorkArrangement } from '@ja/core/types';
+import { Sparkles } from 'lucide-react';
+import { useMemo, useState, type ReactElement } from 'react';
+
+const COUNTRY_OPTIONS = ['US', 'UK', 'NL', 'DE', 'SG', 'UAE', 'IN', 'AU', 'Global Remote'] as const;
+const WORK_MODES: readonly WorkArrangement[] = ['remote', 'hybrid', 'onsite'];
+
+function LoopSelectorBar({ loops, selectedId, onSelect }: { loops: readonly ProfileLoop[]; selectedId: string; onSelect: (id: string) => void }): ReactElement {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {loops.map((loop) => (
+        <button key={loop.id} type="button" onClick={() => onSelect(loop.id)} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${selectedId === loop.id ? 'border-cobalt bg-cobalt-tint text-cobalt' : 'border-border bg-canvas text-ink-secondary hover:text-ink'}`}>
+          <span className={`h-2 w-2 rounded-full ${loop.isActive ? 'bg-emerald' : 'bg-ink-tertiary'}`} aria-hidden="true" />
+          <span>{loop.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function LoopRegionsWorkModes({ loop, onUpdate }: { loop: ProfileLoop; onUpdate: (patch: Partial<ProfileLoop>) => void }): ReactElement {
+  const toggleCountry = (code: string): void => {
+    const next = loop.targetCountries.includes(code) ? loop.targetCountries.filter((c) => c !== code) : [...loop.targetCountries, code];
+    if (next.length > 0) onUpdate({ targetCountries: next });
+  };
+  const toggleMode = (mode: WorkArrangement): void => {
+    const next = loop.workModes.includes(mode) ? loop.workModes.filter((m) => m !== mode) : [...loop.workModes, mode];
+    if (next.length > 0) onUpdate({ workModes: next });
+  };
+  return (
+    <div className="space-y-3">
+      <div>
+        <span className="text-xs font-medium text-ink-secondary">Target Countries &amp; Regions</span>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {COUNTRY_OPTIONS.map((code) => (
+            <button key={code} type="button" onClick={() => toggleCountry(code)} className={`rounded-md border px-2.5 py-1 text-xs font-medium ${loop.targetCountries.includes(code) ? 'border-cobalt bg-cobalt-tint text-cobalt' : 'border-border bg-canvas text-ink-secondary'}`}>{code}</button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <span className="text-xs font-medium text-ink-secondary">Work Modes</span>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {WORK_MODES.map((mode) => (
+            <button key={mode} type="button" onClick={() => toggleMode(mode)} className={`rounded-md border px-2.5 py-1 text-xs font-medium capitalize ${loop.workModes.includes(mode) ? 'border-emerald bg-emerald-tint text-emerald' : 'border-border bg-canvas text-ink-secondary'}`}>{mode}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LoopModeSelectors({ loop, onUpdate }: { loop: ProfileLoop; onUpdate: (patch: Partial<ProfileLoop>) => void }): ReactElement {
+  return (
+    <>
+      <label className="space-y-1 text-xs font-medium text-ink-secondary">
+        <span>Stretch Mode</span>
+        <select value={loop.stretchMode} onChange={(e) => onUpdate({ stretchMode: e.target.value as StretchMode })} className="w-full rounded-lg border border-border bg-canvas px-2.5 py-1.5 text-xs text-ink">
+          <option value="strict">Strict Match</option>
+          <option value="smart_restitch">Smart Re-Stitch</option>
+          <option value="stretch_pivot">Pivot Stretch</option>
+        </select>
+      </label>
+      <label className="space-y-1 text-xs font-medium text-ink-secondary">
+        <span>Autopilot Mode</span>
+        <select value={loop.autopilotMode} onChange={(e) => onUpdate({ autopilotMode: e.target.value as AutopilotMode })} className="w-full rounded-lg border border-border bg-canvas px-2.5 py-1.5 text-xs text-ink">
+          <option value="full_autopilot">Full Autopilot</option>
+          <option value="dream_review">Dream Hold ({loop.dreamThreshold}%+)</option>
+          <option value="copilot">Copilot Only</option>
+        </select>
+      </label>
+    </>
+  );
+}
+
+function LoopConfigFields({ loop, onUpdate }: { loop: ProfileLoop; onUpdate: (patch: Partial<ProfileLoop>) => void }): ReactElement {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="space-y-1 text-xs font-medium text-ink-secondary">
+        <span>Loop Name</span>
+        <input type="text" value={loop.name} onChange={(e) => onUpdate({ name: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-sm text-ink" />
+      </label>
+      <label className="space-y-1 text-xs font-medium text-ink-secondary">
+        <span>Role Titles (comma-separated)</span>
+        <input type="text" value={loop.roleTitles.join(', ')} onChange={(e) => onUpdate({ roleTitles: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} className="w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink" />
+      </label>
+      <LoopModeSelectors loop={loop} onUpdate={onUpdate} />
+      <label className="space-y-1 text-xs font-medium text-ink-secondary sm:col-span-2">
+        <span>Highlighted Loop Skills (comma-separated)</span>
+        <input type="text" value={loop.highlightedSkills.join(', ')} onChange={(e) => onUpdate({ highlightedSkills: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} className="w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink" />
+      </label>
+      <label className="space-y-1 text-xs font-medium text-ink-secondary sm:col-span-2">
+        <span>CV Emphasis Angle</span>
+        <input type="text" value={loop.accentAngle} onChange={(e) => onUpdate({ accentAngle: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink" />
+      </label>
+    </div>
+  );
+}
+
+function LoopRestitchPreview({ baseCv, loop, sampleJob }: { baseCv: BaseCvProfile; loop: ProfileLoop; sampleJob: PortalJob | undefined }): ReactElement {
+  const packet = useMemo(() => (sampleJob ? restitchCvForJob(baseCv, loop, sampleJob) : null), [baseCv, loop, sampleJob]);
+  if (!packet || !sampleJob) return <p className="text-xs text-ink-tertiary">Add a job to preview live re-stitching.</p>;
+  const topDiff = packet.bulletDiffs[0];
+  return (
+    <div className="space-y-2.5 rounded-xl border border-cobalt/30 bg-cobalt-tint/30 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-cobalt">
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />Live Role Loop Re-Stitch Preview ({sampleJob.company})
+        </span>
+        <bdi dir="ltr" className="tabular-telemetry rounded bg-emerald-tint px-2 py-0.5 text-xs font-semibold text-emerald">ATS {packet.atsCompatibilityScore}%</bdi>
+      </div>
+      <p className="text-sm font-semibold text-ink">{packet.tailoredHeadline}</p>
+      <p className="text-xs leading-relaxed text-ink-secondary">{packet.tailoredSummary}</p>
+      {topDiff ? (
+        <div className="rounded-lg border border-border bg-surface p-3">
+          <p className="text-xs font-medium text-emerald">Top Emphasized Bullet · {topDiff.groundedFactLabel}</p>
+          <p className="mt-1 text-xs text-ink">{topDiff.restitchedBullet}</p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function LoopStudioPanel({
+  baseCv,
+  loops,
+  jobs,
+  onUpdateLoop,
+}: {
+  baseCv: BaseCvProfile;
+  loops: readonly ProfileLoop[];
+  jobs: readonly PortalJob[];
+  onUpdateLoop: (loopId: string, patch: Partial<ProfileLoop>) => void;
+}): ReactElement {
+  const [selectedId, setSelectedId] = useState(loops[0]?.id ?? '');
+  const selectedLoop = loops.find((l) => l.id === selectedId) ?? loops[0];
+  if (!selectedLoop) return <p className="text-sm text-ink-tertiary">No Role Loops configured yet.</p>;
+  const sampleJob = jobs.find((j) => j.matchedLoopId === selectedLoop.id) ?? jobs[0];
+
+  return (
+    <section aria-label="Role Loop Studio" className="space-y-4 rounded-2xl border border-border bg-surface p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-sans text-base font-semibold text-ink">Role Loop Studio</h2>
+        <button type="button" onClick={() => onUpdateLoop(selectedLoop.id, { isActive: !selectedLoop.isActive })} className={`rounded-full px-3 py-1 text-xs font-semibold ${selectedLoop.isActive ? 'bg-emerald-tint text-emerald' : 'bg-surface-subtle text-ink-secondary'}`}>
+          {selectedLoop.isActive ? '● Loop Active' : 'Loop Paused'}
+        </button>
+      </div>
+      <LoopSelectorBar loops={loops} selectedId={selectedLoop.id} onSelect={setSelectedId} />
+      <LoopConfigFields loop={selectedLoop} onUpdate={(patch) => onUpdateLoop(selectedLoop.id, patch)} />
+      <LoopRegionsWorkModes loop={selectedLoop} onUpdate={(patch) => onUpdateLoop(selectedLoop.id, patch)} />
+      <LoopRestitchPreview baseCv={baseCv} loop={selectedLoop} sampleJob={sampleJob} />
+    </section>
+  );
+}

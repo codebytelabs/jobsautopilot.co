@@ -1,0 +1,13 @@
+{
+  "pack_id": "de_dach",
+  "paper": "a4",
+  "page_width_twips": 11906,
+  "page_height_twips": 16838,
+  "date_format": "MM/YYYY",
+  "rtl": false,
+  "font_family": "Source Sans 3",
+  "section_order": ["summary", "employment", "education", "skills", "languages"],
+  "single_column": true,
+  "contact_in_body": true,
+  "floating_text_boxes": false
+}

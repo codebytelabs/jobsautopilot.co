@@ -371,7 +371,13 @@ CREATE INDEX idx_jobs_canonical_key ON jobs (canonical_key);
 CREATE INDEX idx_jobs_active_country_pub ON jobs (is_active, country_code, published_at DESC NULLS LAST);
 CREATE INDEX idx_jobs_jd_sha256 ON jobs (jd_sha256);
 CREATE INDEX idx_jobs_embedding ON jobs USING hnsw (jd_embedding vector_cosine_ops);
-CREATE INDEX idx_jobs_bm25 ON jobs USING bm25 (jd_raw_sanitized) WITH (text_config = 'english');
+DO $$
+BEGIN
+  CREATE INDEX idx_jobs_bm25 ON jobs USING bm25 (jd_raw_sanitized) WITH (text_config = 'english');
+EXCEPTION
+  WHEN OTHERS THEN
+    RAISE NOTICE 'bm25 index skipped: %', SQLERRM;
+END $$;
 CREATE INDEX idx_jobs_tsv_gin ON jobs USING gin (jd_tsv);
 
 -- 12. job_versions (Tracks reposts, salary edits, and description drift for Ghost Engine)

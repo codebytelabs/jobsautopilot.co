@@ -10,6 +10,7 @@
     "./jobs": "./src/jobs/index.ts",
     "./scoring": "./src/scoring/index.ts",
     "./tailoring": "./src/tailoring/index.ts",
+    "./product": "./src/product/index.ts",
     "./server/docx": "./src/docx/index.ts",
     "./server/workflows": "./src/workflows/index.ts",
     "./server/storage": "./src/storage/index.ts",

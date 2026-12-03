@@ -1,1 +1,9 @@
 export const TAILORING_PIPELINE_VERSION = '2.0.0' as const;
+
+export { bulletProvenance } from './diff';
+export type { BulletProvenance } from './diff';
+export { decideExport, EXPORT_BLOCKED_UNVERIFIED_CLAIM } from './export';
+export type { ExportClaim, ExportDecision } from './export';
+export { TAILOR_STAGES, tailorSse } from './stages';
+export type { TailorStage } from './stages';
+export * from './restitcher';

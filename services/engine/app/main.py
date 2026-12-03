@@ -12,8 +12,14 @@ import structlog
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from app.career.router import router as career_router
+from app.routers.interview import router as interview_router
+from app.routers.jobs_import import router as jobs_import_router
+from app.routers.privacy_purge import router as privacy_router
 from app.routers.resumes import router as resumes_router
 from app.routers.sponsors import router as sponsors_router
+from app.routers.tailor import router as tailor_router
+from app.routers.truth_nodes import router as truth_nodes_router
 
 
 def configure_logging() -> None:
@@ -72,6 +78,12 @@ app = FastAPI(
 )
 app.include_router(resumes_router)
 app.include_router(sponsors_router)
+app.include_router(interview_router)
+app.include_router(truth_nodes_router)
+app.include_router(jobs_import_router)
+app.include_router(tailor_router)
+app.include_router(career_router)
+app.include_router(privacy_router)
 
 
 @app.get("/healthz", response_model=HealthResponse, tags=["ops"])

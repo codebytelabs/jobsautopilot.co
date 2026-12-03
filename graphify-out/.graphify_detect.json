@@ -8,14 +8,15 @@
       "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
       "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
       "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/MASTER_BLUEPRINT/05-AUTOPILOT-V2-BURST-SPEC.md",
       "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md"
     ],
     "paper": [],
     "image": [],
     "video": []
   },
-  "total_files": 7,
-  "total_words": 96505,
+  "total_files": 8,
+  "total_words": 105541,
   "needs_graph": true,
   "warning": null,
   "skipped_sensitive": [],

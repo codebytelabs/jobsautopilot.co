@@ -1,20 +1,21 @@
 # CLAUDE.md — JobsAutopilot (`jobsautopilot.co`) Project Agent Guide
 
-> **Start here before touching any file.** This repository is the engineering & product home of **JobsAutopilot** — *The Global Truth-First Career OS* (*"Aim sharp. Tailor truthfully. Apply in control."*).
+> **Start here before touching any file.** This repository is the engineering & product home of **JobsAutopilot** — *Multi-Profile Global Job Hunting on Autopilot* (*"Upload once. Spin up Role Loops. Let Autopilot re-stitch and apply 24/7."*).
 
 ---
 
 ## 1. Master Blueprint Navigation (Single Source of Truth)
 
-Read the relevant Master Blueprint document before writing code or modifying architecture:
+Read `05-AUTOPILOT-V2-BURST-SPEC.md` FIRST before writing code or modifying UI/architecture:
 
 | File | Audience | Purpose |
 | :--- | :--- | :--- |
+| [05-AUTOPILOT-V2-BURST-SPEC.md](Docs/MASTER_BLUEPRINT/05-AUTOPILOT-V2-BURST-SPEC.md) | **ALL Burst Agents (READ FIRST)** | **ACTIVE SUPERSEDING SPEC (v2.0)**: Multi-Profile Role Loops, Dynamic CV Re-Stitcher, Linear/Vercel sans UI, 5-tab nav, 12 disjoint tickets (`AP-01`..`AP-12`) |
 | [00-EXECUTIVE-INDEX.md](Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md) | Management, Investors, Leads | Vision synthesis, Bullseye × BorderlessApply decision matrix, gstack 4-lens review ledger |
-| [01-PRODUCT-PAPER.md](Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md) | Product, Management, GTM | Market thesis, 15 flagship features, personas, Country Packs, pricing, unit economics, GTM, kill gates |
-| [02-TECHNICAL-PAPER.md](Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md) | Architects, Backend, Security | 15 ADRs, 6 Mermaid diagrams, vetted OSS catalog, Postgres 16+ DDL, algorithms, REST/SSE contracts, compliance |
-| [03-UIUX-DESIGN-SYSTEM.md](Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md) | Frontend, Extension, Design | Archival Ledger × Flight Instrument identity, OKLCH `tokens.css`, `Calm`/`Command` density, wireframes, WCAG 2.2 AA, Arabic RTL |
-| [04-BURST-AGENT-EXECUTION-PLAYBOOK.md](Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md) | Parallel Burst Dev Agents | Monorepo layout, 30 DAG-ordered tickets (`JA-001`..`JA-030`) across 6 waves with disjoint file ownership, prompts, Docker/env/evals |
+| [01-PRODUCT-PAPER.md](Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md) | Product, Management, GTM | Market thesis, 15 underlying engine capabilities, Country Packs, pricing, unit economics, GTM |
+| [02-TECHNICAL-PAPER.md](Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md) | Architects, Backend, Security | 15 ADRs, Mermaid diagrams, vetted OSS catalog, Postgres 16+ DDL, algorithms, REST/SSE contracts |
+| [03-UIUX-DESIGN-SYSTEM.md](Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md) | Frontend, Extension, Design | OKLCH `tokens.css` variables, RTL Arabic baseline, WCAG 2.2 AA (aesthetic superseded by `05-AUTOPILOT-V2-BURST-SPEC.md`) |
+| [04-BURST-AGENT-EXECUTION-PLAYBOOK.md](Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md) | Historical Wave 0–5 Ledger | Foundation tickets `JA-001`..`JA-030`, monorepo setup & verification harnesses |
 | [graphify-out/GRAPH_REPORT.md](graphify-out/GRAPH_REPORT.md) | All Agents | Persistent knowledge graph (`graph.json`, interactive `graph.html`) across all specs & architecture |
 
 ---
@@ -50,13 +51,13 @@ Read the relevant Master Blueprint document before writing code or modifying arc
 
 ## 4. Non-Negotiable Engineering & Safety Invariants
 
-1. **Zero Fabrication Lock:** Every generated resume claim and custom screening draft MUST cite verified `truth_node_ids[]` (`status IN ('confirmed', 'edited')`). Exports MUST invoke tenant-checked Postgres `SECURITY DEFINER` `assert_document_exportable(doc_id, require_compiled)` (`FALSE` pre-render, `TRUE` post-render/export, raising `EXPORT_BLOCKED_UNVERIFIED_CLAIM` → HTTP `422`). `promptfoo` fabrication gate MUST equal `0.0%`.
-2. **Mandatory Human Submit Gate:** `apps/extension/` MUST contain ZERO `.click()` calls targeting final Submit buttons. Zero cloud-IP auto-apply bots. Always filter CSS-hidden / off-screen / `aria-hidden` honeypot fields. Pin Ed25519 public key at build time (`VITE_EXTENSION_ED25519_PUBLIC_KEY_B64`); enforce MV3 CSP `script-src 'self'; object-src 'self'`.
+1. **Zero Fabrication Lock:** Every re-stitched resume claim and screening answer MUST cite verified `truth_node_ids[]` / real Base CV facts (`status IN ('confirmed', 'edited')`). Server exports invoke tenant-checked Postgres `SECURITY DEFINER` `assert_document_exportable(doc_id, require_compiled)` (`EXPORT_BLOCKED_UNVERIFIED_CLAIM` -> HTTP `422`). `promptfoo` fabrication gate MUST equal `0.0%`.
+2. **Hybrid Autopilot & Extension Rails:** Tier-1 public ATS endpoints support 24/7 Hybrid Autopilot (`full_autopilot` or `dream_review` below threshold) while Dream Roles (`92%+`), Workday portals, CAPTCHAs, login walls, and EEO/legal attestations cleanly pause into `Needs 1-Click Action`. `apps/extension/` MUST contain ZERO `.click()`/`.submit()`/`requestSubmit()` targeting Submit controls, always filter CSS-hidden / off-screen / `aria-hidden` honeypot fields, pin `VITE_EXTENSION_ED25519_PUBLIC_KEY_B64`, and enforce MV3 CSP `script-src 'self'; object-src 'self'`.
 3. **Hard Platform Red Lines:** ZERO LinkedIn scraping or Easy Apply automation. ZERO Singpass or MyCareersFuture automated login/apply (Tier 0 Copy Kit only). ZERO CAPTCHA solving/bypassing. Never auto-answer EEO, criminal, legal attestation, or demographic fields.
 4. **Prompt Injection Defense:** Strip HTML, hidden CSS, and Unicode control chars from all untrusted JDs; wrap in randomized `<UNTRUSTED_JD_{NONCE}>` delimiters; zero tools on extraction calls; schema-only output.
-5. **Privacy & Global Compliance:** `FORCE ROW LEVEL SECURITY` enforced on every user, org, billing, LLM, inbound-email, and append-only audit table under `NOBYPASSRLS` role `ja_app`; GDPR/PDPA/DPDP purge sets `app.allow_gdpr_purge = 'true'` inside purge transaction; Ghost telemetry requires `n >= 15` distinct opted-in applicants; B2B2C analytics via `get_org_cohort_aggregate_metrics()` (`k >= 5` + small-n suppression); zero raw resume PII in logs; EU AI Act Art. 50 AI labels active; SG PDPC July 2026 AI-specific consent notices; India DPDP `age_confirmed_18` & Phase 3 readiness ahead of May 13, 2027; Saudi SDAIA SCCs + TRA.
-6. **Code Hygiene & UI Standards:** Max 300 lines/file, max 40 lines/function, TypeScript `strict: true`, Zod/Pydantic validation on every trust boundary, 100% CSS logical properties (no physical `left`/`right` margins/paddings — Day-1 Arabic RTL), WCAG 2.2 AA, zero hype copy (`"Guaranteed job"`, `"Beat the ATS"`).
-7. **Burst Agent Execution Discipline:** Claim exactly ONE ticket (`JA-001`..`JA-030`) at a time, stay strictly inside its `Disjoint File Ownership` list, obey its `Do NOT Touch` boundaries, and run its exact `Verification Gate` command before marking done.
+5. **Privacy & Global Compliance:** `FORCE ROW LEVEL SECURITY` enforced on every user, org, billing, LLM, inbound-email, loop, and append-only audit table under `NOBYPASSRLS` role `ja_app`; GDPR/PDPA/DPDP purge sets `app.allow_gdpr_purge = 'true'` inside purge transaction; Ghost telemetry requires `n >= 15` distinct opted-in applicants; B2B2C analytics via `get_org_cohort_aggregate_metrics()` (`k >= 5` + small-n suppression); zero raw resume PII in logs; EU AI Act Art. 50 AI labels active; SG PDPC July 2026 AI-specific consent notices; India DPDP `age_confirmed_18` & Phase 3 readiness ahead of May 13, 2027; Saudi SDAIA SCCs + TRA.
+6. **Code Hygiene & Consumer UI Standards:** Max 300 lines/file (target `<= 240`), max 40 lines/function (target `<= 35`), TypeScript `strict: true`, Zod/Pydantic validation on every trust boundary, 100% CSS logical properties (no physical `left`/`right` margins/paddings — Day-1 Arabic RTL), WCAG 2.2 AA, `Geist` geometric sans everywhere (zero `font-serif` in UI), and plain-English consumer copy (never expose `"Truth Ledger"`, `"Human Submit Gate"`, `"8 Country Packs"`, or `"Fabrication Gate"` in primary v2 UI).
+7. **Burst Agent Execution Discipline:** Claim exactly ONE active ticket (`AP-01`..`AP-12` in `05-AUTOPILOT-V2-BURST-SPEC.md` or historical `JA-*` in `04-*`), stay strictly inside its `Owned Files` list, obey all `Off-Limits Files` boundaries (protecting existing tests), and run its exact `Verification Command` before marking done.
 
 ---
 
