@@ -1,0 +1,27 @@
+{
+  "name": "@ja/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@ja/core": "workspace:*",
+    "drizzle-orm": "^0.45.2",
+    "pg": "^8.13.3",
+    "postgres": "^3.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/pg": "^8.11.11",
+    "drizzle-kit": "^0.31.4",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.6"
+  }
+}

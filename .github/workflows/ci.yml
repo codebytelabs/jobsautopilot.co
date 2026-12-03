@@ -1,0 +1,65 @@
+name: CI — Static Invariants, Typecheck, Lint & Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy-and-typescript:
+    name: Policy, Typecheck, Lint & JS Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Check banned dependencies
+        run: node infra/scripts/check-banned-deps.mjs
+
+      - name: Check static engineering & safety invariants
+        run: node infra/scripts/check-invariants.mjs
+
+      - name: Install workspace dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Stylelint (100% logical CSS)
+        run: pnpm stylelint
+
+      - name: Run Turbo typecheck, lint & test
+        run: pnpm turbo run typecheck lint test
+
+  python-engine:
+    name: Python 3.12 Ruff, Mypy Strict & Pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Sync Python 3.12 workspace (frozen lockfile)
+        run: uv sync --frozen --python 3.12
+
+      - name: Ruff lint
+        run: uv run ruff check services/engine
+
+      - name: Mypy strict typecheck
+        run: uv run mypy --strict services/engine/app
+
+      - name: Pytest suite
+        run: uv run pytest services/engine

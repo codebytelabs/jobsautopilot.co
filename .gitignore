@@ -1,0 +1,40 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Dependencies & Virtual Environments
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+
+# Build & Framework Caches
+.next/
+.turbo/
+.wxt/
+.output/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test, Coverage & QA Artifacts
+coverage/
+playwright-report/
+test-results/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment Secrets (NEVER commit real keys)
+.env
+.env.local
+.env.*.local
+!.env.example

@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-geist), 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: var(--font-newsreader), 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
+  --font-arabic: var(--font-ibm-plex-arabic), 'IBM Plex Sans Arabic', 'Tahoma', sans-serif;
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-subtle: var(--bg-subtle);
+  --color-border: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-tertiary: var(--ink-tertiary);
+  --color-cobalt: var(--signal-cobalt);
+  --color-cobalt-tint: var(--signal-cobalt-tint);
+  --color-emerald: var(--signal-emerald);
+  --color-emerald-tint: var(--signal-emerald-tint);
+  --color-amber: var(--signal-amber);
+  --color-amber-tint: var(--signal-amber-tint);
+  --color-crimson: var(--signal-crimson);
+  --color-crimson-tint: var(--signal-crimson-tint);
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-canvas: oklch(0.982 0.003 106.4);
+  --bg-surface: oklch(1 0 89.9);
+  --bg-subtle: oklch(0.958 0.007 97.4);
+  --border-default: oklch(0.906 0.011 95.2);
+  --border-strong: oklch(0.823 0.015 94.2);
+  --ink-primary: oklch(0.196 0.015 266.8);
+  --ink-secondary: oklch(0.415 0.024 262.9);
+  --ink-tertiary: oklch(0.512 0.024 261.7);
+  --signal-cobalt: oklch(0.476 0.221 264.3);
+  --signal-cobalt-tint: oklch(0.961 0.018 269.1);
+  --signal-emerald: oklch(0.484 0.101 163.1);
+  --signal-emerald-tint: oklch(0.964 0.017 168.5);
+  --signal-amber: oklch(0.503 0.126 52.3);
+  --signal-amber-tint: oklch(0.975 0.023 84.6);
+  --signal-crimson: oklch(0.505 0.19 27.5);
+  --signal-crimson-tint: oklch(0.957 0.018 17.5);
+}
+
+[data-theme='dark'],
+.dark {
+  color-scheme: dark;
+  --bg-canvas: oklch(0.159 0.009 264.3);
+  --bg-surface: oklch(0.191 0.015 266.8);
+  --bg-subtle: oklch(0.222 0.019 266.1);
+  --border-default: oklch(0.281 0.026 265.4);
+  --border-strong: oklch(0.371 0.037 264);
+  --ink-primary: oklch(0.969 0.005 258.3);
+  --ink-secondary: oklch(0.768 0.021 261.2);
+  --ink-tertiary: oklch(0.625 0.023 261.7);
+  --signal-cobalt: oklch(0.676 0.165 262.1);
+  --signal-cobalt-tint: oklch(0.232 0.045 264.3);
+  --signal-emerald: oklch(0.696 0.132 162.8);
+  --signal-emerald-tint: oklch(0.226 0.042 163.1);
+  --signal-amber: oklch(0.768 0.145 72.1);
+  --signal-amber-tint: oklch(0.244 0.048 62.3);
+  --signal-crimson: oklch(0.692 0.165 24.4);
+  --signal-crimson-tint: oklch(0.235 0.055 24.4);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  margin-block: 0;
+  margin-inline: 0;
+  padding-block: 0;
+  padding-inline: 0;
+  text-align: start;
+}
+
+[dir='rtl'] body {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+  line-height: 1.72;
+}
+
+.tabular-telemetry {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: -9999px;
+  inset-inline-start: 1rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.875rem;
+  border-radius: 6px;
+  background-color: var(--signal-cobalt);
+  color: var(--bg-surface);
+  z-index: 50;
+}
+
+.skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

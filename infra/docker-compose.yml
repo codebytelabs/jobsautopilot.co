@@ -1,0 +1,141 @@
+name: jobsautopilot-dev
+
+networks:
+  ja_app_net:
+    driver: bridge
+  # Strictly air-gapped internal network (ZERO internet/DNS egress) for RenderCV Typst sandbox
+  ja_rendercv_isolated:
+    driver: bridge
+    internal: true
+
+volumes:
+  pg_data:
+  minio_data:
+
+services:
+  postgres:
+    image: timescale/timescaledb-ha:pg16
+    container_name: ja-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-jobsautopilot}
+      HATCHET_DB: ${HATCHET_DB:-hatchet}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/home/postgres/pgdata/data
+      - ./postgres/init-roles-and-dbs.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks:
+      - ja_app_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SUPERUSER:-postgres} -d ${POSTGRES_DB:-jobsautopilot}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  hatchet:
+    image: ghcr.io/hatchet-dev/hatchet/hatchet-lite:latest
+    container_name: ja-hatchet
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_SUPERUSER:-postgres}:${POSTGRES_SUPERUSER_PASSWORD:-postgres_dev_only}@postgres:5432/${HATCHET_DB:-hatchet}?sslmode=disable
+      SERVER_AUTH_COOKIE_INSECURE: "t"
+      SERVER_GRPC_BIND_ADDRESS: "0.0.0.0"
+      SERVER_GRPC_INSECURE: "t"
+      SERVER_GRPC_BROADCAST_ADDRESS: "hatchet:7070"
+      SERVER_URL: "http://localhost:8888"
+    ports:
+      - "7070:7070"
+      - "8888:8888"
+    networks:
+      - ja_app_net
+
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    container_name: ja-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${R2_ACCESS_KEY_ID:-ja_minio_dev}
+      MINIO_ROOT_PASSWORD: ${R2_SECRET_ACCESS_KEY:-ja_minio_dev_secret_123}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - ja_app_net
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  mailpit:
+    image: axllent/mailpit:v1.22
+    container_name: ja-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - ja_app_net
+
+  # Offline Typst/RenderCV v2.8+ sandbox: attached ONLY to internal air-gapped network (zero egress).
+  # In production batch/CLI runner mode, launch ephemeral containers with `docker run --network=none`.
+  rendercv-sandbox:
+    build:
+      context: ../services/rendercv-sandbox
+      dockerfile: Dockerfile
+    container_name: ja-rendercv-sandbox
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    mem_limit: 512m
+    cpus: "1.0"
+    environment:
+      RENDERCV_OFFLINE_ONLY: "true"
+      ATS_PARSE_MIN_SCORE: "95.0"
+    networks:
+      - ja_rendercv_isolated
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8085/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  engine:
+    build:
+      context: ../services/engine
+      dockerfile: Dockerfile
+    container_name: ja-engine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      rendercv-sandbox:
+        condition: service_healthy
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql://ja_app:${POSTGRES_APP_PASSWORD:-ja_app_dev_password}@postgres:5432/${POSTGRES_DB:-jobsautopilot}
+      RENDERCV_SANDBOX_URL: http://rendercv-sandbox:8085
+      S3_ENDPOINT_URL: http://minio:9000
+      HATCHET_CLIENT_HOST_PORT: hatchet:7070
+    ports:
+      - "8000:8000"
+    networks:
+      - ja_app_net
+      - ja_rendercv_isolated

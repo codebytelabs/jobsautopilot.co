@@ -1,0 +1,36 @@
+{
+  "name": "@ja/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./types": "./src/types/index.ts",
+    "./country": "./src/country/index.ts",
+    "./jobs": "./src/jobs/index.ts",
+    "./scoring": "./src/scoring/index.ts",
+    "./tailoring": "./src/tailoring/index.ts",
+    "./server/docx": "./src/docx/index.ts",
+    "./server/workflows": "./src/workflows/index.ts",
+    "./server/storage": "./src/storage/index.ts",
+    "./server/telemetry": "./src/telemetry/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src __tests__",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
+    "@aws-sdk/s3-request-presigner": "^3.750.0",
+    "@hatchet-dev/typescript-sdk": "^1.49.2",
+    "docx": "^9.1.1",
+    "posthog-node": "^4.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.6"
+  }
+}

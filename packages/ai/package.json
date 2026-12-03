@@ -1,0 +1,29 @@
+{
+  "name": "@ja/ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^1.1.11",
+    "@ai-sdk/google": "^1.1.14",
+    "@ai-sdk/openai": "^1.1.14",
+    "@ja/core": "workspace:*",
+    "@ja/country-packs": "workspace:*",
+    "ai": "^4.1.45",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "promptfoo": "^0.127.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.6"
+  }
+}

@@ -1,0 +1,15 @@
+[project]
+name = "jobsautopilot-rendercv-sandbox"
+version = "0.1.0"
+description = "JobsAutopilot isolated offline RenderCV + Typst compilation worker"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115.6",
+  "pdfplumber>=0.11.4",
+  "pydantic>=2.10.0",
+  "rendercv[full]>=2.8",
+  "uvicorn[standard]>=0.34.0",
+]
+
+[tool.uv]
+package = false
