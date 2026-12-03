@@ -1,0 +1,1583 @@
+{
+  "nodes": [
+    {
+      "id": "bullseye_spec",
+      "label": "Bullseye Product & Tech Spec",
+      "file_type": "document",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L1-L1531"
+    },
+    {
+      "id": "bullseye_facts_ledger",
+      "label": "Facts Ledger (Atomic Confirmed Facts)",
+      "file_type": "rationale",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L215-L238",
+      "rationale": "Every resume claim must trace to a user-confirmed atomic fact; DB SECURITY DEFINER assert_document_exportable enforces zero fabrication."
+    },
+    {
+      "id": "bullseye_ghost_engine",
+      "label": "Ghost-Job Risk Engine",
+      "file_type": "rationale",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L575-L593",
+      "rationale": "Multi-signal heuristic + job_versions repost detection + cross-source mismatch; powers free viral Ghost-Job Checker acquisition wedge."
+    },
+    {
+      "id": "bullseye_det_fit_score",
+      "label": "Deterministic A-F Fit Scoring",
+      "file_type": "rationale",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L543-L574",
+      "rationale": "LLM extracts jd_struct once; deterministic weighted rubric scores A-F with top 3 reasons, top 3 gaps, and single biggest lever."
+    },
+    {
+      "id": "bullseye_tailor_verify",
+      "label": "Truth-Checked Tailoring Pipeline",
+      "file_type": "rationale",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L594-L628",
+      "rationale": "Select -> Draft -> Deterministic + Independent LLM Verify -> Repair -> Gaps -> Layout -> Diff."
+    },
+    {
+      "id": "bullseye_country_packs",
+      "label": "Country Packs Bundle Architecture",
+      "file_type": "rationale",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L469-L488",
+      "rationale": "Versioned per-country config packs (sources, templates, legal, filters, payments, salary) enable SG -> IN -> Gulf expansion without core forks."
+    },
+    {
+      "id": "bullseye_apply_tiers",
+      "label": "4-Tier Apply Engine (T0-T3)",
+      "file_type": "rationale",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L666-L674",
+      "rationale": "T0 Copy Kit (Singpass/MCF), T1 ATS Adapters, T2 LLM Field Autofill, T3 Email Apply; solves mobile and gated-portal gaps."
+    },
+    {
+      "id": "bullseye_mobile_handoff",
+      "label": "Mobile Approve -> Desktop Apply Session",
+      "file_type": "rationale",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L655-L665",
+      "rationale": "Chrome MV3 extensions do not run on mobile Chrome; swipe-triage on phone hands off to desktop apply session or T3 email."
+    },
+    {
+      "id": "bullseye_safety_rails",
+      "label": "Extension Safety Rails & Remote Kill Switch",
+      "file_type": "rationale",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L711-L740",
+      "rationale": "Per-company/daily caps, spacing, never auto-answer sensitive/EEO/legal Qs, CAPTCHA stop, signed remote kill switch, DOM drift auto-disable."
+    },
+    {
+      "id": "bullseye_sprint_pass",
+      "label": "One-Time Sprint Pass & B2B2C Cohorts",
+      "file_type": "rationale",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L899-L936",
+      "rationale": "30-day no-auto-renew Sprint Pass ($29-$49) plus outplacement/university/layoff cohort seats with aggregate-only privacy."
+    },
+    {
+      "id": "bullseye_mcf_sg",
+      "label": "Singapore MyCareersFuture & APAC Wedge",
+      "file_type": "document",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L141-L175",
+      "rationale": "SG-first proving ground (MCF public API, PDPC 2024 AI guidelines, English-first, PMETs), then India (Razorpay) and Gulf (Arabic RTL)."
+    },
+    {
+      "id": "bullseye_ts_stack",
+      "label": "TypeScript Monorepo (Next.js + Drizzle + Inngest + Playwright PDF)",
+      "file_type": "document",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L400-L468"
+    },
+    {
+      "id": "bullseye_scam_defense",
+      "label": "Scam Job Detection & Prompt-Injection Defense",
+      "file_type": "rationale",
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "source_location": "L724-L733",
+      "rationale": "No tools in JD LLM calls, schema-only output, hidden text stripping, UEN/domain scam warnings, 50-case red-team CI suite."
+    },
+    {
+      "id": "borderless_spec",
+      "label": "BorderlessApply Product & Tech Spec",
+      "file_type": "document",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L1-L708"
+    },
+    {
+      "id": "borderless_truth_graph",
+      "label": "Master Truth Graph + 5-Min Adaptive Interview",
+      "file_type": "rationale",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L44-L54",
+      "rationale": "Hierarchical truth_graph_nodes with pgvector HNSW embeddings and adaptive chat/voice interview capturing unwritten metrics & visa constraints."
+    },
+    {
+      "id": "borderless_visa_engine",
+      "label": "Official Visa Sponsor Registry ETL & Entity Resolution",
+      "file_type": "rationale",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L142-L159",
+      "rationale": "Ingests UK Home Office (126.5k), US USCIS H-1B (26.9k), NL IND (13.3k), CA LMIA (7.8k) with pg_trgm fuzzy matching + JD sponsorship override."
+    },
+    {
+      "id": "borderless_country_rules",
+      "label": "Deterministic Country Compliance Engine (7 Jurisdictions)",
+      "file_type": "rationale",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L103-L141",
+      "rationale": "JSON rulesets enforcing A4 vs US Letter, forbidden fields (photo/DOB in US/UK/AU/IN), CEFR tags & gap linting in DE_DACH, relocation banners."
+    },
+    {
+      "id": "borderless_rendercv",
+      "label": "RenderCV v2.8+ Sandboxed Offline Typst Compiler + pdfplumber QA",
+      "file_type": "rationale",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L498-L531",
+      "rationale": "YAML -> offline Typst -> PDF inside --network=none container; pdfplumber verifies >=95% ATS text recall and auto-compacts overflow pages."
+    },
+    {
+      "id": "borderless_ats_connectors",
+      "label": "Direct Public ATS Connectors (7 Engines) + Pinned JobSpy",
+      "file_type": "rationale",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L456-L473",
+      "rationale": "Greenhouse (?questions=true), Lever US/EU, Ashby (?includeCompensation=true), Personio XML, Recruitee, Workable, SmartRecruiters + pinned JobSpy."
+    },
+    {
+      "id": "borderless_3stage_funnel",
+      "label": "3-Stage Match Funnel (SQL -> pgvector HNSW -> 10-Dim Rubric)",
+      "file_type": "rationale",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L474-L497",
+      "rationale": "Free SQL hard filters (<5ms) + pgvector HNSW Top-60 (<25ms) + budget LLM 10-dimension scoring keeps AI COGS at ~$0.0005/job."
+    },
+    {
+      "id": "borderless_mv3_hitl",
+      "label": "WXT Chrome Extension MV3 HITL (Shadow DOM + DataTransfer PDF)",
+      "file_type": "rationale",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L532-L560",
+      "rationale": "Zero cloud submissions (defeats Greenhouse IPQS/Workday quarantine), native SPA setter dispatch, DataTransfer PDF upload, amber custom Q drafts, zero submit clicks."
+    },
+    {
+      "id": "borderless_post_apply",
+      "label": "Post-Apply Retention (Inbound Email Alias + Interview Dossier + $5 Radar)",
+      "file_type": "rationale",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L561-L565",
+      "rationale": "track+token@ email forwarding bypasses Google CASA Tier 2 OAuth delay; 1-click Interview Dossier & $5/mo Career Radar beat structural churn."
+    },
+    {
+      "id": "borderless_llm_routing",
+      "label": "Multi-Model Tiered LLM Routing (LiteLLM + Langfuse)",
+      "file_type": "rationale",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L238-L252",
+      "rationale": "Budget fast models for extraction/scoring/Q&A + frontier models for Drafter/Reviewer with Truth Graph prompt caching -> ~$0.018-$0.036/app (88% gross margin)."
+    },
+    {
+      "id": "borderless_py_stack",
+      "label": "Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2)",
+      "file_type": "document",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L162-L237"
+    },
+    {
+      "id": "borderless_pricing",
+      "label": "Transparent Multi-Tier Pricing ($0 / $29 mo / $69 90d Pass / $5 Radar)",
+      "file_type": "rationale",
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "source_location": "L631-L658",
+      "rationale": "No hidden weekly auto-renew dark patterns; 88.3% gross margin; break-even at 5 paying users."
+    },
+    {
+      "id": "bp_exec_index",
+      "label": "00-EXECUTIVE-INDEX (Synthesis & gstack Review)",
+      "file_type": "document",
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "source_location": "L1-L130"
+    },
+    {
+      "id": "bp_product",
+      "label": "01-PRODUCT-PAPER (Vision, ICPs, Pricing, GTM)",
+      "file_type": "document",
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "source_location": "L1-L657"
+    },
+    {
+      "id": "bp_technical",
+      "label": "02-TECHNICAL-PAPER (38-Table PG16 Architecture)",
+      "file_type": "document",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L1-L2559"
+    },
+    {
+      "id": "bp_uiux",
+      "label": "03-UIUX-DESIGN-SYSTEM (Archival Ledger x Flight Instrument)",
+      "file_type": "document",
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "source_location": "L1-L1350"
+    },
+    {
+      "id": "bp_playbook",
+      "label": "04-BURST-AGENT-EXECUTION-PLAYBOOK (30 Tickets / 6 Waves)",
+      "file_type": "document",
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "source_location": "L1-L2200"
+    },
+    {
+      "id": "bp_claude_md",
+      "label": "CLAUDE.md Agent Router & Invariants",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "L1-L75"
+    },
+    {
+      "id": "bp_gstack_audit",
+      "label": "gstack 4-Lens Audit (12 P0 + 9 P1 Reconciled)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "source_location": "L75-L120",
+      "rationale": "CEO, Design, Engineering, and CSO audit eliminating DB IDOR, drift, and promptfoo config bugs cleanly."
+    },
+    {
+      "id": "bp_icps_corridors",
+      "label": "6 Global PMET/Switchers ICPs & 8 Corridors",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "source_location": "L120-L210"
+    },
+    {
+      "id": "bp_anti_sub_pricing",
+      "label": "Sprint Pass ($39/\u20b91299), 90d ($79), Pro ($29, 75 CVs) & Radar ($49/yr)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "source_location": "L450-L530",
+      "rationale": "$0.0229 cached AI COGS/app yields 87.3-88.1% gross margin; break-even at 5-10 paying users."
+    },
+    {
+      "id": "bp_b2b2c_coach",
+      "label": "B2B2C Cohorts (k>=5 Aggregate RPC & Coach Review Queue)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "source_location": "L472-L545"
+    },
+    {
+      "id": "bp_lead_magnets",
+      "label": "4 Public Zero-Signup Viral Tools (Visa/Ghost/CV/LinkedIn)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "source_location": "L380-L435"
+    },
+    {
+      "id": "bp_wave1_cuts",
+      "label": "Wave 1 Tier A/B/C Explicit Cut Priority",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "source_location": "L545-L580"
+    },
+    {
+      "id": "bp_banned_oss_firewall",
+      "label": "Banned OSS & Supply-Chain Firewall (9 Rejects)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L60-L120",
+      "rationale": "Blocks PyMuPDF, open-resume, Skyvern, ParadeDB (AGPL), Inngest (SSPL), Marker ($5M cap), Plasmo, 2026-compromised LiteLLM, SimplifyJobs."
+    },
+    {
+      "id": "bp_pg16_hybrid_search",
+      "label": "All-in-PG16 Search (pgvector HNSW + pg_textsearch BM25 + pg_trgm)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L37-L45"
+    },
+    {
+      "id": "bp_rls_4roles",
+      "label": "4-Role Least Privilege & FORCE RLS + gdpr_purge Bypass",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L535-L600",
+      "rationale": "ja_app/ja_worker/ja_auth_webhook (NOBYPASSRLS) + ja_analytics NOLOGIN RPC + app.allow_gdpr_purge transaction guard."
+    },
+    {
+      "id": "bp_export_guard_db",
+      "label": "assert_document_exportable(doc_id, require_compiled) DB Gate",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L1720-L1790",
+      "rationale": "Tenant-checked SECURITY DEFINER RPC raising P0001 -> HTTP 422 EXPORT_BLOCKED_UNVERIFIED_CLAIM."
+    },
+    {
+      "id": "bp_truth_ledger_schema",
+      "label": "truth_nodes (11 enums) + truth_evidence & Profile Projections",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L730-L810"
+    },
+    {
+      "id": "bp_docling_parsing",
+      "label": "2-Tier Permissive Parser (pdfplumber/mammoth -> MIT docling)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L40-L44"
+    },
+    {
+      "id": "bp_hatchet_workflows",
+      "label": "Hatchet MIT Postgres-Native Polyglot Workflows",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L30-L36"
+    },
+    {
+      "id": "bp_direct_llm_router",
+      "label": "Direct LLM Router (vercel/ai + pydantic-ai + Langfuse, No LiteLLM)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L2435-L2465"
+    },
+    {
+      "id": "bp_prompt_inj_4layer",
+      "label": "4-Layer Indirect Prompt Injection & SSRF Isolation",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L1830-L1900"
+    },
+    {
+      "id": "bp_zero_casa_email",
+      "label": "Zero-CASA Cloudflare Email Worker + n>=15 Ghost Telemetry",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L2195-L2240",
+      "rationale": "SPF/DKIM + webhook_timestamp + UNIQUE(user_id, message_id) + n>=15 distinct opted-in applicants."
+    },
+    {
+      "id": "bp_visa_6reg_etl",
+      "label": "6-Country Official Visa ETL + AU ABF Sanction Flag + SG Guidance",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L1900-L1940"
+    },
+    {
+      "id": "bp_rendercv_airgap",
+      "label": "Air-Gapped RenderCV v2.8+ Typst (--network=none) + dolanmiu/docx",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L2060-L2130"
+    },
+    {
+      "id": "bp_rest_sse_contracts",
+      "label": "Canonical REST & 5-Stage Tailoring SSE Contracts + Zod",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "source_location": "L2320-L2420"
+    },
+    {
+      "id": "bp_oklch_tokens",
+      "label": "OKLCH Dual-Mode Tokens (--signal-* / 9.21:1 Cobalt)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "source_location": "L150-L260"
+    },
+    {
+      "id": "bp_adaptive_density",
+      "label": "Calm <-> Command Density (Cmd+.) & Superhuman J/K/A/S/B",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "source_location": "L260-L430"
+    },
+    {
+      "id": "bp_rtl_wcag_a11y",
+      "label": "100% Logical RTL CSS + <BdiRun> + WCAG 2.2 AA Parity",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "source_location": "L430-L560"
+    },
+    {
+      "id": "bp_wireframes_studio",
+      "label": "7 Annotated Wireframes (Queue, Magnetic Provenance, Offer Calc, Tracker)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "source_location": "L560-L800"
+    },
+    {
+      "id": "bp_shadow_hud_hoist",
+      "label": "mount-isolated-hud.ts + AdoptedStyleSheets @property Hoisting",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "source_location": "L800-L910"
+    },
+    {
+      "id": "bp_mobile_pkce_relay",
+      "label": "Mobile Triage (/relay) -> 15m QR PKCE Desktop Apply Relay",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "source_location": "L910-L1080"
+    },
+    {
+      "id": "bp_wave0_2_dag",
+      "label": "Waves 0-2 Tickets JA-001..JA-015 (Foundation, Truth, Discovery)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "source_location": "L460-L920"
+    },
+    {
+      "id": "bp_wave3_5_dag",
+      "label": "Waves 3-5 Tickets JA-016..JA-030 (Tailor, Web, MV3, Evals)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "source_location": "L920-L1320"
+    },
+    {
+      "id": "bp_versioned_prompts",
+      "label": "8 Immutable Versioned Prompts (packages/ai/prompts/v1/*.v1.md)",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "source_location": "L1322-L1763"
+    },
+    {
+      "id": "bp_compose_env_bootstrap",
+      "label": "Docker Compose, init-roles-and-dbs.sql & .env.example Matrix",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "source_location": "L1766-L2020"
+    },
+    {
+      "id": "bp_promptfoo_gates",
+      "label": "Split promptfoo.{golden,fabrication,injection} + Release Gates",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "source_location": "L2022-L2200"
+    },
+    {
+      "id": "bp_ext_ed25519_security",
+      "label": "WXT MV3 Narrow Host Permissions + Build-Time VITE Ed25519 Key",
+      "file_type": "rationale",
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "source_location": "L1150-L1220"
+    }
+  ],
+  "edges": [
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_facts_ledger",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_ghost_engine",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_det_fit_score",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_tailor_verify",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_country_packs",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_apply_tiers",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_mobile_handoff",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_safety_rails",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_sprint_pass",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_mcf_sg",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_ts_stack",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_spec",
+      "target": "bullseye_scam_defense",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_facts_ledger",
+      "target": "bullseye_tailor_verify",
+      "relation": "shares_data_with",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_ghost_engine",
+      "target": "bullseye_det_fit_score",
+      "relation": "shares_data_with",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_apply_tiers",
+      "target": "bullseye_safety_rails",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_mobile_handoff",
+      "target": "bullseye_apply_tiers",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_spec",
+      "target": "borderless_truth_graph",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_spec",
+      "target": "borderless_visa_engine",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_spec",
+      "target": "borderless_country_rules",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_spec",
+      "target": "borderless_rendercv",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_spec",
+      "target": "borderless_ats_connectors",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_spec",
+      "target": "borderless_3stage_funnel",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_spec",
+      "target": "borderless_mv3_hitl",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_spec",
+      "target": "borderless_post_apply",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_spec",
+      "target": "borderless_llm_routing",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_spec",
+      "target": "borderless_py_stack",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_spec",
+      "target": "borderless_pricing",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_truth_graph",
+      "target": "borderless_3stage_funnel",
+      "relation": "shares_data_with",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_visa_engine",
+      "target": "borderless_3stage_funnel",
+      "relation": "shares_data_with",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_country_rules",
+      "target": "borderless_rendercv",
+      "relation": "shares_data_with",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "borderless_rendercv",
+      "target": "borderless_mv3_hitl",
+      "relation": "shares_data_with",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_facts_ledger",
+      "target": "borderless_truth_graph",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.94,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 0.94
+    },
+    {
+      "source": "bullseye_country_packs",
+      "target": "borderless_country_rules",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.91,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 0.91
+    },
+    {
+      "source": "bullseye_det_fit_score",
+      "target": "borderless_3stage_funnel",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.88,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 0.88
+    },
+    {
+      "source": "bullseye_tailor_verify",
+      "target": "borderless_rendercv",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.9,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 0.9
+    },
+    {
+      "source": "bullseye_apply_tiers",
+      "target": "borderless_mv3_hitl",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.92,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 0.92
+    },
+    {
+      "source": "bullseye_sprint_pass",
+      "target": "borderless_pricing",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.89,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 0.89
+    },
+    {
+      "source": "bullseye_mcf_sg",
+      "target": "borderless_ats_connectors",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.84,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 0.84
+    },
+    {
+      "source": "bullseye_ghost_engine",
+      "target": "borderless_visa_engine",
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 0.8
+    },
+    {
+      "source": "bullseye_ts_stack",
+      "target": "borderless_py_stack",
+      "relation": "conceptually_related_to",
+      "confidence": "AMBIGUOUS",
+      "confidence_score": 0.3,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "weight": 0.3
+    },
+    {
+      "source": "bp_exec_index",
+      "target": "bp_gstack_audit",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_exec_index",
+      "target": "bp_product",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_exec_index",
+      "target": "bp_technical",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_exec_index",
+      "target": "bp_uiux",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_exec_index",
+      "target": "bp_playbook",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_exec_index",
+      "target": "bp_claude_md",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_exec_index",
+      "target": "bullseye_spec",
+      "relation": "consolidates",
+      "confidence": "INFERRED",
+      "confidence_score": 0.96,
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "weight": 0.96
+    },
+    {
+      "source": "bp_exec_index",
+      "target": "borderless_spec",
+      "relation": "consolidates",
+      "confidence": "INFERRED",
+      "confidence_score": 0.96,
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "weight": 0.96
+    },
+    {
+      "source": "bp_product",
+      "target": "bp_icps_corridors",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_product",
+      "target": "bp_anti_sub_pricing",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_product",
+      "target": "bp_b2b2c_coach",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_product",
+      "target": "bp_lead_magnets",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_product",
+      "target": "bp_wave1_cuts",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_banned_oss_firewall",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_pg16_hybrid_search",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_rls_4roles",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_export_guard_db",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_truth_ledger_schema",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_docling_parsing",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_hatchet_workflows",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_direct_llm_router",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_prompt_inj_4layer",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_zero_casa_email",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_visa_6reg_etl",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_rendercv_airgap",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_technical",
+      "target": "bp_rest_sse_contracts",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_uiux",
+      "target": "bp_oklch_tokens",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_uiux",
+      "target": "bp_adaptive_density",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_uiux",
+      "target": "bp_rtl_wcag_a11y",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_uiux",
+      "target": "bp_wireframes_studio",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_uiux",
+      "target": "bp_shadow_hud_hoist",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_uiux",
+      "target": "bp_mobile_pkce_relay",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_playbook",
+      "target": "bp_wave0_2_dag",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_playbook",
+      "target": "bp_wave3_5_dag",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_playbook",
+      "target": "bp_versioned_prompts",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_playbook",
+      "target": "bp_compose_env_bootstrap",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_playbook",
+      "target": "bp_promptfoo_gates",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_playbook",
+      "target": "bp_ext_ed25519_security",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bullseye_facts_ledger",
+      "target": "bp_truth_ledger_schema",
+      "relation": "evolves_into",
+      "confidence": "INFERRED",
+      "confidence_score": 0.96,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 0.96
+    },
+    {
+      "source": "borderless_truth_graph",
+      "target": "bp_truth_ledger_schema",
+      "relation": "evolves_into",
+      "confidence": "INFERRED",
+      "confidence_score": 0.96,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 0.96
+    },
+    {
+      "source": "bullseye_tailor_verify",
+      "target": "bp_export_guard_db",
+      "relation": "enforced_by",
+      "confidence": "INFERRED",
+      "confidence_score": 0.97,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 0.97
+    },
+    {
+      "source": "bullseye_ts_stack",
+      "target": "bp_banned_oss_firewall",
+      "relation": "remediated_by",
+      "confidence": "INFERRED",
+      "confidence_score": 0.94,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 0.94
+    },
+    {
+      "source": "borderless_llm_routing",
+      "target": "bp_direct_llm_router",
+      "relation": "hardened_into",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 0.95
+    },
+    {
+      "source": "borderless_rendercv",
+      "target": "bp_rendercv_airgap",
+      "relation": "evolves_into",
+      "confidence": "INFERRED",
+      "confidence_score": 0.96,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 0.96
+    },
+    {
+      "source": "borderless_visa_engine",
+      "target": "bp_visa_6reg_etl",
+      "relation": "evolves_into",
+      "confidence": "INFERRED",
+      "confidence_score": 0.96,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 0.96
+    },
+    {
+      "source": "bullseye_ghost_engine",
+      "target": "bp_zero_casa_email",
+      "relation": "strengthened_by",
+      "confidence": "INFERRED",
+      "confidence_score": 0.93,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 0.93
+    },
+    {
+      "source": "bullseye_mobile_handoff",
+      "target": "bp_mobile_pkce_relay",
+      "relation": "specified_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.96,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 0.96
+    },
+    {
+      "source": "borderless_mv3_hitl",
+      "target": "bp_shadow_hud_hoist",
+      "relation": "specified_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 0.95
+    },
+    {
+      "source": "bullseye_sprint_pass",
+      "target": "bp_anti_sub_pricing",
+      "relation": "unified_into",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "weight": 0.95
+    },
+    {
+      "source": "borderless_pricing",
+      "target": "bp_anti_sub_pricing",
+      "relation": "unified_into",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "weight": 0.95
+    },
+    {
+      "source": "bullseye_country_packs",
+      "target": "bp_rtl_wcag_a11y",
+      "relation": "rendered_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.91,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 0.91
+    },
+    {
+      "source": "borderless_country_rules",
+      "target": "bp_rtl_wcag_a11y",
+      "relation": "rendered_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.91,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 0.91
+    },
+    {
+      "source": "bullseye_scam_defense",
+      "target": "bp_prompt_inj_4layer",
+      "relation": "evolves_into",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 0.95
+    },
+    {
+      "source": "bp_gstack_audit",
+      "target": "bp_export_guard_db",
+      "relation": "hardened",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_gstack_audit",
+      "target": "bp_rls_4roles",
+      "relation": "hardened",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_gstack_audit",
+      "target": "bp_promptfoo_gates",
+      "relation": "fixed",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_rls_4roles",
+      "target": "bp_export_guard_db",
+      "relation": "secures",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_rls_4roles",
+      "target": "bp_b2b2c_coach",
+      "relation": "enforces_privacy_for",
+      "confidence": "INFERRED",
+      "confidence_score": 0.94,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 0.94
+    },
+    {
+      "source": "bp_pg16_hybrid_search",
+      "target": "bp_visa_6reg_etl",
+      "relation": "indexes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_pg16_hybrid_search",
+      "target": "bp_truth_ledger_schema",
+      "relation": "indexes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_docling_parsing",
+      "target": "bp_truth_ledger_schema",
+      "relation": "populates",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_hatchet_workflows",
+      "target": "bp_rendercv_airgap",
+      "relation": "orchestrates",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_hatchet_workflows",
+      "target": "bp_zero_casa_email",
+      "relation": "runs_telemetry_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_direct_llm_router",
+      "target": "bp_anti_sub_pricing",
+      "relation": "determines_cogs_for",
+      "confidence": "INFERRED",
+      "confidence_score": 0.96,
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "weight": 0.96
+    },
+    {
+      "source": "bp_prompt_inj_4layer",
+      "target": "bp_versioned_prompts",
+      "relation": "protects",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_rest_sse_contracts",
+      "target": "bp_wireframes_studio",
+      "relation": "powers",
+      "confidence": "INFERRED",
+      "confidence_score": 0.93,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 0.93
+    },
+    {
+      "source": "bp_ext_ed25519_security",
+      "target": "bp_shadow_hud_hoist",
+      "relation": "secures",
+      "confidence": "INFERRED",
+      "confidence_score": 0.94,
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "weight": 0.94
+    },
+    {
+      "source": "bp_wave0_2_dag",
+      "target": "bp_compose_env_bootstrap",
+      "relation": "bootstrapped_by",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_wave3_5_dag",
+      "target": "bp_promptfoo_gates",
+      "relation": "verified_by",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_claude_md",
+      "target": "bp_wave0_2_dag",
+      "relation": "governs",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_claude_md",
+      "target": "bp_wave3_5_dag",
+      "relation": "governs",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_oklch_tokens",
+      "target": "bp_rtl_wcag_a11y",
+      "relation": "enforces",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_adaptive_density",
+      "target": "bp_wireframes_studio",
+      "relation": "governs",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md",
+      "weight": 1.0
+    },
+    {
+      "source": "bp_lead_magnets",
+      "target": "bp_visa_6reg_etl",
+      "relation": "exposes",
+      "confidence": "INFERRED",
+      "confidence_score": 0.92,
+      "source_file": "Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "weight": 0.92
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "zero_hallucination_core",
+      "label": "Zero-Hallucination Grounding & Verification Core",
+      "nodes": [
+        "bullseye_facts_ledger",
+        "bullseye_tailor_verify",
+        "borderless_truth_graph",
+        "borderless_rendercv"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.93,
+      "source_file": "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md"
+    },
+    {
+      "id": "high_signal_discovery_moat",
+      "label": "High-Signal Discovery + Ghost + Visa Moat",
+      "nodes": [
+        "bullseye_ghost_engine",
+        "bullseye_det_fit_score",
+        "borderless_visa_engine",
+        "borderless_ats_connectors",
+        "borderless_3stage_funnel"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.9,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md"
+    },
+    {
+      "id": "safe_hitl_execution_layer",
+      "label": "Safe Residential-IP HITL Execution Layer",
+      "nodes": [
+        "bullseye_apply_tiers",
+        "bullseye_mobile_handoff",
+        "bullseye_safety_rails",
+        "borderless_mv3_hitl"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.92,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md"
+    },
+    {
+      "id": "anti_churn_monetization",
+      "label": "Honest Anti-Churn Monetization & Retention Engine",
+      "nodes": [
+        "bullseye_sprint_pass",
+        "borderless_pricing",
+        "borderless_post_apply"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.88,
+      "source_file": "Docs/Gemini-Research-product_technical_specification_borderlessapply.md"
+    },
+    {
+      "id": "bp_trust_lock_stack",
+      "label": "Zero-Hallucination & RLS Security Foundation",
+      "nodes": [
+        "bp_truth_ledger_schema",
+        "bp_rls_4roles",
+        "bp_export_guard_db",
+        "bp_rendercv_airgap",
+        "bp_promptfoo_gates"
+      ],
+      "relation": "form",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md"
+    },
+    {
+      "id": "bp_burst_execution_spine",
+      "label": "Zero-Ambiguity Wave 0-5 Agent Delivery Spine",
+      "nodes": [
+        "bp_claude_md",
+        "bp_wave0_2_dag",
+        "bp_wave3_5_dag",
+        "bp_compose_env_bootstrap",
+        "bp_versioned_prompts"
+      ],
+      "relation": "form",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md"
+    }
+  ],
+  "input_tokens": 92500,
+  "output_tokens": 16300
+}

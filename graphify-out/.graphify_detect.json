@@ -1,0 +1,23 @@
+{
+  "files": {
+    "code": [],
+    "document": [
+      "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+      "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/Gemini-Research-product_technical_specification_borderlessapply.md",
+      "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md",
+      "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md",
+      "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md",
+      "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md",
+      "/Users/vishnuvardhanmedara/jobsautopilot.co/Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md"
+    ],
+    "paper": [],
+    "image": [],
+    "video": []
+  },
+  "total_files": 7,
+  "total_words": 96505,
+  "needs_graph": true,
+  "warning": null,
+  "skipped_sensitive": [],
+  "graphifyignore_patterns": 0
+}

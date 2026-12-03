@@ -1,0 +1,206 @@
+{
+  "communities": {
+    "0": [
+      "bullseye_apply_tiers",
+      "bullseye_facts_ledger",
+      "bullseye_mobile_handoff",
+      "bullseye_safety_rails",
+      "bullseye_scam_defense",
+      "bullseye_spec",
+      "bullseye_tailor_verify",
+      "bullseye_ts_stack"
+    ],
+    "1": [
+      "borderless_country_rules",
+      "borderless_llm_routing",
+      "borderless_mv3_hitl",
+      "borderless_post_apply",
+      "borderless_py_stack",
+      "borderless_rendercv",
+      "borderless_spec",
+      "bullseye_country_packs"
+    ],
+    "2": [
+      "borderless_3stage_funnel",
+      "borderless_truth_graph",
+      "borderless_visa_engine",
+      "bullseye_det_fit_score",
+      "bullseye_ghost_engine"
+    ],
+    "3": [
+      "borderless_ats_connectors",
+      "borderless_pricing",
+      "bullseye_mcf_sg",
+      "bullseye_sprint_pass"
+    ]
+  },
+  "cohesion": {
+    "0": 0.36,
+    "1": 0.32,
+    "2": 0.5,
+    "3": 0.33
+  },
+  "gods": [
+    {
+      "id": "bullseye_spec",
+      "label": "Bullseye Product & Tech Spec",
+      "degree": 12
+    },
+    {
+      "id": "borderless_spec",
+      "label": "BorderlessApply Product & Tech Spec",
+      "degree": 11
+    },
+    {
+      "id": "bullseye_apply_tiers",
+      "label": "4-Tier Apply Engine (T0-T3)",
+      "degree": 4
+    },
+    {
+      "id": "borderless_rendercv",
+      "label": "RenderCV v2.8+ Sandboxed Offline Typst Compiler + pdfplumber QA",
+      "degree": 4
+    },
+    {
+      "id": "borderless_3stage_funnel",
+      "label": "3-Stage Match Funnel (SQL -> pgvector HNSW -> 10-Dim Rubric)",
+      "degree": 4
+    },
+    {
+      "id": "bullseye_facts_ledger",
+      "label": "Facts Ledger (Atomic Confirmed Facts)",
+      "degree": 3
+    },
+    {
+      "id": "bullseye_ghost_engine",
+      "label": "Ghost-Job Risk Engine",
+      "degree": 3
+    },
+    {
+      "id": "bullseye_det_fit_score",
+      "label": "Deterministic A-F Fit Scoring",
+      "degree": 3
+    },
+    {
+      "id": "bullseye_tailor_verify",
+      "label": "Truth-Checked Tailoring Pipeline",
+      "degree": 3
+    },
+    {
+      "id": "borderless_truth_graph",
+      "label": "Master Truth Graph + 5-Min Adaptive Interview",
+      "degree": 3
+    }
+  ],
+  "surprises": [
+    {
+      "source": "Facts Ledger (Atomic Confirmed Facts)",
+      "target": "Master Truth Graph + 5-Min Adaptive Interview",
+      "source_files": [
+        "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+        "Docs/Gemini-Research-product_technical_specification_borderlessapply.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "semantically_similar_to",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities; semantically similar concepts with no structural link"
+    },
+    {
+      "source": "4-Tier Apply Engine (T0-T3)",
+      "target": "WXT Chrome Extension MV3 HITL (Shadow DOM + DataTransfer PDF)",
+      "source_files": [
+        "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+        "Docs/Gemini-Research-product_technical_specification_borderlessapply.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "semantically_similar_to",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities; semantically similar concepts with no structural link"
+    },
+    {
+      "source": "TypeScript Monorepo (Next.js + Drizzle + Inngest + Playwright PDF)",
+      "target": "Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2)",
+      "source_files": [
+        "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+        "Docs/Gemini-Research-product_technical_specification_borderlessapply.md"
+      ],
+      "confidence": "AMBIGUOUS",
+      "relation": "conceptually_related_to",
+      "why": "ambiguous connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "Deterministic A-F Fit Scoring",
+      "target": "3-Stage Match Funnel (SQL -> pgvector HNSW -> 10-Dim Rubric)",
+      "source_files": [
+        "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+        "Docs/Gemini-Research-product_technical_specification_borderlessapply.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "semantically_similar_to",
+      "why": "inferred connection - not explicitly stated in source; semantically similar concepts with no structural link"
+    },
+    {
+      "source": "Truth-Checked Tailoring Pipeline",
+      "target": "RenderCV v2.8+ Sandboxed Offline Typst Compiler + pdfplumber QA",
+      "source_files": [
+        "Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md",
+        "Docs/Gemini-Research-product_technical_specification_borderlessapply.md"
+      ],
+      "confidence": "INFERRED",
+      "relation": "conceptually_related_to",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    }
+  ],
+  "questions": [
+    {
+      "type": "ambiguous_edge",
+      "question": "What is the exact relationship between `TypeScript Monorepo (Next.js + Drizzle + Inngest + Playwright PDF)` and `Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2)`?",
+      "why": "Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `Bullseye Product & Tech Spec` connect `Community 0` to `Community 1`, `Community 2`, `Community 3`?",
+      "why": "High betweenness centrality (0.428) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `BorderlessApply Product & Tech Spec` connect `Community 1` to `Community 2`, `Community 3`?",
+      "why": "High betweenness centrality (0.383) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `4-Tier Apply Engine (T0-T3)` connect `Community 0` to `Community 1`?",
+      "why": "High betweenness centrality (0.056) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `Scam Job Detection & Prompt-Injection Defense`, `Post-Apply Retention (Inbound Email Alias + Interview Dossier + $5 Radar)`, `Multi-Model Tiered LLM Routing (LiteLLM + Langfuse)` to the rest of the system?",
+      "why": "3 weakly-connected nodes found - possible documentation gaps or missing edges."
+    }
+  ],
+  "node_labels": {
+    "bullseye_spec": "Bullseye Product & Tech Spec",
+    "bullseye_facts_ledger": "Facts Ledger (Atomic Confirmed Facts)",
+    "bullseye_ghost_engine": "Ghost-Job Risk Engine",
+    "bullseye_det_fit_score": "Deterministic A-F Fit Scoring",
+    "bullseye_tailor_verify": "Truth-Checked Tailoring Pipeline",
+    "bullseye_country_packs": "Country Packs Bundle Architecture",
+    "bullseye_apply_tiers": "4-Tier Apply Engine (T0-T3)",
+    "bullseye_mobile_handoff": "Mobile Approve -> Desktop Apply Session",
+    "bullseye_safety_rails": "Extension Safety Rails & Remote Kill Switch",
+    "bullseye_sprint_pass": "One-Time Sprint Pass & B2B2C Cohorts",
+    "bullseye_mcf_sg": "Singapore MyCareersFuture & APAC Wedge",
+    "bullseye_ts_stack": "TypeScript Monorepo (Next.js + Drizzle + Inngest + Playwright PDF)",
+    "bullseye_scam_defense": "Scam Job Detection & Prompt-Injection Defense",
+    "borderless_spec": "BorderlessApply Product & Tech Spec",
+    "borderless_truth_graph": "Master Truth Graph + 5-Min Adaptive Interview",
+    "borderless_visa_engine": "Official Visa Sponsor Registry ETL & Entity Resolution",
+    "borderless_country_rules": "Deterministic Country Compliance Engine (7 Jurisdictions)",
+    "borderless_rendercv": "RenderCV v2.8+ Sandboxed Offline Typst Compiler + pdfplumber QA",
+    "borderless_ats_connectors": "Direct Public ATS Connectors (7 Engines) + Pinned JobSpy",
+    "borderless_3stage_funnel": "3-Stage Match Funnel (SQL -> pgvector HNSW -> 10-Dim Rubric)",
+    "borderless_mv3_hitl": "WXT Chrome Extension MV3 HITL (Shadow DOM + DataTransfer PDF)",
+    "borderless_post_apply": "Post-Apply Retention (Inbound Email Alias + Interview Dossier + $5 Radar)",
+    "borderless_llm_routing": "Multi-Model Tiered LLM Routing (LiteLLM + Langfuse)",
+    "borderless_py_stack": "Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2)",
+    "borderless_pricing": "Transparent Multi-Tier Pricing ($0 / $29 mo / $69 90d Pass / $5 Radar)"
+  }
+}
