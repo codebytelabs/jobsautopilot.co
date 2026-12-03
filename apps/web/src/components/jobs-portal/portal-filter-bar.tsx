@@ -10,6 +10,7 @@ export interface PortalFilters {
   country: string;
   directOnly: boolean;
   visaOnly: boolean;
+  source: 'all' | 'live' | 'sample';
 }
 
 interface PortalFilterBarProps {
@@ -45,6 +46,30 @@ function LoopPillsRow({
       {loops.map((loop) => (
         <button key={loop.id} type="button" onClick={() => onSelect(loop.id)} aria-pressed={selectedLoopId === loop.id} className={pillClass(selectedLoopId === loop.id)}>
           {loop.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const SOURCE_OPTIONS = [
+  { value: 'all', label: 'All roles' },
+  { value: 'live', label: '● Live roles' },
+  { value: 'sample', label: 'Sample roles' },
+] as const;
+
+function SourcePillsRow({
+  source,
+  onSelect,
+}: {
+  source: PortalFilters['source'];
+  onSelect: (source: PortalFilters['source']) => void;
+}): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by role source">
+      {SOURCE_OPTIONS.map((opt) => (
+        <button key={opt.value} type="button" onClick={() => onSelect(opt.value)} aria-pressed={source === opt.value} className={pillClass(source === opt.value)}>
+          {opt.label}
         </button>
       ))}
     </div>
@@ -146,6 +171,7 @@ export function PortalFilterBar({
       <SearchAndTogglesRow filters={filters} resultCount={resultCount} onChange={onChange} onOpenImport={onOpenImport} />
       <div className="flex flex-col gap-2 border-t border-border pt-3">
         <LoopPillsRow loops={loops} selectedLoopId={filters.loopId} onSelect={(loopId) => onChange({ ...filters, loopId })} />
+        <SourcePillsRow source={filters.source} onSelect={(source) => onChange({ ...filters, source })} />
         <CountryPillsRow selectedCountry={filters.country} onSelect={(country) => onChange({ ...filters, country })} />
       </div>
     </section>

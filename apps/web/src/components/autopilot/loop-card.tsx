@@ -36,7 +36,7 @@ function LoopCardHeader({ loop, onToggle }: { loop: ProfileLoop; onToggle: () =>
     <div className="flex items-start justify-between gap-2">
       <div className="min-w-0">
         <LoopStatusPill loop={loop} />
-        <h3 className="mt-1.5 truncate font-sans text-base font-semibold tracking-tight text-ink">
+        <h3 className="mt-1.5 font-sans text-base font-semibold leading-snug tracking-tight text-ink">
           {loop.name}
         </h3>
       </div>

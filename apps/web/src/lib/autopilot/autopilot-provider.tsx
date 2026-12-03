@@ -28,6 +28,8 @@ import {
   type CustomJobImportInput,
 } from './engine-runner';
 import { INITIAL_AUTOPILOT_STATE } from './seed-state';
+import { isLiveJob } from './live-jobs';
+import { useLiveJobsSync, type LiveJobsMeta } from './use-live-jobs';
 
 const STORAGE_KEY = 'ja_autopilot_v2_state';
 
@@ -42,6 +44,8 @@ export interface AutopilotContextValue {
   isHydrated: boolean;
   cycleBannerMessage: string | null;
   clearCycleBanner: () => void;
+  liveJobs: LiveJobsMeta;
+  refreshLiveJobs: () => Promise<void>;
   toggleMasterAutopilot: () => void;
   toggleLoopActive: (loopId: string) => void;
   updateLoop: (loopId: string, patch: Partial<ProfileLoop>) => void;
@@ -81,6 +85,9 @@ function writeStoredState(next: AutopilotWorkspaceState): void {
 }
 
 async function fetchRemoteState(): Promise<AutopilotWorkspaceState | null> {
+  if (typeof document === 'undefined' || !/(ja[.-]session_token)=/.test(document.cookie)) {
+    return null;
+  }
   try {
     const res = await fetch('/api/v1/autopilot/state', { method: 'GET', cache: 'no-store' });
     if (!res.ok) return null;
@@ -138,9 +145,14 @@ function useCycleAndApplyActions(
     return result.summary;
   }, [stateRef, commitState, setBanner]);
   const applyOrApproveJob = useCallback((jobId: string, mode?: '1click_approved' | 'browser_companion') => {
+    const live = stateRef.current.jobs.find((j) => j.id === jobId);
     commitState((p) => applySingleJob(p, jobId, mode));
-    setBanner('Tailored CV & screening answers submitted cleanly.');
-  }, [commitState, setBanner]);
+    setBanner(
+      live && isLiveJob(live)
+        ? `Marked as submitted. Your tailored packet for ${live.company} is saved in Applied.`
+        : 'Tailored CV & screening answers submitted cleanly.',
+    );
+  }, [stateRef, commitState, setBanner]);
   const moveApplicationStage = useCallback((applicationId: string, stage: ApplicationStage) => {
     commitState((p) => ({
       ...p,
@@ -203,12 +215,17 @@ export function AutopilotProvider({ children }: { children: ReactNode }): ReactE
   }, []);
 
   const clearCycleBanner = useCallback(() => setCycleBannerMessage(null), []);
+  const loopKey = useMemo(
+    () => `${state.loops.filter((l) => l.isActive).map((l) => l.id).join(',')}|${state.baseCv.skills.join(',')}`,
+    [state.loops, state.baseCv.skills],
+  );
+  const { liveJobs, refreshLiveJobs } = useLiveJobsSync(stateRef, commitState, isHydrated, loopKey);
   const profileActions = useLoopAndProfileActions(commitState);
   const cycleActions = useCycleAndApplyActions(stateRef, commitState, setCycleBannerMessage);
   const flowActions = useWorkspaceFlowActions(stateRef, commitState, setCycleBannerMessage);
   const value = useMemo<AutopilotContextValue>(
-    () => ({ state, isHydrated, cycleBannerMessage, clearCycleBanner, ...profileActions, ...cycleActions, ...flowActions }),
-    [state, isHydrated, cycleBannerMessage, clearCycleBanner, profileActions, cycleActions, flowActions],
+    () => ({ state, isHydrated, cycleBannerMessage, clearCycleBanner, liveJobs, refreshLiveJobs, ...profileActions, ...cycleActions, ...flowActions }),
+    [state, isHydrated, cycleBannerMessage, clearCycleBanner, liveJobs, refreshLiveJobs, profileActions, cycleActions, flowActions],
   );
   return <AutopilotContext.Provider value={value}>{children}</AutopilotContext.Provider>;
 }

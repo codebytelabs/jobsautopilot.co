@@ -100,12 +100,18 @@ function renderActiveStep(draft: ReturnType<typeof useWizardState>, dailyCap: nu
     draft.setIsSampleLoaded(false);
     draft.setBaseCv((prev) => ({ ...prev, ...patch }));
   };
+  const handleParsedCv = (parsedCv: BaseCvProfile, suggestedLoops: ProfileLoop[]): void => {
+    draft.setIsSampleLoaded(false);
+    draft.setBaseCv(parsedCv);
+    if (suggestedLoops.length > 0) draft.setLoops(suggestedLoops);
+  };
   const handleLoadSample = (): void => {
     draft.setBaseCv(SEED_BASE_CV);
+    draft.setLoops(SEED_LOOPS);
     draft.setIsSampleLoaded(true);
   };
   const steps: readonly ReactElement[] = [
-    <StepCvUpload key="cv" baseCv={draft.baseCv} isSampleLoaded={draft.isSampleLoaded} onChangeCv={handleCvPatch} onLoadSample={handleLoadSample} />,
+    <StepCvUpload key="cv" baseCv={draft.baseCv} isSampleLoaded={draft.isSampleLoaded} onChangeCv={handleCvPatch} onParsedCv={handleParsedCv} onLoadSample={handleLoadSample} />,
     <StepRoleLoops
       key="loops"
       loops={draft.loops}

@@ -11,6 +11,7 @@ import type {
 } from '@ja/core/types';
 import { ArrowRight, CheckCircle2, ExternalLink, Sparkles } from 'lucide-react';
 import Link from 'next/link';
+import { isLiveJob } from '../../lib/autopilot/live-jobs';
 import { useMemo, type ReactElement } from 'react';
 
 interface PortalJobInspectorProps {
@@ -153,17 +154,40 @@ function ScreeningQaSection({ items }: { items: readonly ScreeningQaItem[] }): R
   );
 }
 
+function LiveJobActions({ job, onApply }: { job: PortalJob; onApply: (jobId: string) => void }): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <a
+        href={job.sourceUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 rounded-md bg-cobalt px-4 py-2 text-xs font-semibold text-surface transition-opacity hover:opacity-90"
+      >
+        <span>Open official application</span>
+        <ExternalLink className="size-3.5" aria-hidden="true" />
+      </a>
+      <button type="button" onClick={() => onApply(job.id)} className="inline-flex items-center rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-border-strong">
+        I submitted it
+      </button>
+    </div>
+  );
+}
+
 function InspectorFooterCta({ job, onApply }: { job: PortalJob; onApply: (jobId: string) => void }): ReactElement {
+  const live = isLiveJob(job);
+  const caption = live
+    ? `Live on ${job.atsProvider} · packet ready, you press submit`
+    : job.directAutoApplySupported ? `Direct ${job.atsProvider} submit ready` : `Guided ${job.atsProvider} 1-click`;
   return (
     <footer className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface px-4 py-3">
-      <span className="text-xs text-ink-secondary">
-        {job.directAutoApplySupported ? `Direct ${job.atsProvider} submit ready` : `Guided ${job.atsProvider} 1-click`}
-      </span>
+      <span className="text-xs text-ink-secondary">{caption}</span>
       {job.status === 'applied' ? (
         <Link href="/applications" className="inline-flex items-center gap-1.5 rounded-md border border-emerald/40 bg-emerald-tint px-4 py-2 text-xs font-semibold text-emerald hover:opacity-90">
           <span>✓ Applied — View in Applied Tab</span>
           <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
+      ) : live ? (
+        <LiveJobActions job={job} onApply={onApply} />
       ) : (
         <button type="button" onClick={() => onApply(job.id)} className="inline-flex items-center gap-1.5 rounded-md bg-cobalt px-4 py-2 text-xs font-semibold text-surface transition-opacity hover:opacity-90">
           <span>⚡ Auto-Tailor &amp; Apply Now</span>

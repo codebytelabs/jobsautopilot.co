@@ -125,7 +125,7 @@ export function StepAutonomyLaunch(props: StepAutonomyLaunchProps): ReactElement
           className="inline-flex items-center gap-2 rounded-lg bg-cobalt px-5 py-2.5 text-sm font-semibold text-surface transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
         >
           <Zap className="h-4 w-4" aria-hidden="true" />
-          <span>⚡ Save &amp; Start My Autopilot</span>
+          <span>Save &amp; Start My Autopilot</span>
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

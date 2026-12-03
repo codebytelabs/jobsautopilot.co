@@ -3,6 +3,7 @@
 import type { BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
 import { useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { isLiveJob } from '../../lib/autopilot/live-jobs';
 import type { CustomJobImportInput } from '../../lib/autopilot/engine-runner';
 import { ImportJobModal } from './import-job-modal';
 import { PortalFilterBar, type PortalFilters } from './portal-filter-bar';
@@ -15,6 +16,7 @@ const DEFAULT_FILTERS: PortalFilters = {
   country: 'all',
   directOnly: false,
   visaOnly: false,
+  source: 'all',
 };
 
 function matchesPortalFilters(job: PortalJob, filters: PortalFilters): boolean {
@@ -22,6 +24,7 @@ function matchesPortalFilters(job: PortalJob, filters: PortalFilters): boolean {
   if (filters.country !== 'all' && job.countryCode !== filters.country) return false;
   if (filters.directOnly && (!job.directAutoApplySupported || job.hasCaptchaOrLoginWall)) return false;
   if (filters.visaOnly && !job.visaFriendly) return false;
+  if (filters.source !== 'all' && (filters.source === 'live') !== isLiveJob(job)) return false;
   const q = filters.query.trim().toLowerCase();
   if (q.length === 0) return true;
   const haystack = `${job.title} ${job.company} ${job.location} ${job.requiredSkills.join(' ')}`.toLowerCase();
@@ -43,14 +46,27 @@ function JobsEmptyState({ onReset }: { onReset: () => void }): ReactElement {
 }
 
 function PortalHeader(): ReactElement {
+  const { liveJobs, refreshLiveJobs, state } = useAutopilot();
+  const liveCount = state.jobs.filter(isLiveJob).length;
+  const stamp = liveJobs.fetchedAt ? new Date(liveJobs.fetchedAt).toLocaleTimeString() : null;
+  const statusText =
+    liveJobs.status === 'loading' ? 'Syncing live company boards…'
+    : liveJobs.status === 'error' ? 'Live boards unreachable — showing sample roles.'
+    : `${liveCount} live roles matched from ${liveJobs.boardCount} company boards${stamp ? ` · ${stamp}` : ''}`;
   return (
     <header className="flex flex-wrap items-baseline justify-between gap-2">
       <div>
         <h1 className="font-sans text-xl font-semibold tracking-tight text-ink">Jobs Portal</h1>
-        <p className="mt-1 text-sm text-ink-secondary">
-          Global roles matched to your active Role Loops with live per-job CV re-stitching.
-        </p>
+        <p className="mt-1 text-sm text-ink-secondary">{statusText}</p>
       </div>
+      <button
+        type="button"
+        onClick={() => void refreshLiveJobs()}
+        disabled={liveJobs.status === 'loading'}
+        className="rounded-md border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink hover:border-border-strong disabled:opacity-50"
+      >
+        Refresh live roles
+      </button>
     </header>
   );
 }

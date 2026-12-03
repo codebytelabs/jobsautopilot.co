@@ -1,0 +1,131 @@
+import type { LiveAtsProvider, LiveJobDto } from './live-types';
+
+const SKILL_VOCAB: ReadonlyArray<readonly [string, RegExp]> = [
+  ['Go', /\bGo\b|golang/],
+  ['TypeScript', /typescript/i],
+  ['JavaScript', /javascript/i],
+  ['Python', /python/i],
+  ['Rust', /\brust\b/i],
+  ['Java', /\bjava\b/i],
+  ['Kotlin', /kotlin/i],
+  ['Swift', /\bswift\b/i],
+  ['Ruby', /\bruby\b/i],
+  ['C++', /c\+\+/i],
+  ['React', /\breact\b/i],
+  ['Next.js', /next\.?js/i],
+  ['Node.js', /node\.?js/i],
+  ['PostgreSQL', /postgres/i],
+  ['MySQL', /mysql/i],
+  ['Redis', /\bredis\b/i],
+  ['Kafka', /kafka/i],
+  ['Kubernetes', /kubernetes|\bk8s\b/i],
+  ['Docker', /docker/i],
+  ['AWS', /\baws\b/i],
+  ['GCP', /\bgcp\b|google cloud/i],
+  ['Terraform', /terraform/i],
+  ['gRPC', /grpc/i],
+  ['GraphQL', /graphql/i],
+  ['RAG', /\brag\b|retrieval[- ]augmented/i],
+  ['LLM Evals', /\bevals?\b|evaluation/i],
+  ['LLM', /\bllms?\b|large language model/i],
+  ['pgvector', /pgvector|vector (database|search)/i],
+  ['Machine Learning', /machine learning|\bml\b/i],
+  ['PyTorch', /pytorch/i],
+  ['Spark', /\bspark\b/i],
+  ['Snowflake', /snowflake/i],
+  ['Stripe', /\bstripe\b/i],
+  ['Distributed Systems', /distributed systems?/i],
+];
+
+const ROLE_RE = /engineer|developer|scientist|architect|\bsre\b|devops|machine learning|\bml\b/i;
+const EXCLUDED_ROLE_RE =
+  /sales|account (executive|manager)|recruit|marketing|counsel|legal|finance|customer success|partnership|solutions|sourcer|people partner|support specialist/i;
+
+const COUNTRY_RULES: ReadonlyArray<readonly [string, RegExp]> = [
+  ['UK', /london|united kingdom|\buk\b|england|scotland/i],
+  ['DE', /berlin|munich|germany|hamburg|deutschland/i],
+  ['NL', /amsterdam|netherlands|rotterdam/i],
+  ['SG', /singapore/i],
+  ['UAE', /dubai|abu dhabi|\buae\b|emirates/i],
+  ['IN', /india|bengaluru|bangalore|mumbai|hyderabad|delhi|pune/i],
+  ['AU', /sydney|melbourne|australia/i],
+  ['US', /united states|\busa?\b|new york|san francisco|seattle|austin|boston|chicago|los angeles|denver|\bnyc\b|\bsf\b/i],
+  ['Remote', /remote/i],
+];
+
+export function isRelevantRole(title: string): boolean {
+  return ROLE_RE.test(title) && !EXCLUDED_ROLE_RE.test(title);
+}
+
+export function extractSkills(text: string): string[] {
+  return SKILL_VOCAB.filter(([, re]) => re.test(text)).map(([name]) => name);
+}
+
+export function inferCountry(location: string): string {
+  for (const [code, re] of COUNTRY_RULES) if (re.test(location)) return code;
+  return 'Other';
+}
+
+export function inferWorkMode(location: string, hint: string): LiveJobDto['workMode'] {
+  const joined = `${location} ${hint}`.toLowerCase();
+  if (joined.includes('hybrid')) return 'hybrid';
+  if (joined.includes('remote')) return 'remote';
+  return 'onsite';
+}
+
+export function inferVisaFriendly(text: string): boolean {
+  const lower = text.toLowerCase();
+  if (/no (visa )?sponsorship|unable to sponsor|cannot sponsor|not (able to )?sponsor/.test(lower)) return false;
+  return /visa sponsorship|sponsor(s|ship)? (work )?visas?|relocation (support|assistance)/.test(lower);
+}
+
+export function postedAgoLabel(iso: string | number | null | undefined, now: number): string {
+  const ts = typeof iso === 'number' ? iso : iso ? Date.parse(iso) : Number.NaN;
+  if (!Number.isFinite(ts)) return 'Recently';
+  const days = Math.max(0, Math.floor((now - ts) / 86_400_000));
+  if (days === 0) return 'Today';
+  return days < 30 ? `${days}d ago` : `${Math.floor(days / 30)}mo ago`;
+}
+
+export function decodeEntities(html: string): string {
+  return html
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+export function stripHtml(html: string): string {
+  return decodeEntities(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+export function buildDto(input: {
+  provider: LiveAtsProvider;
+  company: string;
+  externalId: string;
+  title: string;
+  location: string;
+  url: string;
+  text: string;
+  postedAt: string | number | null | undefined;
+  workplaceHint: string;
+  now: number;
+}): LiveJobDto | null {
+  if (!input.url.startsWith('https://') || !isRelevantRole(input.title)) return null;
+  const searchable = `${input.title} ${input.text}`;
+  return {
+    id: `live-${input.provider.toLowerCase()}-${input.company.toLowerCase().replace(/[^a-z0-9]+/g, '')}-${input.externalId}`,
+    title: input.title.trim(),
+    company: input.company,
+    location: input.location.trim() || 'Not specified',
+    countryCode: inferCountry(input.location),
+    workMode: inferWorkMode(input.location, input.workplaceHint),
+    atsProvider: input.provider,
+    sourceUrl: input.url,
+    summary: input.text.slice(0, 520),
+    skills: extractSkills(searchable),
+    visaFriendly: inferVisaFriendly(input.text),
+    postedAgo: postedAgoLabel(input.postedAt, input.now),
+  };
+}

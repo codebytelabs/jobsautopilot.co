@@ -5,6 +5,7 @@ import { ArrowUpRight, CheckCircle2, ShieldAlert, Sparkles } from 'lucide-react'
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { isLiveJob } from '../../lib/autopilot/live-jobs';
 
 interface HoldMeta {
   label: string;
@@ -57,11 +58,49 @@ function HoldCardSnippet({ snippet }: { snippet: string }): ReactElement {
   );
 }
 
-function HoldApplicationCard({
+function HoldCardActions({
   app,
+  liveUrl,
+  viaMode,
   onApprove,
 }: {
   app: AppliedApplication;
+  liveUrl: string | null;
+  viaMode: HoldMeta['viaMode'];
+  onApprove: (jobId: string, mode: '1click_approved' | 'browser_companion') => void;
+}): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <Link href="/applications" className="inline-flex min-h-8 items-center gap-1 text-xs font-medium text-ink-secondary transition-colors hover:text-ink">
+        <span>Inspect in Applied</span>
+        <ArrowUpRight className="size-3.5" aria-hidden="true" />
+      </Link>
+      {liveUrl ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cobalt px-3 text-xs font-semibold text-surface transition-opacity hover:opacity-90">
+            <span>Open official application</span>
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </a>
+          <button type="button" onClick={() => onApprove(app.jobId, 'browser_companion')} className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-subtle px-3 text-xs font-medium text-ink hover:border-border-strong">
+            I submitted it
+          </button>
+        </div>
+      ) : (
+        <button type="button" onClick={() => onApprove(app.jobId, viaMode)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cobalt px-3 text-xs font-semibold text-surface transition-opacity hover:opacity-90">
+          <span>⚡ Approve &amp; Auto-Send</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function HoldApplicationCard({
+  app,
+  liveUrl,
+  onApprove,
+}: {
+  app: AppliedApplication;
+  liveUrl: string | null;
   onApprove: (jobId: string, mode: '1click_approved' | 'browser_companion') => void;
 }): ReactElement {
   const meta = getHoldMeta(app.holdReason, app.matchScore);
@@ -71,22 +110,7 @@ function HoldApplicationCard({
     <article className="space-y-3 rounded-xl border border-border bg-canvas p-4 transition-colors hover:border-border-strong">
       <HoldCardHeader app={app} meta={meta} />
       <HoldCardSnippet snippet={bulletSnippet} />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
-          href="/applications"
-          className="inline-flex min-h-8 items-center gap-1 text-xs font-medium text-ink-secondary transition-colors hover:text-ink"
-        >
-          <span>Inspect in Applied</span>
-          <ArrowUpRight className="size-3.5" aria-hidden="true" />
-        </Link>
-        <button
-          type="button"
-          onClick={() => onApprove(app.jobId, meta.viaMode)}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cobalt px-3 text-xs font-semibold text-surface transition-opacity hover:opacity-90"
-        >
-          <span>⚡ Approve & Auto-Send</span>
-        </button>
-      </div>
+      <HoldCardActions app={app} liveUrl={liveUrl} viaMode={meta.viaMode} onApprove={onApprove} />
     </article>
   );
 }
@@ -94,6 +118,10 @@ function HoldApplicationCard({
 export function ActionHoldTray(): ReactElement {
   const { state, applyOrApproveJob } = useAutopilot();
   const heldItems = state.applications.filter((app) => app.stage === 'needs_1click');
+  const liveUrlFor = (jobId: string): string | null => {
+    const job = state.jobs.find((j) => j.id === jobId);
+    return job && isLiveJob(job) ? job.sourceUrl : null;
+  };
 
   return (
     <section
@@ -119,7 +147,7 @@ export function ActionHoldTray(): ReactElement {
       ) : (
         <div className="space-y-3">
           {heldItems.map((app) => (
-            <HoldApplicationCard key={app.id} app={app} onApprove={applyOrApproveJob} />
+            <HoldApplicationCard key={app.id} app={app} liveUrl={liveUrlFor(app.jobId)} onApprove={applyOrApproveJob} />
           ))}
         </div>
       )}

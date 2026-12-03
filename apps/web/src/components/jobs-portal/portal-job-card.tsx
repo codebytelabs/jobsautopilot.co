@@ -2,6 +2,7 @@
 
 import type { PortalJob } from '@ja/core/types';
 import type { ReactElement } from 'react';
+import { isLiveJob } from '../../lib/autopilot/live-jobs';
 
 interface PortalJobCardProps {
   job: PortalJob;
@@ -27,7 +28,7 @@ function ApplyCapabilityBadge({ job }: { job: PortalJob }): ReactElement {
   }
   return (
     <span className="rounded bg-amber-tint px-2 py-0.5 text-[11px] font-medium text-amber">
-      🔒 Portal 1-Click
+      {isLiveJob(job) ? 'Finish on official page' : '🔒 Portal 1-Click'}
     </span>
   );
 }
@@ -38,6 +39,11 @@ function CardBadgesRow({ job, loopName }: { job: PortalJob; loopName: string }):
       <span className="rounded bg-cobalt-tint px-2 py-0.5 text-[11px] font-medium text-cobalt">
         {loopName}
       </span>
+      {isLiveJob(job) ? (
+        <span className="rounded bg-emerald-tint px-2 py-0.5 text-[11px] font-medium text-emerald">● Live</span>
+      ) : (
+        <span className="rounded bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-tertiary">Sample</span>
+      )}
       <ApplyCapabilityBadge job={job} />
       {job.verifiedActive ? (
         <span className="rounded border border-border bg-surface-subtle px-2 py-0.5 text-[11px] text-ink-secondary">

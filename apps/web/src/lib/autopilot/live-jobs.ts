@@ -1,0 +1,71 @@
+import { scoreJobAgainstLoop } from '@ja/core/scoring';
+import type { AutopilotWorkspaceState, PortalJob, ProfileLoop } from '@ja/core/types';
+import type { LiveJobDto } from '../jobs/live-types';
+
+const MIN_LIVE_SCORE = 62;
+const MAX_LIVE_JOBS = 60;
+
+export function isLiveJob(job: Pick<PortalJob, 'id'>): boolean {
+  return job.id.startsWith('live-');
+}
+
+function userSkillsFound(state: AutopilotWorkspaceState, dto: LiveJobDto): string[] {
+  const haystack = `${dto.title} ${dto.summary}`.toLowerCase();
+  return state.baseCv.skills.filter((skill) => haystack.includes(skill.trim().toLowerCase()));
+}
+
+function mergedSkills(state: AutopilotWorkspaceState, dto: LiveJobDto): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const skill of [...dto.skills, ...userSkillsFound(state, dto)]) {
+    const key = skill.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(skill);
+    }
+  }
+  return out.slice(0, 10);
+}
+
+function draftJob(dto: LiveJobDto, loop: ProfileLoop, skills: string[]): PortalJob {
+  return {
+    id: dto.id, title: dto.title, company: dto.company, location: dto.location,
+    countryCode: dto.countryCode, workMode: dto.workMode,
+    salaryLabel: 'Not listed', salaryMinUsd: 0,
+    atsProvider: dto.atsProvider,
+    // Public boards accept applications only with employer credentials, so every live job
+    // is prepared by Autopilot and finished by the user on the official page.
+    directAutoApplySupported: false, hasCaptchaOrLoginWall: false,
+    visaFriendly: dto.visaFriendly, verifiedActive: true, postedAgo: dto.postedAgo,
+    matchedLoopId: loop.id, matchScore: 0, matchReasons: [],
+    requiredSkills: skills, descriptionSummary: dto.summary || `${dto.title} at ${dto.company}.`,
+    sourceUrl: dto.sourceUrl, status: 'discovered',
+  };
+}
+
+function bestLoopMatch(state: AutopilotWorkspaceState, dto: LiveJobDto, loops: ProfileLoop[]): PortalJob | null {
+  const skills = mergedSkills(state, dto);
+  if (skills.length === 0) return null;
+  let best: PortalJob | null = null;
+  for (const loop of loops) {
+    const draft = draftJob(dto, loop, skills);
+    const match = scoreJobAgainstLoop(state.baseCv, loop, draft);
+    if (!best || match.score > best.matchScore) best = { ...draft, matchScore: match.score, matchReasons: match.reasons };
+  }
+  return best && best.matchScore >= MIN_LIVE_SCORE ? best : null;
+}
+
+export function mergeLiveJobs(state: AutopilotWorkspaceState, dtos: readonly LiveJobDto[]): AutopilotWorkspaceState {
+  const loops = state.loops.filter((loop) => loop.isActive);
+  const kept = state.jobs.filter((job) => !isLiveJob(job) || job.status !== 'discovered');
+  const keptIds = new Set(kept.map((job) => job.id));
+  const fresh = dtos
+    .filter((dto) => !keptIds.has(dto.id))
+    .map((dto) => bestLoopMatch(state, dto, loops))
+    .filter((job): job is PortalJob => job !== null)
+    .sort((a, b) => b.matchScore - a.matchScore)
+    .slice(0, MAX_LIVE_JOBS);
+  const keptLive = kept.filter(isLiveJob);
+  const sample = kept.filter((job) => !isLiveJob(job));
+  return { ...state, jobs: [...fresh, ...keptLive, ...sample] };
+}

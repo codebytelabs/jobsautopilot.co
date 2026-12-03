@@ -1,10 +1,22 @@
 'use client';
 
-import type { AppliedApplication } from '@ja/core/types';
+import type { AppliedApplication, BaseCvProfile } from '@ja/core/types';
 import { Download, ShieldCheck, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
+import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 
 type DrawerTab = 'cv' | 'qa' | 'prep';
+
+function saveBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 function formatPacketText(app: AppliedApplication): string {
   const pkt = app.restitchedPacket;
@@ -25,24 +37,32 @@ function formatPacketText(app: AppliedApplication): string {
   ].join('\n');
 }
 
-function triggerPacketDownload(app: AppliedApplication): void {
-  const blob = new Blob([formatPacketText(app)], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `${app.company.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-application-packet.txt`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+async function triggerDocxDownload(app: AppliedApplication, baseCv: BaseCvProfile): Promise<void> {
+  const slug = app.company.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  try {
+    const res = await fetch('/api/public/export-docx', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ application: app, baseCv }),
+    });
+    if (res.ok) {
+      saveBlob(await res.blob(), `${slug || 'tailored'}-cv.docx`);
+      return;
+    }
+  } catch {
+    // Fallback cleanly to plain-text packet below.
+  }
+  saveBlob(new Blob([formatPacketText(app)], { type: 'text/plain;charset=utf-8' }), `${slug}-application-packet.txt`);
 }
 
 function DrawerHeader({
   app,
+  baseCv,
   closeRef,
   onClose,
 }: {
   app: AppliedApplication;
+  baseCv: BaseCvProfile;
   closeRef: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
 }): ReactElement {
@@ -60,9 +80,9 @@ function DrawerHeader({
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <button type="button" onClick={() => triggerPacketDownload(app)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink hover:border-border-strong">
+        <button type="button" onClick={() => void triggerDocxDownload(app, baseCv)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink hover:border-border-strong">
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Download Packet</span>
+          <span>Download DOCX</span>
         </button>
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Close application details" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-ink-secondary hover:bg-surface-subtle hover:text-ink">
           <X className="h-4 w-4" aria-hidden="true" />
@@ -148,6 +168,7 @@ function InterviewPrepTab({ app }: { app: AppliedApplication }): ReactElement {
 }
 
 export function ApplicationDrawer({ app, onClose }: { app: AppliedApplication | null; onClose: () => void }): ReactElement | null {
+  const { state } = useAutopilot();
   const [tab, setTab] = useState<DrawerTab>('cv');
   const closeRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -169,7 +190,7 @@ export function ApplicationDrawer({ app, onClose }: { app: AppliedApplication | 
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
       <button type="button" aria-label="Dismiss drawer backdrop" onClick={onClose} className="flex-1 cursor-default" />
       <div role="dialog" aria-modal="true" aria-labelledby="drawer-app-title" className="fixed inset-y-0 end-0 z-50 flex w-full max-w-2xl flex-col border-s border-border bg-surface shadow-2xl">
-        <DrawerHeader app={app} closeRef={closeRef} onClose={onClose} />
+        <DrawerHeader app={app} baseCv={state.baseCv} closeRef={closeRef} onClose={onClose} />
         <div role="tablist" aria-label="Application packet sections" className="flex gap-2 border-b border-border px-5 pt-3">
           {tabs.map((item) => (
             <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)} className={`border-b-2 px-3 pb-2.5 text-sm font-medium transition-colors ${tab === item.id ? 'border-cobalt text-cobalt' : 'border-transparent text-ink-secondary hover:text-ink'}`}>

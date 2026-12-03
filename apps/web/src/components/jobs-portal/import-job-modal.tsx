@@ -31,18 +31,30 @@ function ModalHeader({ onClose }: { onClose: () => void }): ReactElement {
 function ModalPrimaryFields({
   form,
   urlRef,
+  urlNote,
+  isFetchingUrl,
+  onFetchUrl,
   onPatch,
 }: {
   form: CustomJobImportInput;
   urlRef: RefObject<HTMLInputElement | null>;
+  urlNote: string | null;
+  isFetchingUrl: boolean;
+  onFetchUrl: () => void;
   onPatch: (patch: Partial<CustomJobImportInput>) => void;
 }): ReactElement {
   return (
     <>
-      <label className="block text-xs font-medium text-ink-secondary">
-        Job URL
-        <input ref={urlRef} type="url" required placeholder="https://boards.greenhouse.io/company/jobs/12345" value={form.url} onChange={(e) => onPatch({ url: e.target.value })} className={INPUT_CLASS} />
-      </label>
+      <div className="block text-xs font-medium text-ink-secondary">
+        <label htmlFor="import-job-url">Job URL</label>
+        <div className="mt-1 flex gap-2">
+          <input id="import-job-url" ref={urlRef} type="url" required placeholder="https://boards.greenhouse.io/company/jobs/12345" value={form.url} onChange={(e) => onPatch({ url: e.target.value })} className="w-full rounded-md border border-border bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none" />
+          <button type="button" disabled={isFetchingUrl || !form.url.trim()} onClick={onFetchUrl} className="shrink-0 rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-cobalt disabled:opacity-45">
+            {isFetchingUrl ? 'Fetching...' : 'Auto-Fill'}
+          </button>
+        </div>
+        {urlNote ? <p className="mt-1 text-[11px] text-ink-tertiary">{urlNote}</p> : null}
+      </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-xs font-medium text-ink-secondary">
           Role Title
@@ -102,34 +114,65 @@ function useEscapeClose(isOpen: boolean, onClose: () => void, onFocus: () => voi
   }, [isOpen, onClose, onFocus]);
 }
 
+async function requestImportedJobFields(
+  url: string,
+): Promise<{ ok: true; fields: { title: string; company: string; location: string; description: string } } | { ok: false; message: string }> {
+  try {
+    const res = await fetch('/api/public/jobs/import-url', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+    const json = (await res.json()) as { ok?: boolean; fields?: { title: string; company: string; location: string; description: string }; message?: string };
+    if (res.ok && json.ok && json.fields) return { ok: true, fields: json.fields };
+    return { ok: false, message: json.message ?? 'Fill job details below.' };
+  } catch {
+    return { ok: false, message: 'Could not fetch URL automatically — enter details below.' };
+  }
+}
+
+function useImportModalForm(defaultLoopId: string, onImport: (input: CustomJobImportInput) => void) {
+  const empty: CustomJobImportInput = { url: '', title: '', company: '', location: 'Remote', loopId: defaultLoopId, description: '' };
+  const [form, setForm] = useState<CustomJobImportInput>(empty);
+  const [urlNote, setUrlNote] = useState<string | null>(null);
+  const [isFetchingUrl, setIsFetchingUrl] = useState(false);
+
+  async function handleFetchUrl(): Promise<void> {
+    setIsFetchingUrl(true);
+    const result = await requestImportedJobFields(form.url.trim());
+    setIsFetchingUrl(false);
+    if (result.ok) {
+      setForm((prev) => ({ ...prev, ...result.fields }));
+      setUrlNote('Imported live posting details cleanly.');
+      return;
+    }
+    setUrlNote(result.message);
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    onImport({ ...form, loopId: form.loopId || defaultLoopId });
+    setForm(empty);
+    setUrlNote(null);
+  }
+
+  return { activeForm: { ...form, loopId: form.loopId || defaultLoopId }, setForm, urlNote, isFetchingUrl, handleFetchUrl, handleSubmit };
+}
+
 export function ImportJobModal({
   isOpen,
   loops,
   onClose,
   onImport,
 }: ImportJobModalProps): ReactElement | null {
-  const defaultLoopId = loops[0]?.id ?? '';
-  const [form, setForm] = useState<CustomJobImportInput>({
-    url: '', title: '', company: '', location: 'Remote', loopId: defaultLoopId, description: '',
-  });
+  const { activeForm, setForm, urlNote, isFetchingUrl, handleFetchUrl, handleSubmit } = useImportModalForm(loops[0]?.id ?? '', onImport);
   const urlRef = useRef<HTMLInputElement | null>(null);
   useEscapeClose(isOpen, onClose, () => urlRef.current?.focus());
 
   if (!isOpen) return null;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    onImport({ ...form, loopId: form.loopId || defaultLoopId });
-    setForm({ url: '', title: '', company: '', location: 'Remote', loopId: defaultLoopId, description: '' });
-  }
-
-  const activeForm = { ...form, loopId: form.loopId || defaultLoopId };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 p-4 backdrop-blur-sm" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="import-job-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-lg rounded-xl border border-border-strong bg-surface p-5 shadow-2xl">
         <ModalHeader onClose={onClose} />
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <ModalPrimaryFields form={activeForm} urlRef={urlRef} onPatch={(p) => setForm((prev) => ({ ...prev, ...p }))} />
+          <ModalPrimaryFields form={activeForm} urlRef={urlRef} urlNote={urlNote} isFetchingUrl={isFetchingUrl} onFetchUrl={() => void handleFetchUrl()} onPatch={(p) => setForm((prev) => ({ ...prev, ...p }))} />
           <ModalSecondaryFields form={activeForm} loops={loops} onPatch={(p) => setForm((prev) => ({ ...prev, ...p }))} />
           <div className="flex items-center justify-end gap-2 border-t border-border pt-3">
             <button type="button" onClick={onClose} className="rounded-md border border-border px-3 py-2 text-xs font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink">

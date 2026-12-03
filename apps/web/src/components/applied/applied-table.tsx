@@ -36,6 +36,10 @@ function RowActions({
   );
 }
 
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && target.closest('button, select, a, input') !== null;
+}
+
 function TableRowItem({
   app,
   onSelect,
@@ -48,7 +52,7 @@ function TableRowItem({
   onApproveJob: (jobId: string) => void;
 }): ReactElement {
   return (
-    <tr className="border-b border-border last:border-b-0 hover:bg-surface-subtle/70">
+    <tr onClick={(e) => { if (!isInteractiveTarget(e.target)) onSelect(app.id); }} className="cursor-pointer border-b border-border last:border-b-0 hover:bg-surface-subtle/70">
       <td className="px-4 py-3 text-start">
         <button type="button" onClick={() => onSelect(app.id)} className="text-start hover:text-cobalt">
           <div className="font-medium text-ink">{app.company}</div>
