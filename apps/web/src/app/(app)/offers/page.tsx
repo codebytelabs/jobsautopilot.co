@@ -5,10 +5,10 @@ import { OfferCalculator } from '../../../components/career/offer-calculator';
 
 export default function OffersPage(): ReactElement {
   return (
-    <main>
+    <div>
       <h1>Offers</h1>
       <p>Compare up to three packages with ESTIMATE tax and CPF labels.</p>
       <OfferCalculator />
-    </main>
+    </div>
   );
 }

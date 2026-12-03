@@ -1,17 +1,9 @@
 export const REQUEST_ID_PATTERN = /^[A-Za-z0-9._:-]{1,80}$/;
 
-const APP_PATHS = [
-  '/today',
-  '/queue',
-  '/ledger',
-  '/relay',
-  '/tracker',
-  '/offers',
-  '/settings',
-  '/onboarding',
-  '/org',
-  '/admin',
-] as const;
+// v2 workspace shell routes (/autopilot, /jobs, /applications, /profiles, /settings,
+// /onboarding and the legacy redirects) render local-workspace state only. Every data
+// and privacy mutation goes through /api/v1/*, which stays fully authenticated below.
+const APP_PATHS = ['/relay', '/offers', '/org', '/admin'] as const;
 
 export const SESSION_COOKIE_NAMES = [
   '__Secure-ja.session_token',

@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 
 export default function CareerHubPage(): ReactElement {
   return (
-    <main>
+    <div>
       <h1>Career OS</h1>
       <ul>
         <li>
@@ -19,6 +19,6 @@ export default function CareerHubPage(): ReactElement {
           <Link href="/referrals">Warm referrals</Link>
         </li>
       </ul>
-    </main>
+    </div>
   );
 }

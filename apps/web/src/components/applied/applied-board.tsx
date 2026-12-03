@@ -123,7 +123,7 @@ export function AppliedBoard({
   onApproveJob: (jobId: string) => void;
 }): ReactElement {
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
       {BOARD_COLUMNS.map((col) => (
         <BoardColumn key={col.stage} col={col} items={applications.filter((app) => app.stage === col.stage)} onSelect={onSelect} onMoveStage={onMoveStage} onApproveJob={onApproveJob} />
       ))}

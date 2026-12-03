@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, Power, X } from 'lucide-react';
+import { ArrowUpRight, Power } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
@@ -78,34 +78,10 @@ function CommandHeader(): ReactElement {
   );
 }
 
-function CycleStatusBanner(): ReactElement | null {
-  const { cycleBannerMessage, clearCycleBanner } = useAutopilot();
-  if (!cycleBannerMessage) return null;
-
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex items-center justify-between gap-3 rounded-lg border border-cobalt/40 bg-cobalt-tint px-4 py-2.5 text-xs font-medium text-cobalt"
-    >
-      <span>{cycleBannerMessage}</span>
-      <button
-        type="button"
-        onClick={clearCycleBanner}
-        aria-label="Dismiss cycle notification"
-        className="rounded p-1 text-cobalt hover:bg-surface/40"
-      >
-        <X className="size-3.5" aria-hidden="true" />
-      </button>
-    </div>
-  );
-}
-
 export function AutopilotDashboard(): ReactElement {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
       <CommandHeader />
-      <CycleStatusBanner />
       <AutopilotKpiStrip />
       <ActiveLoopsGrid />
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">

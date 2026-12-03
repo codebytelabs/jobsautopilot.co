@@ -20,7 +20,7 @@ export default function LinkedInAuditPage(): ReactElement {
   } | null>(null);
 
   return (
-    <main>
+    <div>
       <h1>LinkedIn audit</h1>
       <p>Paste exported profile text or PDF extract. No live LinkedIn calls.</p>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={10} />
@@ -37,7 +37,7 @@ export default function LinkedInAuditPage(): ReactElement {
       ) : (
         <LinkedInAuditScorecard score={0} maxScore={14} criteria={DEMO} fixCards={[]} />
       )}
-    </main>
+    </div>
   );
 }
 
