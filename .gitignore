@@ -38,3 +38,6 @@ test-results/
 .env.local
 .env.*.local
 !.env.example
+
+# Local UI reference screenshots
+Docs/.Peer-AIApply-Analysis/
