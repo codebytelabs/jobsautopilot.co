@@ -125,7 +125,7 @@ function FilterControlsGroup({
       <span className="tabular-telemetry text-xs text-ink-tertiary">
         <bdi dir="ltr">{resultCount}</bdi> roles
       </span>
-      <button type="button" onClick={onOpenImport} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-cobalt px-3 text-xs font-semibold text-surface transition-opacity hover:opacity-90">
+      <button type="button" onClick={onOpenImport} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
         <Plus className="size-3.5" aria-hidden="true" />
         <span>Paste Job URL</span>
       </button>

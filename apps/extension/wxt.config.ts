@@ -15,6 +15,12 @@ const ATS_HOSTS = [
 export default defineConfig({
   manifest: {
     name: 'JobsAutopilot',
+    icons: {
+      16: 'icon-16.png',
+      32: 'icon-32.png',
+      48: 'icon-48.png',
+      128: 'icon-128.png',
+    },
     permissions: ['storage', 'activeTab', 'sidePanel', 'scripting'],
     host_permissions: [...ATS_HOSTS],
     optional_host_permissions: ['https://*/*'],

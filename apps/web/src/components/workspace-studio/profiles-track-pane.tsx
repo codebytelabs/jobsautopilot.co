@@ -64,7 +64,7 @@ function SuggestedRow({
         <p className="truncate text-sm font-medium text-ink">{loop.name}</p>
         <p className="truncate text-xs text-ink-secondary">{loop.roleTitles.join(' · ')}</p>
       </button>
-      <button type="button" onClick={onAdd} className="shrink-0 rounded-lg border border-cobalt/40 bg-cobalt-tint px-2.5 py-1 text-xs font-semibold text-cobalt hover:bg-cobalt/10">
+      <button type="button" onClick={onAdd} className="shrink-0 rounded-lg border border-cobalt-border bg-cobalt-tint px-2.5 py-1 text-xs font-semibold text-cobalt transition-colors hover:bg-cobalt/10">
         + Add
       </button>
     </div>

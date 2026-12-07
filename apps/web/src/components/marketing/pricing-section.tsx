@@ -70,7 +70,7 @@ const PRICING_TIERS: readonly PricingTier[] = [
 function PricingCard({ tier }: { tier: PricingTier }): ReactElement {
   const cardBorder = tier.highlighted ? 'border-cobalt bg-surface shadow-sm' : 'border-border bg-surface';
   const ctaClass = tier.highlighted
-    ? 'bg-cobalt text-surface hover:opacity-90'
+    ? 'bg-cobalt-btn text-ink-on-cobalt hover:bg-cobalt-hover'
     : 'border border-border-strong bg-surface-subtle text-ink hover:border-cobalt';
 
   return (

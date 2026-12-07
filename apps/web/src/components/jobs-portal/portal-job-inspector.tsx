@@ -9,6 +9,7 @@ import type {
   RestitchedCvPacket,
   ScreeningQaItem,
 } from '@ja/core/types';
+import { getMatchTone } from '@ja/ui';
 import { ArrowRight, CheckCircle2, ExternalLink, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { isLiveJob } from '../../lib/autopilot/live-jobs';
@@ -22,6 +23,7 @@ interface PortalJobInspectorProps {
 }
 
 function InspectorHeader({ job, loop }: { job: PortalJob; loop: ProfileLoop }): ReactElement {
+  const matchTone = getMatchTone(job.matchScore);
   return (
     <header className="border-b border-border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -35,7 +37,7 @@ function InspectorHeader({ job, loop }: { job: PortalJob; loop: ProfileLoop }): 
           </div>
           <h2 className="mt-1 font-sans text-lg font-semibold tracking-tight text-ink">{job.title}</h2>
         </div>
-        <span className="tabular-telemetry rounded-md border border-cobalt/30 bg-cobalt-tint px-2.5 py-1 text-sm font-semibold text-cobalt">
+        <span className={`tabular-telemetry rounded-md border px-2.5 py-1 text-sm font-semibold ${matchTone.className}`}>
           <bdi dir="ltr">{job.matchScore}%</bdi> Match
         </span>
       </div>
@@ -161,7 +163,7 @@ function LiveJobActions({ job, onApply }: { job: PortalJob; onApply: (jobId: str
         href={job.sourceUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 rounded-md bg-cobalt px-4 py-2 text-xs font-semibold text-surface transition-opacity hover:opacity-90"
+        className="inline-flex items-center gap-1.5 rounded-md bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover"
       >
         <span>Open official application</span>
         <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -189,7 +191,7 @@ function InspectorFooterCta({ job, onApply }: { job: PortalJob; onApply: (jobId:
       ) : live ? (
         <LiveJobActions job={job} onApply={onApply} />
       ) : (
-        <button type="button" onClick={() => onApply(job.id)} className="inline-flex items-center gap-1.5 rounded-md bg-cobalt px-4 py-2 text-xs font-semibold text-surface transition-opacity hover:opacity-90">
+        <button type="button" onClick={() => onApply(job.id)} className="inline-flex items-center gap-1.5 rounded-md bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
           <span>⚡ Auto-Tailor &amp; Apply Now</span>
         </button>
       )}

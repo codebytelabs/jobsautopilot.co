@@ -69,7 +69,7 @@ function CommandHeader(): ReactElement {
         <button
           type="button"
           onClick={() => runAutopilotCycle()}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-cobalt px-4 text-xs font-semibold text-surface transition-opacity hover:opacity-90"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-cobalt-btn px-4 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover"
         >
           <span>⚡ Run Autopilot Cycle</span>
         </button>

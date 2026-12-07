@@ -1,22 +1,26 @@
 'use client';
 
 import type { ApplicationStage, AppliedApplication } from '@ja/core/types';
+import { getMatchTone, getStageTone } from '@ja/ui';
 import { Zap } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 interface StageColumnDef {
   stage: ApplicationStage;
   label: string;
-  accentClass: string;
 }
 
 const BOARD_COLUMNS: readonly StageColumnDef[] = [
-  { stage: 'needs_1click', label: 'Needs 1-Click', accentClass: 'bg-amber-tint text-amber' },
-  { stage: 'auto_applied', label: 'Auto-Applied', accentClass: 'bg-emerald-tint text-emerald' },
-  { stage: 'screening', label: 'Screening', accentClass: 'bg-cobalt-tint text-cobalt' },
-  { stage: 'interview', label: 'Interview', accentClass: 'bg-cobalt-tint text-cobalt' },
-  { stage: 'offer', label: 'Offer', accentClass: 'bg-emerald-tint text-emerald' },
+  { stage: 'needs_1click', label: 'Needs 1-Click' },
+  { stage: 'auto_applied', label: 'Auto-Applied' },
+  { stage: 'screening', label: 'Screening' },
+  { stage: 'interview', label: 'Interview' },
+  { stage: 'offer', label: 'Offer' },
 ];
+
+function stageToneClass(stage: ApplicationStage): string {
+  return getStageTone(stage === 'needs_1click' ? 'needs_1_click' : stage).className;
+}
 
 function isFollowUpRecommended(app: AppliedApplication): boolean {
   if (app.stage !== 'auto_applied' && app.stage !== 'screening') return false;
@@ -58,7 +62,7 @@ function BoardCardActions({
         </select>
       </div>
       {app.stage === 'needs_1click' ? (
-        <button type="button" onClick={() => onApproveJob(app.jobId)} className="inline-flex min-h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-cobalt px-2.5 py-1.5 text-xs font-medium text-surface hover:opacity-95">
+        <button type="button" onClick={() => onApproveJob(app.jobId)} className="inline-flex min-h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-cobalt-btn px-2.5 py-1.5 text-xs font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
           <Zap className="h-3.5 w-3.5" aria-hidden="true" /><span>Approve &amp; Send</span>
         </button>
       ) : null}
@@ -82,7 +86,7 @@ function BoardCard({
       <button type="button" onClick={() => onSelect(app.id)} className="w-full text-start">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-xs font-semibold text-ink">{app.company}</span>
-          <bdi dir="ltr" className="tabular-telemetry shrink-0 rounded bg-surface-subtle px-1.5 py-0.5 text-xs font-semibold text-emerald">{app.matchScore}%</bdi>
+          <bdi dir="ltr" className={`tabular-telemetry shrink-0 rounded border px-1.5 py-0.5 text-xs font-semibold ${getMatchTone(app.matchScore).className}`}>{app.matchScore}%</bdi>
         </div>
         <p className="mt-1 line-clamp-2 text-sm font-medium text-ink">{app.roleTitle}</p>
         <p className="mt-1 truncate text-xs text-ink-tertiary">{app.loopName}</p>
@@ -113,7 +117,7 @@ function BoardColumn({
   return (
     <section aria-label={col.label} className="flex flex-col rounded-xl border border-border bg-surface-subtle p-3">
       <header className="mb-3 flex items-center justify-between gap-2">
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${col.accentClass}`}>{col.label}</span>
+        <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${stageToneClass(col.stage)}`}>{col.label}</span>
         <bdi dir="ltr" className="tabular-telemetry text-xs font-medium text-ink-tertiary">{items.length}</bdi>
       </header>
       <div className="space-y-2.5">

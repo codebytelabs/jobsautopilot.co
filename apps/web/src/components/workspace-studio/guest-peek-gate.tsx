@@ -17,7 +17,7 @@ function UnlockBanner(): ReactElement {
       </span>
       <Link
         href="/onboarding"
-        className="mt-3 inline-flex rounded-lg bg-cobalt px-4 py-2 text-xs font-semibold text-surface hover:opacity-95"
+        className="mt-3 inline-flex rounded-lg bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover"
       >
         Start guided setup
       </Link>

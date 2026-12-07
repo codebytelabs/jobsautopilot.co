@@ -1,6 +1,7 @@
 'use client';
 
 import type { ActionHoldReason, AppliedApplication } from '@ja/core/types';
+import { getMatchTone } from '@ja/ui';
 import { ArrowUpRight, CheckCircle2, ShieldAlert, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
@@ -39,7 +40,7 @@ function HoldCardHeader({ app, meta }: { app: AppliedApplication; meta: HoldMeta
         </div>
         <h3 className="mt-1 font-sans text-sm font-semibold tracking-tight text-ink">{app.roleTitle}</h3>
       </div>
-      <span className="tabular-telemetry rounded-md bg-cobalt-tint px-2 py-1 text-xs font-semibold text-cobalt">
+      <span className={`tabular-telemetry rounded-md border px-2 py-1 text-xs font-semibold ${getMatchTone(app.matchScore).className}`}>
         <bdi dir="ltr">{app.matchScore}%</bdi> match
       </span>
     </div>
@@ -77,7 +78,7 @@ function HoldCardActions({
       </Link>
       {liveUrl ? (
         <div className="flex flex-wrap items-center gap-2">
-          <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cobalt px-3 text-xs font-semibold text-surface transition-opacity hover:opacity-90">
+          <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
             <span>Open official application</span>
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </a>
@@ -86,7 +87,7 @@ function HoldCardActions({
           </button>
         </div>
       ) : (
-        <button type="button" onClick={() => onApprove(app.jobId, viaMode)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cobalt px-3 text-xs font-semibold text-surface transition-opacity hover:opacity-90">
+        <button type="button" onClick={() => onApprove(app.jobId, viaMode)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
           <span>⚡ Approve &amp; Auto-Send</span>
         </button>
       )}

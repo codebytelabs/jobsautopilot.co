@@ -55,7 +55,7 @@ function BulletAddForm({ onAdd }: { onAdd: (bullet: string) => void }): ReactEle
   return (
     <form onSubmit={handleSubmit} className="flex gap-2">
       <input type="text" value={newBullet} onChange={(e) => setNewBullet(e.target.value)} placeholder="Add quantified achievement bullet..." aria-label="Add quantified achievement bullet" className="flex-1 rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink" />
-      <button type="submit" className="inline-flex items-center gap-1 rounded-lg bg-cobalt px-3 py-1.5 text-xs font-medium text-surface">
+      <button type="submit" className="inline-flex items-center gap-1 rounded-lg bg-cobalt-btn px-3 py-1.5 text-xs font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
         <Plus className="h-3.5 w-3.5" aria-hidden="true" /><span>Add Bullet</span>
       </button>
     </form>

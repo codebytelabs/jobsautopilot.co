@@ -1,6 +1,8 @@
+import { DensityProvider } from '@ja/ui';
 import type { Metadata } from 'next';
 import { Geist, IBM_Plex_Sans_Arabic, JetBrains_Mono, Newsreader } from 'next/font/google';
 import type { ReactElement, ReactNode } from 'react';
+import { ThemeDensitySync } from '../lib/theme/theme-density-script';
 import './globals.css';
 
 const geist = Geist({
@@ -49,9 +51,19 @@ export default function RootLayout({
   ].join(' ');
 
   return (
-    <html lang={locale} dir={dir} data-theme="dark" suppressHydrationWarning className={fontClasses}>
+    <html
+      lang={locale}
+      dir={dir}
+      data-theme="dark"
+      data-density="calm"
+      suppressHydrationWarning
+      className={fontClasses}
+    >
       <body className="min-h-dvh bg-canvas font-sans text-ink antialiased">
-        {children}
+        <DensityProvider enableKeyboardToggle={false}>
+          <ThemeDensitySync />
+          {children}
+        </DensityProvider>
       </body>
     </html>
   );

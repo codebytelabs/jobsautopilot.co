@@ -178,7 +178,7 @@ export function ImportJobModal({
             <button type="button" onClick={onClose} className="rounded-md border border-border px-3 py-2 text-xs font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink">
               Cancel
             </button>
-            <button type="submit" className="rounded-md bg-cobalt px-4 py-2 text-xs font-semibold text-surface hover:opacity-90">
+            <button type="submit" className="rounded-md bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
               Score &amp; Re-Stitch Role
             </button>
           </div>

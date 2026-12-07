@@ -133,7 +133,7 @@ function LoopPillButton({ loop, isSelected, onSelect }: {
         <span className={`h-2 w-2 rounded-full ${isSelected ? 'bg-emerald' : 'bg-ink-tertiary'}`} aria-hidden="true" />
         <span>{loop.code}: {loop.title}</span>
       </span>
-      <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <ArrowRight className="h-3.5 w-3.5 shrink-0 rtl:rotate-180" aria-hidden="true" />
     </button>
   );
 }

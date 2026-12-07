@@ -110,7 +110,7 @@ function LoopCardActions({ onRun }: { onRun: () => void }): ReactElement {
       <button
         type="button"
         onClick={onRun}
-        className="inline-flex min-h-8 items-center gap-1 rounded-md bg-cobalt-tint px-2.5 text-xs font-medium text-cobalt transition-colors hover:bg-cobalt hover:text-surface"
+        className="inline-flex min-h-8 items-center gap-1 rounded-md bg-cobalt-tint px-2.5 text-xs font-medium text-cobalt transition-colors hover:bg-cobalt-hover hover:text-ink-on-cobalt"
       >
         <Zap className="size-3.5" aria-hidden="true" />
         <span>Run Loop Now</span>

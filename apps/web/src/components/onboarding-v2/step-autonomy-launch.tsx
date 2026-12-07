@@ -47,12 +47,12 @@ function AutonomyModeCard({ option, isSelected, onSelect }: { option: ModeOption
     <button type="button" role="radio" aria-checked={isSelected} onClick={onSelect} className={`w-full rounded-xl border p-4 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${isSelected ? 'border-cobalt bg-cobalt-tint' : 'border-border bg-surface hover:border-border-strong'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${isSelected ? 'border-cobalt bg-cobalt' : 'border-border-strong bg-canvas'}`}>
-            {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-surface" />}
+          <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${isSelected ? 'border-cobalt-btn bg-cobalt-btn' : 'border-border-strong bg-canvas'}`}>
+            {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-ink-on-cobalt" />}
           </span>
           <span className="text-sm font-semibold text-ink">{option.title}</span>
         </div>
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${isSelected ? 'bg-cobalt text-surface' : 'bg-surface-subtle text-ink-secondary'}`}>{option.badge}</span>
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${isSelected ? 'bg-cobalt-btn text-ink-on-cobalt' : 'bg-surface-subtle text-ink-secondary'}`}>{option.badge}</span>
       </div>
       <p className="mt-2 ps-6 text-xs leading-relaxed text-ink-secondary">{option.description}</p>
     </button>
@@ -95,7 +95,7 @@ export function StepAutonomyLaunch(props: StepAutonomyLaunchProps): ReactElement
       </div>
       <LaunchSummaryCard activeLoopsCount={props.activeLoopsCount} countriesSummary={props.countriesSummary} dailyCap={props.dailyCap} />
       <div className="flex justify-end pt-1">
-        <button type="button" onClick={props.onLaunch} className="inline-flex items-center gap-2 rounded-lg bg-cobalt px-5 py-2.5 text-sm font-semibold text-surface transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
+        <button type="button" onClick={props.onLaunch} className="inline-flex items-center gap-2 rounded-lg bg-cobalt-btn px-5 py-2.5 text-sm font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
           <Zap className="h-4 w-4" aria-hidden="true" />
           <span>Save &amp; Start My Autopilot</span>
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />

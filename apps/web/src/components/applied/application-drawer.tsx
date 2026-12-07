@@ -2,13 +2,27 @@
 
 import { resolveCvArchetype } from '@ja/core/country';
 import { compileLatexCv, draftCoverAndRecruiterNote } from '@ja/core/tailoring';
-import type { AnswerVault, AppliedApplication, BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
+import type { AnswerVault, ApplicationStage, AppliedApplication, BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
 import { DEFAULT_ANSWER_VAULT } from '@ja/core/types';
+import { getMatchTone, getStageTone } from '@ja/ui';
 import { Download, FileText, ShieldCheck, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 
 type DrawerTab = 'cv' | 'qa' | 'prep';
+
+const STAGE_LABELS: Record<ApplicationStage, string> = {
+  needs_1click: 'Needs 1-Click',
+  auto_applied: 'Auto-Applied',
+  screening: 'Screening',
+  interview: 'Interview',
+  offer: 'Offer',
+  archived: 'Archived',
+};
+
+function stageToneClass(stage: ApplicationStage): string {
+  return getStageTone(stage === 'needs_1click' ? 'needs_1_click' : stage).className;
+}
 
 function saveBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -64,7 +78,8 @@ function DrawerHeader(props: {
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-cobalt">{props.app.loopName}</span>
-          <bdi dir="ltr" className="tabular-telemetry rounded bg-emerald-tint px-2 py-0.5 text-xs font-semibold text-emerald">{props.app.matchScore}% match</bdi>
+          <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${stageToneClass(props.app.stage)}`}>{STAGE_LABELS[props.app.stage]}</span>
+          <bdi dir="ltr" className={`tabular-telemetry rounded border px-2 py-0.5 text-xs font-semibold ${getMatchTone(props.app.matchScore).className}`}>{props.app.matchScore}% match</bdi>
         </div>
         <h2 id="drawer-app-title" className="mt-1.5 truncate font-sans text-lg font-semibold text-ink">{props.app.roleTitle}</h2>
         <p className="mt-0.5 text-sm text-ink-secondary">{props.app.company} · {props.app.location}</p>

@@ -46,8 +46,10 @@ function StudioTabBar({
       role="tab"
       aria-selected={active === id}
       onClick={() => onChange(id)}
-      className={`flex-1 rounded-md px-2 py-1.5 text-xs font-medium ${
-        active === id ? 'bg-cobalt text-surface' : 'text-ink-secondary hover:text-ink'
+      className={`flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
+        active === id
+          ? 'bg-cobalt-btn text-ink-on-cobalt hover:bg-cobalt-hover'
+          : 'text-ink-secondary hover:text-ink'
       }`}
     >
       {label}
@@ -85,14 +87,16 @@ function StudioSheetView({ packet, vault, effectiveJob, ...exportProps }: Studio
   return (
     <>
       <StudioExportShell {...exportProps} />
-      <PaperCvSheet
-        baseCv={exportProps.baseCv}
-        packet={packet}
-        archetype={exportProps.archetype}
-        theme={exportProps.theme}
-        vault={vault}
-        job={effectiveJob}
-      />
+      <div className="rounded-xl border border-border bg-surface-sunken p-3">
+        <PaperCvSheet
+          baseCv={exportProps.baseCv}
+          packet={packet}
+          archetype={exportProps.archetype}
+          theme={exportProps.theme}
+          vault={vault}
+          job={effectiveJob}
+        />
+      </div>
     </>
   );
 }

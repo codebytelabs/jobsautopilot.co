@@ -56,7 +56,7 @@ function CardActions(props: {
       </button>
       <Link
         href={`/tracker/${props.app.id}/prep`}
-        className="inline-flex min-h-12 items-center justify-center rounded-md bg-cobalt px-3 text-sm font-medium text-surface hover:opacity-90"
+        className="inline-flex min-h-12 items-center justify-center rounded-md bg-cobalt-btn px-3 text-sm font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover"
       >
         Open dossier
       </Link>

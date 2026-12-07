@@ -51,6 +51,11 @@ function ArchetypePillRow({
   );
 }
 
+const THEME_OPTIONS: readonly { id: CvVisualTheme; label: string }[] = [
+  { id: 'classic_engineering', label: 'Classic' },
+  { id: 'modern_minimal', label: 'Modern Minimal' },
+];
+
 function ThemeToggle({
   theme,
   onThemeChange,
@@ -62,26 +67,21 @@ function ThemeToggle({
     <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
       <span>Theme:</span>
       <div className="inline-flex rounded-lg border border-border bg-surface p-0.5" role="group" aria-label="CV visual theme">
-        <button
-          type="button"
-          aria-pressed={theme === 'classic_engineering'}
-          onClick={() => onThemeChange('classic_engineering')}
-          className={`rounded-md px-2.5 py-1 font-medium ${
-            theme === 'classic_engineering' ? 'bg-cobalt text-surface' : 'text-ink-secondary hover:text-ink'
-          }`}
-        >
-          Classic
-        </button>
-        <button
-          type="button"
-          aria-pressed={theme === 'modern_minimal'}
-          onClick={() => onThemeChange('modern_minimal')}
-          className={`rounded-md px-2.5 py-1 font-medium ${
-            theme === 'modern_minimal' ? 'bg-cobalt text-surface' : 'text-ink-secondary hover:text-ink'
-          }`}
-        >
-          Modern Minimal
-        </button>
+        {THEME_OPTIONS.map((opt) => {
+          const active = theme === opt.id;
+          const tone = active ? 'bg-cobalt-btn text-ink-on-cobalt hover:bg-cobalt-hover' : 'text-ink-secondary hover:text-ink';
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onThemeChange(opt.id)}
+              className={`rounded-md px-2.5 py-1 font-medium transition-colors ${tone}`}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -111,7 +111,7 @@ function PaperBody({ archetypeId, theme }: { archetypeId: CanonicalArchetypeId; 
             Built production Python + pgvector RAG orchestration over <bdi dir="ltr">14M</bdi> records achieving{' '}
             <bdi dir="ltr">94%</bdi> precision.
           </li>
-          <li className="text-[9px] text-emerald">Verified metrics — zero invented claims</li>
+          <li className="text-[9px] font-medium text-[#065F46]">Verified metrics — zero invented claims</li>
         </ul>
       </section>
       {policy.skillsPosition === 'bottom' ? <SkillsBlock /> : null}
@@ -135,7 +135,7 @@ function MetricsStrip({ theme }: { theme: CvVisualTheme }): ReactElement {
           <p className="text-[10px] text-[#4B5563]">Principal AI &amp; Backend Engineer</p>
           <p className="text-[9px] text-[#4B5563]">Berlin / Remote · EU work authorization noted</p>
         </div>
-        <span className="tabular-telemetry shrink-0 rounded border border-emerald/30 bg-emerald-tint px-1.5 py-0.5 text-[9px] font-medium text-emerald">
+        <span className="tabular-telemetry shrink-0 rounded border border-[#A7F3D0] bg-[#ECFDF5] px-1.5 py-0.5 text-[9px] font-medium text-[#065F46]">
           <bdi dir="ltr">ATS 99/100</bdi>
         </span>
       </div>
@@ -165,11 +165,13 @@ export function HeroPaperMorph({
     <div className="flex flex-col gap-3">
       <ArchetypePillRow activeId={archetypeId} onSelect={onArchetypeChange} />
       <ThemeToggle theme={theme} onThemeChange={onThemeChange} />
-      <div
-        className={`${ratioClass} w-full max-w-md justify-self-end overflow-hidden rounded-sm border border-[#E5E7EB] bg-white p-4 shadow-[0_12px_40px_-12px_rgba(17,24,39,0.28)] sm:p-5`}
-        aria-label={`CV paper preview — ${policy.label}`}
-      >
-        <PaperBody archetypeId={archetypeId} theme={theme} />
+      <div className="w-full max-w-md rounded-2xl border border-border-strong bg-surface-sunken p-4">
+        <div
+          className={`${ratioClass} w-full overflow-hidden rounded-sm border border-[#E5E7EB] bg-[#FFFFFF] p-4 paper-sheet-shadow sm:p-5`}
+          aria-label={`CV paper preview — ${policy.label}`}
+        >
+          <PaperBody archetypeId={archetypeId} theme={theme} />
+        </div>
       </div>
       <p className="text-xs text-ink-tertiary">
         <bdi dir="ltr">{policy.paperSize === 'letter' ? 'US Letter' : 'A4'}</bdi>

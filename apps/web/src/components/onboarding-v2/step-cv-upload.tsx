@@ -89,7 +89,7 @@ function ManualProfileForm({ baseCv, onChangeCv }: { baseCv: BaseCvProfile; onCh
         <textarea id="manual-achievement" rows={2} value={achievement} onChange={(e) => setAchievement(e.target.value)} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
       </div>
       <div className="flex justify-end">
-        <button type="button" onClick={applyManual} className="rounded-lg bg-cobalt px-4 py-2 text-xs font-semibold text-surface">Apply quick profile</button>
+        <button type="button" onClick={applyManual} className="rounded-lg bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">Apply quick profile</button>
       </div>
     </div>
   );

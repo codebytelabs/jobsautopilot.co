@@ -49,21 +49,22 @@ describe('Design System Tokens & RTL Contract', () => {
     expect(tokensCss).toContain("@import 'tailwindcss';");
     expect(tokensCss).toContain('@theme {');
 
-    // Light (Archival Vellum)
-    expect(tokensCss).toContain('oklch(0.982 0.003 106.4)');
-    expect(tokensCss).toContain('oklch(0.476 0.221 264.3)');
-    expect(tokensCss).toContain('oklch(0.484 0.101 163.1)');
-    expect(tokensCss).toContain('oklch(0.503 0.126 52.3)');
-    expect(tokensCss).toContain('oklch(0.555 0.163 48.9)');
-    expect(tokensCss).toContain('oklch(0.505 0.19 27.5)');
+    // Light (Archival Vellum v4)
+    expect(tokensCss).toContain('oklch(0.982 0.004 95)');
+    expect(tokensCss).toContain('oklch(0.468 0.215 264)');
+    expect(tokensCss).toContain('oklch(0.475 0.115 163)');
+    expect(tokensCss).toContain('oklch(0.495 0.13 58)');
+    expect(tokensCss).toContain('oklch(0.475 0.165 302)');
+    expect(tokensCss).toContain('oklch(0.498 0.188 27)');
 
-    // Dark (Cockpit Obsidian)
-    expect(tokensCss).toContain('oklch(0.159 0.009 264.3)');
-    expect(tokensCss).toContain('oklch(0.66 0.18 265)');
-    expect(tokensCss).toContain('oklch(0.773 0.153 163.2)');
-    expect(tokensCss).toContain('oklch(0.837 0.164 84.4)');
-    expect(tokensCss).toContain('oklch(0.769 0.165 70.1)');
-    expect(tokensCss).toContain('oklch(0.711 0.166 22.2)');
+    // Dark (Cockpit Obsidian v4)
+    expect(tokensCss).toContain('oklch(0.152 0.01 264)');
+    expect(tokensCss).toContain('oklch(0.685 0.162 262)');
+    expect(tokensCss).toContain('oklch(0.515 0.208 264)');
+    expect(tokensCss).toContain('oklch(0.745 0.145 163)');
+    expect(tokensCss).toContain('oklch(0.795 0.148 76)');
+    expect(tokensCss).toContain('oklch(0.755 0.138 302)');
+    expect(tokensCss).toContain('oklch(0.71 0.165 23)');
   });
 
   it('enforces RTL typography, 48px touch minimum, scroll-margin-block, reduced motion, and zero physical CSS', () => {

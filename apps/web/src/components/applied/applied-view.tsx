@@ -29,10 +29,10 @@ function AppliedHeader({
         <p className="mt-1 text-sm text-ink-secondary">Click any application to inspect the exact re-stitched CV, screening answers, and interview prep.</p>
       </div>
       <div className="inline-flex rounded-lg border border-border bg-surface p-1">
-        <button type="button" onClick={() => onChangeView('board')} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === 'board' ? 'bg-cobalt text-surface' : 'text-ink-secondary hover:text-ink'}`}>
+        <button type="button" onClick={() => onChangeView('board')} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === 'board' ? 'bg-cobalt-btn text-ink-on-cobalt' : 'text-ink-secondary hover:text-ink'}`}>
           <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" /><span>Pipeline Board</span>
         </button>
-        <button type="button" onClick={() => onChangeView('table')} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === 'table' ? 'bg-cobalt text-surface' : 'text-ink-secondary hover:text-ink'}`}>
+        <button type="button" onClick={() => onChangeView('table')} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${viewMode === 'table' ? 'bg-cobalt-btn text-ink-on-cobalt' : 'text-ink-secondary hover:text-ink'}`}>
           <Table2 className="h-3.5 w-3.5" aria-hidden="true" /><span>Table</span>
         </button>
       </div>

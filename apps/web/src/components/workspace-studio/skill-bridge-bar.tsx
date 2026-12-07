@@ -21,7 +21,7 @@ function MissingSkillAction({ skill }: { skill: string }): ReactElement {
         e.stopPropagation();
         confirmSkillIntoBaseCv(skill);
       }}
-      className="inline-flex items-center gap-1 rounded-md border border-cobalt/35 bg-cobalt-tint px-2 py-0.5 text-[11px] font-semibold text-cobalt hover:bg-cobalt/10"
+      className="inline-flex items-center gap-1 rounded-md border border-cobalt-border bg-cobalt-tint px-2 py-0.5 text-[11px] font-semibold text-cobalt transition-colors hover:bg-cobalt/10"
     >
       <Plus className="size-3 shrink-0" aria-hidden="true" />
       <span>{label}</span>

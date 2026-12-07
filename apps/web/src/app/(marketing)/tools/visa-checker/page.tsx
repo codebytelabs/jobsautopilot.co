@@ -10,15 +10,23 @@ export const metadata: Metadata = {
 
 export default function VisaCheckerPage(): ReactElement {
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
-      <main className="mx-auto max-w-3xl px-4 py-12 md:px-6">
-        <h1 className="font-serif text-3xl font-medium text-ink">Visa sponsor checker</h1>
-        <p className="mt-2 text-sm text-ink-secondary">
-          Offline fixture search for public preview. Includes sanctioned employer and COMPASS explainer paths.
+    <section className="space-y-6">
+      <header className="space-y-2 border-b border-border pb-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center rounded-full border border-cobalt-border bg-cobalt-tint px-2.5 py-0.5 text-xs font-medium text-cobalt">
+            Fixture Registry
+          </span>
+          <span className="tabular-telemetry text-xs text-ink-tertiary">Public preview · No signup</span>
+        </div>
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-ink">
+          Visa sponsor checker
+        </h1>
+        <p className="text-sm leading-relaxed text-ink-secondary">
+          Offline fixture search for public preview. Includes sanctioned employer warnings and Singapore COMPASS explainer paths.
         </p>
-        <VisaCheckerWidget />
-        <EmailCaptureCta toolName="visa sponsor" />
-      </main>
-    </div>
+      </header>
+      <VisaCheckerWidget />
+      <EmailCaptureCta toolName="visa sponsor" />
+    </section>
   );
 }

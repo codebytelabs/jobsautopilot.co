@@ -101,7 +101,7 @@ function KillSwitchFields(props: KillSwitchFormProps): ReactElement {
         />
         Enable global kill switch across all extension adapters
       </label>
-      <button type="submit" className="rounded-md bg-cobalt px-4 py-2 text-sm font-medium text-surface hover:opacity-90">
+      <button type="submit" className="rounded-md bg-cobalt-btn px-4 py-2 text-sm font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
         Publish kill switch
       </button>
     </form>

@@ -78,7 +78,7 @@ function QuickNewLoopForm({ onCreate, onCancel }: { onCreate: (input: Omit<Profi
           <X className="size-3.5" aria-hidden="true" />
           <span>Cancel</span>
         </button>
-        <button type="submit" className="min-h-9 rounded-md bg-cobalt px-3 text-xs font-semibold text-surface hover:opacity-90">
+        <button type="submit" className="min-h-9 rounded-md bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
           Create Loop
         </button>
       </div>

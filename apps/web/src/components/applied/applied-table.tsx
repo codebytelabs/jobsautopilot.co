@@ -1,8 +1,22 @@
 'use client';
 
 import type { ApplicationStage, AppliedApplication } from '@ja/core/types';
+import { getMatchTone, getStageTone } from '@ja/ui';
 import { Eye, Zap } from 'lucide-react';
 import type { ReactElement } from 'react';
+
+const STAGE_LABELS: Record<ApplicationStage, string> = {
+  needs_1click: 'Needs 1-Click',
+  auto_applied: 'Auto-Applied',
+  screening: 'Screening',
+  interview: 'Interview',
+  offer: 'Offer',
+  archived: 'Archived',
+};
+
+function stageToneClass(stage: ApplicationStage): string {
+  return getStageTone(stage === 'needs_1click' ? 'needs_1_click' : stage).className;
+}
 
 const STAGE_OPTIONS: ReadonlyArray<{ value: ApplicationStage; label: string }> = [
   { value: 'needs_1click', label: 'Needs 1-Click' },
@@ -25,7 +39,7 @@ function RowActions({
   return (
     <div className="inline-flex items-center gap-2">
       {app.stage === 'needs_1click' ? (
-        <button type="button" onClick={() => onApproveJob(app.jobId)} className="inline-flex items-center gap-1 rounded-md bg-cobalt px-2.5 py-1 text-xs font-medium text-surface">
+        <button type="button" onClick={() => onApproveJob(app.jobId)} className="inline-flex items-center gap-1 rounded-md bg-cobalt-btn px-2.5 py-1 text-xs font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
           <Zap className="h-3 w-3" aria-hidden="true" /><span>Approve</span>
         </button>
       ) : null}
@@ -38,6 +52,25 @@ function RowActions({
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && target.closest('button, select, a, input') !== null;
+}
+
+function StageSelectCell({
+  app,
+  onMoveStage,
+}: {
+  app: AppliedApplication;
+  onMoveStage: (id: string, stage: ApplicationStage) => void;
+}): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className={`inline-flex shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${stageToneClass(app.stage)}`}>
+        {STAGE_LABELS[app.stage]}
+      </span>
+      <select aria-label={`Stage for ${app.company}`} value={app.stage} onChange={(e) => onMoveStage(app.id, e.target.value as ApplicationStage)} className="rounded-md border border-border bg-canvas px-2 py-1 text-xs text-ink">
+        {STAGE_OPTIONS.map((opt) => (<option key={opt.value} value={opt.value}>{opt.label}</option>))}
+      </select>
+    </div>
+  );
 }
 
 function TableRowItem({
@@ -65,17 +98,13 @@ function TableRowItem({
         <bdi dir="ltr" className="tabular-telemetry text-xs text-ink-tertiary">{app.salaryLabel}</bdi>
       </td>
       <td className="px-4 py-3 text-start">
-        <bdi dir="ltr" className="tabular-telemetry rounded bg-emerald-tint px-2 py-0.5 text-xs font-semibold text-emerald">{app.matchScore}%</bdi>
+        <bdi dir="ltr" className={`tabular-telemetry rounded border px-2 py-0.5 text-xs font-semibold ${getMatchTone(app.matchScore).className}`}>{app.matchScore}%</bdi>
       </td>
       <td className="px-4 py-3 text-start text-xs text-ink-secondary">
         <div>{app.atsProvider}</div>
         <bdi dir="ltr" className="tabular-telemetry text-ink-tertiary">{app.appliedAtLabel}</bdi>
       </td>
-      <td className="px-4 py-3 text-start">
-        <select aria-label={`Stage for ${app.company}`} value={app.stage} onChange={(e) => onMoveStage(app.id, e.target.value as ApplicationStage)} className="rounded-md border border-border bg-canvas px-2 py-1 text-xs text-ink">
-          {STAGE_OPTIONS.map((opt) => (<option key={opt.value} value={opt.value}>{opt.label}</option>))}
-        </select>
-      </td>
+      <td className="px-4 py-3 text-start"><StageSelectCell app={app} onMoveStage={onMoveStage} /></td>
       <td className="px-4 py-3 text-end"><RowActions app={app} onSelect={onSelect} onApproveJob={onApproveJob} /></td>
     </tr>
   );

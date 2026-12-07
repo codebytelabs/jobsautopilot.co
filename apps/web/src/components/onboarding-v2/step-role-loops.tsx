@@ -111,7 +111,7 @@ function AddLoopForm({ onAddLoop }: { onAddLoop: (name: string, roleTitle: strin
         <select aria-label="Custom loop stretch mode" value={stretchMode} onChange={(e) => setStretchMode(e.target.value as StretchMode)} className="flex-1 rounded-lg border border-border bg-canvas px-2 py-1.5 text-xs text-ink">
           {STRETCH_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
         </select>
-        <button type="submit" className="rounded-lg bg-cobalt px-3 py-1.5 text-xs font-medium text-surface">Save</button>
+        <button type="submit" className="rounded-lg bg-cobalt-btn px-3 py-1.5 text-xs font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">Save</button>
         <button type="button" onClick={() => setIsOpen(false)} className="rounded-lg border border-border px-2.5 py-1.5 text-xs text-ink-secondary">Cancel</button>
       </div>
     </form>

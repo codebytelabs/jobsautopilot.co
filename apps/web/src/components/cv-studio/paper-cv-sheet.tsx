@@ -87,7 +87,7 @@ function SheetHeader({
         <div className="min-w-0 flex-1">
           <p className={headerNameClass(theme)}>{baseCv.fullName}</p>
           <p className="mt-0.5 text-xs text-zinc-600">{packet.tailoredHeadline}</p>
-          {contact ? <p className="mt-1 text-[11px] text-zinc-500">{contact}</p> : null}
+          {contact ? <p className="mt-1 break-words text-[11px] text-zinc-500">{contact}</p> : null}
           {strip.length > 0 ? (
             <p className="mt-2 rounded border border-zinc-200 bg-zinc-50 px-2 py-1 text-[10px] text-zinc-600">
               {strip.join(' · ')}
@@ -211,9 +211,9 @@ export function PaperCvSheet({
   ];
   const ratioClass = archetype.paperSize === 'letter' ? 'aspect-[8.5/11]' : 'aspect-[210/297]';
   return (
-    <div className={`${ratioClass} w-full max-w-full overflow-y-auto`}>
+    <div className={`${ratioClass} w-full max-w-full overflow-y-auto rounded-sm bg-white shadow-modal paper-sheet-shadow`}>
       <article
-        className={`min-h-full rounded-sm border border-zinc-200 bg-white p-6 text-zinc-900 shadow-lg ${sheetBodyClass(theme)}`}
+        className={`min-h-full rounded-sm border border-zinc-200 bg-white p-6 text-zinc-900 ${sheetBodyClass(theme)}`}
         aria-label={`Live CV sheet — ${archetype.label}`}
       >
         <SheetHeader baseCv={baseCv} packet={packet} vault={vault} archetype={archetype} theme={theme} />

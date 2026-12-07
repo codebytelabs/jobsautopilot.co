@@ -2,6 +2,7 @@
 
 import { scoreJobAgainstLoop } from '@ja/core/scoring';
 import type { BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
+import { getMatchTone } from '@ja/ui';
 import { useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { isLiveJob } from '../../lib/autopilot/live-jobs';
@@ -55,6 +56,18 @@ function LivePill(): ReactElement {
   );
 }
 
+function MatchScoreBadge({ score }: { score: number }): ReactElement {
+  const { className, label } = getMatchTone(score);
+  return (
+    <span
+      className={`tabular-telemetry shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold ${className}`}
+      title={label}
+    >
+      <bdi dir="ltr">{score}%</bdi>
+    </span>
+  );
+}
+
 function StudioJobCard(props: {
   entry: ScoredJob;
   baseCv: BaseCvProfile;
@@ -73,7 +86,7 @@ function StudioJobCard(props: {
             <p className="text-sm font-semibold text-ink">{job.title}</p>
             <p className="text-xs text-ink-secondary">{job.company} · {job.location}</p>
           </div>
-          <span className="shrink-0 text-sm font-semibold tabular-nums text-cobalt">{score}%</span>
+          <MatchScoreBadge score={score} />
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <span className="rounded bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">{job.atsProvider}</span>
@@ -82,7 +95,7 @@ function StudioJobCard(props: {
       </button>
       <SkillBridgeBar baseCv={props.baseCv} job={job} />
       <div className="mt-2.5 flex flex-wrap gap-2">
-        <button type="button" onClick={props.onQuickFill} className="rounded-md border border-cobalt/40 bg-cobalt-tint px-2.5 py-1 text-[11px] font-semibold text-cobalt hover:bg-cobalt/10">
+        <button type="button" onClick={props.onQuickFill} className="rounded-md border border-cobalt-border bg-cobalt-tint px-2.5 py-1 text-[11px] font-semibold text-cobalt transition-colors hover:bg-cobalt/10">
           Quick-Fill &amp; Open Form
         </button>
         <button type="button" onClick={props.onMarkSubmitted} className="rounded-md border border-border bg-surface-subtle px-2.5 py-1 text-[11px] font-medium text-ink hover:border-border-strong">

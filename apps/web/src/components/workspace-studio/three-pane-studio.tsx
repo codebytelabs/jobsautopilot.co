@@ -29,8 +29,10 @@ function MobilePaneSwitcher({
       role="tab"
       aria-selected={active === id}
       onClick={() => onChange(id)}
-      className={`flex-1 rounded-md px-2 py-2 text-xs font-semibold ${
-        active === id ? 'bg-cobalt text-surface' : 'text-ink-secondary hover:text-ink'
+      className={`flex-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors ${
+        active === id
+          ? 'bg-cobalt-btn text-ink-on-cobalt hover:bg-cobalt-hover'
+          : 'text-ink-secondary hover:text-ink'
       }`}
     >
       {label}

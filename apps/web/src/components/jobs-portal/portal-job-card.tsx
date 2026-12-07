@@ -1,6 +1,7 @@
 'use client';
 
 import type { PortalJob } from '@ja/core/types';
+import { getMatchTone } from '@ja/ui';
 import type { ReactElement } from 'react';
 import { isLiveJob } from '../../lib/autopilot/live-jobs';
 
@@ -59,6 +60,22 @@ function CardBadgesRow({ job, loopName }: { job: PortalJob; loopName: string }):
   );
 }
 
+function CardTitleRow({ job }: { job: PortalJob }): ReactElement {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs font-medium text-ink-secondary">{job.company}</p>
+        <h2 className="mt-0.5 truncate font-sans text-sm font-semibold tracking-tight text-ink">
+          {job.title}
+        </h2>
+      </div>
+      <span className={`tabular-telemetry shrink-0 rounded-md border px-2 py-0.5 text-xs font-semibold ${getMatchTone(job.matchScore).className}`}>
+        <bdi dir="ltr">{job.matchScore}%</bdi>
+      </span>
+    </div>
+  );
+}
+
 export function PortalJobCard({
   job,
   loopName,
@@ -76,17 +93,7 @@ export function PortalJobCard({
       aria-pressed={isSelected}
       className={containerClass}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-medium text-ink-secondary">{job.company}</p>
-          <h2 className="mt-0.5 truncate font-sans text-sm font-semibold tracking-tight text-ink">
-            {job.title}
-          </h2>
-        </div>
-        <span className="tabular-telemetry shrink-0 rounded-md border border-cobalt/30 bg-cobalt-tint px-2 py-0.5 text-xs font-semibold text-cobalt">
-          <bdi dir="ltr">{job.matchScore}%</bdi>
-        </span>
-      </div>
+      <CardTitleRow job={job} />
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary">
         <span>{job.location}</span>
         <bdi dir="ltr" className="tabular-telemetry font-medium text-ink">

@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactElement } from 'react';
 import type { AutopilotMode, BaseCvProfile, OpenEndedIntent, ProfileLoop, StretchMode, WorkArrangement } from '@ja/core/types';
+import { BrandLogo } from '@ja/ui';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { SEED_BASE_CV, SEED_LOOPS } from '../../lib/autopilot/seed-profile';
 import { StepAutonomyLaunch } from './step-autonomy-launch';
@@ -36,6 +37,20 @@ function createCustomLoop(name: string, roleTitle: string, stretchMode: StretchM
   };
 }
 
+function WizardHeaderBar(): ReactElement {
+  return (
+    <header className="space-y-2">
+      <div className="flex flex-wrap items-center gap-3">
+        <BrandLogo variant="lockup" size="md" showDomain />
+        <span className="rounded-full border border-cobalt-border bg-cobalt-tint px-2.5 py-0.5 text-xs font-medium text-cobalt">
+          2-Minute Setup
+        </span>
+      </div>
+      <h1 className="text-2xl font-semibold tracking-tight text-ink">Configure Your Multi-Loop Autopilot</h1>
+    </header>
+  );
+}
+
 function WizardProgressBar({ step, onSelectStep }: { step: number; onSelectStep: (idx: number) => void }): ReactElement {
   return (
     <nav aria-label="Onboarding progress" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -59,7 +74,7 @@ function WizardFooterNav({ step, onBack, onNext }: { step: number; onBack: () =>
         <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" /> Back
       </button>
       {step < 3 && (
-        <button type="button" onClick={onNext} className="inline-flex items-center gap-1.5 rounded-lg bg-cobalt px-4 py-2 text-xs font-semibold text-surface hover:opacity-95">
+        <button type="button" onClick={onNext} className="inline-flex items-center gap-1.5 rounded-lg bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
           <span>Continue</span>
           <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
         </button>
@@ -160,10 +175,7 @@ export function OnboardingWizard(): ReactElement {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 py-2">
-      <div className="space-y-1">
-        <span className="text-xs font-medium text-cobalt">JobsAutopilot · 2-Minute Setup</span>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Configure Your Multi-Loop Autopilot</h1>
-      </div>
+      <WizardHeaderBar />
       <WizardProgressBar step={draft.step} onSelectStep={draft.setStep} />
       <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
         {renderActiveStep(draft, state.settings.dailyApplicationCap, handleLaunch)}

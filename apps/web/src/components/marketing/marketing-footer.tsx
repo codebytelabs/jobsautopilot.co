@@ -1,3 +1,4 @@
+import { BrandLogo } from '@ja/ui';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 
@@ -7,6 +8,7 @@ interface FooterLink {
 }
 
 const PRODUCT_LINKS: readonly FooterLink[] = [
+  { href: '/studio', label: '3-Pane Studio' },
   { href: '/autopilot', label: 'Autopilot Command Center' },
   { href: '/jobs', label: 'Jobs Portal' },
   { href: '/applications', label: 'Applied Dashboard' },
@@ -47,13 +49,12 @@ function FooterLinkColumn({
 
 export function MarketingFooter(): ReactElement {
   return (
-    <footer className="bg-surface/60 py-12">
+    <footer className="border-t border-border bg-surface/60 py-12">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-3">
         <div className="text-start">
-          <div className="flex items-center gap-2 text-ink">
-            <span className="h-2 w-2 rounded-full bg-emerald" aria-hidden="true" />
-            <span className="font-sans text-sm font-semibold tracking-tight">JobsAutopilot · Hybrid AI Engine</span>
-          </div>
+          <Link href="/" className="inline-flex items-center text-ink">
+            <BrandLogo variant="lockup" size="sm" showDomain />
+          </Link>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-secondary">
             Upload one Base CV, run parallel Role Loops globally, and apply 24/7 with full transparency and zero invented claims.
           </p>

@@ -1,9 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-import { LayoutTemplate, Zap, X } from 'lucide-react';
+import { X, Zap } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { CommandPalette } from './command-palette';
+import { DensityToggle } from './density-toggle';
 import { NewLoopModal } from './new-loop-modal';
 import { ThemeToggle } from './theme-toggle';
 
@@ -48,17 +49,12 @@ function TopbarActions(props: {
 }): ReactElement {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Link
-        href="/studio"
-        className="inline-flex h-9 items-center gap-1.5 rounded-md border border-cobalt/35 bg-cobalt-tint px-3 text-xs font-semibold text-cobalt transition-colors hover:border-cobalt"
-      >
-        <LayoutTemplate className="size-3.5 shrink-0" aria-hidden="true" />
-        <span>Open 3-Pane Studio</span>
-      </Link>
+      <CommandPalette onRunCycle={props.onRunCycle} />
+      <DensityToggle />
       <button
         type="button"
         onClick={props.onRunCycle}
-        className="inline-flex h-9 items-center gap-1.5 rounded-md bg-cobalt px-3 text-xs font-semibold text-surface transition-opacity hover:opacity-90"
+        className="inline-flex h-9 items-center gap-1.5 rounded-md bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover"
       >
         <Zap className="size-3.5 shrink-0" aria-hidden="true" />
         <span>Run Autopilot Cycle</span>
@@ -117,7 +113,7 @@ export function AppTopbar(): ReactElement {
           onToggle={toggleMasterAutopilot}
         />
         <TopbarActions
-          onRunCycle={() => runAutopilotCycle()}
+          onRunCycle={() => void runAutopilotCycle()}
           onOpenNewLoop={() => setIsLoopModalOpen(true)}
         />
       </div>

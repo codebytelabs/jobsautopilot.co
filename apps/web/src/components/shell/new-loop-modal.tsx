@@ -120,7 +120,7 @@ function NewLoopForm(props: {
       {props.error ? <p className="text-xs font-medium text-crimson">{props.error}</p> : null}
       <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
         <button type="button" onClick={props.onCancel} className="h-9 rounded-md border border-border px-3 text-xs font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink">Cancel</button>
-        <button type="submit" className="h-9 rounded-md bg-cobalt px-4 text-xs font-semibold text-surface transition-opacity hover:opacity-90">Create Role Loop</button>
+        <button type="submit" className="h-9 rounded-md bg-cobalt-btn px-4 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">Create Role Loop</button>
       </div>
     </form>
   );

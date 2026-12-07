@@ -6,17 +6,18 @@
 
 ## 1. Master Blueprint Navigation (Single Source of Truth)
 
-Read `06-GLOBAL-STUDIO-V3-BURST-SPEC.md` FIRST before writing code or modifying UI/architecture:
+Read `07-BRAND-UIUX-V4-BURST-SPEC.md` and `06-GLOBAL-STUDIO-V3-BURST-SPEC.md` FIRST before writing code or modifying UI/architecture:
 
 | File | Audience | Purpose |
 | :--- | :--- | :--- |
-| [06-GLOBAL-STUDIO-V3-BURST-SPEC.md](Docs/MASTER_BLUEPRINT/06-GLOBAL-STUDIO-V3-BURST-SPEC.md) | **ALL Burst Agents (READ FIRST)** | **ACTIVE SUPERSEDING SPEC (v3.0)**: Audit P0-1..P0-5 fixes, 249-country Global Atlas, Multi-Standard CV Compiler (`PDF/DOCX/TEX/MD`), Spatial 3-Pane Studio (`/studio`), 14 disjoint tickets (`GS-01`..`GS-14`) |
+| [07-BRAND-UIUX-V4-BURST-SPEC.md](Docs/MASTER_BLUEPRINT/07-BRAND-UIUX-V4-BURST-SPEC.md) | **ALL Burst Agents (READ FIRST)** | **ACTIVE SUPERSEDING BRAND & UI/UX SPEC (v4.0)**: `<BrandLogo />` (`Flight Director Delta`), unified OKLCH `Archival Vellum × Cockpit Obsidian` tokens, `bg-cobalt-btn text-ink-on-cobalt`, semantic telemetry, `Calm`↔`Command` + `Cmd+K`, unified Nav IA (`BU-01`..`BU-10`) |
+| [06-GLOBAL-STUDIO-V3-BURST-SPEC.md](Docs/MASTER_BLUEPRINT/06-GLOBAL-STUDIO-V3-BURST-SPEC.md) | **ALL Burst Agents** | **ACTIVE ARCHITECTURE & STUDIO SPEC (v3.0)**: Audit P0-1..P0-5 fixes, 249-country Global Atlas, Multi-Standard CV Compiler (`PDF/DOCX/TEX/MD`), Spatial 3-Pane Studio (`/studio`), 14 disjoint tickets (`GS-01`..`GS-14`) |
 | [05-AUTOPILOT-V2-BURST-SPEC.md](Docs/MASTER_BLUEPRINT/05-AUTOPILOT-V2-BURST-SPEC.md) | Reference (v2 Baseline) | 5-tab workspace baseline, `0005_profile_loops.sql`, Dual-Mode `AutopilotProvider` (`AP-01`..`AP-12`) |
 | [PRE-BETA-PENDING.md](Docs/PRE-BETA-PENDING.md) | Release / Beta Leads | Explicitly deferred Pre-Beta items (Better Auth UI & Stripe/Razorpay Subscription paywalls) |
 | [00-EXECUTIVE-INDEX.md](Docs/MASTER_BLUEPRINT/00-EXECUTIVE-INDEX.md) | Management, Investors, Leads | Vision synthesis, Bullseye × BorderlessApply decision matrix, gstack 4-lens review ledger |
 | [01-PRODUCT-PAPER.md](Docs/MASTER_BLUEPRINT/01-PRODUCT-PAPER.md) | Product, Management, GTM | Market thesis, 15 underlying engine capabilities, Country Packs, pricing, unit economics, GTM |
 | [02-TECHNICAL-PAPER.md](Docs/MASTER_BLUEPRINT/02-TECHNICAL-PAPER.md) | Architects, Backend, Security | 15 ADRs, Mermaid diagrams, vetted OSS catalog, Postgres 16+ DDL, algorithms, REST/SSE contracts |
-| [03-UIUX-DESIGN-SYSTEM.md](Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md) | Frontend, Extension, Design | OKLCH `tokens.css` variables, RTL Arabic baseline, WCAG 2.2 AA (aesthetic superseded by `06-GLOBAL-STUDIO-V3-BURST-SPEC.md`) |
+| [03-UIUX-DESIGN-SYSTEM.md](Docs/MASTER_BLUEPRINT/03-UIUX-DESIGN-SYSTEM.md) | Frontend, Extension, Design | OKLCH `tokens.css` variables, RTL Arabic baseline, WCAG 2.2 AA (aesthetic superseded by `07-BRAND-UIUX-V4-BURST-SPEC.md`) |
 | [04-BURST-AGENT-EXECUTION-PLAYBOOK.md](Docs/MASTER_BLUEPRINT/04-BURST-AGENT-EXECUTION-PLAYBOOK.md) | Historical Wave 0–5 Ledger | Foundation tickets `JA-001`..`JA-030`, monorepo setup & verification harnesses |
 | [graphify-out/GRAPH_REPORT.md](graphify-out/GRAPH_REPORT.md) | All Agents | Persistent knowledge graph (`graph.json`, interactive `graph.html`) across all specs & architecture |
 
@@ -58,8 +59,8 @@ Read `06-GLOBAL-STUDIO-V3-BURST-SPEC.md` FIRST before writing code or modifying 
 3. **Hard Platform Red Lines:** ZERO LinkedIn scraping or Easy Apply automation. ZERO Singpass or MyCareersFuture automated login/apply (Tier 0 Copy Kit only). ZERO CAPTCHA solving/bypassing. Never auto-answer EEO, criminal, legal attestation, or demographic fields.
 4. **Prompt Injection Defense:** Strip HTML, hidden CSS, and Unicode control chars from all untrusted JDs; wrap in randomized `<UNTRUSTED_JD_{NONCE}>` delimiters; zero tools on extraction calls; schema-only output.
 5. **Privacy & Borderless Global Standards:** Never restrict UI country/currency pickers to a hardcoded 8-country list — expose all 249 ISO countries, macro-regions, custom cities, and 32+ currencies via `@ja/core/country` while resolving regional CV archetypes (`Letter` vs `A4`, section order, compliance strips) automatically under the hood. `FORCE ROW LEVEL SECURITY` enforced on every user, org, billing, LLM, inbound-email, loop, and audit table under `NOBYPASSRLS` role `ja_app`.
-6. **Code Hygiene & Consumer UI Standards:** Max 300 lines/file (target `<= 240`), max 40 lines/function (target `<= 35`), TypeScript `strict: true`, Zod/Pydantic validation on every trust boundary, 100% CSS logical properties (no physical `left`/`right` margins/paddings — Day-1 Arabic RTL), WCAG 2.2 AA, `Geist` geometric sans on UI chrome (`Newsreader` restricted strictly inside Classic CV paper previews), and plain-English consumer copy.
-7. **Burst Agent Execution Discipline:** Claim exactly ONE active ticket (`GS-01`..`GS-14` in `06-GLOBAL-STUDIO-V3-BURST-SPEC.md`), stay strictly inside its `Owned Files` list, obey all `Off-Limits Files` boundaries (protecting existing tests), and run its exact `Verification Command` before marking done.
+6. **Code Hygiene & Consumer UI Standards:** Max 300 lines/file (target `<= 240`), max 40 lines/function (target `<= 35`), TypeScript `strict: true`, Zod/Pydantic validation on every trust boundary, 100% CSS logical properties (no physical `left`/`right` margins/paddings — Day-1 Arabic RTL), WCAG 2.2 AA (`bg-cobalt-btn text-ink-on-cobalt` on solid primary CTAs — never `bg-cobalt text-surface`), `Newsreader` editorial display headlines & Classic CV names, `Geist` UI chrome, `JetBrains Mono` telemetry, and plain-English consumer copy.
+7. **Burst Agent Execution Discipline:** Claim exactly ONE active ticket (`BU-01`..`BU-10` in `07-BRAND-UIUX-V4-BURST-SPEC.md` or `GS-01`..`GS-14` in `06-GLOBAL-STUDIO-V3-BURST-SPEC.md`), stay strictly inside its `Owned Files` list, obey all `Off-Limits Files` boundaries (protecting existing tests), and run its exact `Verification Command` before marking done.
 
 ---
 
