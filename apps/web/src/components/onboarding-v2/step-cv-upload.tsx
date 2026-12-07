@@ -51,8 +51,8 @@ function CvDropzoneCard({ baseCv, isDragging, onFileSelected, onDragState }: { b
       <Upload className="mb-2 h-5 w-5 text-cobalt" aria-hidden="true" />
       <span className="text-sm font-semibold text-ink">Drop Base CV (.pdf, .docx, .txt) or browse</span>
       <input id="v2-cv-upload" type="file" accept={ACCEPTED_CV_TYPES} className="sr-only" onChange={(e) => onFileSelected(e.target.files?.item(0) ?? null)} />
-      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald/40 bg-emerald-tint px-3 py-1 text-xs font-medium text-emerald">
-        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /><FileText className="h-3.5 w-3.5" aria-hidden="true" />
+      <div className="mt-3 inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-emerald/40 bg-emerald-tint px-3 py-1.5 text-xs font-medium text-emerald">
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>Uploaded: {baseCv.sourceFileName}</span>
         <bdi dir="ltr" className="tabular-telemetry">· {baseCv.experiences.length} roles · {baseCv.skills.length} skills</bdi>
       </div>

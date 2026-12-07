@@ -127,7 +127,7 @@ function FilterControlsGroup({
       </span>
       <button type="button" onClick={onOpenImport} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-cobalt px-3 text-xs font-semibold text-surface transition-opacity hover:opacity-90">
         <Plus className="size-3.5" aria-hidden="true" />
-        <span>+ Paste Job URL</span>
+        <span>Paste Job URL</span>
       </button>
     </div>
   );

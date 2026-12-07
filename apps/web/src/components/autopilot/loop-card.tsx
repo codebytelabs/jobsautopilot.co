@@ -1,5 +1,6 @@
 'use client';
 
+import { formatSalaryFloor } from '@ja/core/country';
 import type { AutopilotMode, ProfileLoop } from '@ja/core/types';
 import { Globe, Pause, Play, SlidersHorizontal, Zap } from 'lucide-react';
 import Link from 'next/link';
@@ -120,7 +121,7 @@ function LoopCardActions({ onRun }: { onRun: () => void }): ReactElement {
 
 export function LoopCard({ loop }: { loop: ProfileLoop }): ReactElement {
   const { toggleLoopActive, updateLoop, runAutopilotCycle } = useAutopilot();
-  const salaryFloor = `$${Math.round(loop.minSalaryUsd / 1000)}k+`;
+  const salaryFloor = formatSalaryFloor(loop.minSalaryUsd, loop.currency);
   const handleRunLoop = (): void => {
     if (!loop.isActive) toggleLoopActive(loop.id);
     runAutopilotCycle();

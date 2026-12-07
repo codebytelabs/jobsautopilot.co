@@ -202,3 +202,13 @@ export function searchGlobalLocations(query: string): GlobalLocationOption[] {
     .sort((a, b) => matchRank(a, q) - matchRank(b, q))
     .slice(0, 30);
 }
+
+/** Format an annual salary floor (e.g., 150000 in EUR -> "€150k+"). */
+export function formatSalaryFloor(amount: number, currencyCode = 'USD'): string {
+  const roundedK = Math.max(0, Math.round(amount / 1000));
+  const code = currencyCode.trim().toUpperCase();
+  const match = SUPPORTED_CURRENCIES.find((item) => item.code === code);
+  const symbol = match?.symbol ?? code;
+  const separator = /^[A-Za-z]+$/.test(symbol) ? ' ' : '';
+  return `${symbol}${separator}${roundedK}k+`;
+}

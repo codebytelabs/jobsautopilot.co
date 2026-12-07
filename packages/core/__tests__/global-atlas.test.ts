@@ -4,6 +4,7 @@ import {
   CV_ARCHETYPES,
   GLOBAL_MACRO_REGIONS,
   SUPPORTED_CURRENCIES,
+  formatSalaryFloor,
   resolveCvArchetype,
   resolveIsoCountryName,
   searchGlobalLocations,
@@ -39,6 +40,14 @@ describe('Global 249-Country Atlas & Currencies', () => {
     expect(resolveIsoCountryName('CA')).toBe('Canada');
     expect(resolveIsoCountryName('UK')).toBe('United Kingdom');
     expect(resolveIsoCountryName('UAE')).toBe('United Arab Emirates');
+  });
+
+  it('formats salary floors with currency-aware symbols', () => {
+    expect(formatSalaryFloor(150000, 'USD')).toBe('$150k+');
+    expect(formatSalaryFloor(150000, 'EUR')).toBe('€150k+');
+    expect(formatSalaryFloor(120000, 'GBP')).toBe('£120k+');
+    expect(formatSalaryFloor(180000, 'CHF')).toBe('CHF 180k+');
+    expect(formatSalaryFloor(240000, 'AED')).toBe('AED 240k+');
   });
 
   it.each([

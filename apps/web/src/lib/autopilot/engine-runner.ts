@@ -1,3 +1,4 @@
+import { formatSalaryFloor } from '@ja/core/country';
 import { scoreJobAgainstLoop } from '@ja/core/scoring';
 import { restitchCvForJob } from '@ja/core/tailoring';
 import type {
@@ -196,7 +197,7 @@ export function buildImportedPortalJob(state: AutopilotWorkspaceState, input: Cu
     title: input.title.trim(), company: input.company.trim(), location: input.location.trim() || 'Remote',
     countryCode: input.location.toLowerCase().includes('uk') ? 'UK' : 'Remote',
     workMode: input.location.toLowerCase().includes('hybrid') ? 'hybrid' : 'remote',
-    salaryLabel: `$${Math.round(loop.minSalaryUsd / 1000)}k+`, salaryMinUsd: loop.minSalaryUsd,
+    salaryLabel: formatSalaryFloor(loop.minSalaryUsd, loop.currency), salaryMinUsd: loop.minSalaryUsd,
     atsProvider: isWorkday ? 'Workday' : 'Greenhouse',
     directAutoApplySupported: !isWorkday, hasCaptchaOrLoginWall: isWorkday,
     visaFriendly: loop.visaSponsorshipNeeded, verifiedActive: true, postedAgo: 'Just now',
