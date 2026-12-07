@@ -1,4 +1,11 @@
 import { z } from 'zod';
+import {
+  AnswerVaultSchema,
+  CvArchetypeIdSchema,
+  CvVisualThemeSchema,
+} from './studio-v3';
+
+export * from './studio-v3';
 
 export const AutopilotModeSchema = z.enum(['full_autopilot', 'dream_review', 'copilot']);
 export type AutopilotMode = z.infer<typeof AutopilotModeSchema>;
@@ -76,6 +83,7 @@ export const ProfileLoopSchema = z.object({
   isActive: z.boolean(),
   highlightedSkills: z.array(z.string().min(1)),
   accentAngle: z.string().min(1),
+  isSuggested: z.boolean().optional(),
   stats: ProfileLoopStatsSchema,
 });
 export type ProfileLoop = z.infer<typeof ProfileLoopSchema>;
@@ -117,7 +125,7 @@ export const PortalJobSchema = z.object({
   workMode: WorkArrangementSchema,
   salaryLabel: z.string().min(1),
   salaryMinUsd: z.number().int().nonnegative(),
-  atsProvider: z.enum(['Greenhouse', 'Lever', 'Ashby', 'SmartRecruiters', 'Workday', 'Direct']),
+  atsProvider: z.enum(['Greenhouse', 'Lever', 'Ashby', 'SmartRecruiters', 'Workday', 'Direct', 'Recruitee']),
   directAutoApplySupported: z.boolean(),
   hasCaptchaOrLoginWall: z.boolean(),
   visaFriendly: z.boolean(),
@@ -185,6 +193,9 @@ export const AutopilotGlobalSettingsSchema = z.object({
   inboundTrackingEmail: z.string().email(),
   onboardingCompleted: z.boolean(),
   lastCycleAtLabel: z.string().min(1),
+  openEndedPrompt: z.string().optional(),
+  preferredArchetype: CvArchetypeIdSchema.optional(),
+  preferredVisualTheme: CvVisualThemeSchema.optional(),
 });
 export type AutopilotGlobalSettings = z.infer<typeof AutopilotGlobalSettingsSchema>;
 
@@ -195,5 +206,6 @@ export const AutopilotWorkspaceStateSchema = z.object({
   applications: z.array(AppliedApplicationSchema),
   activityFeed: z.array(AutopilotActivityEventSchema),
   settings: AutopilotGlobalSettingsSchema,
+  answerVault: AnswerVaultSchema.optional(),
 });
 export type AutopilotWorkspaceState = z.infer<typeof AutopilotWorkspaceStateSchema>;

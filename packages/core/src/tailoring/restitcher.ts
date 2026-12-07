@@ -7,6 +7,7 @@ import type {
   RestitchedCvPacket,
   ScreeningQaItem,
 } from '../types/autopilot';
+import { verifyBulletFacts } from './fact-verifier';
 
 interface RankedBullet {
   exp: BaseCvExperience;
@@ -14,10 +15,6 @@ interface RankedBullet {
   bulletIndex: number;
   score: number;
 }
-
-const AI_VERBS = ['Orchestrated', 'Engineered', 'Operationalized', 'Deployed'] as const;
-const PRODUCT_VERBS = ['Shipped', 'Delivered', 'Spearheaded', 'Built'] as const;
-const SYSTEMS_VERBS = ['Architected', 'Scaled', 'Hardened', 'Engineered'] as const;
 
 function toLowerSet(items: readonly string[]): Set<string> {
   return new Set(items.map((item) => item.trim().toLowerCase()).filter(Boolean));
@@ -75,25 +72,18 @@ function scoreBulletOverlap(bullet: string, roleTitle: string, loop: ProfileLoop
   return /\d/.test(bullet) ? score + 0.25 : score;
 }
 
-function selectLeadVerb(originalFirstWord: string, loopName: string): string {
-  const pool = /ai|ml|llm|rag|platform|data|agent/i.test(loopName)
-    ? AI_VERBS
-    : /founding|full|product|frontend|growth/i.test(loopName)
-      ? PRODUCT_VERBS
-      : SYSTEMS_VERBS;
-  const origLower = originalFirstWord.toLowerCase();
-  return pool.find((verb) => verb.toLowerCase() !== origLower) ?? pool[0];
-}
-
-function rewriteBulletForLoop(bullet: string, loop: ProfileLoop, job: PortalJob, verifiedInBullet: readonly string[]): string {
-  const match = /^([A-Za-z]+)(\s+[\s\S]*)$/.exec(bullet);
-  const focus = verifiedInBullet.slice(0, 2).join(' & ');
-  const tag = focus.length > 0 ? ` [${loop.name}: ${focus}]` : ` [${loop.name} · ${job.company}]`;
-  if (match) {
-    const [, firstWord = '', rest = ''] = match;
-    return `${selectLeadVerb(firstWord, loop.name)}${rest}${tag}`;
-  }
-  return `${selectLeadVerb('', loop.name)} — ${bullet}${tag}`;
+function rewriteBulletForLoop(bullet: string): string {
+  const cleaned = bullet
+    .replace(/^[\s•\-*]+/, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:])/g, '$1')
+    .trim();
+  if (!cleaned) return bullet;
+  const normalized = /^[a-z]/.test(cleaned)
+    ? `${cleaned.charAt(0).toUpperCase()}${cleaned.slice(1)}`
+    : cleaned;
+  const candidate = /[.!?]$/.test(normalized) ? normalized : `${normalized}.`;
+  return verifyBulletFacts(candidate, [bullet]).passed ? candidate : bullet;
 }
 
 function rankAndRestitchBullets(
@@ -119,7 +109,7 @@ function rankAndRestitchBullets(
       id: `${exp.id}-b${bulletIndex}`,
       experienceLabel: `${exp.roleTitle} · ${exp.company}`,
       originalBullet: bullet,
-      restitchedBullet: rewriteBulletForLoop(bullet, loop, job, matchedKeywords),
+      restitchedBullet: rewriteBulletForLoop(bullet),
       matchedKeywords,
       groundedFactLabel: `Grounded in Base CV · ${exp.company}`,
     };

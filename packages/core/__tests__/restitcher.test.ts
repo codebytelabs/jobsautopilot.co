@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { scoreJobAgainstLoop } from '../src/scoring/loop-matcher';
+import { verifyBulletFacts } from '../src/tailoring/fact-verifier';
 import { restitchCvForJob } from '../src/tailoring/restitcher';
 import {
   RestitchedCvPacketSchema,
@@ -126,8 +127,36 @@ describe('restitchCvForJob', () => {
       for (const metric of originalMetrics) {
         expect(diff.restitchedBullet).toContain(metric);
       }
-      expect(diff.restitchedBullet).not.toBe(diff.originalBullet);
+      expect(diff.restitchedBullet).not.toContain('[');
+      expect(diff.restitchedBullet).not.toContain(']');
+      expect(verifyBulletFacts(diff.restitchedBullet, [diff.originalBullet]).passed).toBe(true);
       expect(diff.groundedFactLabel).toContain('Grounded in Base CV · ');
+    }
+  });
+
+  it('emits zero bracket tags and never swaps authentic lead verbs for inflated scope verbs', () => {
+    const cv = makeBaseCv();
+    cv.experiences[0] = {
+      ...cv.experiences[0]!,
+      bullets: [
+        'Helped migrate Go and Kafka payment pipelines cutting errors by 15%',
+        '  •  supported   Kubernetes   multi-region failover lowering spend by $420k  ',
+      ],
+    };
+    const packet = restitchCvForJob(cv, makeBackendLoop(), makeJob());
+    expect(packet.tailoredHeadline).not.toMatch(/[[\]]/);
+    expect(packet.tailoredSummary).not.toMatch(/[[\]]/);
+    for (const diff of packet.bulletDiffs) {
+      expect(diff.restitchedBullet).not.toMatch(/[[\]]/);
+      expect(verifyBulletFacts(diff.restitchedBullet, [diff.originalBullet]).passed).toBe(true);
+    }
+    const helped = packet.bulletDiffs.find((d) => d.originalBullet.includes('Helped'));
+    const supported = packet.bulletDiffs.find((d) => d.originalBullet.includes('supported'));
+    expect(helped?.restitchedBullet.startsWith('Helped ')).toBe(true);
+    expect(supported?.restitchedBullet).toBe('Supported Kubernetes multi-region failover lowering spend by $420k.');
+    for (const inflated of ['Architected', 'Spearheaded', 'Orchestrated', 'Operationalized']) {
+      expect(helped?.restitchedBullet).not.toContain(inflated);
+      expect(supported?.restitchedBullet).not.toContain(inflated);
     }
   });
 

@@ -12,3 +12,5 @@ export const SUPPORTED_COUNTRY_PACK_IDS: readonly CountryPackId[] = [
 ] as const;
 
 export { CountryPackValidationError, loadCountryPack } from './loader';
+export * from './global-atlas';
+export * from './archetype-resolver';

@@ -4,8 +4,9 @@ import { restitchCvForJob } from '@ja/core/tailoring';
 import type { AutopilotMode, BaseCvProfile, PortalJob, ProfileLoop, StretchMode, WorkArrangement } from '@ja/core/types';
 import { Sparkles } from 'lucide-react';
 import { useMemo, useState, type ReactElement } from 'react';
+import { CurrencySelector } from '../global-inputs/currency-selector';
+import { GlobalLocationPicker } from '../global-inputs/global-location-picker';
 
-const COUNTRY_OPTIONS = ['US', 'UK', 'NL', 'DE', 'SG', 'UAE', 'IN', 'AU', 'Global Remote'] as const;
 const WORK_MODES: readonly WorkArrangement[] = ['remote', 'hybrid', 'onsite'];
 
 function LoopSelectorBar({ loops, selectedId, onSelect }: { loops: readonly ProfileLoop[]; selectedId: string; onSelect: (id: string) => void }): ReactElement {
@@ -22,23 +23,32 @@ function LoopSelectorBar({ loops, selectedId, onSelect }: { loops: readonly Prof
 }
 
 function LoopRegionsWorkModes({ loop, onUpdate }: { loop: ProfileLoop; onUpdate: (patch: Partial<ProfileLoop>) => void }): ReactElement {
-  const toggleCountry = (code: string): void => {
-    const next = loop.targetCountries.includes(code) ? loop.targetCountries.filter((c) => c !== code) : [...loop.targetCountries, code];
-    if (next.length > 0) onUpdate({ targetCountries: next });
-  };
   const toggleMode = (mode: WorkArrangement): void => {
     const next = loop.workModes.includes(mode) ? loop.workModes.filter((m) => m !== mode) : [...loop.workModes, mode];
     if (next.length > 0) onUpdate({ workModes: next });
   };
   return (
     <div className="space-y-3">
-      <div>
-        <span className="text-xs font-medium text-ink-secondary">Target Countries &amp; Regions</span>
-        <div className="mt-1.5 flex flex-wrap gap-1.5">
-          {COUNTRY_OPTIONS.map((code) => (
-            <button key={code} type="button" onClick={() => toggleCountry(code)} className={`rounded-md border px-2.5 py-1 text-xs font-medium ${loop.targetCountries.includes(code) ? 'border-cobalt bg-cobalt-tint text-cobalt' : 'border-border bg-canvas text-ink-secondary'}`}>{code}</button>
-          ))}
-        </div>
+      <GlobalLocationPicker
+        selected={loop.targetCountries}
+        onChange={(targetCountries) => {
+          if (targetCountries.length > 0) onUpdate({ targetCountries });
+        }}
+        label="Target Countries & Regions"
+      />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <CurrencySelector value={loop.currency} onChange={(currency) => onUpdate({ currency })} />
+        <label className="space-y-1 text-xs font-medium text-ink-secondary">
+          <span>Minimum Salary (annual)</span>
+          <input
+            type="number"
+            min={0}
+            step={1000}
+            value={loop.minSalaryUsd}
+            onChange={(e) => onUpdate({ minSalaryUsd: Number.parseInt(e.target.value, 10) || 0 })}
+            className="tabular-telemetry w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink"
+          />
+        </label>
       </div>
       <div>
         <span className="text-xs font-medium text-ink-secondary">Work Modes</span>

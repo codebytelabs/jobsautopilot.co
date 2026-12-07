@@ -1,16 +1,14 @@
-import { TAILOR_STAGES } from '@ja/core/tailoring';
-import type { ReactElement } from 'react';
+import { Suspense, type ReactElement } from 'react';
+import { ThreePaneStudio } from '../../../components/workspace-studio/three-pane-studio';
+
+function StudioFallback(): ReactElement {
+  return <p className="text-sm text-ink-secondary">Loading studio…</p>;
+}
 
 export default function StudioPage(): ReactElement {
   return (
-    <section>
-      <h1>Tailor</h1>
-      <ol>
-        {TAILOR_STAGES.map((stage) => (
-          <li key={stage}>{stage}</li>
-        ))}
-      </ol>
-      <p>Export stays blocked until every claim cites a confirmed fact.</p>
-    </section>
+    <Suspense fallback={<StudioFallback />}>
+      <ThreePaneStudio />
+    </Suspense>
   );
 }

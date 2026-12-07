@@ -1,7 +1,10 @@
 'use client';
 
+import { restitchCvForJob } from '@ja/core/tailoring';
 import {
   AutopilotWorkspaceStateSchema,
+  DEFAULT_ANSWER_VAULT,
+  type AnswerVault,
   type ApplicationStage,
   type AutopilotGlobalSettings,
   type AutopilotWorkspaceState,
@@ -10,23 +13,10 @@ import {
   type ProfileLoop,
 } from '@ja/core/types';
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type MutableRefObject,
-  type ReactElement,
-  type ReactNode,
+  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
+  type MutableRefObject, type ReactElement, type ReactNode,
 } from 'react';
-import {
-  applySingleJob,
-  buildImportedPortalJob,
-  executeAutopilotBatch,
-  type CustomJobImportInput,
-} from './engine-runner';
+import { applySingleJob, buildImportedPortalJob, executeAutopilotBatch, type CustomJobImportInput } from './engine-runner';
 import { INITIAL_AUTOPILOT_STATE } from './seed-state';
 import { isLiveJob } from './live-jobs';
 import { useLiveJobsSync, type LiveJobsMeta } from './use-live-jobs';
@@ -58,10 +48,15 @@ export interface AutopilotContextValue {
   importCustomJob: (input: CustomJobImportInput) => PortalJob;
   completeOnboarding: (payload: OnboardingCompletionPayload) => void;
   resetDemoWorkspace: () => void;
+  updateAnswerVault: (patch: Partial<AnswerVault>) => void;
+  activateSuggestedLoop: (loop: ProfileLoop) => void;
+  confirmSkillIntoBaseCv: (skill: string) => void;
+  stagePacketForExtension: (jobId: string) => void;
 }
 
 const AutopilotContext = createContext<AutopilotContextValue | null>(null);
 type StateUpdater = (prev: AutopilotWorkspaceState) => AutopilotWorkspaceState;
+type Commit = (updater: StateUpdater) => void;
 
 function readStoredState(): AutopilotWorkspaceState | null {
   if (typeof window === 'undefined') return null;
@@ -70,24 +65,16 @@ function readStoredState(): AutopilotWorkspaceState | null {
     if (!raw) return null;
     const parsed = AutopilotWorkspaceStateSchema.safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 function writeStoredState(next: AutopilotWorkspaceState): void {
   if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Ignore storage quota errors in restricted browser contexts.
-  }
+  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* quota */ }
 }
 
 async function fetchRemoteState(): Promise<AutopilotWorkspaceState | null> {
-  if (typeof document === 'undefined' || !/(ja[.-]session_token)=/.test(document.cookie)) {
-    return null;
-  }
+  if (typeof document === 'undefined' || !/(ja[.-]session_token)=/.test(document.cookie)) return null;
   try {
     const res = await fetch('/api/v1/autopilot/state', { method: 'GET', cache: 'no-store' });
     if (!res.ok) return null;
@@ -95,96 +82,116 @@ async function fetchRemoteState(): Promise<AutopilotWorkspaceState | null> {
     if (!json.ok || json.persistence !== 'postgres') return null;
     const parsed = AutopilotWorkspaceStateSchema.safeParse(json.data);
     return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
-function useLoopAndProfileActions(commitState: (updater: StateUpdater) => void) {
+function useProfileActions(commit: Commit) {
   const toggleMasterAutopilot = useCallback(() => {
-    commitState((p) => ({ ...p, settings: { ...p.settings, masterAutopilotEnabled: !p.settings.masterAutopilotEnabled } }));
-  }, [commitState]);
+    commit((p) => ({ ...p, settings: { ...p.settings, masterAutopilotEnabled: !p.settings.masterAutopilotEnabled } }));
+  }, [commit]);
   const toggleLoopActive = useCallback((loopId: string) => {
-    commitState((p) => ({ ...p, loops: p.loops.map((l) => (l.id === loopId ? { ...l, isActive: !l.isActive } : l)) }));
-  }, [commitState]);
+    commit((p) => ({ ...p, loops: p.loops.map((l) => (l.id === loopId ? { ...l, isActive: !l.isActive } : l)) }));
+  }, [commit]);
   const updateLoop = useCallback((loopId: string, patch: Partial<ProfileLoop>) => {
-    commitState((p) => ({ ...p, loops: p.loops.map((l) => (l.id === loopId ? { ...l, ...patch } : l)) }));
-  }, [commitState]);
+    commit((p) => ({ ...p, loops: p.loops.map((l) => (l.id === loopId ? { ...l, ...patch } : l)) }));
+  }, [commit]);
   const createLoop = useCallback((input: Omit<ProfileLoop, 'id' | 'stats'>): ProfileLoop => {
-    const created: ProfileLoop = {
-      ...input,
-      id: `loop-${Date.now().toString(36)}`,
-      stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 },
-    };
-    commitState((p) => ({ ...p, loops: [...p.loops, created] }));
+    const created: ProfileLoop = { ...input, id: `loop-${Date.now().toString(36)}`, stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 } };
+    commit((p) => ({ ...p, loops: [...p.loops, created] }));
     return created;
-  }, [commitState]);
+  }, [commit]);
   const updateBaseCv = useCallback((patch: Partial<BaseCvProfile>) => {
-    commitState((p) => ({ ...p, baseCv: { ...p.baseCv, ...patch, updatedAt: new Date().toISOString() } }));
-  }, [commitState]);
+    commit((p) => ({ ...p, baseCv: { ...p.baseCv, ...patch, updatedAt: new Date().toISOString() } }));
+  }, [commit]);
   const updateSettings = useCallback((patch: Partial<AutopilotGlobalSettings>) => {
-    commitState((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
-  }, [commitState]);
+    commit((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
+  }, [commit]);
   return { toggleMasterAutopilot, toggleLoopActive, updateLoop, createLoop, updateBaseCv, updateSettings };
 }
 
-function useCycleAndApplyActions(
-  stateRef: MutableRefObject<AutopilotWorkspaceState>,
-  commitState: (updater: StateUpdater) => void,
-  setBanner: (msg: string | null) => void,
-) {
+function useCycleAndApplyActions(ref: MutableRefObject<AutopilotWorkspaceState>, commit: Commit, setBanner: (msg: string | null) => void) {
   const runAutopilotCycle = useCallback((): { autoApplied: number; heldFor1Click: number } => {
-    const result = executeAutopilotBatch(stateRef.current);
-    commitState(() => result.nextState);
+    const result = executeAutopilotBatch(ref.current);
+    commit(() => result.nextState);
     const { autoApplied, heldFor1Click } = result.summary;
-    setBanner(
-      autoApplied + heldFor1Click > 0
-        ? `Cycle complete: ${autoApplied} auto-applied, ${heldFor1Click} held for 1-click sign-off.`
-        : 'All active loop jobs are up to date — no new queued matches.',
-    );
+    setBanner(autoApplied + heldFor1Click > 0
+      ? `Cycle complete: ${autoApplied} packets prepared, ${heldFor1Click} held for dream-role sign-off.`
+      : 'All active loop jobs are up to date — no new queued matches.');
     return result.summary;
-  }, [stateRef, commitState, setBanner]);
+  }, [ref, commit, setBanner]);
   const applyOrApproveJob = useCallback((jobId: string, mode?: '1click_approved' | 'browser_companion') => {
-    const live = stateRef.current.jobs.find((j) => j.id === jobId);
-    commitState((p) => applySingleJob(p, jobId, mode));
-    setBanner(
-      live && isLiveJob(live)
-        ? `Marked as submitted. Your tailored packet for ${live.company} is saved in Applied.`
-        : 'Tailored CV & screening answers submitted cleanly.',
-    );
-  }, [stateRef, commitState, setBanner]);
+    const live = ref.current.jobs.find((j) => j.id === jobId);
+    commit((p) => applySingleJob(p, jobId, mode));
+    setBanner(live && isLiveJob(live)
+      ? `Marked as submitted. Your tailored packet for ${live.company} is saved in Applied.`
+      : 'Tailored CV & screening answers marked submitted after your confirmation.');
+  }, [ref, commit, setBanner]);
   const moveApplicationStage = useCallback((applicationId: string, stage: ApplicationStage) => {
-    commitState((p) => ({
-      ...p,
-      applications: p.applications.map((a) => (a.id === applicationId ? { ...a, stage } : a)),
-    }));
-  }, [commitState]);
+    commit((p) => ({ ...p, applications: p.applications.map((a) => (a.id === applicationId ? { ...a, stage } : a)) }));
+  }, [commit]);
   return { runAutopilotCycle, applyOrApproveJob, moveApplicationStage };
 }
 
-function useWorkspaceFlowActions(
-  stateRef: MutableRefObject<AutopilotWorkspaceState>,
-  commitState: (updater: StateUpdater) => void,
-  setBanner: (msg: string | null) => void,
-) {
+function useStudioMutationActions(commit: Commit) {
+  const updateAnswerVault = useCallback((patch: Partial<AnswerVault>) => {
+    commit((p) => ({ ...p, answerVault: { ...(p.answerVault ?? DEFAULT_ANSWER_VAULT), ...patch } }));
+  }, [commit]);
+  const activateSuggestedLoop = useCallback((loop: ProfileLoop) => {
+    commit((p) => {
+      if (p.loops.some((item) => item.id === loop.id)) {
+        return { ...p, loops: p.loops.map((item) => (item.id === loop.id ? { ...item, ...loop, isActive: true } : item)) };
+      }
+      return { ...p, loops: [...p.loops, { ...loop, isActive: true }] };
+    });
+  }, [commit]);
+  const confirmSkillIntoBaseCv = useCallback((skill: string) => {
+    const trimmed = skill.trim();
+    if (!trimmed) return;
+    commit((p) => {
+      const has = p.baseCv.skills.some((s) => s.toLowerCase() === trimmed.toLowerCase());
+      const skills = has ? p.baseCv.skills : [...p.baseCv.skills, trimmed];
+      return { ...p, baseCv: { ...p.baseCv, skills, updatedAt: new Date().toISOString() } };
+    });
+  }, [commit]);
+  return { updateAnswerVault, activateSuggestedLoop, confirmSkillIntoBaseCv };
+}
+
+function useExtensionAndWorkspaceActions(ref: MutableRefObject<AutopilotWorkspaceState>, commit: Commit, setBanner: (msg: string | null) => void) {
+  const stagePacketForExtension = useCallback((jobId: string) => {
+    if (typeof window === 'undefined') return;
+    const snap = ref.current;
+    const job = snap.jobs.find((item) => item.id === jobId);
+    const loop = job ? snap.loops.find((item) => item.id === job.matchedLoopId) ?? snap.loops[0] : undefined;
+    if (!job || !loop) return;
+    window.postMessage({
+      source: 'jobsautopilot-web',
+      type: 'JA_STAGE_APPLICATION_PACKET',
+      payload: { job, packet: restitchCvForJob(snap.baseCv, loop, job), answerVault: snap.answerVault ?? DEFAULT_ANSWER_VAULT },
+    }, window.location.origin);
+  }, [ref]);
   const importCustomJob = useCallback((input: CustomJobImportInput): PortalJob => {
-    const job = buildImportedPortalJob(stateRef.current, input);
-    commitState((p) => ({ ...p, jobs: [job, ...p.jobs] }));
+    const job = buildImportedPortalJob(ref.current, input);
+    commit((p) => ({ ...p, jobs: [job, ...p.jobs] }));
     return job;
-  }, [stateRef, commitState]);
+  }, [ref, commit]);
   const completeOnboarding = useCallback((payload: OnboardingCompletionPayload) => {
-    commitState((p) => ({
-      ...p,
-      baseCv: payload.baseCv,
-      loops: payload.loops.length > 0 ? payload.loops : p.loops,
+    commit((p) => ({
+      ...p, baseCv: payload.baseCv, loops: payload.loops.length > 0 ? payload.loops : p.loops,
       settings: { ...p.settings, ...payload.settings, onboardingCompleted: true },
     }));
-  }, [commitState]);
+  }, [commit]);
   const resetDemoWorkspace = useCallback(() => {
-    commitState(() => INITIAL_AUTOPILOT_STATE);
+    commit(() => INITIAL_AUTOPILOT_STATE);
     setBanner('Demo workspace restored to initial flagship state.');
-  }, [commitState, setBanner]);
-  return { importCustomJob, completeOnboarding, resetDemoWorkspace };
+  }, [commit, setBanner]);
+  return { stagePacketForExtension, importCustomJob, completeOnboarding, resetDemoWorkspace };
+}
+
+function useJobFlowActions(ref: MutableRefObject<AutopilotWorkspaceState>, commit: Commit, setBanner: (msg: string | null) => void) {
+  const cycle = useCycleAndApplyActions(ref, commit, setBanner);
+  const studio = useStudioMutationActions(commit);
+  const workspace = useExtensionAndWorkspaceActions(ref, commit, setBanner);
+  return { ...cycle, ...studio, ...workspace };
 }
 
 export function AutopilotProvider({ children }: { children: ReactNode }): ReactElement {
@@ -198,34 +205,20 @@ export function AutopilotProvider({ children }: { children: ReactNode }): ReactE
     setState(next);
     writeStoredState(next);
   }, []);
-
   useEffect(() => {
     const stored = readStoredState();
-    if (stored) {
-      stateRef.current = stored;
-      setState(stored);
-    }
+    if (stored) { stateRef.current = stored; setState(stored); }
     setIsHydrated(true);
-    void fetchRemoteState().then((remote) => {
-      if (remote && !stored) {
-        stateRef.current = remote;
-        setState(remote);
-      }
-    });
+    void fetchRemoteState().then((remote) => { if (remote && !stored) { stateRef.current = remote; setState(remote); } });
   }, []);
-
   const clearCycleBanner = useCallback(() => setCycleBannerMessage(null), []);
-  const loopKey = useMemo(
-    () => `${state.loops.filter((l) => l.isActive).map((l) => l.id).join(',')}|${state.baseCv.skills.join(',')}`,
-    [state.loops, state.baseCv.skills],
-  );
+  const loopKey = useMemo(() => `${state.loops.filter((l) => l.isActive).map((l) => l.id).join(',')}|${state.baseCv.skills.join(',')}`, [state.loops, state.baseCv.skills]);
   const { liveJobs, refreshLiveJobs } = useLiveJobsSync(stateRef, commitState, isHydrated, loopKey);
-  const profileActions = useLoopAndProfileActions(commitState);
-  const cycleActions = useCycleAndApplyActions(stateRef, commitState, setCycleBannerMessage);
-  const flowActions = useWorkspaceFlowActions(stateRef, commitState, setCycleBannerMessage);
+  const profileActions = useProfileActions(commitState);
+  const flowActions = useJobFlowActions(stateRef, commitState, setCycleBannerMessage);
   const value = useMemo<AutopilotContextValue>(
-    () => ({ state, isHydrated, cycleBannerMessage, clearCycleBanner, liveJobs, refreshLiveJobs, ...profileActions, ...cycleActions, ...flowActions }),
-    [state, isHydrated, cycleBannerMessage, clearCycleBanner, liveJobs, refreshLiveJobs, profileActions, cycleActions, flowActions],
+    () => ({ state, isHydrated, cycleBannerMessage, clearCycleBanner, liveJobs, refreshLiveJobs, ...profileActions, ...flowActions }),
+    [state, isHydrated, cycleBannerMessage, clearCycleBanner, liveJobs, refreshLiveJobs, profileActions, flowActions],
   );
   return <AutopilotContext.Provider value={value}>{children}</AutopilotContext.Provider>;
 }

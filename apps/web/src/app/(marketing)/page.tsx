@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { BentoCapabilities } from '../../components/marketing/bento-capabilities';
+import { CvStandardsExplorer } from '../../components/marketing/cv-standards-explorer';
 import { HeroAutopilot } from '../../components/marketing/hero-autopilot';
 import { LivePipelineDemo } from '../../components/marketing/live-pipeline-demo';
 import { MarketingFooter } from '../../components/marketing/marketing-footer';
@@ -15,6 +16,7 @@ export default function MarketingHomePage(): ReactElement {
       <MarketingNavbar />
       <main id="main-content">
         <HeroAutopilot />
+        <CvStandardsExplorer />
         <LivePipelineDemo />
         <BentoCapabilities />
         <PricingSection />

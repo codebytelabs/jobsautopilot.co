@@ -7,6 +7,7 @@ import type {
   AutopilotGlobalSettings,
   AutopilotWorkspaceState,
 } from '@ja/core/types';
+import { DEFAULT_ANSWER_VAULT } from '@ja/core/types';
 import { SEED_PORTAL_JOBS } from './seed-jobs';
 import { SEED_BASE_CV, SEED_LOOPS } from './seed-profile';
 
@@ -81,7 +82,7 @@ const SEED_APPLICATION_SPECS: AppSpecTuple[] = [
   ],
   [
     'app-linear', 'job-linear', 'auto_applied', 'autopilot_24_7', '2m ago',
-    'Auto-applied via Ashby API with 3 re-stitched backend bullets.',
+    'Marked submitted after your confirmation — tailored Ashby packet saved.',
     ['Discuss TypeScript sync-engine throughput and Redis caching.', 'Detail canary rollouts cutting MTTR from 41m to 6m.'],
   ],
   [
@@ -109,11 +110,11 @@ const SEED_APPLICATION_SPECS: AppSpecTuple[] = [
 ];
 
 const SEED_ACTIVITY_ROWS: EventTuple[] = [
-  ['evt-1', '2m ago', 'loop-backend', 'Senior Backend Engineer', 'job-linear', 'Linear', 'Senior Backend Systems Engineer', 'auto_applied', 'Auto-applied via Ashby with 3 re-stitched infrastructure bullets.'],
+  ['evt-1', '2m ago', 'loop-backend', 'Senior Backend Engineer', 'job-linear', 'Linear', 'Senior Backend Systems Engineer', 'auto_applied', 'Marked submitted to Linear after your confirmation.'],
   ['evt-2', '11m ago', 'loop-backend', 'Senior Backend Engineer', 'job-stripe', 'Stripe', 'Staff Infrastructure Engineer', 'held_dream_role', 'Held at 96% match (>=92% dream threshold) for your 1-click approval.'],
   ['evt-3', '24m ago', 'loop-founding', 'Founding Full-Stack Engineer', 'job-vercel', 'Vercel', 'Senior AI Platform Engineer', 'reply_received', 'Recruiter invited you to a 45-min technical architecture screen.'],
   ['evt-4', '35m ago', 'loop-backend', 'Senior Backend Engineer', 'job-datadog', 'Datadog', 'Principal SRE & Telemetry Lead', 'paused_captcha', 'Paused cleanly at Workday login wall — ready for 1-click quick-fill.'],
-  ['evt-5', '42m ago', 'loop-founding', 'Founding Full-Stack Engineer', 'job-raycast', 'Raycast', 'Founding Product Engineer', 'auto_applied', 'Auto-applied with tailored Next.js & RAG Q&A; screening active.'],
+  ['evt-5', '42m ago', 'loop-founding', 'Founding Full-Stack Engineer', 'job-raycast', 'Raycast', 'Founding Product Engineer', 'auto_applied', 'Marked submitted to Raycast after your confirmation; screening active.'],
   ['evt-6', '58m ago', 'loop-ai', 'AI Platform Engineer', 'job-cohere', 'Cohere', 'AI Evaluation & RAG Engineer', 'restitched', 'Re-stitched Base CV for RAG & LLM Evals (93% Loop match).'],
 ];
 
@@ -137,4 +138,5 @@ export const INITIAL_AUTOPILOT_STATE: AutopilotWorkspaceState = {
   applications: SEED_APPLICATION_SPECS.map(buildSeedApplication),
   activityFeed: SEED_ACTIVITY_ROWS.map(buildSeedEvent),
   settings: SEED_SETTINGS,
+  answerVault: DEFAULT_ANSWER_VAULT,
 };

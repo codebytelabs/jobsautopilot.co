@@ -3,6 +3,7 @@
 import type { ProfileLoop } from '@ja/core/types';
 import { Plus, Search } from 'lucide-react';
 import type { ReactElement } from 'react';
+import { GlobalLocationPicker } from '../global-inputs/global-location-picker';
 
 export interface PortalFilters {
   query: string;
@@ -20,8 +21,6 @@ interface PortalFilterBarProps {
   onChange: (next: PortalFilters) => void;
   onOpenImport: () => void;
 }
-
-const COUNTRY_OPTIONS = ['All', 'US', 'UK', 'NL', 'DE', 'SG', 'UAE', 'IN', 'AU', 'Remote'] as const;
 
 function pillClass(isActive: boolean): string {
   return isActive
@@ -76,24 +75,28 @@ function SourcePillsRow({
   );
 }
 
-function CountryPillsRow({
+function PortalLocationFilter({
   selectedCountry,
   onSelect,
 }: {
   selectedCountry: string;
   onSelect: (country: string) => void;
 }): ReactElement {
+  const selected = selectedCountry === 'all' ? [] : [selectedCountry];
   return (
-    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by country or region">
-      {COUNTRY_OPTIONS.map((code) => {
-        const value = code === 'All' ? 'all' : code;
-        const active = selectedCountry === value;
-        return (
-          <button key={code} type="button" onClick={() => onSelect(value)} aria-pressed={active} className={pillClass(active)}>
-            {code}
-          </button>
-        );
-      })}
+    <div className="rounded-lg border border-border bg-canvas p-2.5">
+      <GlobalLocationPicker
+        single
+        label="Filter by location"
+        placeholder="Any country, macro-region, or hub city..."
+        selected={selected}
+        onChange={(next) => onSelect(next[0] ?? 'all')}
+      />
+      {selectedCountry !== 'all' ? (
+        <button type="button" onClick={() => onSelect('all')} className="mt-2 text-xs font-medium text-cobalt hover:underline">
+          Show all locations
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -172,7 +175,7 @@ export function PortalFilterBar({
       <div className="flex flex-col gap-2 border-t border-border pt-3">
         <LoopPillsRow loops={loops} selectedLoopId={filters.loopId} onSelect={(loopId) => onChange({ ...filters, loopId })} />
         <SourcePillsRow source={filters.source} onSelect={(source) => onChange({ ...filters, source })} />
-        <CountryPillsRow selectedCountry={filters.country} onSelect={(country) => onChange({ ...filters, country })} />
+        <PortalLocationFilter selectedCountry={filters.country} onSelect={(country) => onChange({ ...filters, country })} />
       </div>
     </section>
   );

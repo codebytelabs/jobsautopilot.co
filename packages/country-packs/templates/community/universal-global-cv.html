@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}" dir="{{DIR}}" data-archetype="{{ARCHETYPE_ID}}" data-theme="{{VISUAL_THEME}}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{FULL_NAME}} — {{TARGET_HEADLINE}}</title>
+<style>
+  @page {
+    size: {{PAPER_SIZE}};
+    margin: 13mm 14mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: {{FONT_FAMILY}};
+    font-size: {{BASE_FONT_PT}}pt;
+    line-height: 1.38;
+    color: #111827;
+    background: #ffffff;
+  }
+  .sheet {
+    max-width: 210mm;
+    margin-inline: auto;
+    padding-block: 4mm;
+  }
+  .cv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    border-block-end: 1.5px solid #111827;
+    padding-block-end: 8px;
+    margin-block-end: 10px;
+  }
+  .cv-header h1 {
+    font-size: 18.5pt;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #09090b;
+  }
+  .cv-headline {
+    font-size: 10.2pt;
+    font-weight: 600;
+    color: #1f2937;
+    margin-block-start: 2px;
+  }
+  .cv-contact {
+    font-size: 8.8pt;
+    color: #374151;
+    margin-block-start: 4px;
+  }
+  .cv-compliance-strip {
+    margin-block-start: 5px;
+    font-size: 8.4pt;
+    background: #f3f4f6;
+    color: #1f2937;
+    padding-block: 2.5px;
+    padding-inline: 7px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .cv-photo-slot {
+    width: 70px;
+    height: 86px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7.5pt;
+    color: #6b7280;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  section { margin-block-end: 9px; }
+  h2 {
+    font-size: 9.4pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-block-end: 1px solid #d1d5db;
+    padding-block-end: 2px;
+    margin-block-end: 5px;
+    color: #111827;
+  }
+  .exp-block { margin-block-end: 7px; break-inside: avoid; }
+  .role-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 9.6pt;
+  }
+  .company-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-style: italic;
+    color: #4b5563;
+    font-size: 8.9pt;
+    margin-block-end: 2.5px;
+  }
+  ul { padding-inline-start: 15px; }
+  li { margin-block-end: 2px; }
+  .skills-line { font-size: 9.1pt; line-height: 1.45; }
+  @media print {
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sheet { max-width: none; padding-block: 0; }
+  }
+</style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="cv-header">
+      <div>
+        <h1>{{FULL_NAME}}</h1>
+        <div class="cv-headline">{{TARGET_HEADLINE}}</div>
+        <div class="cv-contact">{{CONTACT_LINE}}</div>
+        {{COMPLIANCE_STRIP_HTML}}
+      </div>
+      {{PHOTO_SLOT_HTML}}
+    </header>
+    {{SUMMARY_SECTION_HTML}}
+    {{SKILLS_TOP_SECTION_HTML}}
+    <section>
+      <h2>{{EXPERIENCE_HEADING}}</h2>
+      {{EXPERIENCE_BLOCKS_HTML}}
+    </section>
+    {{SKILLS_BOTTOM_SECTION_HTML}}
+    <section>
+      <h2>{{EDUCATION_HEADING}}</h2>
+      <div>{{EDUCATION_TEXT}}</div>
+    </section>
+    {{REFEREES_SECTION_HTML}}
+  </main>
+</body>
+</html>

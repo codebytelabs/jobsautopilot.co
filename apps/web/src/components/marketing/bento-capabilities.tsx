@@ -13,37 +13,37 @@ interface CapabilityCard {
 const CAPABILITIES: readonly CapabilityCard[] = [
   {
     code: '01',
-    badge: 'Multi-Profile Targeting',
-    title: 'Parallel Role Loops from One Base CV',
+    badge: '3-Pane Studio',
+    title: 'Profiles, jobs, and live paper CV in one view',
     description:
-      'Run 2 to 5 targeted loops simultaneously across Global Regions (US, UK, EU, SG, UAE, IN, AU, Remote) with independent salary floors, work modes, and stretch levels.',
+      'Switch job tracks, suitability scores, and regional CV exports in under 50ms with zero page reloads — built for borderless hiring across 249 countries.',
     tone: 'cobalt',
     icon: 'layers',
   },
   {
     code: '02',
-    badge: '✓ 100% Grounded in Your CV',
-    title: 'Dynamic Per-Job CV Re-Stitching',
+    badge: 'Grounded re-stitching',
+    title: 'Dynamic per-job CV re-stitching',
     description:
-      'Every application re-orders skills, adapts your summary angle, and tunes achievement bullets to match the job description using only verified facts and real metrics.',
+      'Every packet re-orders skills, adapts your summary angle, and tunes achievement bullets using only verified facts, whole-token checks, and real metrics.',
     tone: 'emerald',
     icon: 'check',
   },
   {
     code: '03',
-    badge: 'Autopilot ON + Dream Hold',
-    title: '24/7 Auto-Apply with Smart Safety Holds',
+    badge: 'Honest lifecycle',
+    title: 'Packet prepared → Quick-Fill → submitted',
     description:
-      'Direct ATS roles submit automatically around the clock. High-match dream roles (92%+) and login/CAPTCHA portals pause cleanly into Needs 1-Click Action.',
+      'Roles stage as application packets first. The Chrome Companion fills official forms for your review; you click submit on employer sites — including dream-company holds.',
     tone: 'amber',
     icon: 'shield',
   },
   {
     code: '04',
-    badge: '✓ Verified Active Role',
-    title: 'Silent Stale-Role Filter & Visa Tagging',
+    badge: 'Global standards',
+    title: 'Regional CV formats & live boards',
     description:
-      'Stale evergreen listings are dropped silently before wasting an application. Cross-border loops surface ✓ Visa Friendly tags and apply Local CV Formatting automatically.',
+      'Eight canonical archetypes (Letter vs A4, compliance strips, spelling) pair with live global boards, visa-friendly tags, and 1-click Quick-Fill bridges.',
     tone: 'emerald',
     icon: 'globe',
   },
@@ -91,10 +91,10 @@ export function BentoCapabilities(): ReactElement {
             How JobsAutopilot Works
           </p>
           <h2 id="capabilities-heading" className="mt-2 font-sans text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            Engine precision under the hood. Effortless autopilot on stage.
+            Engine precision under the hood. Honest velocity on stage.
           </h2>
           <p className="mt-3 text-base text-ink-secondary">
-            Built for senior candidates who want 24/7 velocity without generic spam or invented resume claims.
+            Built for senior candidates who want high reach without generic spam or invented resume claims.
           </p>
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-2">

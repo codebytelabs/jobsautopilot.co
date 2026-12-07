@@ -18,6 +18,17 @@ const BOARD_COLUMNS: readonly StageColumnDef[] = [
   { stage: 'offer', label: 'Offer', accentClass: 'bg-emerald-tint text-emerald' },
 ];
 
+function isFollowUpRecommended(app: AppliedApplication): boolean {
+  if (app.stage !== 'auto_applied' && app.stage !== 'screening') return false;
+  const label = app.appliedAtLabel.toLowerCase();
+  if (label.includes('just now') || label === 'today') return false;
+  if (/\d+m ago/.test(label)) {
+    const minutes = Number.parseInt(label, 10);
+    if (Number.isFinite(minutes) && minutes < 60) return app.stage === 'screening';
+  }
+  return true;
+}
+
 const STAGE_OPTIONS: ReadonlyArray<{ value: ApplicationStage; label: string }> = [
   { value: 'needs_1click', label: 'Needs 1-Click' },
   { value: 'auto_applied', label: 'Auto-Applied' },
@@ -75,6 +86,11 @@ function BoardCard({
         </div>
         <p className="mt-1 line-clamp-2 text-sm font-medium text-ink">{app.roleTitle}</p>
         <p className="mt-1 truncate text-xs text-ink-tertiary">{app.loopName}</p>
+        {isFollowUpRecommended(app) ? (
+          <span className="mt-2 inline-flex rounded-full border border-amber/30 bg-amber-tint px-2 py-0.5 text-[11px] font-semibold text-amber">
+            Follow up recommended
+          </span>
+        ) : null}
       </button>
       <BoardCardActions app={app} onMoveStage={onMoveStage} onApproveJob={onApproveJob} />
     </article>

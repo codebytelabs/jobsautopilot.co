@@ -1,8 +1,9 @@
 'use client';
 
-import { Briefcase, CheckCircle2, FileText, Radar, Settings, Sparkles, type LucideIcon } from 'lucide-react';
+import { Briefcase, CheckCircle2, FileText, LayoutTemplate, Radar, Settings, Sparkles, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { AutopilotWorkspaceState } from '@ja/core/types';
 import type { ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 
@@ -67,34 +68,59 @@ function SidebarNavRow(props: {
   );
 }
 
-export function AppSidebar(): ReactElement {
-  const pathname = usePathname();
-  const { state } = useAutopilot();
-  const counts = {
+function sidebarNavCounts(state: AutopilotWorkspaceState): {
+  activeLoops: number;
+  openJobs: number;
+  appliedTotal: number;
+} {
+  return {
     activeLoops: state.loops.filter((loop) => loop.isActive).length,
     openJobs: state.jobs.filter((job) => job.status !== 'applied' && job.status !== 'skipped').length,
     appliedTotal: state.applications.length,
   };
+}
+
+function SidebarTopBlock(props: {
+  pathname: string;
+  counts: ReturnType<typeof sidebarNavCounts>;
+  masterAutopilotEnabled: boolean;
+}): ReactElement {
+  return (
+    <div>
+      <Link href="/" className="mb-4 flex items-center gap-2.5 px-2 font-sans text-base font-semibold tracking-tight text-ink">
+        <span className="size-2.5 rounded-full bg-cobalt" aria-hidden="true" />
+        <span>JobsAutopilot</span>
+      </Link>
+      <Link
+        href="/studio"
+        className="mb-5 flex min-h-10 items-center justify-center gap-2 rounded-lg border border-cobalt/35 bg-cobalt-tint px-3 py-2 text-sm font-semibold text-cobalt transition-colors hover:border-cobalt hover:bg-cobalt-tint/80"
+      >
+        <LayoutTemplate className="size-4 shrink-0" aria-hidden="true" />
+        <span>Open 3-Pane Studio</span>
+      </Link>
+      <nav className="flex flex-col gap-1">
+        {MAIN_NAV_TABS.map((item) => (
+          <SidebarNavRow
+            key={item.href}
+            item={item}
+            active={isTabActive(props.pathname, item.href)}
+            badge={resolveTabBadge(item.href, props.counts)}
+            showPulseDot={item.href === '/autopilot' && props.masterAutopilotEnabled}
+          />
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+export function AppSidebar(): ReactElement {
+  const pathname = usePathname();
+  const { state } = useAutopilot();
+  const counts = sidebarNavCounts(state);
 
   return (
     <aside aria-label="Primary workspace navigation" className="hidden w-64 shrink-0 flex-col justify-between border-e border-border bg-surface p-4 md:flex">
-      <div>
-        <Link href="/" className="mb-6 flex items-center gap-2.5 px-2 font-sans text-base font-semibold tracking-tight text-ink">
-          <span className="size-2.5 rounded-full bg-cobalt" aria-hidden="true" />
-          <span>JobsAutopilot</span>
-        </Link>
-        <nav className="flex flex-col gap-1">
-          {MAIN_NAV_TABS.map((item) => (
-            <SidebarNavRow
-              key={item.href}
-              item={item}
-              active={isTabActive(pathname, item.href)}
-              badge={resolveTabBadge(item.href, counts)}
-              showPulseDot={item.href === '/autopilot' && state.settings.masterAutopilotEnabled}
-            />
-          ))}
-        </nav>
-      </div>
+      <SidebarTopBlock pathname={pathname} counts={counts} masterAutopilotEnabled={state.settings.masterAutopilotEnabled} />
       <div className="border-t border-border pt-3">
         <Link href="/onboarding" className="flex min-h-9 items-center gap-2 rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink">
           <Sparkles className="size-3.5 text-cobalt" aria-hidden="true" />

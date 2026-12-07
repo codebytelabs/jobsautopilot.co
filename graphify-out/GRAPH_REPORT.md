@@ -1,63 +1,486 @@
-# Graph Report - Docs  (2026-12-04)
+# Graph Report - jobsautopilot.co  (2026-12-07)
 
 ## Corpus Check
-- 8 files · ~105,541 words
+- 712 files · ~304,819 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 427 nodes · 601 edges · 25 communities (19 shown, 6 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.91)
-- Token cost: 92,500 input · 16,300 output
+- 5554 nodes · 8530 edges · 480 communities (359 shown, 121 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 642 edges (avg confidence: 0.74)
+- Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `73fd2234`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Cluster 0|Cluster 0]]
-- [[_COMMUNITY_Cluster 1|Cluster 1]]
-- [[_COMMUNITY_Cluster 2|Cluster 2]]
-- [[_COMMUNITY_Cluster 3|Cluster 3]]
-- [[_COMMUNITY_Cluster 4|Cluster 4]]
-- [[_COMMUNITY_Cluster 5|Cluster 5]]
-- [[_COMMUNITY_Cluster 6|Cluster 6]]
-- [[_COMMUNITY_Cluster 7|Cluster 7]]
-- [[_COMMUNITY_Cluster 8|Cluster 8]]
-- [[_COMMUNITY_Cluster 9|Cluster 9]]
-- [[_COMMUNITY_Cluster 10|Cluster 10]]
-- [[_COMMUNITY_Cluster 11|Cluster 11]]
-- [[_COMMUNITY_Cluster 12|Cluster 12]]
-- [[_COMMUNITY_Cluster 13|Cluster 13]]
-- [[_COMMUNITY_Cluster 14|Cluster 14]]
-- [[_COMMUNITY_Cluster 15|Cluster 15]]
-- [[_COMMUNITY_Cluster 16|Cluster 16]]
-- [[_COMMUNITY_Cluster 17|Cluster 17]]
-- [[_COMMUNITY_Cluster 18|Cluster 18]]
-- [[_COMMUNITY_Cluster 19|Cluster 19]]
-- [[_COMMUNITY_Cluster 20|Cluster 20]]
-- [[_COMMUNITY_Cluster 21|Cluster 21]]
-- [[_COMMUNITY_Cluster 23|Cluster 23]]
-- [[_COMMUNITY_Cluster 24|Cluster 24]]
+- [[_COMMUNITY_Truth Ledger, Safety Rails & Apply Tiers|Truth Ledger, Safety Rails & Apply Tiers]]
+- [[_COMMUNITY_Country Compliance, Typst Render & MV3 HITL|Country Compliance, Typst Render & MV3 HITL]]
+- [[_COMMUNITY_Signal Discovery, Ghost & Visa Scoring Core|Signal Discovery, Ghost & Visa Scoring Core]]
+- [[_COMMUNITY_Direct ATS Ingestion, Regional Wedge & Monetization|Direct ATS Ingestion, Regional Wedge & Monetization]]
+- [[_COMMUNITY_Community 4|Community 4]]
+- [[_COMMUNITY_Community 5|Community 5]]
+- [[_COMMUNITY_Community 6|Community 6]]
+- [[_COMMUNITY_Community 7|Community 7]]
+- [[_COMMUNITY_Community 8|Community 8]]
+- [[_COMMUNITY_Community 9|Community 9]]
+- [[_COMMUNITY_Community 10|Community 10]]
+- [[_COMMUNITY_Community 11|Community 11]]
+- [[_COMMUNITY_Community 12|Community 12]]
+- [[_COMMUNITY_Community 13|Community 13]]
+- [[_COMMUNITY_Community 14|Community 14]]
+- [[_COMMUNITY_Community 15|Community 15]]
+- [[_COMMUNITY_Community 16|Community 16]]
+- [[_COMMUNITY_Community 17|Community 17]]
+- [[_COMMUNITY_Community 18|Community 18]]
+- [[_COMMUNITY_Community 19|Community 19]]
+- [[_COMMUNITY_Community 20|Community 20]]
+- [[_COMMUNITY_Community 21|Community 21]]
+- [[_COMMUNITY_Community 22|Community 22]]
+- [[_COMMUNITY_Community 23|Community 23]]
+- [[_COMMUNITY_Community 24|Community 24]]
+- [[_COMMUNITY_Community 25|Community 25]]
+- [[_COMMUNITY_Community 26|Community 26]]
+- [[_COMMUNITY_Community 27|Community 27]]
+- [[_COMMUNITY_Community 28|Community 28]]
+- [[_COMMUNITY_Community 29|Community 29]]
+- [[_COMMUNITY_Community 30|Community 30]]
+- [[_COMMUNITY_Community 31|Community 31]]
+- [[_COMMUNITY_Community 32|Community 32]]
+- [[_COMMUNITY_Community 33|Community 33]]
+- [[_COMMUNITY_Community 34|Community 34]]
+- [[_COMMUNITY_Community 35|Community 35]]
+- [[_COMMUNITY_Community 36|Community 36]]
+- [[_COMMUNITY_Community 37|Community 37]]
+- [[_COMMUNITY_Community 38|Community 38]]
+- [[_COMMUNITY_Community 39|Community 39]]
+- [[_COMMUNITY_Community 40|Community 40]]
+- [[_COMMUNITY_Community 41|Community 41]]
+- [[_COMMUNITY_Community 42|Community 42]]
+- [[_COMMUNITY_Community 43|Community 43]]
+- [[_COMMUNITY_Community 44|Community 44]]
+- [[_COMMUNITY_Community 45|Community 45]]
+- [[_COMMUNITY_Community 46|Community 46]]
+- [[_COMMUNITY_Community 47|Community 47]]
+- [[_COMMUNITY_Community 48|Community 48]]
+- [[_COMMUNITY_Community 49|Community 49]]
+- [[_COMMUNITY_Community 50|Community 50]]
+- [[_COMMUNITY_Community 51|Community 51]]
+- [[_COMMUNITY_Community 52|Community 52]]
+- [[_COMMUNITY_Community 53|Community 53]]
+- [[_COMMUNITY_Community 54|Community 54]]
+- [[_COMMUNITY_Community 55|Community 55]]
+- [[_COMMUNITY_Community 56|Community 56]]
+- [[_COMMUNITY_Community 57|Community 57]]
+- [[_COMMUNITY_Community 58|Community 58]]
+- [[_COMMUNITY_Community 59|Community 59]]
+- [[_COMMUNITY_Community 60|Community 60]]
+- [[_COMMUNITY_Community 61|Community 61]]
+- [[_COMMUNITY_Community 62|Community 62]]
+- [[_COMMUNITY_Community 63|Community 63]]
+- [[_COMMUNITY_Community 64|Community 64]]
+- [[_COMMUNITY_Community 65|Community 65]]
+- [[_COMMUNITY_Community 66|Community 66]]
+- [[_COMMUNITY_Community 67|Community 67]]
+- [[_COMMUNITY_Community 68|Community 68]]
+- [[_COMMUNITY_Community 69|Community 69]]
+- [[_COMMUNITY_Community 70|Community 70]]
+- [[_COMMUNITY_Community 71|Community 71]]
+- [[_COMMUNITY_Community 72|Community 72]]
+- [[_COMMUNITY_Community 73|Community 73]]
+- [[_COMMUNITY_Community 74|Community 74]]
+- [[_COMMUNITY_Community 75|Community 75]]
+- [[_COMMUNITY_Community 76|Community 76]]
+- [[_COMMUNITY_Community 77|Community 77]]
+- [[_COMMUNITY_Community 78|Community 78]]
+- [[_COMMUNITY_Community 79|Community 79]]
+- [[_COMMUNITY_Community 80|Community 80]]
+- [[_COMMUNITY_Community 81|Community 81]]
+- [[_COMMUNITY_Community 82|Community 82]]
+- [[_COMMUNITY_Community 83|Community 83]]
+- [[_COMMUNITY_Community 84|Community 84]]
+- [[_COMMUNITY_Community 85|Community 85]]
+- [[_COMMUNITY_Community 86|Community 86]]
+- [[_COMMUNITY_Community 87|Community 87]]
+- [[_COMMUNITY_Community 88|Community 88]]
+- [[_COMMUNITY_Community 89|Community 89]]
+- [[_COMMUNITY_Community 90|Community 90]]
+- [[_COMMUNITY_Community 91|Community 91]]
+- [[_COMMUNITY_Community 92|Community 92]]
+- [[_COMMUNITY_Community 93|Community 93]]
+- [[_COMMUNITY_Community 94|Community 94]]
+- [[_COMMUNITY_Community 95|Community 95]]
+- [[_COMMUNITY_Community 96|Community 96]]
+- [[_COMMUNITY_Community 97|Community 97]]
+- [[_COMMUNITY_Community 98|Community 98]]
+- [[_COMMUNITY_Community 99|Community 99]]
+- [[_COMMUNITY_Community 100|Community 100]]
+- [[_COMMUNITY_Community 101|Community 101]]
+- [[_COMMUNITY_Community 102|Community 102]]
+- [[_COMMUNITY_Community 103|Community 103]]
+- [[_COMMUNITY_Community 104|Community 104]]
+- [[_COMMUNITY_Community 105|Community 105]]
+- [[_COMMUNITY_Community 106|Community 106]]
+- [[_COMMUNITY_Community 107|Community 107]]
+- [[_COMMUNITY_Community 108|Community 108]]
+- [[_COMMUNITY_Community 109|Community 109]]
+- [[_COMMUNITY_Community 110|Community 110]]
+- [[_COMMUNITY_Community 111|Community 111]]
+- [[_COMMUNITY_Community 112|Community 112]]
+- [[_COMMUNITY_Community 113|Community 113]]
+- [[_COMMUNITY_Community 114|Community 114]]
+- [[_COMMUNITY_Community 115|Community 115]]
+- [[_COMMUNITY_Community 116|Community 116]]
+- [[_COMMUNITY_Community 117|Community 117]]
+- [[_COMMUNITY_Community 118|Community 118]]
+- [[_COMMUNITY_Community 119|Community 119]]
+- [[_COMMUNITY_Community 120|Community 120]]
+- [[_COMMUNITY_Community 121|Community 121]]
+- [[_COMMUNITY_Community 122|Community 122]]
+- [[_COMMUNITY_Community 123|Community 123]]
+- [[_COMMUNITY_Community 124|Community 124]]
+- [[_COMMUNITY_Community 125|Community 125]]
+- [[_COMMUNITY_Community 126|Community 126]]
+- [[_COMMUNITY_Community 127|Community 127]]
+- [[_COMMUNITY_Community 128|Community 128]]
+- [[_COMMUNITY_Community 129|Community 129]]
+- [[_COMMUNITY_Community 130|Community 130]]
+- [[_COMMUNITY_Community 131|Community 131]]
+- [[_COMMUNITY_Community 132|Community 132]]
+- [[_COMMUNITY_Community 133|Community 133]]
+- [[_COMMUNITY_Community 134|Community 134]]
+- [[_COMMUNITY_Community 135|Community 135]]
+- [[_COMMUNITY_Community 136|Community 136]]
+- [[_COMMUNITY_Community 137|Community 137]]
+- [[_COMMUNITY_Community 138|Community 138]]
+- [[_COMMUNITY_Community 139|Community 139]]
+- [[_COMMUNITY_Community 140|Community 140]]
+- [[_COMMUNITY_Community 141|Community 141]]
+- [[_COMMUNITY_Community 142|Community 142]]
+- [[_COMMUNITY_Community 143|Community 143]]
+- [[_COMMUNITY_Community 144|Community 144]]
+- [[_COMMUNITY_Community 145|Community 145]]
+- [[_COMMUNITY_Community 146|Community 146]]
+- [[_COMMUNITY_Community 147|Community 147]]
+- [[_COMMUNITY_Community 148|Community 148]]
+- [[_COMMUNITY_Community 149|Community 149]]
+- [[_COMMUNITY_Community 150|Community 150]]
+- [[_COMMUNITY_Community 151|Community 151]]
+- [[_COMMUNITY_Community 152|Community 152]]
+- [[_COMMUNITY_Community 153|Community 153]]
+- [[_COMMUNITY_Community 154|Community 154]]
+- [[_COMMUNITY_Community 155|Community 155]]
+- [[_COMMUNITY_Community 156|Community 156]]
+- [[_COMMUNITY_Community 157|Community 157]]
+- [[_COMMUNITY_Community 158|Community 158]]
+- [[_COMMUNITY_Community 159|Community 159]]
+- [[_COMMUNITY_Community 160|Community 160]]
+- [[_COMMUNITY_Community 161|Community 161]]
+- [[_COMMUNITY_Community 162|Community 162]]
+- [[_COMMUNITY_Community 163|Community 163]]
+- [[_COMMUNITY_Community 164|Community 164]]
+- [[_COMMUNITY_Community 165|Community 165]]
+- [[_COMMUNITY_Community 166|Community 166]]
+- [[_COMMUNITY_Community 167|Community 167]]
+- [[_COMMUNITY_Community 168|Community 168]]
+- [[_COMMUNITY_Community 169|Community 169]]
+- [[_COMMUNITY_Community 170|Community 170]]
+- [[_COMMUNITY_Community 171|Community 171]]
+- [[_COMMUNITY_Community 172|Community 172]]
+- [[_COMMUNITY_Community 173|Community 173]]
+- [[_COMMUNITY_Community 174|Community 174]]
+- [[_COMMUNITY_Community 175|Community 175]]
+- [[_COMMUNITY_Community 176|Community 176]]
+- [[_COMMUNITY_Community 177|Community 177]]
+- [[_COMMUNITY_Community 178|Community 178]]
+- [[_COMMUNITY_Community 179|Community 179]]
+- [[_COMMUNITY_Community 180|Community 180]]
+- [[_COMMUNITY_Community 181|Community 181]]
+- [[_COMMUNITY_Community 182|Community 182]]
+- [[_COMMUNITY_Community 183|Community 183]]
+- [[_COMMUNITY_Community 184|Community 184]]
+- [[_COMMUNITY_Community 185|Community 185]]
+- [[_COMMUNITY_Community 186|Community 186]]
+- [[_COMMUNITY_Community 187|Community 187]]
+- [[_COMMUNITY_Community 188|Community 188]]
+- [[_COMMUNITY_Community 189|Community 189]]
+- [[_COMMUNITY_Community 190|Community 190]]
+- [[_COMMUNITY_Community 191|Community 191]]
+- [[_COMMUNITY_Community 192|Community 192]]
+- [[_COMMUNITY_Community 193|Community 193]]
+- [[_COMMUNITY_Community 194|Community 194]]
+- [[_COMMUNITY_Community 195|Community 195]]
+- [[_COMMUNITY_Community 196|Community 196]]
+- [[_COMMUNITY_Community 197|Community 197]]
+- [[_COMMUNITY_Community 198|Community 198]]
+- [[_COMMUNITY_Community 199|Community 199]]
+- [[_COMMUNITY_Community 200|Community 200]]
+- [[_COMMUNITY_Community 201|Community 201]]
+- [[_COMMUNITY_Community 202|Community 202]]
+- [[_COMMUNITY_Community 203|Community 203]]
+- [[_COMMUNITY_Community 204|Community 204]]
+- [[_COMMUNITY_Community 205|Community 205]]
+- [[_COMMUNITY_Community 206|Community 206]]
+- [[_COMMUNITY_Community 207|Community 207]]
+- [[_COMMUNITY_Community 208|Community 208]]
+- [[_COMMUNITY_Community 209|Community 209]]
+- [[_COMMUNITY_Community 210|Community 210]]
+- [[_COMMUNITY_Community 211|Community 211]]
+- [[_COMMUNITY_Community 212|Community 212]]
+- [[_COMMUNITY_Community 213|Community 213]]
+- [[_COMMUNITY_Community 214|Community 214]]
+- [[_COMMUNITY_Community 215|Community 215]]
+- [[_COMMUNITY_Community 216|Community 216]]
+- [[_COMMUNITY_Community 217|Community 217]]
+- [[_COMMUNITY_Community 218|Community 218]]
+- [[_COMMUNITY_Community 219|Community 219]]
+- [[_COMMUNITY_Community 220|Community 220]]
+- [[_COMMUNITY_Community 221|Community 221]]
+- [[_COMMUNITY_Community 222|Community 222]]
+- [[_COMMUNITY_Community 223|Community 223]]
+- [[_COMMUNITY_Community 224|Community 224]]
+- [[_COMMUNITY_Community 225|Community 225]]
+- [[_COMMUNITY_Community 226|Community 226]]
+- [[_COMMUNITY_Community 227|Community 227]]
+- [[_COMMUNITY_Community 228|Community 228]]
+- [[_COMMUNITY_Community 229|Community 229]]
+- [[_COMMUNITY_Community 230|Community 230]]
+- [[_COMMUNITY_Community 231|Community 231]]
+- [[_COMMUNITY_Community 232|Community 232]]
+- [[_COMMUNITY_Community 233|Community 233]]
+- [[_COMMUNITY_Community 234|Community 234]]
+- [[_COMMUNITY_Community 235|Community 235]]
+- [[_COMMUNITY_Community 236|Community 236]]
+- [[_COMMUNITY_Community 237|Community 237]]
+- [[_COMMUNITY_Community 238|Community 238]]
+- [[_COMMUNITY_Community 239|Community 239]]
+- [[_COMMUNITY_Community 240|Community 240]]
+- [[_COMMUNITY_Community 241|Community 241]]
+- [[_COMMUNITY_Community 242|Community 242]]
+- [[_COMMUNITY_Community 243|Community 243]]
+- [[_COMMUNITY_Community 244|Community 244]]
+- [[_COMMUNITY_Community 245|Community 245]]
+- [[_COMMUNITY_Community 246|Community 246]]
+- [[_COMMUNITY_Community 247|Community 247]]
+- [[_COMMUNITY_Community 248|Community 248]]
+- [[_COMMUNITY_Community 249|Community 249]]
+- [[_COMMUNITY_Community 250|Community 250]]
+- [[_COMMUNITY_Community 251|Community 251]]
+- [[_COMMUNITY_Community 252|Community 252]]
+- [[_COMMUNITY_Community 253|Community 253]]
+- [[_COMMUNITY_Community 254|Community 254]]
+- [[_COMMUNITY_Community 255|Community 255]]
+- [[_COMMUNITY_Community 256|Community 256]]
+- [[_COMMUNITY_Community 257|Community 257]]
+- [[_COMMUNITY_Community 258|Community 258]]
+- [[_COMMUNITY_Community 259|Community 259]]
+- [[_COMMUNITY_Community 260|Community 260]]
+- [[_COMMUNITY_Community 261|Community 261]]
+- [[_COMMUNITY_Community 262|Community 262]]
+- [[_COMMUNITY_Community 263|Community 263]]
+- [[_COMMUNITY_Community 264|Community 264]]
+- [[_COMMUNITY_Community 265|Community 265]]
+- [[_COMMUNITY_Community 266|Community 266]]
+- [[_COMMUNITY_Community 267|Community 267]]
+- [[_COMMUNITY_Community 268|Community 268]]
+- [[_COMMUNITY_Community 269|Community 269]]
+- [[_COMMUNITY_Community 270|Community 270]]
+- [[_COMMUNITY_Community 271|Community 271]]
+- [[_COMMUNITY_Community 272|Community 272]]
+- [[_COMMUNITY_Community 273|Community 273]]
+- [[_COMMUNITY_Community 274|Community 274]]
+- [[_COMMUNITY_Community 275|Community 275]]
+- [[_COMMUNITY_Community 276|Community 276]]
+- [[_COMMUNITY_Community 277|Community 277]]
+- [[_COMMUNITY_Community 278|Community 278]]
+- [[_COMMUNITY_Community 279|Community 279]]
+- [[_COMMUNITY_Community 280|Community 280]]
+- [[_COMMUNITY_Community 281|Community 281]]
+- [[_COMMUNITY_Community 282|Community 282]]
+- [[_COMMUNITY_Community 283|Community 283]]
+- [[_COMMUNITY_Community 284|Community 284]]
+- [[_COMMUNITY_Community 285|Community 285]]
+- [[_COMMUNITY_Community 286|Community 286]]
+- [[_COMMUNITY_Community 287|Community 287]]
+- [[_COMMUNITY_Community 288|Community 288]]
+- [[_COMMUNITY_Community 289|Community 289]]
+- [[_COMMUNITY_Community 290|Community 290]]
+- [[_COMMUNITY_Community 291|Community 291]]
+- [[_COMMUNITY_Community 292|Community 292]]
+- [[_COMMUNITY_Community 293|Community 293]]
+- [[_COMMUNITY_Community 294|Community 294]]
+- [[_COMMUNITY_Community 295|Community 295]]
+- [[_COMMUNITY_Community 296|Community 296]]
+- [[_COMMUNITY_Community 297|Community 297]]
+- [[_COMMUNITY_Community 298|Community 298]]
+- [[_COMMUNITY_Community 299|Community 299]]
+- [[_COMMUNITY_Community 300|Community 300]]
+- [[_COMMUNITY_Community 301|Community 301]]
+- [[_COMMUNITY_Community 302|Community 302]]
+- [[_COMMUNITY_Community 303|Community 303]]
+- [[_COMMUNITY_Community 304|Community 304]]
+- [[_COMMUNITY_Community 305|Community 305]]
+- [[_COMMUNITY_Community 306|Community 306]]
+- [[_COMMUNITY_Community 307|Community 307]]
+- [[_COMMUNITY_Community 308|Community 308]]
+- [[_COMMUNITY_Community 309|Community 309]]
+- [[_COMMUNITY_Community 310|Community 310]]
+- [[_COMMUNITY_Community 311|Community 311]]
+- [[_COMMUNITY_Community 312|Community 312]]
+- [[_COMMUNITY_Community 313|Community 313]]
+- [[_COMMUNITY_Community 314|Community 314]]
+- [[_COMMUNITY_Community 315|Community 315]]
+- [[_COMMUNITY_Community 316|Community 316]]
+- [[_COMMUNITY_Community 317|Community 317]]
+- [[_COMMUNITY_Community 318|Community 318]]
+- [[_COMMUNITY_Community 319|Community 319]]
+- [[_COMMUNITY_Community 320|Community 320]]
+- [[_COMMUNITY_Community 321|Community 321]]
+- [[_COMMUNITY_Community 322|Community 322]]
+- [[_COMMUNITY_Community 323|Community 323]]
+- [[_COMMUNITY_Community 324|Community 324]]
+- [[_COMMUNITY_Community 325|Community 325]]
+- [[_COMMUNITY_Community 326|Community 326]]
+- [[_COMMUNITY_Community 327|Community 327]]
+- [[_COMMUNITY_Community 329|Community 329]]
+- [[_COMMUNITY_Community 330|Community 330]]
+- [[_COMMUNITY_Community 331|Community 331]]
+- [[_COMMUNITY_Community 332|Community 332]]
+- [[_COMMUNITY_Community 333|Community 333]]
+- [[_COMMUNITY_Community 335|Community 335]]
+- [[_COMMUNITY_Community 336|Community 336]]
+- [[_COMMUNITY_Community 337|Community 337]]
+- [[_COMMUNITY_Community 338|Community 338]]
+- [[_COMMUNITY_Community 339|Community 339]]
+- [[_COMMUNITY_Community 340|Community 340]]
+- [[_COMMUNITY_Community 341|Community 341]]
+- [[_COMMUNITY_Community 342|Community 342]]
+- [[_COMMUNITY_Community 343|Community 343]]
+- [[_COMMUNITY_Community 344|Community 344]]
+- [[_COMMUNITY_Community 345|Community 345]]
+- [[_COMMUNITY_Community 346|Community 346]]
+- [[_COMMUNITY_Community 347|Community 347]]
+- [[_COMMUNITY_Community 348|Community 348]]
+- [[_COMMUNITY_Community 349|Community 349]]
+- [[_COMMUNITY_Community 350|Community 350]]
+- [[_COMMUNITY_Community 358|Community 358]]
+- [[_COMMUNITY_Community 359|Community 359]]
+- [[_COMMUNITY_Community 360|Community 360]]
+- [[_COMMUNITY_Community 361|Community 361]]
+- [[_COMMUNITY_Community 362|Community 362]]
+- [[_COMMUNITY_Community 363|Community 363]]
+- [[_COMMUNITY_Community 364|Community 364]]
+- [[_COMMUNITY_Community 365|Community 365]]
+- [[_COMMUNITY_Community 366|Community 366]]
+- [[_COMMUNITY_Community 367|Community 367]]
+- [[_COMMUNITY_Community 368|Community 368]]
+- [[_COMMUNITY_Community 369|Community 369]]
+- [[_COMMUNITY_Community 370|Community 370]]
+- [[_COMMUNITY_Community 371|Community 371]]
+- [[_COMMUNITY_Community 372|Community 372]]
+- [[_COMMUNITY_Community 373|Community 373]]
+- [[_COMMUNITY_Community 374|Community 374]]
+- [[_COMMUNITY_Community 375|Community 375]]
+- [[_COMMUNITY_Community 376|Community 376]]
+- [[_COMMUNITY_Community 377|Community 377]]
+- [[_COMMUNITY_Community 378|Community 378]]
+- [[_COMMUNITY_Community 379|Community 379]]
+- [[_COMMUNITY_Community 380|Community 380]]
+- [[_COMMUNITY_Community 381|Community 381]]
+- [[_COMMUNITY_Community 382|Community 382]]
+- [[_COMMUNITY_Community 383|Community 383]]
+- [[_COMMUNITY_Community 384|Community 384]]
+- [[_COMMUNITY_Community 385|Community 385]]
+- [[_COMMUNITY_Community 386|Community 386]]
+- [[_COMMUNITY_Community 387|Community 387]]
+- [[_COMMUNITY_Community 388|Community 388]]
+- [[_COMMUNITY_Community 389|Community 389]]
+- [[_COMMUNITY_Community 390|Community 390]]
+- [[_COMMUNITY_Community 391|Community 391]]
+- [[_COMMUNITY_Community 392|Community 392]]
+- [[_COMMUNITY_Community 393|Community 393]]
+- [[_COMMUNITY_Community 394|Community 394]]
+- [[_COMMUNITY_Community 395|Community 395]]
+- [[_COMMUNITY_Community 396|Community 396]]
+- [[_COMMUNITY_Community 397|Community 397]]
+- [[_COMMUNITY_Community 398|Community 398]]
+- [[_COMMUNITY_Community 399|Community 399]]
+- [[_COMMUNITY_Community 400|Community 400]]
+- [[_COMMUNITY_Community 401|Community 401]]
+- [[_COMMUNITY_Community 402|Community 402]]
+- [[_COMMUNITY_Community 403|Community 403]]
+- [[_COMMUNITY_Community 404|Community 404]]
+- [[_COMMUNITY_Community 405|Community 405]]
+- [[_COMMUNITY_Community 406|Community 406]]
+- [[_COMMUNITY_Community 407|Community 407]]
+- [[_COMMUNITY_Community 408|Community 408]]
+- [[_COMMUNITY_Community 409|Community 409]]
+- [[_COMMUNITY_Community 410|Community 410]]
+- [[_COMMUNITY_Community 411|Community 411]]
+- [[_COMMUNITY_Community 412|Community 412]]
+- [[_COMMUNITY_Community 413|Community 413]]
+- [[_COMMUNITY_Community 414|Community 414]]
+- [[_COMMUNITY_Community 415|Community 415]]
+- [[_COMMUNITY_Community 416|Community 416]]
+- [[_COMMUNITY_Community 417|Community 417]]
+- [[_COMMUNITY_Community 418|Community 418]]
+- [[_COMMUNITY_Community 419|Community 419]]
+- [[_COMMUNITY_Community 420|Community 420]]
+- [[_COMMUNITY_Community 421|Community 421]]
+- [[_COMMUNITY_Community 422|Community 422]]
+- [[_COMMUNITY_Community 423|Community 423]]
+- [[_COMMUNITY_Community 424|Community 424]]
+- [[_COMMUNITY_Community 425|Community 425]]
+- [[_COMMUNITY_Community 426|Community 426]]
+- [[_COMMUNITY_Community 427|Community 427]]
+- [[_COMMUNITY_Community 428|Community 428]]
+- [[_COMMUNITY_Community 429|Community 429]]
+- [[_COMMUNITY_Community 430|Community 430]]
+- [[_COMMUNITY_Community 431|Community 431]]
+- [[_COMMUNITY_Community 432|Community 432]]
+- [[_COMMUNITY_Community 433|Community 433]]
+- [[_COMMUNITY_Community 434|Community 434]]
+- [[_COMMUNITY_Community 435|Community 435]]
+- [[_COMMUNITY_Community 436|Community 436]]
+- [[_COMMUNITY_Community 437|Community 437]]
+- [[_COMMUNITY_Community 438|Community 438]]
+- [[_COMMUNITY_Community 439|Community 439]]
+- [[_COMMUNITY_Community 440|Community 440]]
+- [[_COMMUNITY_Community 441|Community 441]]
+- [[_COMMUNITY_Community 442|Community 442]]
+- [[_COMMUNITY_Community 443|Community 443]]
+- [[_COMMUNITY_Community 444|Community 444]]
+- [[_COMMUNITY_Community 457|Community 457]]
+- [[_COMMUNITY_Community 458|Community 458]]
+- [[_COMMUNITY_Community 459|Community 459]]
+- [[_COMMUNITY_Community 460|Community 460]]
+- [[_COMMUNITY_Community 461|Community 461]]
+- [[_COMMUNITY_Community 479|Community 479]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `useAutopilot()` - 30 edges
-2. `02-TECHNICAL-PAPER (38-Table PG16 Architecture)` - 14 edges
-3. `Bullseye Product & Tech Spec` - 13 edges
-4. `BorderlessApply Product & Tech Spec` - 12 edges
-5. `restitchCvForJob()` - 10 edges
-6. `00-EXECUTIVE-INDEX (Synthesis & gstack Review)` - 8 edges
-7. `scoreJobAgainstLoop()` - 8 edges
-8. `03-UIUX-DESIGN-SYSTEM (Archival Ledger x Flight Instrument)` - 7 edges
-9. `04-BURST-AGENT-EXECUTION-PLAYBOOK (30 Tickets / 6 Waves)` - 7 edges
-10. `01-PRODUCT-PAPER (Vision, ICPs, Pricing, GTM)` - 6 edges
+1. `withAuthenticatedTenant()` - 75 edges
+2. `jsonOk()` - 62 edges
+3. `cn()` - 57 edges
+4. `useAutopilot()` - 46 edges
+5. `jsonError()` - 34 edges
+6. `readJson()` - 28 edges
+7. `text_field()` - 25 edges
+8. `as_object()` - 24 edges
+9. `Bullseye — Product & Technical Specification` - 24 edges
+10. `HatchetSettings` - 23 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `buildApplicationFromJob()` --calls--> `restitchCvForJob()`  [INFERRED]
   apps/web/src/lib/autopilot/engine-runner.ts → packages/core/src/tailoring/restitcher.ts
 - `buildSeedApplication()` --calls--> `restitchCvForJob()`  [INFERRED]
   apps/web/src/lib/autopilot/seed-state.ts → packages/core/src/tailoring/restitcher.ts
-- `processBatchJob()` --calls--> `scoreJobAgainstLoop()`  [INFERRED]
-  apps/web/src/lib/autopilot/engine-runner.ts → packages/core/src/scoring/loop-matcher.ts
-- `buildImportedPortalJob()` --calls--> `scoreJobAgainstLoop()`  [INFERRED]
-  apps/web/src/lib/autopilot/engine-runner.ts → packages/core/src/scoring/loop-matcher.ts
-- `Facts Ledger (Atomic Confirmed Facts)` --semantically_similar_to--> `Master Truth Graph + 5-Min Adaptive Interview`  [INFERRED] [semantically similar]
-  Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md → Docs/Gemini-Research-product_technical_specification_borderlessapply.md
+- `texTemplateResponse()` --calls--> `compileLatexCv()`  [INFERRED]
+  apps/web/src/app/api/public/cv/templates/route.ts → packages/core/src/tailoring/cv-compiler.ts
+- `triggerLatexDownload()` --calls--> `compileLatexCv()`  [INFERRED]
+  apps/web/src/components/applied/application-drawer.tsx → packages/core/src/tailoring/cv-compiler.ts
+- `htmlTemplateBody()` --calls--> `compilePrintHtmlCv()`  [INFERRED]
+  apps/web/src/app/api/public/cv/templates/route.ts → packages/core/src/tailoring/cv-compiler.ts
 
 ## Hyperedges (group relationships)
 - **Zero-Hallucination Grounding & Verification Core** — bullseye_facts_ledger, bullseye_tailor_verify, borderless_truth_graph, borderless_rendercv [INFERRED 0.93]
@@ -67,103 +490,1315 @@
 - **Zero-Hallucination & RLS Security Foundation** — bp_truth_ledger_schema, bp_rls_4roles, bp_export_guard_db, bp_rendercv_airgap, bp_promptfoo_gates [EXTRACTED 1.00]
 - **Zero-Ambiguity Wave 0-5 Agent Delivery Spine** — bp_claude_md, bp_wave0_2_dag, bp_wave3_5_dag, bp_compose_env_bootstrap, bp_versioned_prompts [EXTRACTED 1.00]
 
-## Communities (25 total, 6 thin omitted)
+## Communities (480 total, 121 thin omitted)
 
-### Community 0 - "Cluster 0"
+### Community 0 - "Truth Ledger, Safety Rails & Apply Tiers"
+Cohesion: 0.04
+Nodes (66): BillingShell(), BillingShellBody(), DEFAULT_ENTITLEMENT, ExpiryNotice(), formatExpiry(), EntitlementState, getBillingStore(), PauseCancelPanel() (+58 more)
+
+### Community 1 - "Country Compliance, Typst Render & MV3 HITL"
+Cohesion: 0.06
+Nodes (64): createRelaySession(), jsonError(), jsonOk(), readJson(), enqueuePreferenceRescore(), withAuthenticatedTenant(), GET(), BodySchema (+56 more)
+
+### Community 2 - "Signal Discovery, Ghost & Visa Scoring Core"
+Cohesion: 0.05
+Nodes (72): bestLoopMatch(), draftJob(), mergedSkills(), mergeLiveJobs(), userSkillsFound(), LiveJobsMeta, LiveJobsStatus, useLiveJobsSync() (+64 more)
+
+### Community 3 - "Direct ATS Ingestion, Regional Wedge & Monetization"
+Cohesion: 0.07
+Nodes (61): _ashby_content(), compensation_text(), _component_line(), _number(), _one_ashby(), parse_ashby(), Ashby public job-board connector., Parse an Ashby board. isListed false is skipped. (+53 more)
+
+### Community 4 - "Community 4"
 Cohesion: 0.06
 Nodes (64): 3-Stage Match Funnel (SQL -> pgvector HNSW -> 10-Dim Rubric), Direct Public ATS Connectors (7 Engines) + Pinned JobSpy, Deterministic Country Compliance Engine (7 Jurisdictions), Multi-Model Tiered LLM Routing (LiteLLM + Langfuse), WXT Chrome Extension MV3 HITL (Shadow DOM + DataTransfer PDF), Post-Apply Retention (Inbound Email Alias + Interview Dossier + $5 Radar), Transparent Multi-Tier Pricing ($0 / $29 mo / $69 90d Pass / $5 Radar), Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2) (+56 more)
 
-### Community 1 - "Cluster 1"
+### Community 5 - "Community 5"
+Cohesion: 0.06
+Nodes (44): AtsHttpClient, AtsHttpError, backoff_delay_seconds(), CircuitBreaker, CircuitOpenError, conditional_headers(), host_of(), known_rate_key() (+36 more)
+
+### Community 6 - "Community 6"
+Cohesion: 0.04
+Nodes (27): CURRENCY_GROUPS, CurrencySelector(), CurrencySelectorProps, GroupedCurrencies, GlobalLocationPicker(), GlobalLocationPickerProps, MACRO_SHORT_LABELS, SearchInputProps (+19 more)
+
+### Community 7 - "Community 7"
 Cohesion: 0.05
-Nodes (59): buildSeedApplication(), buildReasons(), collectVerifiedJobSkills(), computeScore(), hasCountryAlignment(), hasTitleAlignment(), LoopMatchResult, scoreJobAgainstLoop() (+51 more)
+Nodes (50): _as_bool(), assert_no_fabrication(), evaluate_dataset(), _expected_block(), Promptfoo-compatible assert hook using verify_bullet (offline)., export_document(), ExportBody, Tailor stream and export. Parent mounts this router. (+42 more)
 
-### Community 2 - "Cluster 2"
-Cohesion: 0.06
-Nodes (21): ActionHoldTray(), getHoldMeta(), HoldApplicationCard(), HoldMeta, ActiveLoopsGrid(), QuickDraftState, CommandHeader(), CycleStatusBanner() (+13 more)
-
-### Community 3 - "Cluster 3"
-Cohesion: 0.06
-Nodes (16): CustomJobImportInput, ImportJobModal(), ImportJobModalProps, useEscapeClose(), DEFAULT_FILTERS, JobsPortalView(), COUNTRY_OPTIONS, LoopPillsRow() (+8 more)
-
-### Community 4 - "Cluster 4"
+### Community 8 - "Community 8"
 Cohesion: 0.09
-Nodes (12): ApplicationDrawer(), DrawerTab, formatPacketText(), triggerPacketDownload(), AppliedBoard(), BOARD_COLUMNS, STAGE_OPTIONS, StageColumnDef (+4 more)
+Nodes (46): CertificateEntry, EducationEntry, LanguageEntry, _Model, OptInAttributes, OptInFlag, ParsedResumeSchema, ParseOutcome (+38 more)
 
-### Community 5 - "Cluster 5"
+### Community 9 - "Community 9"
+Cohesion: 0.06
+Nodes (26): DesktopRelayQr(), buildMailtoHref(), EmailApplyComposer(), EmailApplyDraft, advance(), endDrag(), MobileTriageDeck(), RelayTriageJob (+18 more)
+
+### Community 10 - "Community 10"
+Cohesion: 0.06
+Nodes (25): CustomJobImportInput, isLiveJob(), applyBtn, inspector, ltrView, mistralCard, rtlView, searchInput (+17 more)
+
+### Community 11 - "Community 11"
+Cohesion: 0.08
+Nodes (32): HatchetSettings, Hatchet workflow engine connection settings., AccountPurgedEvent, AdapterRunEvent, ApplicationApprovedEvent, ApplicationSubmittedEvent, AtsRateLimitRule, BillingPaidEvent (+24 more)
+
+### Community 12 - "Community 12"
+Cohesion: 0.07
+Nodes (20): ActionHoldTray(), getHoldMeta(), HoldApplicationCard(), HoldMeta, ActiveLoopsGrid(), QuickDraftState, AutopilotDashboard(), CommandHeader() (+12 more)
+
+### Community 13 - "Community 13"
+Cohesion: 0.09
+Nodes (39): CV_ARCHETYPES, AtsCheck, AtsEvaluation, buildSampleCvCompilerInput(), countQuantifiedBullets(), datesLookConsistent(), estimatePages(), evaluateCompiledCvAts() (+31 more)
+
+### Community 14 - "Community 14"
+Cohesion: 0.07
+Nodes (19): metadata, metadata, COUNTRIES, CvLinterWidget(), CvLintResponse, EmailCaptureCta(), EmailCaptureCtaProps, GhostCheckerWidget() (+11 more)
+
+### Community 15 - "Community 15"
+Cohesion: 0.08
+Nodes (38): Card(), CARD_ACCENT_CLASSES, CARD_VARIANT_CLASSES, CardAccentEdge, CardContent(), CardDescription(), CardFooter(), CardHeader() (+30 more)
+
+### Community 16 - "Community 16"
+Cohesion: 0.08
+Nodes (34): classifyCompanionStatus(), collectFieldValues(), CompanionCandidateBasics, CompanionFieldInput, CompanionPageSignals, CompanionStatus, fieldBlob(), partitionFillable() (+26 more)
+
+### Community 17 - "Community 17"
+Cohesion: 0.09
+Nodes (33): _flatten_strings(), page_count_and_fill(), pdf_text_tokens(), pdfplumber token recall and page fill metrics for compiled CVs., recall_score(), tokenize(), yaml_source_tokens(), compile_cv_source() (+25 more)
+
+### Community 18 - "Community 18"
+Cohesion: 0.08
+Nodes (27): assert_safe_segment(), build_resume_storage_key(), build_user_prefix(), detect_document_format(), R2StorageService, Cloudflare R2 / MinIO S3-compatible signed object storage with magic-byte guards, Inspect magic header bytes for PDF (`%PDF-`) or DOCX (`PK\\x03\\x04`)., Validate upload byte size and magic-byte signature before S3 PutObject. (+19 more)
+
+### Community 19 - "Community 19"
+Cohesion: 0.06
+Nodes (21): Cloudflare R2 / MinIO S3-compatible object storage settings., StorageSettings, Resolve an ATS domain or adapter ID to its canonical Hatchet rate-limit key., Strictly validate a Hatchet workflow event payload against its canonical schema., resolve_ats_rate_limit_key(), validate_event_payload(), create_s3_client(), Construct a boto3 SigV4 S3 client configured for Cloudflare R2 or MinIO. (+13 more)
+
+### Community 20 - "Community 20"
+Cohesion: 0.07
+Nodes (26): assertBoundedTtl(), assertSafeStorageSegment(), buildResumeStorageKey(), buildUserPrefix(), CONTENT_TYPES, createS3Client(), DeleteUserPrefixResult, detectDocumentFormat() (+18 more)
+
+### Community 21 - "Community 21"
 Cohesion: 0.1
-Nodes (10): AppTopbar(), AUTOPILOT_MODES, COUNTRIES, DEFAULT_DRAFT, LoopFormDraft, NewLoopModal(), STRETCH_MODES, useEscapeClose() (+2 more)
+Nodes (30): AuthHandlers, DELETE(), GET(), PATCH(), POST(), PUT(), AdminGuardResult, AdminTenantContext (+22 more)
 
-### Community 6 - "Cluster 6"
-Cohesion: 0.15
-Nodes (17): AutopilotContext, AutopilotContextValue, AutopilotProvider(), OnboardingCompletionPayload, StateUpdater, useCycleAndApplyActions(), useLoopAndProfileActions(), useWorkspaceFlowActions() (+9 more)
+### Community 22 - "Community 22"
+Cohesion: 0.08
+Nodes (32): _docx_complex(), extract_docx(), Tier-1 DOCX extraction via python-docx. Event engine name stays `mammoth`., Read paragraph and table text. Overlap is zero; tables can still escalate., _table_lines(), extract_pdf(), _page_has_complex_table(), _page_overlap() (+24 more)
 
-### Community 7 - "Cluster 7"
-Cohesion: 0.16
-Nodes (17): classifyCompanionStatus(), collectFieldValues(), CompanionCandidateBasics, CompanionFieldInput, CompanionPageSignals, CompanionStatus, fieldBlob(), pickScreeningAnswer() (+9 more)
+### Community 23 - "Community 23"
+Cohesion: 0.06
+Nodes (34): ActionHoldReason, ActionHoldReasonSchema, ApplicationStage, ApplicationStageSchema, AppliedApplication, AppliedApplicationSchema, AutopilotActivityEvent, AutopilotActivityEventSchema (+26 more)
 
-### Community 8 - "Cluster 8"
+### Community 24 - "Community 24"
+Cohesion: 0.12
+Nodes (24): ashbyAdapter, greenhouseAdapter, leverAdapter, personioAdapter, recruiteeAdapter, T1_ADAPTERS, smartAriaT2Adapter, smartrecruitersAdapter (+16 more)
+
+### Community 25 - "Community 25"
+Cohesion: 0.07
+Nodes (24): AI_TAG_CLASSES, AiDisclosureStatus, AiDisclosureTag(), AiDisclosureTagProps, GHOST_RISK_META, GhostRiskMeta, GhostRiskMeter(), GhostRiskMeterProps (+16 more)
+
+### Community 26 - "Community 26"
+Cohesion: 0.07
+Nodes (29): buildCoverParagraphs(), buildRecruiterNote(), clampToMaxWords(), detectSkillBridges(), draftCoverAndRecruiterNote(), findOwnedSkill(), formatVerifiedSkills(), SKILL_ADJACENCY (+21 more)
+
+### Community 27 - "Community 27"
+Cohesion: 0.07
+Nodes (16): AnswerVaultPanel(), CustomAnswerRowProps, VaultPatch, CoverOutreachPanel(), CoverOutreachPanelProps, LiveCvStudioPane(), LiveCvStudioPaneProps, renderStudioTab() (+8 more)
+
+### Community 28 - "Community 28"
+Cohesion: 0.08
+Nodes (29): build_dossier(), _cite_suffix(), _cited_ids(), Interview dossier builder — drops bullets citing unconfirmed truth nodes., _about_hook(), audit_profile(), _headline_words(), Deterministic 14-point LinkedIn profile audit — zero HTTP. (+21 more)
+
+### Community 29 - "Community 29"
+Cohesion: 0.09
+Nodes (27): buildSignedConfigResponse(), GET(), signingKeyPem(), buildDefaultExtensionConfig(), ConfigSchema, ed25519RawPublicKeyB64(), ed25519RawPublicKeyB64FromPrivatePem(), ExtensionConfigPayload (+19 more)
+
+### Community 30 - "Community 30"
+Cohesion: 0.09
+Nodes (28): Langfuse OpenTelemetry and PostHog feature-flag configuration., TelemetrySettings, configure_logging(), create_langfuse_client(), generate_trace_id(), get_logger(), _is_sensitive_key(), is_valid_trace_id() (+20 more)
+
+### Community 31 - "Community 31"
+Cohesion: 0.12
+Nodes (26): appendText(), bodyChildren(), buildDocument(), bulletParagraph(), contactRows(), DocxContact, DocxContactSchema, DocxEntry (+18 more)
+
+### Community 32 - "Community 32"
+Cohesion: 0.07
+Nodes (16): aiHeadline, backendHeadline, jobsHeader, ltrView, rtlView, suggestedPreview, suggestionButtons, CustomProfileInput() (+8 more)
+
+### Community 33 - "Community 33"
+Cohesion: 0.07
+Nodes (17): AppliedBoard(), BOARD_COLUMNS, BoardCard(), isFollowUpRecommended(), STAGE_OPTIONS, StageColumnDef, AppliedTable(), STAGE_OPTIONS (+9 more)
+
+### Community 34 - "Community 34"
+Cohesion: 0.09
+Nodes (21): extract_with_docling(), Tier-2 docling escalation. The docling package is imported only when called., Convert a resume with docling and return Markdown. Tests inject a fake instead., Typed resume ingestion failures mapped to HTTP by the resumes router., Recoverable parse/upload failure with a stable machine code., ResumeParseError, build_upload_key(), MemoryUploadStore (+13 more)
+
+### Community 35 - "Community 35"
+Cohesion: 0.1
+Nodes (27): applyWebhook(), ApplyWebhookResult, BillingProvider, cancelSubscription(), computeExpiry(), createEntitlementStore(), createRefundTicket(), defaultEntitlement() (+19 more)
+
+### Community 36 - "Community 36"
+Cohesion: 0.12
+Nodes (25): personio_de_url(), German-host fallback for a Personio XML feed., _event_payload(), _fixture(), _forbid_sleep(), _load_seeds(), _loader(), Offline tests for keyless ATS connectors, the seed loader, and poll planning. (+17 more)
+
+### Community 37 - "Community 37"
+Cohesion: 0.06
+Nodes (30): 1. Community & Hiring Consensus by Region, 1. Competitive Benchmark: `AiApply.co` vs. `Jobright.ai` vs. `Simplify.jobs`, 1. Structured Data (YAML/JSON) → Regional PDF, DOCX & HTML Engines, 1. What UAT-Passing Builds Usually Get Right, 2. Base CV Ingestion (Messy PDF / DOCX → Clean Markdown / JSON), 2. Product & UX Spec for Your Exact Flow, 2. Ready-to-Use Master Templates for Your Codebase, 2. What Is Bluntly Wrong in 90% of UAT Auto-Apply Codebases (+22 more)
+
+### Community 38 - "Community 38"
+Cohesion: 0.09
+Nodes (22): EMPTY, NumProps, OfferCalculator(), RowProps, aed, baseOnly, eur, input (+14 more)
+
+### Community 39 - "Community 39"
+Cohesion: 0.12
+Nodes (23): getRelaySession(), APP_PATHS, applySecurityHeaders(), contentSecurityPolicy(), hasPresentedCredential(), hasSessionCookie(), requiresAuth(), resolveRequestId() (+15 more)
+
+### Community 40 - "Community 40"
+Cohesion: 0.07
+Nodes (28): AdapterId, AdapterIdSchema, Application, ApplicationEvent, ApplicationEventSchema, ApplicationEventSource, ApplicationEventSourceSchema, ApplicationSchema (+20 more)
+
+### Community 41 - "Community 41"
+Cohesion: 0.14
+Nodes (24): FillPlanItem, ProfileBasics, collectDraftableQuestions(), DraftableField, fieldId(), ViewLike, contactValue(), DomView (+16 more)
+
+### Community 42 - "Community 42"
+Cohesion: 0.1
+Nodes (24): b64url(), headerIsHs256(), internalEngineAuthHeaders(), InternalJwtClaims, isRecord(), readPayload(), signatureMatches(), signingSecret() (+16 more)
+
+### Community 43 - "Community 43"
 Cohesion: 0.13
-Nodes (5): BaseCvEditor(), COUNTRY_OPTIONS, LoopStudioPanel(), WORK_MODES, ProfilesStudio()
+Nodes (26): normalize_legal_name(), Legal-name normalizer for sponsor registry joins., Strip corporate suffixes, punctuation, and accents. Idempotent., _strip_suffixes(), _alias_target(), _by_alias(), _by_name(), _by_reg_id() (+18 more)
 
-### Community 9 - "Cluster 9"
+### Community 44 - "Community 44"
+Cohesion: 0.1
+Nodes (26): BANNED_PUFFERY, checkHyperboleAndBrackets(), checkNumbers(), checkTokensAndScope(), checkVerbScope(), FactVerificationResult, isRegularWord(), SHORT_TECH_TOKENS (+18 more)
+
+### Community 45 - "Community 45"
+Cohesion: 0.1
+Nodes (25): _ie_row(), parse_ie_dete(), DETE employment-permits parser for CSV and xlsx company extracts., Parse a DETE permits-issued CSV or xlsx extract., make_record(), merge_sum(), Insert a row or combine it with the row already stored under key., Build one registry row and normalize its legal name. (+17 more)
+
+### Community 46 - "Community 46"
+Cohesion: 0.14
+Nodes (23): acceptVerifiedBody(), dedupeStore, POST(), storeInbound(), bufToHex(), createInboundDedupeStore(), inboundDedupeKey(), InboundDedupeStore (+15 more)
+
+### Community 47 - "Community 47"
+Cohesion: 0.11
+Nodes (23): canonical_key(), canonical_material(), normalize_token(), SHA-256 canonical job key. Must match packages/core/src/jobs/text.ts., Fold accents and punctuation the same way the TypeScript helper does., _age(), _band(), _fresh() (+15 more)
+
+### Community 48 - "Community 48"
+Cohesion: 0.15
+Nodes (24): _bearer_token(), get_current_user(), _as_object(), _b64decode(), _decode_object(), InternalClaims, _json_object(), JwtVerificationError (+16 more)
+
+### Community 49 - "Community 49"
+Cohesion: 0.07
+Nodes (26): CefrLevel, CefrLevelSchema, EducationLevel, EducationLevelSchema, EmploymentType, EmploymentTypeSchema, GhostRiskLevel, GhostRiskLevelSchema (+18 more)
+
+### Community 50 - "Community 50"
+Cohesion: 0.1
+Nodes (22): buildSampleApplication(), buildSampleBaseCv(), buildSampleJob(), buildSampleLoop(), buildSamplePacket(), buildSampleSettings(), buildSampleWorkspace(), parsed (+14 more)
+
+### Community 51 - "Community 51"
+Cohesion: 0.11
+Nodes (24): ARCHETYPE_GROUPS, CanonicalArchetypeId, CvArchetypePolicy, lookupDirectToken(), resolveCvArchetype(), resolveFromSearch(), TOKEN_TO_ARCHETYPE, ALL_ISO_COUNTRY_CODES (+16 more)
+
+### Community 52 - "Community 52"
+Cohesion: 0.1
+Nodes (12): ApplicationCard(), TrackerApplication, InboundAliasSetup(), COLUMN_ORDER, columnIdToStatus(), DEMO_APPS, nextColumnId(), statusToColumnId() (+4 more)
+
+### Community 53 - "Community 53"
+Cohesion: 0.15
+Nodes (25): _as_dict(), build_pdf(), Edu, _education(), expected_payload(), load_specs(), main(), overlap_items() (+17 more)
+
+### Community 54 - "Community 54"
+Cohesion: 0.08
+Nodes (24): DocumentKind, DocumentKindSchema, FactCheckReport, FactCheckReportSchema, FactCheckResultItem, FactCheckResultItemSchema, FactCheckViolationCategory, FactCheckViolationCategorySchema (+16 more)
+
+### Community 55 - "Community 55"
+Cohesion: 0.13
+Nodes (21): pinnedKey, refreshRemoteConfig(), EXTENSION_MSG, ExtensionMessage, ExtensionMessageType, onExtensionMessage(), Runtime, runtimeApi() (+13 more)
+
+### Community 56 - "Community 56"
+Cohesion: 0.15
+Nodes (22): Match an employer: reg id, exact name, alias, then trigram., resolve(), _by_legal(), _col_name(), _etl_paths(), _golden(), _golden_hit(), _inline_cell() (+14 more)
+
+### Community 57 - "Community 57"
+Cohesion: 0.14
+Nodes (21): check_case(), check_locale(), check_nodes(), check_quarantine(), check_tier(), _fast_problems(), _field(), _has_arabic() (+13 more)
+
+### Community 58 - "Community 58"
+Cohesion: 0.1
+Nodes (18): loadAllPrompts(), RouterCallInput, SchemaRepairError, BLOCK_SOURCE, createJdNonce(), JdNonceError, stripUntrustedJd(), TAG_SOURCE (+10 more)
+
+### Community 59 - "Community 59"
+Cohesion: 0.12
+Nodes (17): DiffBullet, DiffStudio(), DiffStudioProps, StreamReader, CountrySwitcher(), CountrySwitcherProps, TAILOR_COUNTRY_PACKS, TailorCountryPack (+9 more)
+
+### Community 60 - "Community 60"
+Cohesion: 0.11
+Nodes (19): SUPPORTED_COUNTRY_PACK_IDS, assertLayout(), assertPaper(), DocxLayoutProfile, DocxLayoutSchema, loadDocxLayout(), templateDir(), ApiErrorCode (+11 more)
+
+### Community 61 - "Community 61"
+Cohesion: 0.09
+Nodes (22): BatchConfirmTruthNodesRequest, BatchConfirmTruthNodesRequestSchema, CreateTruthNodeRequest, CreateTruthNodeRequestSchema, InterviewExtractedNode, InterviewExtractedNodeSchema, OnboardingInterviewResponse, OnboardingInterviewResponseSchema (+14 more)
+
+### Community 62 - "Community 62"
+Cohesion: 0.09
+Nodes (20): TELEMETRY_SCHEMA_VERSION, broker, captured, child, circular, fakeHatchet, fakePostHog, lines (+12 more)
+
+### Community 63 - "Community 63"
+Cohesion: 0.12
+Nodes (19): applyRedaction(), createState(), firstHit(), nextHit(), PATTERNS, PiiHit, PiiKind, PiiPattern (+11 more)
+
+### Community 64 - "Community 64"
+Cohesion: 0.13
+Nodes (20): buildSkillInsert(), insertRows(), isRecord(), loadSample(), main(), parseSkillRow(), parseSkillsSeed(), readAliases() (+12 more)
+
+### Community 65 - "Community 65"
+Cohesion: 0.14
+Nodes (22): fetch_ashby(), Fetch an Ashby board and drop postings that are not listed., fetch_recruitee(), Fetch https://{slug}.recruitee.com/api/offers/., _get_page(), board_host(), board_url(), greenhouse_questions_url() (+14 more)
+
+### Community 66 - "Community 66"
+Cohesion: 0.16
+Nodes (20): gradeFor(), clampPenalty(), clampScore(), clampUnit(), compensationPoints(), componentsFor(), domainPoints(), evidencePoints() (+12 more)
+
+### Community 67 - "Community 67"
+Cohesion: 0.09
+Nodes (17): aiLoop, aiPacket, backendJob, backendLoop, backendPacket, crossLoop, cv, first (+9 more)
+
+### Community 68 - "Community 68"
+Cohesion: 0.09
+Nodes (20): MatchGradeSchema, AccountPurgedPayloadSchema, AdapterRunPayloadSchema, ApplicationApprovedPayloadSchema, ApplicationSubmittedPayloadSchema, AtsRateLimitKeySchema, BillingPaidPayloadSchema, DocumentGeneratedPayloadSchema (+12 more)
+
+### Community 69 - "Community 69"
+Cohesion: 0.17
+Nodes (19): buildRepairPrompt(), JsonParseResult, parseEmbeddedObject(), parseJson(), tryParseModelJson(), selectRoute(), completeJson(), ParsedModel (+11 more)
+
+### Community 70 - "Community 70"
+Cohesion: 0.11
+Nodes (8): AppSidebar(), MAIN_NAV_TABS, MobileBottomNav(), NavTabItem, sidebarNavCounts(), AppTopbar(), ThemeMode, ThemeToggle()
+
+### Community 71 - "Community 71"
+Cohesion: 0.14
+Nodes (19): _b64(), _flip_signature_prefix(), Offline tests for internal JWT verification and RLS set_config shape., A valid bearer token exposes the user id and the RLS statement., Signature, audience, and expiry failures do not return claims., The FastAPI dependency maps a bad signature to HTTP 401., _sign(), test_bad_signature_wrong_aud_and_expired_are_rejected() (+11 more)
+
+### Community 72 - "Community 72"
+Cohesion: 0.12
+Nodes (19): _kvk(), _nl_row(), parse_nl_ind(), IND recognised-sponsor parser. KvK numbers land in external_reg_id., Parse an IND recognised-sponsor HTML table or CSV., _row_kvk(), add_counts(), combine_records() (+11 more)
+
+### Community 73 - "Community 73"
+Cohesion: 0.16
+Nodes (16): coerce_mime(), emit_parse_events(), profile_parsed_payload(), Build resume.uploaded and profile.parsed payloads. Does not call Hatchet., resume_uploaded_payload(), _choose_id(), _dispatch(), _error() (+8 more)
+
+### Community 74 - "Community 74"
+Cohesion: 0.15
+Nodes (14): Validate event payloads and drop them. No live Hatchet publish., ValidatingEventSink, get_event_sink(), _assert_upload_event(), _Claims, _client(), _construct_events(), _ListSink (+6 more)
+
+### Community 75 - "Community 75"
+Cohesion: 0.15
+Nodes (17): Task to model route table. Selection is data; calls are injected., RouteDecision, select_route(), _clock(), Route a task through an injected generate(prompt) port., Model text was not JSON on the first call or the single repair call., render_prompt(), RouterCallInput (+9 more)
+
+### Community 76 - "Community 76"
+Cohesion: 0.15
+Nodes (20): buildSeedApplication(), AI_VERBS, buildHeadline(), buildScreeningQa(), buildSummary(), classifyVerifiedSkills(), computeAtsScore(), PRODUCT_VERBS (+12 more)
+
+### Community 77 - "Community 77"
+Cohesion: 0.17
+Nodes (18): asRecord(), CEFR_LEVELS, FieldHits, fieldValue(), hasOptIn(), isPresent(), isRecord(), lintBulletWarnings() (+10 more)
+
+### Community 78 - "Community 78"
+Cohesion: 0.12
+Nodes (16): StudioDocPageProps, appendStages(), drainSseReader(), parseSseBuffer(), parseSseEventBlock(), SseFrame, TailorSsePayload, useSseStream() (+8 more)
+
+### Community 79 - "Community 79"
+Cohesion: 0.14
+Nodes (17): AdminLayout(), AdminLayoutProps, buildAnalytics(), GET(), memberCountFromRequest(), STAGE_KEYS, stageValuesFromRequest(), cells (+9 more)
+
+### Community 80 - "Community 80"
+Cohesion: 0.16
+Nodes (17): ageSignal(), clamp(), collectReasons(), EVERGREEN, evergreenSignal(), freshAts(), GhostInput, GhostResult (+9 more)
+
+### Community 81 - "Community 81"
+Cohesion: 0.17
+Nodes (15): _forbidden_ip(), _from_url(), import_job(), ImportDecision, ImportRejected, _linkedin(), _linkedin_copy(), _mcf() (+7 more)
+
+### Community 82 - "Community 82"
+Cohesion: 0.18
+Nodes (16): dedupeStrings(), extractExcludedTerms(), extractLocations(), extractRemotePreference(), extractRolesAndSkills(), extractVisaPreference(), hasToken(), ISO_EXACT_UPPER (+8 more)
+
+### Community 83 - "Community 83"
+Cohesion: 0.17
+Nodes (17): cache, loadPrompt(), parseMeta(), parsePrompt(), PROMPT_DIR, PROMPT_IDS, PromptDocument, PromptLoadError (+9 more)
+
+### Community 84 - "Community 84"
+Cohesion: 0.16
+Nodes (12): resolveAdapter(), main(), readProfile(), ConfirmSignal, detectHumanConfirmation(), observeDomMutations(), UrlWatch, hasCaptchaFrame() (+4 more)
+
+### Community 85 - "Community 85"
+Cohesion: 0.13
+Nodes (9): HERO_STATS, HeroAutopilot(), HeroDropzone(), HeroStat, useHeroAutopilotController(), useHeroDropzone(), parseCvFile(), persistUpload() (+1 more)
+
+### Community 86 - "Community 86"
+Cohesion: 0.2
+Nodes (18): defaultName(), engineBaseUrl(), isRecord(), jsonError(), PDF_MAGIC, POST(), postResume(), readJson() (+10 more)
+
+### Community 87 - "Community 87"
+Cohesion: 0.12
+Nodes (8): collectSignalChips(), OpenIntentBox(), OpenIntentBoxProps, SignalChip, TONE_CLASSES, InputMode, StepCvUpload(), StepCvUploadProps
+
+### Community 88 - "Community 88"
+Cohesion: 0.12
+Nodes (15): DURATION_TO_PROTO, HatchetBrokerClient, HatchetConfig, HatchetPushOptions, HatchetTlsStrategy, loadHatchetConfigFromEnv(), parseTlsStrategy(), PublishedWorkflowEvent (+7 more)
+
+### Community 89 - "Community 89"
+Cohesion: 0.16
+Nodes (13): rootEl, FieldFillStatus, FieldStatusItem, FieldStatusList(), FieldStatusListProps, STATUS_LABEL, ensureHudHost(), hoistTailwindPropertyDeclarations() (+5 more)
+
+### Community 90 - "Community 90"
+Cohesion: 0.11
+Nodes (17): accepted, allowed, blocked, dir, files, HERE, mentionsAutomation, mentionsIdentityLogin (+9 more)
+
+### Community 91 - "Community 91"
+Cohesion: 0.12
+Nodes (8): ProcessingTelemetry(), ProcessingTelemetryProps, STAGES, useProcessingTelemetry(), MODE_OPTIONS, ModeOption, StepAutonomyLaunch(), StepAutonomyLaunchProps
+
+### Community 92 - "Community 92"
+Cohesion: 0.11
+Nodes (15): { baseElement }, { container }, darkRender, dialog, drawer, headerCell, input, JobRow (+7 more)
+
+### Community 93 - "Community 93"
+Cohesion: 0.16
+Nodes (17): looks_like_html(), parse_int(), CSV, HTML, and xlsx table readers for sponsor fixtures., True when the payload starts with an HTML table or document., Parse a registry count, ignoring thousands separators., Sum whichever of the named columns are present., Read a CSV into lower-cased header dictionaries., Read the first HTML table into header-keyed rows. (+9 more)
+
+### Community 94 - "Community 94"
+Cohesion: 0.15
+Nodes (12): DensityContext, DensityContextValue, DensityMode, DensityProvider(), DensityProviderProps, isDensityMode(), isEditableTarget(), readStoredDensity() (+4 more)
+
+### Community 95 - "Community 95"
+Cohesion: 0.21
+Nodes (14): buildSampleDocxPayload(), compiled, attachmentHeaders(), CACHE_HEADERS, COMMUNITY_DIR, docxTemplateResponse(), GET(), htmlTemplateBody() (+6 more)
+
+### Community 96 - "Community 96"
+Cohesion: 0.12
+Nodes (15): STORAGE_PRESIGN_TTL_SECONDS, config, docx, DOCX_BYTES, executor, failingStorage, objects, oversized (+7 more)
+
+### Community 97 - "Community 97"
+Cohesion: 0.15
+Nodes (14): buildLogPayload(), EXACT_SENSITIVE_KEYS, isSensitiveKey(), LEVEL_WEIGHT, LogContext, LoggerOptions, LogLevel, REDACTED_VALUE (+6 more)
+
+### Community 98 - "Community 98"
+Cohesion: 0.15
+Nodes (13): GeneratePort, PromptId, TaskTier, MODEL_FAMILIES, ModelFamily, ROUTE_TABLE, RouteDecision, RouteRow (+5 more)
+
+### Community 99 - "Community 99"
+Cohesion: 0.19
+Nodes (14): CRITERIA, POST(), readJsonBody(), auditScore(), bucketFor(), buckets, BucketStore, clientKeyFromRequest() (+6 more)
+
+### Community 100 - "Community 100"
+Cohesion: 0.18
+Nodes (11): ApplicationDrawer(), DRAWER_TABS, DrawerTab, fileSlug(), formatPacketText(), saveBlob(), triggerDocxDownload(), triggerLatexDownload() (+3 more)
+
+### Community 101 - "Community 101"
+Cohesion: 0.18
+Nodes (13): AutopilotContext, AutopilotContextValue, AutopilotProvider(), Commit, OnboardingCompletionPayload, StateUpdater, useCycleAndApplyActions(), useExtensionAndWorkspaceActions() (+5 more)
+
+### Community 102 - "Community 102"
+Cohesion: 0.17
+Nodes (14): CreateBody, GET(), POST(), appendApplication(), baseApp(), getApplicationById(), listTrackerApplications(), patchApplicationStatus() (+6 more)
+
+### Community 103 - "Community 103"
+Cohesion: 0.12
+Nodes (15): appDb, connectSpy, db, directPool, HERE, loopsSql, MIGRATIONS_DIR, parsed (+7 more)
+
+### Community 104 - "Community 104"
+Cohesion: 0.15
+Nodes (15): BaseModel, draft_referral(), Warm referral copy from verified achievement text — no scraping., career_referrals(), DossierBody, LinkedInBody, OfferLine, OffersBody (+7 more)
+
+### Community 105 - "Community 105"
+Cohesion: 0.12
+Nodes (16): Appendices, Appendix A — Postgres DDL (core; trim as needed), Appendix B — JSON schemas, Appendix D — ADR-lite (decisions to keep stable), Appendix E — Launch checklists, Appendix F — Seed fixtures and data to prepare, Appendix G — Sample extension manifest (MV3), Appendix H — Glossary (+8 more)
+
+### Community 106 - "Community 106"
+Cohesion: 0.12
+Nodes (17): 0.1 Assumptions I made (change these and the doc changes), 0.2 Verification log (what I checked on 2026-12-03 vs. what I carried over), 0. How to read this document, 14. API design, 16.1 Offers, 16.2 Rules, 16.3 Unit economics (illustrative; replace assumptions with beta data), 16. Pricing and billing design (+9 more)
+
+### Community 107 - "Community 107"
+Cohesion: 0.12
+Nodes (17): 5.1 `packages/ai/prompts/v1/jd-extract.v1.md` — JD Structural Extraction (`jd_struct`), 5.2 `packages/ai/prompts/v1/onboarding-interview.v1.md` — Adaptive 8-Question Onboarding Interview, 5.3 `packages/ai/prompts/v1/resume-drafter.v1.md` — Truth-Locked Resume Drafter (RenderCV YAML + `truth_node_ids`), 5.4 `packages/ai/prompts/v1/fact-check-reviewer.v1.md` — Independent Fresh-Context Fact-Check Reviewer, 5.5 `packages/ai/prompts/v1/gap-questions.v1.md` — Missing Requirement Gap Question Generator, 5.6 `packages/ai/prompts/v1/ats-custom-qa.v1.md` — Grounded Custom ATS Screening Question Drafter, 5.7 `packages/ai/prompts/v1/ghost-specificity.v1.md` — Ghost-Job Specificity & Talent-Pool Rubric, 5.8 `packages/ai/prompts/v1/interview-dossier.v1.md` — 1-Click Interview Prep Dossier Generator (+9 more)
+
+### Community 108 - "Community 108"
+Cohesion: 0.14
+Nodes (11): CountryPackValidationError, CountryLintIssue, CountryLintIssueSchema, CountryLintResult, CountryLintResultSchema, CountryPack, CountryPackLintRules, CountryPackLintRulesSchema (+3 more)
+
+### Community 109 - "Community 109"
+Cohesion: 0.19
+Nodes (12): createTraceId(), isValidTraceId(), CaptureEventInput, captureServerEvent(), createNoopPostHogClient(), createPostHogClient(), createTraceContext(), LangfuseTraceContext (+4 more)
+
+### Community 110 - "Community 110"
+Cohesion: 0.18
+Nodes (8): CanonicalInput, canonicalKey(), JobSource, MergedPosting, mergePostings(), SOURCE_RANK, canonicalMaterial(), sha256Hex()
+
+### Community 111 - "Community 111"
+Cohesion: 0.2
+Nodes (10): useQueueShortcuts(), QueueJob, CommandKMenu(), JobListCard(), SkippedJobsDrawer(), SkippedQueueJob, SplitPaneShell(), SplitPaneShellProps (+2 more)
+
+### Community 112 - "Community 112"
+Cohesion: 0.16
+Nodes (13): ApplicationEvent, ApplicationStatus, canTailor(), cohortAverage(), nextApplicationStatus(), PlanTier, tailorQuota(), TAILORING_PIPELINE_VERSION (+5 more)
+
+### Community 113 - "Community 113"
+Cohesion: 0.16
+Nodes (12): AppDatabase, assertDocumentExportable(), assertValidDocumentId(), assertValidUserId(), createPool(), DbSchema, ExportBlockedError, extractPgCause() (+4 more)
+
+### Community 114 - "Community 114"
+Cohesion: 0.17
+Nodes (11): classifyInboundEmail(), ClassifyInput, InboundEmailClass, Rule, RULES, bufToHex(), SignedInboundPayload, signWebhookBody() (+3 more)
+
+### Community 115 - "Community 115"
+Cohesion: 0.18
+Nodes (15): _category(), choose_lever_region(), fetch_lever(), fetch_lever_eu(), fetch_lever_us(), _lever_content(), _one_lever(), parse_lever() (+7 more)
+
+### Community 116 - "Community 116"
+Cohesion: 0.17
+Nodes (14): FilterJob, FilterPrefs, hard_filter(), Stage-1 hard filters. Pure, so the 10k check does not need Postgres., Reciprocal rank fusion for the hybrid stage., rrf(), _salary(), _sponsor() (+6 more)
+
+### Community 117 - "Community 117"
+Cohesion: 0.23
+Nodes (15): _components(), _domain(), _evidence(), Fact, _fresh(), _grade(), _lever(), 10-dimension scorer. Same inputs always return the same card. (+7 more)
+
+### Community 118 - "Community 118"
+Cohesion: 0.28
+Nodes (15): _boolean(), _integer(), load_all_prompts(), load_prompt(), _number(), _parse_meta(), parse_prompt(), PromptDocument (+7 more)
+
+### Community 119 - "Community 119"
+Cohesion: 0.16
+Nodes (13): extract_jd(), JdStruct, Extract JdStruct through the existing router. Cache by sanitized hash., reset_jd_cache(), _drop_hidden(), Strip hidden HTML and unicode controls before any model sees a job post., sanitize_jd(), _style_hides() (+5 more)
+
+### Community 120 - "Community 120"
+Cohesion: 0.12
+Nodes (15): 1.1 Burst Execution Lifecycle (6-Step Atomic Loop), 1.2 Inviolable Code Quality & Security Standards, 1.3 Banned Repositories & License Firewall (CI Hard-Fail List), 1.4 Eight Non-Negotiable System Invariants (CI & Runtime Enforced), 1.5 Disjoint Parallelism & Wave Integration Protocol, 1. Burst Agent Operating Protocol & Inviolable Coding Rules, 2.1 Complete `jobsautopilot/` Directory Tree, 2.2 Package Dependency Boundary Matrix (Enforced by ESLint + Import Linter) (+7 more)
+
+### Community 121 - "Community 121"
+Cohesion: 0.12
+Nodes (16): 4.2 Detailed Feature Specifications, User Stories & Acceptance Criteria, F01 — Master Truth Ledger & 8-Question Adaptive Interview (P0), F02 — Direct ATS + Hiring.cafe-Grade Discovery + Negative Keywords (P0), F03 — Crowdsourced Ghost-Job Risk Engine (P0 Heuristics / P1 Telemetry), F04 — Official Visa Sponsor Engine (7 Jurisdictions + SG COMPASS/FCF) (P0), F05 — Aim Queue & "Why We Skipped N Jobs" Drawer (P0), F06 — Dual-Lock Zero-Hallucination Tailoring + RenderCV Typst + 8 Country Packs (P0), F07 — 4-Tier HITL Apply Engine (T0–T3) + Mobile Swipe-to-Desktop Relay (P0 / P1) (+8 more)
+
+### Community 122 - "Community 122"
+Cohesion: 0.23
+Nodes (14): engineBaseUrl(), fetchParsed(), GET(), isRecord(), jsonError(), ParseStreamPayload, readJson(), readStreamFields() (+6 more)
+
+### Community 123 - "Community 123"
+Cohesion: 0.19
+Nodes (12): assessGhostText(), EVERGREEN, GhostAssessment, hasCompanyMarker(), hasDirectAts(), hasVagueApply(), POST(), readJsonBody() (+4 more)
+
+### Community 124 - "Community 124"
+Cohesion: 0.14
+Nodes (12): TOAST_VARIANT_CLASSES, ToastAction, ToastContext, ToastContextValue, ToastInput, ToastItemCard(), ToastRecord, ToastVariant (+4 more)
+
+### Community 125 - "Community 125"
+Cohesion: 0.21
+Nodes (10): POST(), Context, PATCH(), engineBaseUrl(), proxyTruth(), requestInit(), send(), Tenant (+2 more)
+
+### Community 126 - "Community 126"
+Cohesion: 0.17
+Nodes (11): ConsumeRelayResult, consumeRelaySession(), CreateRelaySessionInput, memoryStore, peekRelaySession(), pkceRelayMatches(), RelaySessionCreated, RelaySessionRecord (+3 more)
+
+### Community 127 - "Community 127"
+Cohesion: 0.23
+Nodes (14): _audit_receipt(), _count_user_rows_remaining(), _delete_scoped_rows(), _discover_user_id_tables(), execute_purge(), _planned_table_names(), privacy_purge_execute(), _purge_over_dsn() (+6 more)
+
+### Community 128 - "Community 128"
+Cohesion: 0.18
+Nodes (7): MemoryLedger, In-memory truth ledger with a tenant check. Tests do not open Postgres., Caller tried to edit another tenant's node., StoredNode, TenantMismatch, ConfirmBody, Truth-node confirm/reject against an injected ledger.
+
+### Community 129 - "Community 129"
+Cohesion: 0.15
+Nodes (7): DEMO, PageProps, JobDetailPane(), DIMENSIONS, ScoreBreakdownPanel(), DISPLAY_MATCH_GRADES, UI_DESIGN_SYSTEM_VERSION
+
+### Community 130 - "Community 130"
+Cohesion: 0.23
+Nodes (10): QueueShortcutHandler, AimQueue(), onQueueKey(), JOB, jobs, onCommand, region, isTypingTarget() (+2 more)
+
+### Community 131 - "Community 131"
+Cohesion: 0.21
+Nodes (10): ConsentModal(), ConsentModalProps, submitConsent(), canContinue(), ConsentGrants, FACT, onAction, onSubmit (+2 more)
+
+### Community 132 - "Community 132"
+Cohesion: 0.15
+Nodes (7): ARCHETYPE_IDS, CvExportToolbar(), CvExportToolbarProps, CvFormatExportBar(), CvFormatExportBarProps, THEME_PILLS, useCvExportActions()
+
+### Community 133 - "Community 133"
+Cohesion: 0.18
+Nodes (8): GuestPeekGate(), GuestPeekGateProps, renderJobList(), ScoredJob, StudioJobFeedList(), SuitabilityFeedPane(), SuitabilityFeedPaneProps, useScoredStudioJobs()
+
+### Community 134 - "Community 134"
+Cohesion: 0.14
+Nodes (7): DataTableProps, Table(), TableBody(), TableCell(), TableHead(), TableHeader(), TableRow()
+
+### Community 135 - "Community 135"
+Cohesion: 0.25
+Nodes (13): decidePairExchange(), exchangePairCode(), failedPair(), generatePairCode(), generateRefreshToken(), issuePairCode(), PairDecision, PairExchangeResult (+5 more)
+
+### Community 136 - "Community 136"
+Cohesion: 0.22
+Nodes (12): bytesToBase64Url(), ChromeStorageArea, createChromeTokenStore(), createVerifier(), ExtensionAuthTokens, ExtensionTokenStore, localArea(), pkceChallengeMethod() (+4 more)
+
+### Community 137 - "Community 137"
+Cohesion: 0.23
+Nodes (13): _children(), _descriptions(), fetch_personio(), _get_feed(), load_personio_jobs(), _node_text(), _one_position(), parse_personio_xml() (+5 more)
+
+### Community 138 - "Community 138"
+Cohesion: 0.25
+Nodes (13): _apply(), _first_hit(), _next_hit(), PiiHit, PiiRedaction, PiiReplacement, Deterministic reversible PII placeholders. TS and Python share these patterns., redact_pii() (+5 more)
+
+### Community 139 - "Community 139"
+Cohesion: 0.27
+Nodes (11): ARCHETYPE_PACK, buildExperienceEntries(), buildTailoredDocxPayload(), buildTailoredDocxSections(), buildVaultHeaderParagraphs(), inferPack(), resolveTailoredDocxOptions(), TailoredDocxOptions (+3 more)
+
+### Community 140 - "Community 140"
+Cohesion: 0.26
+Nodes (8): isLinkedInJobUrl(), onPasteSubmit(), PasteUrlModal(), input, onImport, parsePasteUrlInput(), PasteUrlResult, parsed
+
+### Community 141 - "Community 141"
+Cohesion: 0.18
+Nodes (7): FooterLink, MarketingFooter(), PRODUCT_LINKS, UTILITY_LINKS, PRICING_TIERS, PricingSection(), PricingTier
+
+### Community 142 - "Community 142"
+Cohesion: 0.21
+Nodes (10): Context, isRecord(), isStringList(), parseClaim(), POST(), readBody(), decideExport(), ExportClaim (+2 more)
+
+### Community 143 - "Community 143"
+Cohesion: 0.19
+Nodes (6): complianceRows(), headerNameClass(), PaperCvSheet(), PaperCvSheetProps, sheetBodyClass(), SheetHeader()
+
+### Community 144 - "Community 144"
+Cohesion: 0.17
+Nodes (7): COUNTRY_OPTIONS, LoopPillsRow(), pillClass(), PortalFilterBar(), PortalFilterBarProps, PortalFilters, SOURCE_OPTIONS
+
+### Community 145 - "Community 145"
+Cohesion: 0.15
+Nodes (10): BANNED_JARGON, beforeApplied, { container }, EXPECTED_TABS, feedSection, ltrView, nav, rtlView (+2 more)
+
+### Community 146 - "Community 146"
+Cohesion: 0.23
+Nodes (12): consumePair(), drizzlePairStore, findByPairCodeHash(), findByRefreshHash(), PairRow, rotateRefresh(), toPairRecord(), ConsumePairInput (+4 more)
+
+### Community 147 - "Community 147"
+Cohesion: 0.23
+Nodes (12): _au_row(), _au_rows(), _digits(), parse_au_abf_sanctioned(), parse_au_foi(), parse_au_s140gd(), Australia Home Affairs FOI, ABF sanctioned, and Section 140GD parsers., Parse a Home Affairs FOI standard-business-sponsor table. (+4 more)
+
+### Community 148 - "Community 148"
+Cohesion: 0.27
+Nodes (12): _cell_text(), _col_index(), _one_row(), OOXML worksheet reader: zipfile plus xml.etree, guarded by defusedxml., Return the first worksheet as a grid of strings., Reject unsafe XML, then parse the sheet with xml.etree., read_xlsx_rows(), _rows() (+4 more)
+
+### Community 149 - "Community 149"
+Cohesion: 0.21
+Nodes (9): AppSettings, EngineSettings, from_env(), _parse_bool(), _parse_int(), _parse_tls_strategy(), Typed configuration contracts for the JobsAutopilot Python engine., Aggregate strict configuration loaded once per process or request context. (+1 more)
+
+### Community 150 - "Community 150"
+Cohesion: 0.15
+Nodes (13): code:bash (pnpm --filter @ja/extension test && pnpm --filter @ja/extens), code:bash (node infra/scripts/check-invariants.mjs && pnpm --filter @ja), code:bash (pnpm --filter @ja/email-worker test && pnpm --filter @ja/web), code:bash (pnpm --filter @ja/web test __tests__/billing), code:bash (pnpm --filter @ja/web test __tests__/orgs-admin && uv run py), code:bash (bash infra/scripts/run-release-gates.sh), JA-025 — WXT MV3 Chrome Extension Scaffold, PKCE Auth, Shadow DOM HUD & Ed25519 Signed Remote Config, JA-026 — 7 Deterministic ATS Adapters, `DataTransfer` PDF Upload, Honeypot Filter, Amber Drafts & Hard Zero-Submit Gate (+5 more)
+
+### Community 151 - "Community 151"
+Cohesion: 0.15
+Nodes (13): 2.1 Diagram 1 — End-to-End Cloud + Local Browser Extension System Architecture, 2.2 Diagram 2 — Core Relational + Vector Data Model (Entity-Relationship Diagram), 2.3 Diagram 3 — Dual-Lock Zero-Hallucination Tailoring & Offline Typst PDF Compilation Sequence, 2.4 Diagram 4 — Mobile-to-Desktop Apply Relay & WXT MV3 HITL Autofill Sequence, 2.5 Diagram 5 — 3-Stage Job Match, Visa Entity Resolution & Ghost-Job Scoring Funnel, 2.6 Diagram 6 — Application Lifecycle & Zero-CASA Inbound Email Parsing State Machine, 2. System Architecture & Visual Diagrams, code:mermaid (flowchart TB) (+5 more)
+
+### Community 152 - "Community 152"
+Cohesion: 0.15
+Nodes (13): code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), Ticket `AP-05` — Root Typography, Theme Bootstrap & Silicon Valley Marketing Page (`/`), Ticket `AP-06` — 5-Tab App Shell, Command Topbar & Legacy Route Redirects (+5 more)
+
+### Community 153 - "Community 153"
+Cohesion: 0.15
+Nodes (13): 7.1 Canonical 12-Screen Inventory, 7.2 Build-Ready ASCII Wireframe Geometries, 7. Complete 12-Screen Inventory & Build-Ready ASCII Wireframe Geometries, code:block5 (┌──────────────────┬──────────────────────────────┬─────────), code:block6 (┌────┬──────────────────────────────────────────────────────), code:block7 (┌──────────────────────────────────────┐  390px viewport), code:block8 (┌───────────────────────────────────────────────────────────), code:block9 (┌────┬──────────────────────────────────────────────────────) (+5 more)
+
+### Community 154 - "Community 154"
+Cohesion: 0.29
+Nodes (11): buildImportedPortalJob(), buildReasons(), collectVerifiedJobSkills(), computeScore(), hasCountryAlignment(), hasTitleAlignment(), LoopMatchResult, scoreJobAgainstLoop() (+3 more)
+
+### Community 155 - "Community 155"
+Cohesion: 0.26
+Nodes (10): applyTierTypeEnum, COUNTRY_PACK_IDS, ghostRiskLevelEnum, queueItemStatusEnum, sponsorConfidenceTypeEnum, tsvector, workModeTypeEnum, ghostSignals (+2 more)
+
+### Community 156 - "Community 156"
+Cohesion: 0.17
+Nodes (11): coachAccessGrants, CoachGrantScope, orgCohortMetricsSnapshots, orgCohorts, OrgMemberRole, orgMembers, orgs, orgSeats (+3 more)
+
+### Community 157 - "Community 157"
+Cohesion: 0.24
+Nodes (9): buildResumeInput(), CvLintBody, discardEphemeralUpload(), lintScore(), normalizePack(), PACK_IDS, POST(), readJsonBody() (+1 more)
+
+### Community 158 - "Community 158"
+Cohesion: 0.3
+Nodes (10): applySingleJob(), buildApplicationFromJob(), CycleBatchResult, executeAutopilotBatch(), makeActivityEvent(), processBatchJob(), resolveHoldReason(), updateLoopCounters() (+2 more)
+
+### Community 160 - "Community 160"
+Cohesion: 0.17
+Nodes (10): appDb, coreSql, failHarness, guardCall, guardSql, HERE, MIGRATIONS_DIR, parsed (+2 more)
+
+### Community 161 - "Community 161"
+Cohesion: 0.17
+Nodes (9): drizzleTables, extSql, HERE, MIGRATIONS_DIR, ormCols, readMigration(), sqlColumnsByTable, sqlTables (+1 more)
+
+### Community 162 - "Community 162"
+Cohesion: 0.3
+Nodes (11): _accepts_package(), _as_dict(), _as_list(), _ca_row(), parse_ca_esdc_ckan(), ESDC positive LMIA parser for a local CKAN JSON extract., Parse a local CKAN datastore JSON file. No network., _records() (+3 more)
+
+### Community 163 - "Community 163"
+Cohesion: 0.24
+Nodes (11): EmployerSeed, Seed row whose ats_type and ats_slug match tracked_employers., test_plan_poll_lever_host_and_blank_id(), _dedupe(), _event(), _job_id(), plan_poll(), PollPlan (+3 more)
+
+### Community 164 - "Community 164"
+Cohesion: 0.17
+Nodes (12): 5.10 Admin and operations (P0 minimum), 5.1 Feature map (the five loops from the brief), 5.2 Loop 1 — Onboard, 5.3 Loop 2 — Understand (Profile + Facts Ledger), 5.4 Loop 3 — Find (Discovery, Filter, Score), 5.5 Loop 4 — Tailor, 5.6 Loop 5 — Apply, 5.7 Loop 6 — Track and learn (+4 more)
+
+### Community 165 - "Community 165"
+Cohesion: 0.17
+Nodes (12): 6.1 Pipeline A: Adaptive Interview & Truth Graph Extraction, 6.2 Pipeline B: Direct ATS Discovery & Hybrid Ingestion, 6.3 Pipeline C: 10-Dimension Match & Visa-Fit Scoring Engine, 6.4 Pipeline D: Drafter–Reviewer Tailoring & RenderCV PDF Verification, 6.5 Pipeline E: Chrome Extension (Manifest V3) HITL Autofill Architecture, 6.6 Pipeline F: Post-Apply Retention Loop (P1), 6. Deep Technical Pipeline Specifications, code:mermaid (sequenceDiagram) (+4 more)
+
+### Community 166 - "Community 166"
+Cohesion: 0.17
+Nodes (12): 5.1 Algorithm A — Adaptive Onboarding & Two-Tier Resume Parsing, 5.2 Algorithm B — Direct Tier-1 ATS Ingestion, Canonical Dedupe & Closed-Job Reaping, 5.4 Algorithm D — Ghost-Job Risk Engine (v1 Logistic Heuristic + v2 Crowdsourced Reply Telemetry), 5.6 Algorithm F — Dual-Lock Zero-Hallucination Tailoring, Country Linter & Sandboxed Typst + `pdfplumber` QA, 5.8 Algorithm H — Zero-CASA Inbound Email Tracker (Cloudflare Email Workers), 5. Core Algorithms & Pipeline Specifications, 7 Tier-1 Keyless Public ATS Endpoints, code:python (def deterministic_verify_claim(claim_text: str, cited_nodes:) (+4 more)
+
+### Community 167 - "Community 167"
+Cohesion: 0.17
+Nodes (11): 0. Architectural Mandate & Invariant Contracts, 1.1 Locked Architectural Decision Records (ADR-01 – ADR-15), 1. Architecture Overview & Locked ADRs (ADR-01 through ADR-15), 3.1 Vetted Production OSS Catalog (100% Commercial-Safe), 3.2 Explicitly Banned Open-Source & Security Trap List (CI-Enforced Denylist), 3. Vetted High-Star Open-Source Module Catalog & Banned Licensing/Security List, 4.1 Schema Conventions & Connection Discipline, 4.2 Extensions, Custom Enums & Complete Production DDL (+3 more)
+
+### Community 168 - "Community 168"
+Cohesion: 0.17
+Nodes (11): 1. Executive Synopsis — Why Management & Engineering Can Bet With Conviction, 2. Strategic Synthesis Matrix (`Bullseye` × `BorderlessApply` × Live Dec 2026 Audit), 3. Master Blueprint Suite Navigator, 4. Burst Dev Agent Launch Protocol (Zero-Ambiguity Kickoff), For Founders, Product Management & Investors, For Principal Engineers & Autonomous Burst Dev Agents, Full Reconciled P0 Blocker Ledger (`P0-1` to `P0-12` — 12/12 Resolved), GSTACK REVIEW REPORT (+3 more)
+
+### Community 169 - "Community 169"
+Cohesion: 0.17
+Nodes (12): 4.1 Linear / Vercel / Raycast Design Tokens & Styling Rules, 4.2 Surface 1 — Flagship Marketing Landing Page (`/`) — Ticket `AP-05`, 4.3 Surface 2 — 5-Tab App Shell & Command Topbar (`(app)/layout.tsx`) — Ticket `AP-06`, 4.4 Surface 3 — 2-Minute Multi-Profile Onboarding (`/onboarding`) — Ticket `AP-07`, 4.5 Surface 4 — Tab 1: Autopilot Command Center (`/autopilot`) — Ticket `AP-08`, 4.6 Surface 5 — Tab 2: Jobs Portal (`/jobs`) — Ticket `AP-09`, 4.7 Surface 6 — Tab 3: Applied Dashboard & Transparency Drawer (`/applications`) — Ticket `AP-10`, 4.8 Surface 7 — Tab 4: My Profiles & CVs (`/profiles`) & Tab 5: Settings (`/settings`) — Ticket `AP-10` (+4 more)
+
+### Community 170 - "Community 170"
+Cohesion: 0.17
+Nodes (12): 6.2 Innovation 2 — Aim Queue Split-Pane Triage, 6.3 Innovation 3 — Live Tailoring Theater (5-Stage SSE Streaming Telemetry), 6.4 Innovation 4 — Side-by-Side Diff & 8-Jurisdiction Country Switcher Studio, 6.7 Full Career Lifecycle Module UX Specifications, 6. Signature UX Innovations & Full Career Lifecycle Specifications, A. 8-Jurisdiction Country Switcher Header, A. Layout Architecture, B. Above-the-Fold 3-Signal Strip (Mandatory Before Scrolling) (+4 more)
+
+### Community 171 - "Community 171"
+Cohesion: 0.17
+Nodes (11): 11. Frontend Agent Build Verification Checklist (Definition of Done), 4.1 Four-Family Type System & Restraint Rules, 4.2 Strict 4-Stop Weight Discipline & Type Scale, 4.3 `4px` Micro-Grid, Layout Measure & Breakpoints, 4.4 Radii & Hairline-First Elevation Ladder, 4. Typography, Spatial Grid, Radii & Elevation System, 8.1 Canonical Component Token Specification, 8.2 Complete Interactive States Matrix (Zero Dead-End Screens) (+3 more)
+
+### Community 172 - "Community 172"
+Cohesion: 0.25
+Nodes (8): assertWithinBudget(), BudgetCheck, BudgetExceededError, BudgetPlan, BudgetScope, DAILY_CAP_USD, usdToMicro(), budget
+
+### Community 173 - "Community 173"
+Cohesion: 0.18
+Nodes (10): truthNodeSourceEnum, truthNodeStatusEnum, truthNodeTypeEnum, ConsentPurpose, consents, ParseTierUsed, profiles, truthEvidence (+2 more)
+
+### Community 174 - "Community 174"
+Cohesion: 0.22
+Nodes (9): applicationEvents, applications, InboundEmailIntent, inboundEmails, relaySessions, applicationStatusTypeEnum, jobs, resumeClaims (+1 more)
+
+### Community 175 - "Community 175"
+Cohesion: 0.18
+Nodes (10): citext, AliasMatchMethod, CrawlStatus, employerAliases, SkillSourceStandard, skillsTaxonomy, sponsorRegistry, SponsorRegistrySource (+2 more)
+
+### Community 176 - "Community 176"
+Cohesion: 0.18
+Nodes (10): bdi, cases, inspectButton, levels, meter, onExplain, onInspect, pill (+2 more)
+
+### Community 177 - "Community 177"
+Cohesion: 0.2
+Nodes (5): CvStandardsExplorer(), EXPLORER_ORDER, ExplorerDetailPanel(), TemplateFormat, templateHref()
+
+### Community 178 - "Community 178"
 Cohesion: 0.22
 Nodes (8): SEED_BASE_CV, SEED_LOOPS, AppSpecTuple, EventTuple, INITIAL_AUTOPILOT_STATE, SEED_ACTIVITY_ROWS, SEED_APPLICATION_SPECS, SEED_SETTINGS
 
-### Community 10 - "Cluster 10"
-Cohesion: 0.2
-Nodes (3): DEMO_SCENARIOS, DemoLoopScenario, DemoStatusItem
-
-### Community 11 - "Cluster 11"
-Cohesion: 0.28
+### Community 179 - "Community 179"
+Cohesion: 0.24
 Nodes (5): OnboardingWizard(), renderActiveStep(), useWizardState(), WIZARD_STEPS, WizardConfig
 
-### Community 12 - "Cluster 12"
+### Community 180 - "Community 180"
 Cohesion: 0.22
-Nodes (4): COUNTRY_CHIPS, StepRegionsComp(), StepRegionsCompProps, WORK_MODE_OPTIONS
+Nodes (3): BaseCvEditor(), LoopStudioPanel(), ProfilesStudio()
 
-### Community 13 - "Cluster 13"
+### Community 181 - "Community 181"
 Cohesion: 0.29
-Nodes (5): AtsProvider, JobStatus, JobTuple, RAW_JOB_TUPLES, SEED_PORTAL_JOBS
+Nodes (10): savePair(), withTenantContext(), DbLoopRow, extractCandidateState(), GET(), mapDbLoopToProfileLoop(), normalizeWorkModes(), persistLoopsToDb() (+2 more)
 
-### Community 14 - "Cluster 14"
+### Community 182 - "Community 182"
+Cohesion: 0.24
+Nodes (9): AuthEntitlementView, AuthSessionPayload, AuthUserView, FREE_QUOTAS, FREE_USED, loadAuthSession(), loadEntitlement(), loadMissingConsents() (+1 more)
+
+### Community 183 - "Community 183"
+Cohesion: 0.27
+Nodes (10): currency(), PreferenceInsert, PreferenceRescoreIntent, PreferenceRow, readPreferences(), salaryPeriod(), toApi(), toWrite() (+2 more)
+
+### Community 184 - "Community 184"
+Cohesion: 0.25
+Nodes (10): privacy_purge_plan(), purge_plan(), _delete_by_emails(), _insert_user(), Purge planning (offline) and live execute against local Postgres on :5433., test_execute_purge_live_postgres(), test_http_execute_stays_disabled_without_flag(), test_plan_includes_r2_audit_and_zero_rows() (+2 more)
+
+### Community 185 - "Community 185"
+Cohesion: 0.31
+Nodes (10): BLOCKED, collectReasons(), FilterDecision, hardFilter(), pushCompany(), pushCountry(), pushInactive(), pushMode() (+2 more)
+
+### Community 186 - "Community 186"
+Cohesion: 0.31
+Nodes (9): _row(), test_aggregate_emits_at_fifteen_distinct_opted_in(), test_aggregate_refuses_below_k_anonymity_threshold(), test_non_opted_in_users_do_not_count_toward_distinct(), aggregate(), GhostTelemetrySignal, _opted_in_user_ids(), Anonymized employer reply telemetry (k-anonymous n >= 15). (+1 more)
+
+### Community 187 - "Community 187"
+Cohesion: 0.18
+Nodes (10): ATS + sponsors, Code rules, Country packs (JA-009), Engine routers (parent mounts these), Events already defined (do not change hatchet.py), Frozen shared surfaces (nobody in this batch edits), Internal JWT (JA-003 writes it, JA-006 only imports it), Skills seed (+2 more)
+
+### Community 188 - "Community 188"
+Cohesion: 0.18
+Nodes (10): code:block1 (Test Files  3 passed (3)), code:block2 (INVARIANTS: PASS), code:block3 (TOTAL=160 ADVERSARIAL=120 VALID=40 FABRICATION_RATE=0.0000 V), code:block4 (> @ja/web@0.1.0 typecheck), code:block5 (37 cv-templates-export.test.ts), Deliverables, Gate, GS-14 — Full Behavioral, Global-Reach, 3-Pane Studio, A11y/RTL & Templates Gate (+2 more)
+
+### Community 189 - "Community 189"
+Cohesion: 0.18
+Nodes (11): Appendix C — Prompt templates (skeletons; store versioned in `packages/llm/prompts/`), C.1 JD extraction, C.2 Draft bullets, C.3 Verifier (independent call), C.4 Gap question generator, C.5 Ghost-job rubric (LLM-assisted signals only; final risk computed in code), code:block14 (SYSTEM: You extract structured data from a job posting. The ), code:block15 (SYSTEM: You write resume bullets for a specific job using ON) (+3 more)
+
+### Community 190 - "Community 190"
+Cohesion: 0.18
+Nodes (10): 1.1 Product Thesis, 1.2 Locked Architectural Decision Records (ADRs), 1. Executive Summary & Architectural Decisions (ADRs), 5. Data Model & PostgreSQL Schema (Production DDL), 7. API Contract Specification, 9.1 Golden-Set Automated Evals (Run on Every Prompt/Pipeline PR), 9.2 Production Observability & DOM Drift Detection, 9. Evaluation Harness, Testing & Observability (+2 more)
+
+### Community 191 - "Community 191"
+Cohesion: 0.18
+Nodes (11): code:bash (pnpm --filter @ja/web test __tests__/queue && npx stylelint ), code:bash (pnpm --filter @ja/web test __tests__/tailor && pnpm --filter), code:bash (pnpm --filter @ja/web test __tests__/relay), code:bash (uv run pytest services/engine/tests/test_career_modules.py -), code:bash (pnpm --filter @ja/web test __tests__/lead-magnets), JA-020 — Aim Queue Split-Pane Triage (`J/K/A/S/B/Space/W`), `Cmd+K` Palette & "Why We Skipped N Jobs" Drawer, JA-021 — 5-Stage Live Tailoring Theater, Diff & Magnetic Provenance Inspector + 8-Country Switcher Studio, JA-022 — Mobile Commute Swipe Deck (WCAG 2.5.1 Parity), Desktop Apply Relay (QR/15m PKCE), T0 Copy Kit & T3 Email Apply (+3 more)
+
+### Community 192 - "Community 192"
+Cohesion: 0.18
+Nodes (11): code:bash (pnpm install --frozen-lockfile && uv sync --frozen && node i), code:bash (docker compose -f infra/docker-compose.yml up -d postgres &&), code:bash (pnpm --filter @ja/web test __tests__/auth && uv run pytest s), code:bash (pnpm --filter @ja/ui lint && npx stylelint "packages/ui/src/), code:bash (docker compose -f infra/docker-compose.yml up -d minio && pn), JA-001 — Monorepo Scaffold, Polyglot Toolchains & Static Invariant CI, JA-002 — PostgreSQL 16+ Drizzle Schema, Hybrid Search Migrations, RLS & `assert_document_exportable()`, JA-003 — Auth, Extension PKCE Pairing & Tenant RLS Request Context (+3 more)
+
+### Community 193 - "Community 193"
+Cohesion: 0.18
+Nodes (11): code:bash (uv run pytest services/engine/tests/test_ats_pollers.py -v), code:bash (uv run pytest services/engine/tests/test_sponsors.py -v), code:bash (pnpm --filter @ja/core test && uv run pytest services/engine), code:bash (uv run pytest services/engine/tests/test_jd_security.py -v), code:bash (pnpm --filter @ja/core test __tests__/scoring.test.ts && uv ), JA-011 — Direct Tier-1 Keyless ATS Pollers (7 Platforms) & CC0 Employer Seed Loader, JA-012 — Official Visa Sponsor Registry ETL (6 Countries + SG COMPASS Guidance) & `pg_trgm` Entity Resolution, JA-013 — Canonical SHA-256 Dedupe, Repost Version Tracker, Closed-Job Reaper & Ghost-Job Risk Engine (+3 more)
+
+### Community 194 - "Community 194"
+Cohesion: 0.18
+Nodes (11): code:bash (pnpm --filter @ja/web test __tests__/onboarding && pnpm --fi), code:bash (pnpm --filter @ja/country-packs test && pnpm --filter @ja/db), code:bash (pnpm --filter @ja/ai test && uv run pytest services/engine/t), code:bash (uv run pytest services/engine/tests/test_parsers.py -v), code:bash (uv run pytest services/engine/tests/test_interview.py -v), JA-006 — Two-Tier Permissive Resume Parser Service (`pdfplumber`/`mammoth` + `docling` MIT), JA-007 — 8-Question Adaptive Interview SSE API, Gap Analyzer & Truth Ledger CRUD, JA-008 — Onboarding UI, Regulatory Consent Modal (PDPA/DPDP/EU-Art50/SDAIA) & `<4 min` Fact Verification Deck (+3 more)
+
+### Community 195 - "Community 195"
+Cohesion: 0.18
+Nodes (11): 6.1 Complete Copy-Paste `infra/docker-compose.yml`, 6.2 Complete Copy-Paste `.env.example` Matrix, 6.3 Complete Copy-Paste `evals/promptfoo.{golden,fabrication,injection}.yaml` CI Eval Configs, 6.4 One-Command CI Eval & Pre-Release Execution (`infra/scripts/run-release-gates.sh`), 6. Local Dev Bootstrap, `.env.example` Matrix & `promptfoo` CI Eval Config, code:yaml (name: jobsautopilot-dev), code:bash (# ==========================================================), code:yaml (# evals/promptfoo.golden.yaml — Suite 1: 50 JDs x 5 Profiles) (+3 more)
+
+### Community 196 - "Community 196"
+Cohesion: 0.18
+Nodes (10): 1.1 The Late-2026 Market Inflection: The Collapse of "Spray-and-Pray", 1.2 The Core Strategic Insight, 1. Executive Thesis & The Billion-Dollar Category Opportunity, 2. The Problem: Why All 4 Existing Market Quadrants Are Broken, 4.1 Priority & Lifecycle Matrix, 4. Master Feature Architecture (All 15 Flagship High-Delight Capabilities), 5. Dual-Audience Personas, Segments & Jobs-to-Be-Done, JobsAutopilot (`jobsautopilot.co`) — Master Product Paper & Category Strategy (+2 more)
+
+### Community 197 - "Community 197"
+Cohesion: 0.18
+Nodes (11): code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), Ticket `GS-08` — Split Hero Instant Dropzone, Live Morphing Paper Preview & Regional Template Explorer (`/`), Ticket `GS-09` — Open-Ended Conversational Onboarding, Manual Quick-Form & Live Streaming Telemetry (`/onboarding`), Ticket `GS-10` — Spatial 3-Pane Studio Panes 1 & 2: Dynamic Profile Switcher, Adjacent Suggestions & Skill Bridge (+3 more)
+
+### Community 198 - "Community 198"
+Cohesion: 0.24
+Nodes (8): MINOR_UNITS, monthlyAmount(), NormalizedSalary, normalizeSalary(), SalaryInput, SalaryPeriod, FX, salary
+
+### Community 199 - "Community 199"
+Cohesion: 0.22
+Nodes (8): accounts, extensionPairCodes, passkeys, sessions, UiDensity, users, verifications, profileLoops
+
+### Community 200 - "Community 200"
+Cohesion: 0.2
+Nodes (4): DEMO_SCENARIOS, DemoLoopScenario, DemoStatusItem, LivePipelineDemo()
+
+### Community 201 - "Community 201"
+Cohesion: 0.22
+Nodes (7): ApplyRequestSchema, POST(), AtsProvider, JobStatus, JobTuple, RAW_JOB_TUPLES, SEED_PORTAL_JOBS
+
+### Community 202 - "Community 202"
+Cohesion: 0.22
+Nodes (9): configure_logging(), HealthResponse, healthz(), lifespan(), FastAPI entrypoint for the JobsAutopilot Python engine., Configure structured JSON logging with zero PII exposure., Healthcheck response contract for engine readiness probes., Emit structured lifecycle logs on engine startup and shutdown. (+1 more)
+
+### Community 203 - "Community 203"
+Cohesion: 0.22
+Nodes (9): Internal sponsor search. The lookup is injected so tests stay offline., Holds the injected search callable., Install the registry search used by the internal route., Search sponsors through the injected lookup. No database here., search_sponsors(), set_sponsor_search(), SponsorSearch, test_search_endpoint_calls_injected_fn() (+1 more)
+
+### Community 204 - "Community 204"
 Cohesion: 0.29
-Nodes (3): StepRoleLoops(), StepRoleLoopsProps, STRETCH_OPTIONS
+Nodes (9): default_seed_path(), load_employer_seeds(), load_initial_seeds(), CSV loader for tracked employer board seeds., Path of the committed starter sample., Load the committed starter sample., Parse a CSV with the tracked employer seed columns., _require_columns() (+1 more)
 
-### Community 15 - "Cluster 15"
+### Community 205 - "Community 205"
+Cohesion: 0.24
+Nodes (7): Contact, Build the structured payload the TypeScript docx generator accepts., ResumePayload, Section, PurgeAuditReceipt, PurgeReject, TypedDict
+
+### Community 206 - "Community 206"
+Cohesion: 0.24
+Nodes (8): advance_turn(), Bounded interview. Turn 8 always completes., sse_frames(), TurnResult, interview_turn(), POST /internal/interview/turn. Parent mounts this router., TurnBody, test_interview_hard_stops_at_turn_8()
+
+### Community 207 - "Community 207"
 Cohesion: 0.29
-Nodes (4): MODE_OPTIONS, ModeOption, StepAutonomyLaunch(), StepAutonomyLaunchProps
+Nodes (8): create_jd_nonce(), JdNonceError, Wrap untrusted job text after stripping tags and control characters., Nonce was not 12 lowercase hex characters., strip_untrusted_jd(), wrap_untrusted_jd(), WrappedJd, test_wrap_untrusted_jd()
 
-### Community 16 - "Cluster 16"
+### Community 208 - "Community 208"
+Cohesion: 0.31
+Nodes (9): function_model_for(), bind_text_model(), _lines(), message_text(), pydantic-ai FunctionModel adapter. The router tests call the text port directly., _request_lines(), _response_lines(), routed_function_model() (+1 more)
+
+### Community 209 - "Community 209"
+Cohesion: 0.2
+Nodes (9): code:bash (pnpm --filter @ja/web typecheck && node infra/scripts/check-), code:block2 (src/components/cv-studio/answer-vault-panel.tsx(125,16): err), code:block3 (INVARIANTS: PASS), Copy / safety, GS-10 — Spatial 3-Pane Studio Panes 1 & 2, LOC guard, Owned deliverables, Verification (G1) (+1 more)
+
+### Community 210 - "Community 210"
+Cohesion: 0.2
+Nodes (10): 11.1 The mobile problem (decision), 11.2 Apply tiers, 11.3 Extension architecture (MV3), 11.4 Adapter interface (TypeScript), 11.5 Safety rails (non-negotiable), 11.6 Prompt-injection and untrusted content, 11.7 Reliability, 11. Application engine (extension + adapters) (+2 more)
+
+### Community 211 - "Community 211"
+Cohesion: 0.2
+Nodes (10): 2.1 Target Personas, 2.2 Core User Journeys, 2.3 Functional Requirements Matrix, 2.4 Non-Functional Requirements (SLAs), 2. Product Requirements Document (PRD), Journey 1: Onboarding & Master Truth Graph Construction (< 8 minutes), Journey 2: Daily Curated Discovery & Visa-Fit Queue, Journey 3: Multi-Country Tailoring & Verification (+2 more)
+
+### Community 212 - "Community 212"
+Cohesion: 0.2
+Nodes (10): 4. Atomic Tracer-Bullet Tickets (`JA-001` through `JA-030`), code:bash (docker build -t ja-rendercv-sandbox services/rendercv-sandbo), code:bash (pnpm --filter @ja/core test __tests__/docx-generator.test.ts), code:bash (uv run pytest services/engine/tests/test_tailoring.py -v), code:bash (pnpm --filter @ja/core test __tests__/diff.test.ts && uv run), JA-016 — Sandboxed Offline RenderCV v2.8+ & Typst Worker (`--network=none`) + `pdfplumber` ≥95% ATS QA, JA-017 — Parallel `.docx` Exporter (`dolanmiu/docx`) & 8 Multi-Country Templates (Incl. Arabic RTL Gulf), JA-018 — Dual-Lock Zero-Hallucination Tailoring Workflow & DB `assert_document_exportable` Gate (+2 more)
+
+### Community 213 - "Community 213"
+Cohesion: 0.2
+Nodes (9): 1.1 Product Thesis & Why v3 Wins Globally, 1.2 Complete Best-in-Class Feature Matrix (Nothing Essential Missed), 1.3 Vetted Permissive OSS Stack Alignment, 1. Executive Synthesis: From Prototype v2 to Best-in-Class Global Career Studio (v3), 6.1 Universal System Prompt (Give to Every Worker Agent), 6.2 Exact Parallel Wave Launch Sequence, 6. Copy-Paste Master Prompts for Dispatching Your Parallel BURST Agents, code:text (You are executing a single assigned ticket from Docs/MASTER_) (+1 more)
+
+### Community 214 - "Community 214"
+Cohesion: 0.2
+Nodes (9): 1.1 Why v1 Was Rejected vs. What JobsAutopilot v2 Delivers, 1.2 Competitive Benchmark & Our 10x Unfair Advantage, 1.3 Front-Stage Consumer Vocabulary & Banned Jargon Rule, 1. Vision Reset & Product Law ("Engine Under the Hood, Autopilot on Stage"), 6.1 Universal System Instructions (Paste Into Every Burst Agent), 6.2 Wave Launch Order (Copy-Paste Dispatch Prompts), 6. Copy-Paste Master Prompts for Your Parallel BURST Dev Agents, code:text (You are executing a single assigned ticket from Docs/MASTER_) (+1 more)
+
+### Community 215 - "Community 215"
+Cohesion: 0.2
+Nodes (10): 10.1 WCAG 2.2 AA Engineering Enforcement Checklist, 10.2 Day-1 Arabic RTL & 100% CSS Logical Properties Specification (`ar` / `gulf_mena`), 10. WCAG 2.2 AA Accessibility Engineering & Day-1 Arabic RTL Specification, A. Mandatory CSS Logical Properties Mapping (Zero Physical `left` / `right`), B. Automated CI Stylelint Ban on Physical Directional Properties, C. Bidirectional Text Isolation (`<bdi dir="ltr">`), code:js (// .stylelintrc.cjs), code:tsx (// Correct RTL-safe telemetry rendering) (+2 more)
+
+### Community 216 - "Community 216"
+Cohesion: 0.39
+Nodes (8): checkExtensionSubmitGate(), checkLineBudgetAndStubs(), checkPlatformRedLines(), CODE_EXTS, IGNORED_DIRS, main(), ROOT_DIR, walk()
+
+### Community 217 - "Community 217"
+Cohesion: 0.28
+Nodes (7): BANNED_PACKAGES, BANNED_TOKEN_REGEX, collectFiles(), IGNORED_DIRS, isTargetDependencyFile(), main(), ROOT_DIR
+
+### Community 218 - "Community 218"
+Cohesion: 0.22
+Nodes (5): guardrailRevealVariants, InstrumentMotionConfigProps, MOTION_TRANSITIONS, MotionPresetName, reducedGuardrailRevealVariants
+
+### Community 219 - "Community 219"
+Cohesion: 0.36
+Nodes (6): FactAction, factActionForKey(), FactCard, FactNodeCard(), FactVerificationDeckProps, onDeckKey()
+
+### Community 220 - "Community 220"
+Cohesion: 0.25
+Nodes (8): geist, ibmPlexArabic, jetbrainsMono, metadata, newsreader, resolveDocumentDirection(), RootLayout(), RTL_LOCALES
+
+### Community 221 - "Community 221"
+Cohesion: 0.22
+Nodes (3): HERO_ARCHETYPES, HeroPaperMorph(), HeroPaperMorphProps
+
+### Community 222 - "Community 222"
 Cohesion: 0.33
-Nodes (4): badgeToneClass(), BentoCard(), CAPABILITIES, CapabilityCard
+Nodes (8): visaGuidance(), normalizeCountry(), normalizeQuery(), POST(), readJsonBody(), searchFixtures(), SPONSOR_FIXTURES, SponsorFixture
 
-### Community 20 - "Cluster 20"
+### Community 223 - "Community 223"
+Cohesion: 0.22
+Nodes (4): StepRoleLoops(), StepRoleLoopsProps, STRETCH_OPTIONS, expandAdjacentJobProfiles()
+
+### Community 224 - "Community 224"
+Cohesion: 0.22
+Nodes (5): useExtensionPairStore(), ExtensionPairRecord, ExtensionPairStore, body, store
+
+### Community 225 - "Community 225"
+Cohesion: 0.22
+Nodes (8): code:bash (pnpm --filter @ja/web test __tests__/autopilot-v2/), code:bash (rg 'Auto-applied' apps/web/src/lib/autopilot apps/web/src/li), Deliverables, GS-06 — Honest Lifecycle Engine, Answer Vault & 24-Board Global ATS Feed, Honesty grep (owned lib), Onboarding failures (out of GS-06 scope), Results (2025-12-05), Verification
+
+### Community 226 - "Community 226"
+Cohesion: 0.22
+Nodes (9): 4.1 Mandatory `premium-ui` Design Thesis ("Precision Career Instrument & Tangible Paper Sheet"), 4.2 Global CV Standards & Community Consensus Matrix (Engine Reference), 4.3 Surface 1 — Split Hero, Instant Dropzone & Regional Template Explorer (`/`) — Ticket `GS-08`, 4.4 Surface 2 — Open-Ended Conversational Onboarding + Streaming Telemetry (`/onboarding`) — Ticket `GS-09`, 4.5 Surface 3 — The Signature Spatial 3-Pane Career Studio (`/studio`) — Tickets `GS-10` & `GS-11`, 4. `premium-ui` Design Thesis, Global CV Standards & Spatial 3-Pane Wireframes, code:text (+-----------------------------------------------------------), code:text (+-----------------------------------------------------------) (+1 more)
+
+### Community 227 - "Community 227"
+Cohesion: 0.22
+Nodes (9): 5. Paint-by-Numbers Disjoint Parallel Tickets (`GS-01` through `GS-14`), code:bash (pnpm --filter @ja/core typecheck && pnpm --filter @ja/core l), code:bash (pnpm --filter @ja/core typecheck && pnpm --filter @ja/core l), code:bash (uv run pytest services/engine/tests/test_tailoring.py -q && ), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), Ticket `GS-01` — v3 Core Schemas, Answer Vault & Global 249-Country Atlas (Wave A0 Gatekeeper), Ticket `GS-02` — Audit P0-2 & P0-3 Fix: Bulletproof Python + TS Fact-Lock Verifier & 160-Case Eval Suite (Wave A1), Ticket `GS-03` — Audit P0-4 Fix: Scope-Safe Re-Stitcher, Open-Ended Intent & Adjacent Role Expander + Cover/DM Drafter (Wave A2a) (+1 more)
+
+### Community 228 - "Community 228"
+Cohesion: 0.22
+Nodes (9): 5. Paint-by-Numbers Disjoint Parallel Tickets (`AP-01` through `AP-12`), code:bash (pnpm --filter @ja/core typecheck && pnpm --filter @ja/core l), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), code:bash (pnpm --filter @ja/core typecheck && pnpm --filter @ja/core l), code:bash (pnpm --filter @ja/db typecheck && pnpm --filter @ja/db lint ), Ticket `AP-01` — Core Autopilot Schemas & Safety Contracts (Wave A0 Gatekeeper), Ticket `AP-02` — Multi-Profile `profile_loops` Postgres Migration & RLS Tests (Wave A1), Ticket `AP-03` — Pure Browser-Safe Dynamic CV Re-Stitcher & Multi-Loop Matcher (Wave A1) (+1 more)
+
+### Community 229 - "Community 229"
+Cohesion: 0.25
+Nodes (7): adapterRuns, AuditActorRole, auditLog, extensionFieldCache, llmCalls, LlmCallStatus, remoteConfigReleases
+
+### Community 230 - "Community 230"
+Cohesion: 0.29
+Nodes (5): Props, SkillGapRoadmap(), SkillGapRow, WEEKS, SAMPLE
+
+### Community 231 - "Community 231"
+Cohesion: 0.25
+Nodes (3): MarketingNavbar(), NAV_ANCHORS, ThemeMode
+
+### Community 232 - "Community 232"
+Cohesion: 0.32
+Nodes (4): AuditCriterion, LinkedInAuditScorecard(), Props, DEMO
+
+### Community 233 - "Community 233"
+Cohesion: 0.25
+Nodes (6): Button(), BUTTON_SIZE_CLASSES, BUTTON_VARIANT_CLASSES, ButtonProps, ButtonSize, ButtonVariant
+
+### Community 234 - "Community 234"
+Cohesion: 0.36
+Nodes (5): plan, WebPurgePlan, handlePurge(), POST(), PurgeBody
+
+### Community 235 - "Community 235"
+Cohesion: 0.29
+Nodes (6): deliverMagicLink(), magicLinkFromAddress(), MagicLinkMessage, outbox, ResendEmailSender, stubResendSender
+
+### Community 236 - "Community 236"
+Cohesion: 0.39
+Nodes (7): applyMigrationFile(), ensureMigrationsTable(), HERE, listSqlMigrations(), MIGRATIONS_DIR, runMigrations(), sha256Hex()
+
+### Community 237 - "Community 237"
+Cohesion: 0.32
+Nodes (6): assert_within_budget(), BudgetExceededError, Per-user daily cap and per-call ceiling., Spend would pass the daily cap or the per-call ceiling., usd_to_micro(), test_budget_caps()
+
+### Community 238 - "Community 238"
+Cohesion: 0.25
+Nodes (7): code:bash (pnpm --filter @ja/web test __tests__/autopilot-v2/marketing-), Design thesis, GS-08 — Split Hero, Morphing Paper & CV Standards Explorer, Notes, Owned surfaces, Ticket, Verification
+
+### Community 239 - "Community 239"
+Cohesion: 0.25
+Nodes (7): code:block1 (120 three-pane-studio.tsx), code:block2 (Test Files  7 passed (7)), code:block3 (> @ja/web@0.1.0 typecheck), code:block4 (INVARIANTS: PASS), Gate, GS-13, Summary
+
+### Community 240 - "Community 240"
+Cohesion: 0.25
+Nodes (8): 8.1 Context, 8.2 Components, 8.3 Technology choices (recommended default; swap freely), 8.4 Deployment and environments, 8.5 Country packs (extensibility), 8. System architecture, code:block2 (┌────────────────────────────────────────────┐), code:block3 (packs/)
+
+### Community 241 - "Community 241"
+Cohesion: 0.25
+Nodes (8): 10.1 Fit score (A–F) — deterministic, explainable, 10.2 Ghost-job risk (heuristic v1, learnable v2), 10.3 Truth-checked tailoring pipeline, 10.4 De-duplication and canonicalization, 10.5 Country resume rules (starting points; **validate locally before shipping**), 10.6 Salary normalization, 10. Core algorithms, code:block5 (Inputs: confirmed facts F, job struct J, template T, country)
+
+### Community 242 - "Community 242"
+Cohesion: 0.25
+Nodes (8): 8.1 The Anti-Dark-Pattern Pricing Architecture, 8.2 Granular Variable COGS & Unit Economics (Verified Late-2026 LLM Rates), 8.3 Dual-Engine Monetization, Zero-Churn Radar & B2B2C Revenue Architecture, 8.4 Revenue Trajectory Scenarios: From Bootstrapped Profitable to $100M+ ARR Category Leader, 8. Business Model, Honest Anti-Dark-Pattern Pricing, Unit Economics & Path to $100M+ ARR, code:mermaid (flowchart TB), Monthly / Pass Contribution Margin by Tier, Per-Application AI COGS Breakdown
+
+### Community 243 - "Community 243"
+Cohesion: 0.29
+Nodes (6): EntitlementCounters, entitlements, PurchaseProvider, purchases, PurchaseStatus, planTierTypeEnum
+
+### Community 244 - "Community 244"
 Cohesion: 0.33
-Nodes (3): FooterLink, PRODUCT_LINKS, UTILITY_LINKS
+Nodes (3): DossierViewer(), Props, SEED
+
+### Community 245 - "Community 245"
+Cohesion: 0.33
+Nodes (5): badgeToneClass(), BentoCapabilities(), BentoCard(), CAPABILITIES, CapabilityCard
+
+### Community 246 - "Community 246"
+Cohesion: 0.29
+Nodes (4): fullRadio, ltrView, mockPush, rtlView
+
+### Community 247 - "Community 247"
+Cohesion: 0.38
+Nodes (6): pg_trgm similarity: Jaccard index of unique padded word trigrams., Trigram set pg_trgm builds: two spaces before each word, one after., Return pg_trgm similarity, the Jaccard index of the two trigram sets., similarity(), trigrams(), test_trigram_similarity_matches_pg_trgm_definition()
+
+### Community 248 - "Community 248"
+Cohesion: 0.48
+Nodes (5): compile_pdf(), CompileResponse, _parse(), HTTP client for POST /compile. Tests inject the transport., SandboxError
+
+### Community 249 - "Community 249"
+Cohesion: 0.38
+Nodes (6): analyze_gaps(), _cefr_gap(), Gap, _metric_gap(), Find up to eight high-leverage gaps in a truth ledger., TruthNode
+
+### Community 250 - "Community 250"
+Cohesion: 0.29
+Nodes (5): RubricInput, card, decision, first, second
+
+### Community 251 - "Community 251"
+Cohesion: 0.43
+Nodes (6): build_repair_prompt(), _embedded_object(), _loads(), Parse model text. One repair prompt is built here, not from the versioned files., try_parse_model_json(), _complete_json()
+
+### Community 252 - "Community 252"
+Cohesion: 0.43
+Nodes (5): _input(), Offline tests for the engine AI router, PII redactor, and budget guard., _sha256(), test_budget_skips_generate_and_telemetry_omits_resume(), test_schema_repair_counts()
+
+### Community 253 - "Community 253"
+Cohesion: 0.29
+Nodes (6): 1. Master Blueprint Navigation (Single Source of Truth), 2. Locked Production Tech Stack (100% Permissive Commercial OSS), 3. Explicitly Banned Dependencies (NEVER Install), 4. Non-Negotiable Engineering & Safety Invariants, 5. Skill & Workflow Routing, CLAUDE.md — JobsAutopilot (`jobsautopilot.co`) Project Agent Guide
+
+### Community 254 - "Community 254"
+Cohesion: 0.29
+Nodes (6): code:block1 (168 answer-vault-panel.tsx), code:block2 (> @ja/web@0.1.0 typecheck), code:block3 (INVARIANTS: PASS), Gate, GS-11, Summary
+
+### Community 255 - "Community 255"
+Cohesion: 0.29
+Nodes (6): code:bash (pnpm --filter @ja/web test __tests__/autopilot-v2/onboarding), code:block2 (Test Files  2 passed (2)), Copy / safety notes, GS-09 — Open-Ended Conversational Onboarding, Manual Quick-Form & Live Streaming Telemetry, Owned deliverables, Verification (G1)
+
+### Community 256 - "Community 256"
+Cohesion: 0.29
+Nodes (7): 18.1 Three-week MVP (solo, AI-agent-assisted), 18.2 After MVP, 18.3 Team and cost (rough), 18.4 Repository layout (monorepo), 18.5 Working with AI coding agents (practical rules), 18. Delivery plan, code:block9 (bullseye/)
+
+### Community 257 - "Community 257"
+Cohesion: 0.29
+Nodes (7): 7.1 Standardized Error Envelope & Idempotency Rules, 7.2 Complete REST & SSE Endpoint Matrix, 7.3 Core Zod / TypeScript Payload Contracts (`packages/contracts/`), 7.4 Hatchet Durable Workflow Event Catalog, 7. Complete REST + SSE API Contract & Hatchet Workflow Events, code:json ({), code:typescript (import { z } from 'zod';)
+
+### Community 258 - "Community 258"
+Cohesion: 0.29
+Nodes (7): code:bash (pnpm --filter @ja/core typecheck && pnpm --filter @ja/core l), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), code:bash (pnpm --filter @ja/web typecheck && pnpm --filter @ja/web lin), Ticket `GS-05` — Multi-Standard CV Compiler (`DOCX` / `LaTeX .tex` / `Print HTML-PDF` / `MD`) & Verified ATS Parse Score, Ticket `GS-06` — Audit P0-1 Fix: Honest Lifecycle Engine, Answer Vault & Expanded 24-Board Global ATS Feed, Ticket `GS-07` — Reusable Borderless Global Location, Currency & Open-Intent UI Primitives, Wave A2b — 3 Parallel Engine & Primitive Builders (`GS-05`, `GS-06`, `GS-07` — 100% Disjoint!)
+
+### Community 259 - "Community 259"
+Cohesion: 0.29
+Nodes (7): 2.1 End-to-End Multi-Loop Autopilot Architecture, 2.2 Parallel Burst Agent Execution DAG (`AP-01` to `AP-12`), 2.3 Hard Safety & Platform Compliance Rails (Mandatory Across All Code), 2.4 Existing Repo Inventory & Regression Traps (DO NOT BREAK), 2. System Architecture, Workflows & Existing Repo Protection Map, code:mermaid (flowchart LR), code:mermaid (flowchart TD)
+
+### Community 260 - "Community 260"
+Cohesion: 0.29
+Nodes (7): 5.1 Unified 6-Loop Information Architecture, 5.2 Surface 1 — Desktop Collapsible Rail (`236px` ↔ `56px`), 5.3 Surface 2 — Global Command Palette (`Cmd+K` via `dip/cmdk`, MIT), 5.4 Surface 3 — Mobile 4-Tab Bottom Bar (`56px + safe-area`), 5.5 Surface 4 — Chrome Extension Shadow DOM Floating HUD (`wxt-dev/wxt` MV3), 5. Navigation, Information Architecture & 4 Coordinated Chrome Surfaces, code:block3 (┌───────────────────────────────────────────────────────────)
+
+### Community 262 - "Community 262"
+Cohesion: 0.53
+Nodes (4): isMainQueueGrade(), isSkippedDrawerGrade(), partitionQueueJobs(), { main, skipped }
+
+### Community 263 - "Community 263"
+Cohesion: 0.33
+Nodes (5): BANNED_JARGON, { container }, loop2Btn, ltrView, rtlView
+
+### Community 265 - "Community 265"
+Cohesion: 0.33
+Nodes (4): mockReaderFromRun(), TAILOR_STAGES, tailorSse(), TailorStage
+
+### Community 267 - "Community 267"
+Cohesion: 0.4
+Nodes (5): fetch_board(), fetcher_for(), Dispatch from ats_type to a keyless board fetcher., Return the connector for a tracked_employers.ats_type value., Fetch one employer board through the connector for ats_type.
+
+### Community 268 - "Community 268"
+Cohesion: 0.33
+Nodes (5): Done this wave (parent re-ran the gate), In progress, Re-gated this turn, UAT gap (still open), v3 PMO status
+
+### Community 269 - "Community 269"
+Cohesion: 0.33
+Nodes (5): Contract, Frontier (disjoint, parallel), Held, PMO plan — ship the remaining product, Status log
+
+### Community 270 - "Community 270"
+Cohesion: 0.33
+Nodes (5): code:block1 (Test Files  29 passed (29)), Gates, GS-12 — Global Shell Upgrade, Borderless Portal/Profile Pickers, Honest Labels & Follow-Up CRM, Scope delivered, Summary
+
+### Community 271 - "Community 271"
+Cohesion: 0.33
+Nodes (6): 13.1 Source tiers (use highest tier first), 13.2 Building the company seed list (for Tier 1), 13.3 Pipeline, 13.4 MyCareersFuture specifics (Singapore), 13. Job ingestion, code:block8 (Schedule (per source, per company))
+
+### Community 272 - "Community 272"
+Cohesion: 0.33
+Nodes (6): 6.1 First session (target: first scored jobs in under 10 minutes), 6.2 Daily loop, 6.3 Screens (v1), 6.4 UX rules, 6.5 Copy that must not appear, 6. Key user flows and UX
+
+### Community 273 - "Community 273"
+Cohesion: 0.33
+Nodes (6): 19.1 Principle, 19.2 Channels, 19.3 Free ghost-job checker (acquisition wedge), 19.4 Messaging, 19.5 Pilot playbook (B2B2C), 19. Go-to-market
+
+### Community 274 - "Community 274"
+Cohesion: 0.33
+Nodes (6): 3.1 The 8 Inviolable Product Principles, 3.2 Explicit Non-Goals (Hard Red Lines), 3.3 The End-to-End 8-Loop Career OS & Data Network-Effect Flywheel, 3.4 First-Session "10-Minute Aha" Funnel & Anti-Hype Brand Voice Contract, 3. The Solution: JobsAutopilot — The Global Truth-First Career OS, code:mermaid (flowchart LR)
+
+### Community 275 - "Community 275"
+Cohesion: 0.33
+Nodes (6): 6.1 Monorepo Directory Layout, 6.2 Canonical Pack Schema (`CountryPackV2` Example: `gulf_mena/pack.json`), 6.3 Complete 8-Jurisdiction Compliance Matrix, 6. Country Compliance Packs Specification (`packages/country-packs/`), code:text (packages/country-packs/), code:json ({)
+
+### Community 276 - "Community 276"
+Cohesion: 0.33
+Nodes (6): 4-Tier Apply Routing Policy, 5.7 Algorithm G — 4-Tier HITL Apply Engine & WXT MV3 Extension Architecture, code:typescript (// packages/adapters/src/types.ts), code:typescript (// 1. CSS-Hidden / Offscreen / aria-hidden Honeypot Trap Fil), Critical Implementation Primitives (SPA Events, PDF Attachment, Honeypot Filter, Workday Shadow DOM, Ed25519 Config), Strict TypeScript `AtsAdapter` Contract & Honeypot Filter
+
+### Community 277 - "Community 277"
+Cohesion: 0.33
+Nodes (6): 3.1 Verbatim `packages/core/src/types/autopilot.ts` (Copy Exact), 3.2 Verbatim SQL `0005_profile_loops.sql` & Drizzle `loops.ts` (Ticket `AP-02`), 3.3 Dual-Mode State Engine & Offline-Resilient BFF API (`AP-04`), 3. Verbatim Data Contracts, Database Migration & BFF Store Architecture, code:typescript (import { z } from 'zod';), code:sql (-- =========================================================)
+
+### Community 278 - "Community 278"
+Cohesion: 0.33
+Nodes (6): 9.1 Named Motion Presets & Duration Budgets, 9.2 Copy-Paste `packages/ui/src/motion.ts`, 9.3 Strict `prefers-reduced-motion` Fallback Contract, 9. Motion Choreography Spec (Framer Motion Physics & CSS Curves), code:ts (// packages/ui/src/motion.ts), code:css (@media (prefers-reduced-motion: reduce) {)
+
+### Community 279 - "Community 279"
+Cohesion: 0.33
+Nodes (6): 1.1 Aesthetic Thesis: "Archival Ledger × Flight Instrument", 1.2 The 92% Monochrome + 4-Signal Chroma Budget, 1.3 Anti-AI-Slop Constitution (Strictly Banned Patterns), 1.4 Voice, Plain-Language Discipline & Banned Copy Guardrail, 1.5 Regulatory Transparency Built Into Chrome (Verified December 2026), 1. Design Philosophy & Anti-AI-Slop Constitution
+
+### Community 280 - "Community 280"
+Cohesion: 0.33
+Nodes (6): 3.1 Light Theme — `Archival Vellum` (`#F9F9F7`), 3.2 Dark Theme — `Cockpit Obsidian` (`#0B0D11`), 3.3 Fit Grade `A`–`F` Semantic Ramp (Non-Color Shape + Hue Encoding), 3.4 Complete Copy-Paste `tokens.css` (Tailwind CSS v4 `@theme`), 3. Complete Color System & Copy-Paste `tokens.css` (Tailwind v4 `@theme`), code:css (/* =========================================================)
+
+### Community 282 - "Community 282"
+Cohesion: 0.4
+Nodes (3): files, roots, source
+
+### Community 283 - "Community 283"
+Cohesion: 0.5
+Nodes (4): assignFileList(), attachFileToInput(), buildPdfFile(), FileInputDoc
+
+### Community 284 - "Community 284"
+Cohesion: 0.4
+Nodes (4): MAIN, onAction, region, SKIPPED
+
+### Community 286 - "Community 286"
+Cohesion: 0.4
+Nodes (4): compass_guidance(), Singapore COMPASS and Fair Consideration Framework guidance.  There is no public, Return COMPASS 40-point guidance and the FCF advertising note., test_sg_compass_is_guidance_only()
+
+### Community 287 - "Community 287"
+Cohesion: 0.6
+Nodes (4): _node(), Gap analyzer, eight-turn stop, and tenant isolation., test_confirm_sets_confirmed_at_and_blocks_other_tenants(), test_gap_analyzer_flags_missing_metrics_and_dach_cefr()
+
+### Community 288 - "Community 288"
+Cohesion: 0.4
+Nodes (4): 1. Shared Master Contract (Non-Negotiable Across All Leaves), 2. Orchestrated Depth Tree & Disjoint File Ownership, 3. Status Log, PLAN.md — JobsAutopilot (`jobsautopilot.co`) Master Blueprint Orchestration
+
+### Community 289 - "Community 289"
+Cohesion: 0.4
+Nodes (4): Done (parent re-ran the gate), In progress, PMO status, Stopped
+
+### Community 290 - "Community 290"
+Cohesion: 0.4
+Nodes (4): Already in the tree, Frontier now, Held until this frontier lands, v3 PMO plan
+
+### Community 291 - "Community 291"
+Cohesion: 0.4
+Nodes (4): PLAN — JobsAutopilot v2 (`05-AUTOPILOT-V2-BURST-SPEC.md`), Shared Contract, Status Log, Wave Execution DAG
+
+### Community 292 - "Community 292"
+Cohesion: 0.4
+Nodes (5): 9.1 Entity overview, 9.2 Core tables (summary; full DDL in Appendix A), 9.3 Data rules, 9. Data model, code:block4 (users ─┬─ profiles ─┬─ facts ──┬─ claim_links ── resume_clai)
+
+### Community 293 - "Community 293"
+Cohesion: 0.4
+Nodes (5): 17.1 Test pyramid, 17.2 Product metrics, 17.3 Fabrication test suite, 17.4 Security tests, 17. Quality, testing and evaluation
+
+### Community 294 - "Community 294"
+Cohesion: 0.4
+Nodes (4): 1. Authentication & Multi-Tenant Account Identity (`PENDING BEFORE BETA`), 2. Subscription Plans, Paywalls & Payment Webhooks (`PENDING BEFORE BETA`), 3. Infrastructure Env Checklist for Cloud Beta Launch, Pre-Beta Pending Ledger (Explicitly Deferred)
+
+### Community 295 - "Community 295"
+Cohesion: 0.4
+Nodes (5): 11.1 Recommended Monorepo Structure, 11.2 6-Week Solo / Small-Team MVP Execution Plan, 11.3 Kill / Pivot Validation Gates (First 60 Days Post-Beta), 11. Monorepo Layout & 6-Week MVP Build Roadmap, code:text (borderless-apply/)
+
+### Community 296 - "Community 296"
+Cohesion: 0.4
+Nodes (5): 4.1 High-Level Architecture Diagram, 4.2 Recommended Tech Stack & Verified OSS Building Blocks, 4.3 Multi-Model LLM Routing Strategy (Late-2026 Pricing), 4. System Architecture & Verified OSS Stack, code:mermaid (flowchart TB)
+
+### Community 297 - "Community 297"
+Cohesion: 0.4
+Nodes (5): 3.1 Country Compliance Matrix (v1.0), 3.2 Country Ruleset Schema (Example: `rules/countries/DE_DACH.json`), 3.3 Official Visa Sponsor Registry Ingestion Pipeline, 3. Country Compliance & Visa Intelligence Engine (The Core Moat), code:json ({)
+
+### Community 298 - "Community 298"
+Cohesion: 0.4
+Nodes (5): 10.1 North Star & Funnel Telemetry Hierarchy, 10.2 Complete Strategic & Operational Risk Register (R1–R12) with Hard Kill/Pivot Gates, 10.3 12-Month Sequenced Product Roadmap, 10. North Star Metrics, Risk Register, Kill/Pivot Triggers & 12-Month Roadmap, Executive Closing Verdict
+
+### Community 299 - "Community 299"
+Cohesion: 0.4
+Nodes (5): 6.1 The 8 Deterministic Country Compliance Packs, 6.2 Four-Wave Geographic & Segment Sequencing, 6.3 Mandatory Validation Gates (G1–G3 — Executed in Parallel During Weeks 1–4), 6.4 Global Regulatory & Compliance Readiness Matrix (Verified December 2026), 6. Global Wedge, Country Packs & Market Sequencing
+
+### Community 300 - "Community 300"
+Cohesion: 0.4
+Nodes (5): 9.1 Defense-in-Depth Against Indirect Prompt Injection (Untrusted JDs & Forms), 9.2 Anti-Bot Resilience, Platform Litigation Boundaries & Chrome Web Store Policy, 9.3 Global Regulatory Compliance Engineering Matrix (Verified Dec 2026), 9.4 Application Security & Abuse Controls, 9. Security, Anti-Bot Resilience & Global Regulatory Engineering
+
+### Community 301 - "Community 301"
+Cohesion: 0.4
+Nodes (5): 10.1 Golden-Set Automated Evaluation Harness (`packages/evals/` via `promptfoo`), 10.2 Full Engineering Testing Pyramid, 10.3 Production Deployment Topology & Scaling Envelope, 10. CI/CD Evaluation Harness (`promptfoo`), Testing Pyramid, ATS Canaries & Deployment Topology, code:text (Region Primary: ap-southeast-1 (Singapore) — Low latency for)
+
+### Community 302 - "Community 302"
+Cohesion: 0.4
+Nodes (4): 5.5 Algorithm E — 3-Stage Hybrid Match & Deterministic 10-Dimension A–F Scoring, Stage 1 — SQL Hard Filters (<5ms), Stage 2 — Hybrid `pgvector` HNSW + `timescale/pg_textsearch` BM25 RRF (<25ms), Stage 3 — Deterministic 10-Dimension Rubric (0–100) Minus Ghost Penalty (0–20)
+
+### Community 303 - "Community 303"
+Cohesion: 0.4
+Nodes (5): 8.1 Direct-SDK Internal Router (`packages/llm/`) — Zero Day-1 Proxy Risk, 8.2 Task-to-Model Routing Matrix (Verified Dec 2026 Pricing), 8.3 Per-Application & Monthly Unit Economics, 8.4 PII Redaction, Zero-Training Contracts & Cost Circuit Breakers, 8. Multi-Model Cost-Tiered LLM Architecture & Token Economics
+
+### Community 304 - "Community 304"
+Cohesion: 0.4
+Nodes (5): 3.1 Exact Fact-Lock Verifier Rules (`GS-02` — Closing Audit P0-2 & P0-3), 3.2 Global Atlas & Universal CV Archetype Contract (`GS-01`), 3.3 Additive Type Extensions in `packages/core/src/types/autopilot.ts` (`GS-01`), 3. Verbatim Schemas, Audit-Hardened Algorithms & Global Atlas Contracts, code:typescript (export const CvArchetypeIdSchema = z.enum([)
+
+### Community 305 - "Community 305"
+Cohesion: 0.4
+Nodes (5): code:bash (pnpm --filter @ja/extension typecheck && pnpm --filter @ja/e), code:bash (node infra/scripts/check-invariants.mjs && node infra/script), Ticket `GS-13` — Wire `/studio` 3-Pane Route & Chrome Extension `postMessage` Quick-Fill Bridge (Wave C1), Ticket `GS-14` — Full Behavioral, Fabrication-Eval, Global-Reach, 3-Pane Studio, A11y/RTL & Production Build Gate (Wave C2), Wave C — Studio Assembly, Extension Quick-Fill Handshake & Full Behavioral Gate
+
+### Community 306 - "Community 306"
+Cohesion: 0.4
+Nodes (5): 2.1 End-to-End Global Retailoring & 3-Pane Studio Pipeline, 2.2 Parallel Burst Agent Execution DAG (`GS-01` through `GS-14`), 2. Architecture, Retailoring Pipeline & Parallel Burst DAG, code:mermaid (flowchart LR), code:mermaid (flowchart TD)
+
+### Community 307 - "Community 307"
+Cohesion: 0.4
+Nodes (5): code:bash (pnpm --filter @ja/extension typecheck && pnpm --filter @ja/e), code:bash (node infra/scripts/check-invariants.mjs && pnpm turbo run ty), Ticket `AP-11` — Extension Hybrid Autopilot Companion (Wave C1), Ticket `AP-12` — Autopilot v2 Integration Tests, A11y/RTL Audit & Full Monorepo Gate (Wave C2), Wave C — Extension Companion & Full Integration / Build Gate
+
+### Community 308 - "Community 308"
+Cohesion: 0.4
+Nodes (5): 6.6 Innovation 6 — Chrome Extension Shadow DOM Floating HUD (`wxt-dev/wxt` MV3), A. Complete Tailwind CSS v4 Closed Shadow DOM Isolation & CSP-Safe `@property` Hoisting Recipe, B. Host-Page Semantic Field Rings & Honeypot Protection, C. 4-Item Pre-Flight Checklist & Mandatory Human Submit Gate, code:ts (// apps/extension/ui/mount-isolated-hud.ts)
+
+### Community 309 - "Community 309"
+Cohesion: 0.4
+Nodes (5): 2.1 Mode Contract & Discovery Transition, 2.2 Exact `Calm` vs. `Command` Design Matrix, 2.3 Density CSS Variable Contract, 2. Dual-Persona Adaptive Density System (`Calm` ↔ `Command`), code:css (:root,)
+
+### Community 311 - "Community 311"
+Cohesion: 0.5
+Nodes (3): Healthcheck tests for the FastAPI engine entrypoint., Ensure /healthz responds 200 with structured readiness metadata., test_healthz_returns_ok_payload()
+
+### Community 312 - "Community 312"
+Cohesion: 0.5
+Nodes (3): PLAN: JobsAutopilot v3 Global Career Studio (`GS-01`..`GS-14`), Status Log, Wave Schedule
+
+### Community 313 - "Community 313"
+Cohesion: 0.5
+Nodes (3): Gate G1, JA-028 checkout session, Summary
+
+### Community 314 - "Community 314"
+Cohesion: 0.5
+Nodes (3): Gate, GS-05, Summary
+
+### Community 315 - "Community 315"
+Cohesion: 0.5
+Nodes (3): Do not cross, Frozen HTTP shapes, Wave batch 2 contract
+
+### Community 316 - "Community 316"
+Cohesion: 0.5
+Nodes (4): 15.1 Threat model highlights, 15.2 Privacy and legal compliance (**not legal advice; confirm with counsel**), 15.3 Terms of service and platform posture, 15. Security and privacy engineering
+
+### Community 317 - "Community 317"
+Cohesion: 0.5
+Nodes (4): 3.1 Segments, 3.2 Buyer personas (B2B2C), 3.3 Core jobs-to-be-done, 3. Users and jobs-to-be-done
+
+### Community 318 - "Community 318"
+Cohesion: 0.5
+Nodes (4): 2.1 Positioning, 2.2 Product principles (these resolve design arguments), 2.3 Non-goals (v1), 2. Product vision, positioning and principles
+
+### Community 319 - "Community 319"
+Cohesion: 0.5
+Nodes (4): 12.1 Gateway requirements, 12.2 Cost model (per-sprint, parametrized), 12.3 Evals (run on every prompt/model change), 12. LLM layer
+
+### Community 320 - "Community 320"
+Cohesion: 0.5
+Nodes (4): 7.1 In MVP, 7.2 Cut order if you slip (cut first → last), 7.3 Definition of done for MVP, 7. MVP scope (3 weeks, solo) and what is cut
+
+### Community 321 - "Community 321"
+Cohesion: 0.5
+Nodes (4): 10.1 Transparent Pricing Architecture (No Dark Patterns), 10.2 Unit Economics (Per Active Pro Monthly User), 10.3 Go-To-Market (GTM) Playbook, 10. Monetization, Unit Economics & GTM Strategy
+
+### Community 322 - "Community 322"
+Cohesion: 0.5
+Nodes (4): 8.1 Defense Against Indirect Prompt Injection (Untrusted JDs), 8.2 ATS Anti-Bot & ToS Safety Boundaries, 8.3 GDPR (EU) & PDPA (Singapore) Compliance Checklist, 8. Security, Anti-Bot Resilience & Legal Compliance
+
+### Community 323 - "Community 323"
+Cohesion: 0.5
+Nodes (4): 9.1 The Viral Free Zero-Signup Lead Magnets (4 Canonical Public Tool URLs), 9.2 High-Intent Organic Communities & Open-Source Halo, 9.3 B2B2C Institutional 30-Seat Pilot Playbook & Viral Referral Loop, 9. Go-To-Market (GTM) Engine (Near-$0 CAC Distribution)
+
+### Community 324 - "Community 324"
+Cohesion: 0.5
+Nodes (3): 4-Step Legal-Entity Resolution & JD Override Pipeline, 5.3 Algorithm C — Official Visa Sponsor Registry ETL & Entity Resolution, Verified Official Government Visa Registry Matrix (Verified Dec 2026)
+
+### Community 325 - "Community 325"
+Cohesion: 0.5
+Nodes (4): 6.5 Innovation 5 — Mobile-to-Desktop Apply Relay, A. Mobile Commute Triage Deck (`/relay` Mobile View), B. Relay Handoff Strip & Three Zero-Friction Handoff Channels, C. Mobile-Native Apply Paths (Zero Extension Dependency)
+
+### Community 326 - "Community 326"
+Cohesion: 0.5
+Nodes (4): 6.1 Innovation 1 — Master Truth Ledger & Magnetic Provenance Inspector, A. `<4 Minute` Onboarding Verification Deck (`/onboarding` · `/ledger/verify`), B. 3-Way Magnetic Provenance Linking (In Resume Studio), C. Inline "New Claim Guardrail" on Manual Edit
+
+### Community 341 - "Community 341"
+Cohesion: 0.67
+Nodes (3): 7.1 Head-to-Head Capability & Trust Matrix, 7.2 High-Precision Competitive Battlecards (How We Win Every Deal), 7. Competitive Landscape & Battlecards (Verified Late 2026)
 
 ## Ambiguous Edges - Review These
 - `TypeScript Monorepo (Next.js + Drizzle + Inngest + Playwright PDF)` → `Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2)`  [AMBIGUOUS]
   Docs/ClaudeResearch-Bullseye-Product-and-Technical-Spec.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **112 isolated node(s):** `Post-Apply Retention (Inbound Email Alias + Interview Dossier + $5 Radar)`, `6 Global PMET/Switchers ICPs & 8 Corridors`, `Wave 1 Tier A/B/C Explicit Cut Priority`, `05 Autopilot v2 Burst Spec`, `Multi-Profile Role Loops (profile_loops)` (+107 more)
+- **2037 isolated node(s):** `BANNED_PACKAGES`, `NODE_BUILTINS`, `Promptfoo-compatible assert hook using verify_bullet (offline).`, `ROOT_DIR`, `IGNORED_DIRS` (+2032 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **121 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `TypeScript Monorepo (Next.js + Drizzle + Inngest + Playwright PDF)` and `Hybrid Stack (Next.js 15 + FastAPI Python + ARQ + Redis + PG16 + R2)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `useAutopilot()` connect `Cluster 2` to `Cluster 3`, `Cluster 4`, `Cluster 5`, `Cluster 6`, `Cluster 8`, `Cluster 11`?**
-  _High betweenness centrality (0.109) - this node is a cross-community bridge._
-- **Why does `scoreJobAgainstLoop()` connect `Cluster 1` to `Cluster 6`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
-- **Why does `buildImportedPortalJob()` connect `Cluster 6` to `Cluster 1`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `restitchCvForJob()` (e.g. with `buildApplicationFromJob()` and `buildSeedApplication()`) actually correct?**
-  _`restitchCvForJob()` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Post-Apply Retention (Inbound Email Alias + Interview Dossier + $5 Radar)`, `6 Global PMET/Switchers ICPs & 8 Corridors`, `Wave 1 Tier A/B/C Explicit Cut Priority` to the rest of the system?**
-  _112 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Cluster 0` be split into smaller, more focused modules?**
+- **Why does `resolve()` connect `Community 56` to `Community 64`, `Community 161`, `Community 160`, `Community 103`, `Community 72`, `Community 43`, `Community 45`, `Community 81`, `Community 147`?**
+  _High betweenness centrality (0.154) - this node is a cross-community bridge._
+- **Why does `_reject_resolved()` connect `Community 81` to `Community 56`?**
+  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+- **Why does `ImportRejected` connect `Community 81` to `Community 5`?**
+  _High betweenness centrality (0.104) - this node is a cross-community bridge._
+- **What connects `BANNED_PACKAGES`, `NODE_BUILTINS`, `Promptfoo-compatible assert hook using verify_bullet (offline).` to the rest of the system?**
+  _2037 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Truth Ledger, Safety Rails & Apply Tiers` be split into smaller, more focused modules?**
+  _Cohesion score 0.04 - nodes in this community are weakly interconnected._
+- **Should `Country Compliance, Typst Render & MV3 HITL` be split into smaller, more focused modules?**
   _Cohesion score 0.06 - nodes in this community are weakly interconnected._

@@ -60,11 +60,13 @@ export function hasPresentedCredential(headers: Headers): boolean {
   return hasSessionCookie(headers.get('cookie'));
 }
 
-export function contentSecurityPolicy(nonce: string): string {
+export function contentSecurityPolicy(_nonce: string): string {
   const devEval = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '';
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval}`,
+    // Prerendered Next.js HTML routes do not attach per-request nonces to _next/static chunks
+    // or RSC flight hydration payloads, so strict-dynamic blocks 'self' in production.
+    `script-src 'self' 'unsafe-inline'${devEval}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self'",

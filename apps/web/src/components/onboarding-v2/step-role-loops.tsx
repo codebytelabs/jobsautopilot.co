@@ -1,14 +1,18 @@
 'use client';
 
+import type { BaseCvProfile, OpenEndedIntent, ProfileLoop, StretchMode } from '@ja/core/types';
 import { Plus, X } from 'lucide-react';
-import { useState, type FormEvent, type ReactElement } from 'react';
-import type { ProfileLoop, StretchMode } from '@ja/core/types';
+import { useMemo, useState, type FormEvent, type ReactElement } from 'react';
+import { expandAdjacentJobProfiles } from '../../../../../packages/core/src/tailoring/role-expander';
 
 export interface StepRoleLoopsProps {
+  baseCv: BaseCvProfile;
   loops: ProfileLoop[];
+  intent?: OpenEndedIntent | null;
   onToggleLoop: (loopId: string) => void;
   onUpdateLoop: (loopId: string, patch: Partial<ProfileLoop>) => void;
   onAddLoop: (name: string, roleTitle: string, stretchMode: StretchMode) => void;
+  onIncludeSuggested: (loop: ProfileLoop) => void;
 }
 
 const STRETCH_OPTIONS: ReadonlyArray<{ value: StretchMode; label: string }> = [
@@ -25,7 +29,6 @@ function RoleTitleTags({ loop, onChangeTitles }: { loop: ProfileLoop; onChangeTi
     onChangeTitles([...loop.roleTitles, clean]);
     setDraft('');
   };
-
   return (
     <div className="mt-3 space-y-2">
       <div className="flex flex-wrap gap-1.5">
@@ -41,10 +44,8 @@ function RoleTitleTags({ loop, onChangeTitles }: { loop: ProfileLoop; onChangeTi
         ))}
       </div>
       <div className="flex gap-2">
-        <input type="text" aria-label={`Add role title for ${loop.name}`} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTitle(); } }} placeholder="Add role title (e.g. Staff Systems Eng)" className="flex-1 rounded-lg border border-border bg-canvas px-2.5 py-1 text-xs text-ink focus:border-cobalt focus:outline-none" />
-        <button type="button" onClick={addTitle} className="rounded-lg border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink hover:border-border-strong">
-          + Tag
-        </button>
+        <input type="text" aria-label={`Add role title for ${loop.name}`} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTitle(); } }} placeholder="Add role title" className="flex-1 rounded-lg border border-border bg-canvas px-2.5 py-1 text-xs text-ink focus:border-cobalt focus:outline-none" />
+        <button type="button" onClick={addTitle} className="rounded-lg border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink">+ Tag</button>
       </div>
     </div>
   );
@@ -61,16 +62,25 @@ function LoopSetupCard({ loop, onToggle, onUpdate }: { loop: ProfileLoop; onTogg
           </button>
           <span className="text-sm font-semibold text-ink">{loop.name}</span>
         </div>
-        <label className="flex items-center gap-2 text-xs text-ink-secondary">
-          <span>Stretch:</span>
-          <select aria-label={`Stretch mode for ${loop.name}`} value={loop.stretchMode} onChange={(e) => onUpdate({ stretchMode: e.target.value as StretchMode })} className="rounded-lg border border-border bg-canvas px-2.5 py-1 text-xs font-medium text-ink focus:border-cobalt focus:outline-none">
-            {STRETCH_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-        </label>
+        <select aria-label={`Stretch mode for ${loop.name}`} value={loop.stretchMode} onChange={(e) => onUpdate({ stretchMode: e.target.value as StretchMode })} className="rounded-lg border border-border bg-canvas px-2.5 py-1 text-xs font-medium text-ink">
+          {STRETCH_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+        </select>
       </div>
       <RoleTitleTags loop={loop} onChangeTitles={(roleTitles) => onUpdate({ roleTitles })} />
+    </div>
+  );
+}
+
+function SuggestedProfileRow({ loop, isIncluded, onInclude }: { loop: ProfileLoop; isIncluded: boolean; onInclude: () => void }): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-subtle px-3 py-2">
+      <div>
+        <p className="text-sm font-medium text-ink">{loop.name}</p>
+        <p className="text-xs text-ink-secondary">{loop.roleTitles.join(' · ')}</p>
+      </div>
+      <button type="button" onClick={onInclude} aria-pressed={isIncluded} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${isIncluded ? 'border-emerald/40 bg-emerald-tint text-emerald' : 'border-cobalt/40 bg-cobalt-tint text-cobalt hover:bg-cobalt/10'}`}>
+        {isIncluded ? 'Included' : '+ Include Track'}
+      </button>
     </div>
   );
 }
@@ -89,15 +99,15 @@ function AddLoopForm({ onAddLoop }: { onAddLoop: (name: string, roleTitle: strin
   if (!isOpen) {
     return (
       <button type="button" onClick={() => setIsOpen(true)} className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-strong bg-surface-subtle py-3 text-xs font-medium text-ink hover:border-cobalt hover:text-cobalt">
-        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> + Add Custom Loop
+        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Custom Loop
       </button>
     );
   }
   return (
     <form onSubmit={submit} className="grid gap-3 rounded-xl border border-cobalt/40 bg-surface p-4 sm:grid-cols-3">
-      <input type="text" required aria-label="Custom loop name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Loop name (e.g. DevRel Lead)" className="rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink focus:border-cobalt focus:outline-none" />
+      <input type="text" required aria-label="Custom loop name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Loop name" className="rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink focus:border-cobalt focus:outline-none" />
       <input type="text" aria-label="Primary target role title" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} placeholder="Target role title" className="rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink focus:border-cobalt focus:outline-none" />
-      <div className="flex gap-2">
+      <div className="flex gap-2 sm:col-span-1">
         <select aria-label="Custom loop stretch mode" value={stretchMode} onChange={(e) => setStretchMode(e.target.value as StretchMode)} className="flex-1 rounded-lg border border-border bg-canvas px-2 py-1.5 text-xs text-ink">
           {STRETCH_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
         </select>
@@ -108,7 +118,9 @@ function AddLoopForm({ onAddLoop }: { onAddLoop: (name: string, roleTitle: strin
   );
 }
 
-export function StepRoleLoops({ loops, onToggleLoop, onUpdateLoop, onAddLoop }: StepRoleLoopsProps): ReactElement {
+export function StepRoleLoops({ baseCv, loops, intent, onToggleLoop, onUpdateLoop, onAddLoop, onIncludeSuggested }: StepRoleLoopsProps): ReactElement {
+  const suggestions = useMemo(() => expandAdjacentJobProfiles(baseCv, loops, intent ?? undefined), [baseCv, loops, intent]);
+  const showSuggestions = loops.length === 1 && suggestions.length > 0;
   return (
     <section aria-labelledby="step-loops-heading" className="space-y-4">
       <div>
@@ -120,6 +132,14 @@ export function StepRoleLoops({ loops, onToggleLoop, onUpdateLoop, onAddLoop }: 
           <LoopSetupCard key={loop.id} loop={loop} onToggle={() => onToggleLoop(loop.id)} onUpdate={(patch) => onUpdateLoop(loop.id, patch)} />
         ))}
       </div>
+      {showSuggestions && (
+        <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">Suggested adjacent profiles</h3>
+          {suggestions.map((loop) => (
+            <SuggestedProfileRow key={loop.id} loop={loop} isIncluded={loops.some((item) => item.id === loop.id && item.isActive)} onInclude={() => onIncludeSuggested(loop)} />
+          ))}
+        </div>
+      )}
       <AddLoopForm onAddLoop={onAddLoop} />
     </section>
   );

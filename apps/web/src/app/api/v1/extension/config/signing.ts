@@ -6,19 +6,28 @@ export const ConfigSchema = z.object({
   max_per_company_per_week: z.literal(3),
   max_per_day: z.literal(15),
   min_spacing_sec: z.literal(120),
-  global_kill_switch: z.literal(false),
+  global_kill_switch: z.boolean(),
+  disabled_adapters: z.array(z.string()).default([]),
   selector_overrides: z.record(z.unknown()).optional(),
 });
 
 export type ExtensionConfigPayload = z.infer<typeof ConfigSchema>;
 
-export function buildDefaultExtensionConfig(): ExtensionConfigPayload {
+export function buildDefaultExtensionConfig(
+  overrides?: Partial<
+    Pick<ExtensionConfigPayload, 'global_kill_switch' | 'disabled_adapters' | 'adapters_enabled'>
+  >,
+): ExtensionConfigPayload {
+  const globalKillSwitch = overrides?.global_kill_switch ?? false;
+  const disabledAdapters = overrides?.disabled_adapters ?? [];
+  const adaptersEnabled = overrides?.adapters_enabled ?? !globalKillSwitch;
   return {
-    adapters_enabled: true,
+    adapters_enabled: adaptersEnabled,
     max_per_company_per_week: 3,
     max_per_day: 15,
     min_spacing_sec: 120,
-    global_kill_switch: false,
+    global_kill_switch: globalKillSwitch,
+    disabled_adapters: [...disabledAdapters],
     selector_overrides: {},
   };
 }

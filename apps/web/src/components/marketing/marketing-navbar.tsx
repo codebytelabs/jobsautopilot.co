@@ -8,6 +8,8 @@ type ThemeMode = 'dark' | 'light';
 
 const NAV_ANCHORS: readonly { href: string; label: string }[] = [
   { href: '#how-it-works', label: 'How It Works' },
+  { href: '#cv-standards', label: 'CV Standards' },
+  { href: '/studio', label: '3-Pane Studio' },
   { href: '#demo', label: 'Live Demo' },
   { href: '#pricing', label: 'Pricing' },
 ];
@@ -40,18 +42,33 @@ function NavbarActions({ theme, onToggleTheme }: { theme: ThemeMode; onToggleThe
     <div className="flex items-center gap-2 sm:gap-3">
       <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
       <Link
-        href="/autopilot"
+        href="/studio"
         className="hidden rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-border-strong sm:inline-flex"
       >
-        Open Workspace
+        Open Studio
       </Link>
       <Link
         href="/onboarding"
         className="inline-flex items-center rounded-md bg-cobalt px-3.5 py-1.5 text-sm font-medium text-surface transition-opacity hover:opacity-90"
       >
-        Start Free
+        Start
       </Link>
     </div>
+  );
+}
+
+function NavLinkItem({ href, label }: { href: string; label: string }): ReactElement {
+  if (href.startsWith('/')) {
+    return (
+      <Link href={href} className="transition-colors hover:text-ink">
+        {label}
+      </Link>
+    );
+  }
+  return (
+    <a href={href} className="transition-colors hover:text-ink">
+      {label}
+    </a>
   );
 }
 
@@ -82,11 +99,9 @@ export function MarketingNavbar(): ReactElement {
           <span className="h-2.5 w-2.5 rounded-full bg-emerald shadow-[0_0_10px_var(--signal-emerald)]" aria-hidden="true" />
           <span className="font-sans text-base font-semibold tracking-tight">JobsAutopilot</span>
         </Link>
-        <nav aria-label="Primary navigation" className="hidden items-center gap-6 text-sm text-ink-secondary md:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-5 text-sm text-ink-secondary lg:flex">
           {NAV_ANCHORS.map((item) => (
-            <a key={item.href} href={item.href} className="transition-colors hover:text-ink">
-              {item.label}
-            </a>
+            <NavLinkItem key={item.href} href={item.href} label={item.label} />
           ))}
         </nav>
         <NavbarActions theme={theme} onToggleTheme={handleToggleTheme} />

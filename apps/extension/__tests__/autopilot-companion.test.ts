@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
-import type { ProfileLoop, RestitchedCvPacket } from '@ja/core/types';
+import { DEFAULT_ANSWER_VAULT, type PortalJob, type ProfileLoop, type RestitchedCvPacket } from '@ja/core/types';
 import { describe, expect, it } from 'vitest';
 import {
   classifyCompanionStatus,
+  parseStagedPacketFromMessage,
   prepareQuickFillPlan,
   type CompanionCandidateBasics,
   type CompanionPageSignals,
 } from '../lib/autopilot-companion';
+import { PACKET_BRIDGE_SOURCE, PACKET_BRIDGE_TYPE } from '../lib/packet-bridge';
 import {
   buildCompanionBannerState,
   renderCompanionHudBanner,
@@ -78,6 +80,34 @@ const basics: CompanionCandidateBasics = {
   email: 'alex@example.com',
   phone: '+1 415 555 0199',
 };
+
+const ORIGIN = 'https://studio.jobsautopilot.test';
+
+function makePortalJob(): PortalJob {
+  return {
+    id: 'job-gh-1',
+    title: 'Senior Backend Engineer',
+    company: 'Acme',
+    location: 'Remote, US',
+    countryCode: 'US',
+    workMode: 'remote',
+    salaryLabel: '$160k–$190k',
+    salaryMinUsd: 160000,
+    atsProvider: 'Greenhouse',
+    directAutoApplySupported: false,
+    hasCaptchaOrLoginWall: false,
+    visaFriendly: true,
+    verifiedActive: true,
+    postedAgo: '2d ago',
+    matchedLoopId: 'loop-backend',
+    matchScore: 88,
+    matchReasons: ['Go overlap'],
+    requiredSkills: ['Go', 'Kubernetes'],
+    descriptionSummary: 'Payments platform role.',
+    sourceUrl: 'https://boards.greenhouse.io/acme/jobs/1',
+    status: 'needs_1click',
+  };
+}
 
 describe('autopilot companion', () => {
   it('pauses cleanly when CAPTCHA or login wall is detected', () => {
@@ -199,5 +229,55 @@ describe('autopilot companion', () => {
     expect(bannerEl.getAttribute('data-companion-status')).toBe('ready_quick_fill');
     expect(bannerEl.textContent).toContain('Active Role Loop · Ready to Quick-Fill');
     expect(bannerEl.textContent).not.toMatch(/Truth Ledger|Human Submit Gate|8 Country Packs|Fabrication Gate|CEFR/i);
+  });
+
+  it('validates JA_STAGE_APPLICATION_PACKET and maps AnswerVault links onto labeled fields', () => {
+    const loop = makeLoop({ autopilotMode: 'full_autopilot' });
+    const packet = makePacket(90);
+    const vault = {
+      ...DEFAULT_ANSWER_VAULT,
+      linkedinUrl: 'https://linkedin.com/in/alex-rivera',
+      githubUrl: 'https://github.com/alexrivera',
+      portfolioUrl: 'https://alex.dev',
+      noticePeriodLabel: '2 weeks notice',
+      workAuthorizationSummary: 'Authorized to work in the US without sponsorship.',
+      compensationExpectation: '$185,000 base',
+    };
+    const event = new MessageEvent('message', {
+      origin: ORIGIN,
+      data: {
+        source: PACKET_BRIDGE_SOURCE,
+        type: PACKET_BRIDGE_TYPE,
+        payload: { job: makePortalJob(), packet, answerVault: vault },
+      },
+    });
+
+    expect(parseStagedPacketFromMessage(event, 'https://evil.test')).toBeNull();
+    const staged = parseStagedPacketFromMessage(event, ORIGIN);
+    expect(staged?.answerVault.linkedinUrl).toBe(vault.linkedinUrl);
+
+    const signals: CompanionPageSignals = {
+      pageUrl: 'https://boards.greenhouse.io/acme/jobs/1',
+      hasCaptcha: false,
+      hasLoginWall: false,
+      matchScore: 90,
+      fields: [
+        { key: '#linkedin', snapshot: { id: 'linkedin', labelText: 'LinkedIn profile' } },
+        { key: '#github', snapshot: { id: 'github', labelText: 'GitHub URL' } },
+        { key: '#notice', snapshot: { id: 'notice', labelText: 'Notice period' } },
+        { key: '#work_auth', snapshot: { id: 'work_auth', labelText: 'Work authorization' } },
+        { key: '#salary', snapshot: { id: 'salary', labelText: 'Salary expectation' } },
+      ],
+    };
+
+    const plan = prepareQuickFillPlan(signals, loop, packet, basics, staged ?? undefined);
+    expect(plan.status).toBe('ready_quick_fill');
+    expect(plan.fieldValues).toEqual({
+      '#linkedin': vault.linkedinUrl,
+      '#github': vault.githubUrl,
+      '#notice': vault.noticePeriodLabel,
+      '#work_auth': vault.workAuthorizationSummary,
+      '#salary': vault.compensationExpectation,
+    });
   });
 });

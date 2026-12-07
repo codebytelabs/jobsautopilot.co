@@ -1,0 +1,79 @@
+% =============================================================================
+% JobsAutopilot Community-Consensus Engineering CV Template (Jake's / Bajaj)
+% Compiles cleanly via pdflatex, xelatex, tectonic, or Overleaf (100% ATS-safe)
+% =============================================================================
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\addtolength{\oddsidemargin}{-0.55in}
+\addtolength{\evensidemargin}{-0.55in}
+\addtolength{\textwidth}{1.1in}
+\addtolength{\topmargin}{-0.6in}
+\addtolength{\textheight}{1.2in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-5pt}\scshape\raggedright\large\bfseries
+}{}{0em}{}[\color{black}\titlerule \vspace{-4pt}]
+
+\pdfgentounicode=1
+
+\newcommand{\resumeItem}[1]{\item\small{#1 \vspace{-2pt}}}
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-6pt}
+}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.12in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.18in]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\begin{document}
+
+\begin{center}
+    {\Huge \scshape {{FULL_NAME}}} \\ \vspace{2pt}
+    \small {{HEADLINE}} \\ \vspace{2pt}
+    \small {{LOCATION}} $|$ {{PHONE}} $|$ \href{mailto:{{EMAIL}}}{\underline{{{EMAIL}}}} $|$
+    \href{{{LINKEDIN_URL}}}{\underline{LinkedIn}} $|$ \href{{{GITHUB_URL}}}{\underline{GitHub}}
+    {{OPTIONAL_COMPLIANCE_LINE}}
+\end{center}
+
+{{OPTIONAL_SUMMARY_BLOCK}}
+
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.12in, label={}]
+    \small{\item{
+     \textbf{Core \& Verified Stack}{: {{SKILLS_PRIMARY}}} \\
+     \textbf{Platforms \& Infrastructure}{: {{SKILLS_SECONDARY}}}
+    }}
+ \end{itemize}
+
+\section{Experience}
+  \resumeSubHeadingListStart
+    {{EXPERIENCE_ITEMS}}
+  \resumeSubHeadingListEnd
+
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {{{EDUCATION_INSTITUTION}}}{{{EDUCATION_PERIOD}}}
+      {{{EDUCATION_DEGREE}}}{{{EDUCATION_LOCATION}}}
+  \resumeSubHeadingListEnd
+
+{{OPTIONAL_REFEREES_BLOCK}}
+
+\end{document}

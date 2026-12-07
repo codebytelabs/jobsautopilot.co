@@ -1,8 +1,10 @@
 'use client';
 
-import { CheckCircle2, FileText, Plus, Upload, X, Zap } from 'lucide-react';
-import { useState, type DragEvent, type ReactElement } from 'react';
-import type { BaseCvProfile, ProfileLoop } from '@ja/core/types';
+import type { BaseCvProfile, OpenEndedIntent, ProfileLoop } from '@ja/core/types';
+import { CheckCircle2, FileText, Upload, Zap } from 'lucide-react';
+import { useMemo, useState, type DragEvent, type ReactElement } from 'react';
+import { parseOpenEndedIntent } from '../../../../../packages/core/src/tailoring/role-expander';
+import { OpenIntentBox } from '../global-inputs/open-intent-box';
 
 export interface StepCvUploadProps {
   baseCv: BaseCvProfile;
@@ -10,99 +12,11 @@ export interface StepCvUploadProps {
   onChangeCv: (patch: Partial<BaseCvProfile>) => void;
   onParsedCv?: (cv: BaseCvProfile, loops: ProfileLoop[]) => void;
   onLoadSample: () => void;
+  onApplyIntent?: (intent: OpenEndedIntent) => void;
 }
 
-const ACCEPTED_CV_TYPES = '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-
-function CvDropzoneCard({
-  baseCv,
-  isDragging,
-  onFileSelected,
-  onDragState,
-}: {
-  baseCv: BaseCvProfile;
-  isDragging: boolean;
-  onFileSelected: (file: File | null) => void;
-  onDragState: (dragging: boolean) => void;
-}): ReactElement {
-  const handleDrop = (e: DragEvent<HTMLLabelElement>): void => {
-    e.preventDefault();
-    onDragState(false);
-    onFileSelected(e.dataTransfer.files.item(0));
-  };
-  const zoneClass = isDragging
-    ? 'border-cobalt bg-cobalt-tint'
-    : 'border-border-strong bg-surface-subtle hover:border-cobalt';
-
-  return (
-    <label
-      htmlFor="v2-cv-upload"
-      onDragOver={(e) => { e.preventDefault(); onDragState(true); }}
-      onDragLeave={() => onDragState(false)}
-      onDrop={handleDrop}
-      className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-5 text-center transition-colors ${zoneClass}`}
-    >
-      <Upload className="mb-2 h-5 w-5 text-cobalt" aria-hidden="true" />
-      <span className="text-sm font-semibold text-ink">Drop your Base CV (.pdf or .docx) or browse</span>
-      <span className="mt-1 text-xs text-ink-secondary">Parsed locally in seconds — never alters your verified work history</span>
-      <input id="v2-cv-upload" type="file" accept={ACCEPTED_CV_TYPES} className="sr-only" onChange={(e) => onFileSelected(e.target.files?.item(0) ?? null)} />
-      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald/40 bg-emerald-tint px-3 py-1 text-xs font-medium text-emerald">
-        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>Uploaded: {baseCv.sourceFileName}</span>
-        <bdi dir="ltr" className="tabular-telemetry">· {baseCv.experiences.length} roles · {baseCv.skills.length} skills</bdi>
-      </div>
-    </label>
-  );
-}
-
-function SkillsEditor({ skills, onChangeSkills }: { skills: string[]; onChangeSkills: (next: string[]) => void }): ReactElement {
-  const [draftSkill, setDraftSkill] = useState('');
-  const addSkill = (): void => {
-    const clean = draftSkill.trim();
-    if (!clean || skills.some((s) => s.toLowerCase() === clean.toLowerCase())) return;
-    onChangeSkills([...skills, clean]);
-    setDraftSkill('');
-  };
-
-  return (
-    <div>
-      <span className="mb-2 block text-xs font-medium text-ink-secondary">Verified Skills ({skills.length})</span>
-      <div className="flex flex-wrap gap-1.5">
-        {skills.map((skill) => (
-          <span key={skill} className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-subtle px-2.5 py-1 text-xs text-ink">
-            <span>{skill}</span>
-            <button type="button" aria-label={`Remove ${skill}`} onClick={() => onChangeSkills(skills.filter((s) => s !== skill))} className="text-ink-tertiary hover:text-crimson">
-              <X className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </span>
-        ))}
-      </div>
-      <div className="mt-3 flex gap-2">
-        <input type="text" aria-label="Add skill" value={draftSkill} onChange={(e) => setDraftSkill(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill(); } }} placeholder="Add a verified skill (e.g. Rust)" className="flex-1 rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink focus:border-cobalt focus:outline-none" />
-        <button type="button" onClick={addSkill} className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink hover:border-border-strong">
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function CvPreviewFields({ baseCv, onChangeCv }: { baseCv: BaseCvProfile; onChangeCv: (patch: Partial<BaseCvProfile>) => void }): ReactElement {
-  return (
-    <div className="space-y-4 rounded-xl border border-border bg-surface p-4">
-      <div>
-        <label htmlFor="cv-headline-input" className="mb-1.5 block text-xs font-medium text-ink-secondary">Target Headline</label>
-        <input id="cv-headline-input" type="text" value={baseCv.headline} onChange={(e) => onChangeCv({ headline: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
-      </div>
-      <div>
-        <label htmlFor="cv-summary-input" className="mb-1.5 block text-xs font-medium text-ink-secondary">Core Summary</label>
-        <textarea id="cv-summary-input" rows={3} value={baseCv.summary} onChange={(e) => onChangeCv({ summary: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
-      </div>
-      <SkillsEditor skills={baseCv.skills} onChangeSkills={(skills) => onChangeCv({ skills })} />
-    </div>
-  );
-}
+type InputMode = 'upload' | 'manual';
+const ACCEPTED_CV_TYPES = '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain';
 
 async function uploadAndParseCv(file: File): Promise<{ ok: true; baseCv: BaseCvProfile; suggestedLoops: ProfileLoop[]; summary: string } | { ok: false; message: string }> {
   try {
@@ -111,21 +25,112 @@ async function uploadAndParseCv(file: File): Promise<{ ok: true; baseCv: BaseCvP
     const res = await fetch('/api/public/cv/parse', { method: 'POST', body: form });
     const json = (await res.json()) as { ok?: boolean; baseCv?: BaseCvProfile; suggestedLoops?: ProfileLoop[]; charCount?: number; message?: string };
     if (!res.ok || !json.ok || !json.baseCv) return { ok: false, message: json.message ?? 'Could not parse CV file.' };
-    return {
-      ok: true,
-      baseCv: json.baseCv,
-      suggestedLoops: json.suggestedLoops ?? [],
-      summary: `Parsed ${file.name} (${json.charCount ?? 0} chars · ${json.baseCv.skills.length} skills extracted)`,
-    };
+    return { ok: true, baseCv: json.baseCv, suggestedLoops: json.suggestedLoops ?? [], summary: `Parsed ${file.name} (${json.charCount ?? 0} chars · ${json.baseCv.skills.length} skills)` };
   } catch {
     return { ok: false, message: 'Network error while reading file.' };
   }
 }
 
-export function StepCvUpload({ baseCv, isSampleLoaded, onChangeCv, onParsedCv, onLoadSample }: StepCvUploadProps): ReactElement {
+function InputModeToggle({ mode, onChange }: { mode: InputMode; onChange: (next: InputMode) => void }): ReactElement {
+  return (
+    <div className="inline-flex rounded-lg border border-border bg-canvas p-0.5" role="group" aria-label="Profile input mode">
+      {(['upload', 'manual'] as const).map((value) => (
+        <button key={value} type="button" aria-pressed={mode === value} onClick={() => onChange(value)} className={`rounded-md px-3 py-1.5 text-xs font-medium ${mode === value ? 'bg-surface text-cobalt shadow-sm' : 'text-ink-secondary hover:text-ink'}`}>
+          {value === 'upload' ? 'Upload CV' : 'Quick manual form'}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function CvDropzoneCard({ baseCv, isDragging, onFileSelected, onDragState }: { baseCv: BaseCvProfile; isDragging: boolean; onFileSelected: (file: File | null) => void; onDragState: (dragging: boolean) => void }): ReactElement {
+  const handleDrop = (e: DragEvent<HTMLLabelElement>): void => { e.preventDefault(); onDragState(false); onFileSelected(e.dataTransfer.files.item(0)); };
+  const zoneClass = isDragging ? 'border-cobalt bg-cobalt-tint' : 'border-border-strong bg-surface-subtle hover:border-cobalt';
+  return (
+    <label htmlFor="v2-cv-upload" onDragOver={(e) => { e.preventDefault(); onDragState(true); }} onDragLeave={() => onDragState(false)} onDrop={handleDrop} className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-5 text-center transition-colors ${zoneClass}`}>
+      <Upload className="mb-2 h-5 w-5 text-cobalt" aria-hidden="true" />
+      <span className="text-sm font-semibold text-ink">Drop Base CV (.pdf, .docx, .txt) or browse</span>
+      <input id="v2-cv-upload" type="file" accept={ACCEPTED_CV_TYPES} className="sr-only" onChange={(e) => onFileSelected(e.target.files?.item(0) ?? null)} />
+      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald/40 bg-emerald-tint px-3 py-1 text-xs font-medium text-emerald">
+        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /><FileText className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Uploaded: {baseCv.sourceFileName}</span>
+        <bdi dir="ltr" className="tabular-telemetry">· {baseCv.experiences.length} roles · {baseCv.skills.length} skills</bdi>
+      </div>
+    </label>
+  );
+}
+
+function ManualProfileForm({ baseCv, onChangeCv }: { baseCv: BaseCvProfile; onChangeCv: (patch: Partial<BaseCvProfile>) => void }): ReactElement {
+  const [skillsDraft, setSkillsDraft] = useState(baseCv.skills.slice(0, 6).join(', '));
+  const [achievement, setAchievement] = useState(baseCv.experiences[0]?.bullets[0] ?? '');
+  const applyManual = (): void => {
+    const skills = skillsDraft.split(',').map((s) => s.trim()).filter(Boolean);
+    const experiences = [...baseCv.experiences];
+    const head = experiences[0];
+    if (head && achievement.trim()) experiences[0] = { ...head, bullets: [achievement.trim(), ...head.bullets.slice(1)] };
+    onChangeCv({ skills: skills.length > 0 ? skills : baseCv.skills, experiences, sourceFileName: `${baseCv.fullName.replace(/\s+/g, '_')}_manual_profile.txt`, updatedAt: new Date().toISOString() });
+  };
+  return (
+    <div className="grid gap-3 rounded-xl border border-border bg-surface p-4">
+      <div>
+        <label htmlFor="manual-full-name" className="mb-1 block text-xs font-medium text-ink-secondary">Full name</label>
+        <input id="manual-full-name" value={baseCv.fullName} onChange={(e) => onChangeCv({ fullName: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+      </div>
+      <div>
+        <label htmlFor="manual-role" className="mb-1 block text-xs font-medium text-ink-secondary">Current / target role</label>
+        <input id="manual-role" value={baseCv.headline} onChange={(e) => onChangeCv({ headline: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+      </div>
+      <div>
+        <label htmlFor="manual-skills" className="mb-1 block text-xs font-medium text-ink-secondary">Top skills (comma-separated)</label>
+        <input id="manual-skills" value={skillsDraft} onChange={(e) => setSkillsDraft(e.target.value)} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+      </div>
+      <div>
+        <label htmlFor="manual-achievement" className="mb-1 block text-xs font-medium text-ink-secondary">Key achievement bullet</label>
+        <textarea id="manual-achievement" rows={2} value={achievement} onChange={(e) => setAchievement(e.target.value)} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+      </div>
+      <div className="flex justify-end">
+        <button type="button" onClick={applyManual} className="rounded-lg bg-cobalt px-4 py-2 text-xs font-semibold text-surface">Apply quick profile</button>
+      </div>
+    </div>
+  );
+}
+
+function StepCvUploadHeader({
+  isSampleLoaded,
+  onLoadSample,
+}: {
+  isSampleLoaded: boolean;
+  onLoadSample: () => void;
+}): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 id="step-cv-heading" className="text-lg font-semibold tracking-tight text-ink">1. Upload your Base CV</h2>
+        <p className="text-sm text-ink-secondary">Upload once or enter a quick profile — Autopilot re-stitches verified experience per role.</p>
+      </div>
+      <button type="button" onClick={onLoadSample} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${isSampleLoaded ? 'border-cobalt bg-cobalt-tint text-cobalt' : 'border-border bg-surface-subtle text-ink hover:border-cobalt'}`}>
+        <Zap className="h-3.5 w-3.5" aria-hidden="true" /> Load Sample Senior CV (Alex Rivera)
+      </button>
+    </div>
+  );
+}
+
+function CvSummaryEditor({ summary, onChangeCv }: { summary: string; onChangeCv: (patch: Partial<BaseCvProfile>) => void }): ReactElement {
+  return (
+    <div className="rounded-xl border border-border bg-surface p-4">
+      <label htmlFor="cv-summary-input" className="mb-1.5 block text-xs font-medium text-ink-secondary">Core summary</label>
+      <textarea id="cv-summary-input" rows={2} value={summary} onChange={(e) => onChangeCv({ summary: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+    </div>
+  );
+}
+
+export function StepCvUpload({ baseCv, isSampleLoaded, onChangeCv, onParsedCv, onLoadSample, onApplyIntent }: StepCvUploadProps): ReactElement {
+  const [inputMode, setInputMode] = useState<InputMode>('upload');
   const [isDragging, setIsDragging] = useState(false);
   const [parseStatus, setParseStatus] = useState<string | null>(null);
   const [isParsing, setIsParsing] = useState(false);
+  const [intentText, setIntentText] = useState('');
+  const parsedIntent = useMemo(() => (intentText.trim() ? parseOpenEndedIntent(intentText, baseCv) : null), [intentText, baseCv]);
 
   const handleFileSelected = async (file: File | null): Promise<void> => {
     if (!file) return;
@@ -145,22 +150,16 @@ export function StepCvUpload({ baseCv, isSampleLoaded, onChangeCv, onParsedCv, o
 
   return (
     <section aria-labelledby="step-cv-heading" className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 id="step-cv-heading" className="text-lg font-semibold tracking-tight text-ink">1. Upload your Base CV</h2>
-          <p className="text-sm text-ink-secondary">Upload once — Autopilot re-stitches your real experience for every role.</p>
-        </div>
-        <button type="button" onClick={onLoadSample} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${isSampleLoaded ? 'border-cobalt bg-cobalt-tint text-cobalt' : 'border-border bg-surface-subtle text-ink hover:border-cobalt'}`}>
-          <Zap className="h-3.5 w-3.5" aria-hidden="true" /> Load Sample Senior CV (Alex Rivera)
-        </button>
-      </div>
-      <CvDropzoneCard baseCv={baseCv} isDragging={isDragging} onFileSelected={(f) => void handleFileSelected(f)} onDragState={setIsDragging} />
-      {parseStatus ? (
-        <p role="status" className={`rounded-lg border border-border px-3 py-2 text-xs ${isParsing ? 'bg-cobalt-tint text-cobalt' : 'bg-surface-subtle text-ink-secondary'}`}>
-          {parseStatus}
-        </p>
-      ) : null}
-      <CvPreviewFields baseCv={baseCv} onChangeCv={onChangeCv} />
+      <StepCvUploadHeader isSampleLoaded={isSampleLoaded} onLoadSample={onLoadSample} />
+      <InputModeToggle mode={inputMode} onChange={setInputMode} />
+      {inputMode === 'upload' ? (
+        <CvDropzoneCard baseCv={baseCv} isDragging={isDragging} onFileSelected={(f) => void handleFileSelected(f)} onDragState={setIsDragging} />
+      ) : (
+        <ManualProfileForm baseCv={baseCv} onChangeCv={onChangeCv} />
+      )}
+      {parseStatus ? <p role="status" className={`rounded-lg border border-border px-3 py-2 text-xs ${isParsing ? 'bg-cobalt-tint text-cobalt' : 'bg-surface-subtle text-ink-secondary'}`}>{parseStatus}</p> : null}
+      <OpenIntentBox value={intentText} onChange={setIntentText} parsedIntent={parsedIntent} {...(onApplyIntent ? { onApplySignals: () => { if (parsedIntent) onApplyIntent(parsedIntent); } } : {})} />
+      <CvSummaryEditor summary={baseCv.summary} onChangeCv={onChangeCv} />
     </section>
   );
 }

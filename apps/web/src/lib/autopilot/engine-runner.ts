@@ -41,19 +41,24 @@ function resolveHoldReason(
   return null;
 }
 
+const PREPARED_NOTE = 'Prepared tailored packet & screening answers — ready for 1-click submit.';
+
 export function buildApplicationFromJob(
   baseCv: BaseCvProfile,
   loop: ProfileLoop,
   job: PortalJob,
   via: AppliedApplication['appliedVia'],
-  stage: ApplicationStage = 'auto_applied',
+  stage: ApplicationStage = 'needs_1click',
   holdReason?: ActionHoldReason,
+  userConfirmedSubmit = false,
 ): AppliedApplication {
   const restitchedPacket = restitchCvForJob(baseCv, loop, job);
   const topBullet = restitchedPacket.bulletDiffs[0]?.restitchedBullet ?? baseCv.headline;
-  const note = holdReason
-    ? `Held cleanly (${holdReason.replaceAll('_', ' ')}) for 1-click sign-off.`
-    : `Applied via ${via.replaceAll('_', ' ')} with ${restitchedPacket.bulletDiffs.length} re-stitched bullets.`;
+  const note = userConfirmedSubmit
+    ? `Marked submitted after your confirmation via ${via.replaceAll('_', ' ')}.`
+    : holdReason
+      ? `Held cleanly (${holdReason.replaceAll('_', ' ')}) for 1-click sign-off.`
+      : PREPARED_NOTE;
   return {
     id: `app-${job.id}-${Date.now().toString(36)}`,
     jobId: job.id, loopId: loop.id, loopName: loop.name,
@@ -65,14 +70,21 @@ export function buildApplicationFromJob(
   };
 }
 
-function makeActivityEvent(job: PortalJob, loop: ProfileLoop, holdReason: ActionHoldReason | null): AutopilotActivityEvent {
+function makeActivityEvent(
+  job: PortalJob,
+  loop: ProfileLoop,
+  holdReason: ActionHoldReason | null,
+  userConfirmedSubmit = false,
+): AutopilotActivityEvent {
   const actionType =
     holdReason === 'captcha_or_login' || holdReason === 'portal_1click'
       ? 'paused_captcha'
-      : holdReason ? 'held_dream_role' : 'auto_applied';
-  const summary = holdReason
-    ? `Paused (${holdReason.replaceAll('_', ' ')}) at ${job.matchScore}% match.`
-    : `Auto-applied via ${job.atsProvider} with tailored CV & Q&A.`;
+      : holdReason ? 'held_dream_role' : userConfirmedSubmit ? 'auto_applied' : 'restitched';
+  const summary = userConfirmedSubmit
+    ? `Marked submitted to ${job.company} after your confirmation.`
+    : holdReason
+      ? `Paused (${holdReason.replaceAll('_', ' ')}) at ${job.matchScore}% match.`
+      : PREPARED_NOTE;
   return {
     id: `evt-${job.id}-${Date.now().toString(36)}`,
     timestampLabel: 'Just now', loopId: loop.id, loopName: loop.name, jobId: job.id,
@@ -103,9 +115,11 @@ function processBatchJob(state: AutopilotWorkspaceState, job: PortalJob, loop: P
   const match = scoreJobAgainstLoop(state.baseCv, loop, job);
   const scoredJob: PortalJob = { ...job, matchScore: match.score, matchReasons: match.reasons };
   const holdReason = resolveHoldReason(scoredJob, loop, match.score, state);
-  const status: PortalJob['status'] = holdReason ? 'needs_1click' : 'applied';
-  const app = buildApplicationFromJob(state.baseCv, loop, scoredJob, 'autopilot_24_7', holdReason ? 'needs_1click' : 'auto_applied', holdReason ?? undefined);
-  return { job: { ...scoredJob, status }, app, event: makeActivityEvent(scoredJob, loop, holdReason), held: holdReason !== null };
+  const status: PortalJob['status'] = 'needs_1click';
+  const app = buildApplicationFromJob(state.baseCv, loop, scoredJob, 'autopilot_24_7', 'needs_1click', holdReason ?? undefined);
+  const event = makeActivityEvent(scoredJob, loop, holdReason);
+  const prepared = true;
+  return { job: { ...scoredJob, status }, app, event, held: holdReason !== null, prepared };
 }
 
 export function executeAutopilotBatch(state: AutopilotWorkspaceState): CycleBatchResult {
@@ -119,7 +133,12 @@ export function executeAutopilotBatch(state: AutopilotWorkspaceState): CycleBatc
   const deltas = new Map<string, { applied: number; held: number; restitched: number }>();
   for (const r of results) {
     const prev = deltas.get(r.job.matchedLoopId) ?? { applied: 0, held: 0, restitched: 0 };
-    deltas.set(r.job.matchedLoopId, { applied: prev.applied + (r.held ? 0 : 1), held: prev.held + (r.held ? 1 : 0), restitched: prev.restitched + 1 });
+    const appliedBump = r.prepared && !r.held ? 1 : 0;
+    deltas.set(r.job.matchedLoopId, {
+      applied: prev.applied + appliedBump,
+      held: prev.held + (r.held ? 1 : 0),
+      restitched: prev.restitched + 1,
+    });
   }
   const heldFor1Click = results.filter((r) => r.held).length;
   return {
@@ -131,7 +150,10 @@ export function executeAutopilotBatch(state: AutopilotWorkspaceState): CycleBatc
       loops: updateLoopCounters(state.loops, deltas),
       settings: { ...state.settings, lastCycleAtLabel: 'Just now' },
     },
-    summary: { autoApplied: results.length - heldFor1Click, heldFor1Click },
+    summary: {
+      autoApplied: results.filter((r) => r.prepared && !r.held).length,
+      heldFor1Click,
+    },
   };
 }
 
@@ -143,7 +165,15 @@ export function applySingleJob(
   const job = state.jobs.find((item) => item.id === jobId);
   const loop = job ? (state.loops.find((item) => item.id === job.matchedLoopId) ?? state.loops[0]) : undefined;
   if (!job || !loop) return state;
-  const compiled = buildApplicationFromJob(state.baseCv, loop, { ...job, status: 'applied' }, via);
+  const compiled = buildApplicationFromJob(
+    state.baseCv,
+    loop,
+    { ...job, status: 'applied' },
+    via,
+    'auto_applied',
+    undefined,
+    true,
+  );
   const idx = state.applications.findIndex((app) => app.jobId === jobId);
   const applications = idx >= 0 ? state.applications.map((a, i) => (i === idx ? { ...compiled, id: a.id } : a)) : [compiled, ...state.applications];
   const deltas = new Map([[loop.id, { applied: 1, held: job.status === 'needs_1click' ? -1 : 0, restitched: idx >= 0 ? 0 : 1 }]]);
@@ -151,7 +181,7 @@ export function applySingleJob(
     ...state,
     jobs: state.jobs.map((item) => (item.id === jobId ? { ...item, status: 'applied' } : item)),
     applications,
-    activityFeed: [makeActivityEvent(job, loop, null), ...state.activityFeed].slice(0, 30),
+    activityFeed: [makeActivityEvent(job, loop, null, true), ...state.activityFeed].slice(0, 30),
     loops: updateLoopCounters(state.loops, deltas),
   };
 }

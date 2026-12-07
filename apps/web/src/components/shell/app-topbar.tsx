@@ -1,6 +1,7 @@
 'use client';
 
-import { X } from 'lucide-react';
+import Link from 'next/link';
+import { LayoutTemplate, Zap, X } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { NewLoopModal } from './new-loop-modal';
@@ -46,13 +47,21 @@ function TopbarActions(props: {
   onOpenNewLoop: () => void;
 }): ReactElement {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <Link
+        href="/studio"
+        className="inline-flex h-9 items-center gap-1.5 rounded-md border border-cobalt/35 bg-cobalt-tint px-3 text-xs font-semibold text-cobalt transition-colors hover:border-cobalt"
+      >
+        <LayoutTemplate className="size-3.5 shrink-0" aria-hidden="true" />
+        <span>Open 3-Pane Studio</span>
+      </Link>
       <button
         type="button"
         onClick={props.onRunCycle}
         className="inline-flex h-9 items-center gap-1.5 rounded-md bg-cobalt px-3 text-xs font-semibold text-surface transition-opacity hover:opacity-90"
       >
-        <span>⚡ Run Autopilot Cycle</span>
+        <Zap className="size-3.5 shrink-0" aria-hidden="true" />
+        <span>Run Autopilot Cycle</span>
       </button>
       <button
         type="button"

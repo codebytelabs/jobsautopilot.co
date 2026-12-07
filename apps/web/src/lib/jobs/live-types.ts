@@ -1,4 +1,4 @@
-export type LiveAtsProvider = 'Greenhouse' | 'Lever' | 'Ashby';
+export type LiveAtsProvider = 'Greenhouse' | 'Lever' | 'Ashby' | 'SmartRecruiters' | 'Recruitee';
 
 export interface LiveJobDto {
   id: string;

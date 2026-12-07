@@ -7,3 +7,8 @@ export type { ExportClaim, ExportDecision } from './export';
 export { TAILOR_STAGES, tailorSse } from './stages';
 export type { TailorStage } from './stages';
 export * from './restitcher';
+export * from './fact-verifier';
+export * from './role-expander';
+export * from './outreach-drafter';
+export * from './cv-compiler';
+export * from './ats-verifier';

@@ -1,6 +1,14 @@
-import type { ProfileLoop, RestitchedCvPacket, ScreeningQaItem } from '@ja/core/types';
+import type { AnswerVault, ProfileLoop, RestitchedCvPacket, ScreeningQaItem } from '@ja/core/types';
 import { resolveAdapter } from '../adapters/registry';
 import { classifyField, type FieldSnapshot } from './honeypot-filter';
+import {
+  parseStagedPacketFromMessage,
+  resolveContactAndVaultValue,
+  type StagedApplicationPacket,
+} from './packet-bridge';
+
+export type { StagedApplicationPacket };
+export { parseStagedPacketFromMessage };
 
 export type CompanionStatus =
   | 'ready_quick_fill' | 'pause_captcha_or_login' | 'pause_eeo_attestation' | 'dream_role_confirm';
@@ -59,9 +67,19 @@ function pickScreeningAnswer(query: string, items: readonly ScreeningQaItem[], a
   return best ? best.answer : allowFallback ? (eligible[0]?.answer ?? null) : null;
 }
 
-function resolveFieldValue(field: CompanionFieldInput, packet: RestitchedCvPacket, basics?: CompanionCandidateBasics): { value: string; isScreening: boolean } | null {
+function resolveFieldValue(
+  field: CompanionFieldInput,
+  packet: RestitchedCvPacket,
+  basics?: CompanionCandidateBasics,
+  vault?: AnswerVault,
+  baseName?: string,
+): { value: string; isScreening: boolean } | null {
   const blob = fieldBlob(field);
   if (/\b(submit|apply[-_]?btn)\b/.test(blob)) return null;
+  if (vault) {
+    const vaultHit = resolveContactAndVaultValue(blob, vault, basics, baseName);
+    if (vaultHit) return { value: vaultHit, isScreening: false };
+  }
   const cvMap: Array<[boolean, string]> = [
     [field.kind === 'headline' || /\b(headline|current\s*title|role\s*title)\b/.test(blob), packet.tailoredHeadline],
     [field.kind === 'summary' || /\b(summary|cover|about|bio)\b/.test(blob), packet.tailoredSummary],
@@ -89,11 +107,17 @@ export function classifyCompanionStatus(signals: CompanionPageSignals, loop: Pro
   return 'ready_quick_fill';
 }
 
-function collectFieldValues(fillable: readonly CompanionFieldInput[], packet: RestitchedCvPacket, basics?: CompanionCandidateBasics): { fieldValues: Record<string, string>; screeningDraftCount: number } {
+function collectFieldValues(
+  fillable: readonly CompanionFieldInput[],
+  packet: RestitchedCvPacket,
+  basics?: CompanionCandidateBasics,
+  vault?: AnswerVault,
+  baseName?: string,
+): { fieldValues: Record<string, string>; screeningDraftCount: number } {
   const fieldValues: Record<string, string> = {};
   let screeningDraftCount = 0;
   for (const field of fillable) {
-    const resolved = resolveFieldValue(field, packet, basics);
+    const resolved = resolveFieldValue(field, packet, basics, vault, baseName);
     if (resolved && resolved.value.trim().length > 0) {
       fieldValues[field.key] = resolved.value;
       if (resolved.isScreening) screeningDraftCount += 1;
@@ -102,29 +126,46 @@ function collectFieldValues(fillable: readonly CompanionFieldInput[], packet: Re
   return { fieldValues, screeningDraftCount };
 }
 
-export function prepareQuickFillPlan(
-  signals: CompanionPageSignals,
-  loop: ProfileLoop,
-  packet: RestitchedCvPacket,
-  basics?: CompanionCandidateBasics,
-): PreparedQuickFillPlan {
+function partitionFillable(fields: readonly CompanionFieldInput[]): {
+  fillable: CompanionFieldInput[];
+  skippedHoneypotKeys: string[];
+  skippedSensitiveKeys: string[];
+} {
   const skippedHoneypotKeys: string[] = [];
   const skippedSensitiveKeys: string[] = [];
   const fillable: CompanionFieldInput[] = [];
-  for (const field of signals.fields) {
+  for (const field of fields) {
     const kind = classifyField(field.snapshot);
     if (kind === 'skip_honeypot') skippedHoneypotKeys.push(field.key);
     else if (kind === 'skip_sensitive') skippedSensitiveKeys.push(field.key);
     else fillable.push(field);
   }
-  const status = classifyCompanionStatus(signals, loop, packet, skippedSensitiveKeys.length > 0);
+  return { fillable, skippedHoneypotKeys, skippedSensitiveKeys };
+}
+
+export function prepareQuickFillPlan(
+  signals: CompanionPageSignals,
+  loop: ProfileLoop,
+  packet: RestitchedCvPacket,
+  basics?: CompanionCandidateBasics,
+  staged?: StagedApplicationPacket,
+): PreparedQuickFillPlan {
+  const effectivePacket = staged?.packet ?? packet;
+  const { fillable, skippedHoneypotKeys, skippedSensitiveKeys } = partitionFillable(signals.fields);
+  const status = classifyCompanionStatus(signals, loop, effectivePacket, skippedSensitiveKeys.length > 0);
   const collected =
     status === 'pause_captcha_or_login'
       ? { fieldValues: {}, screeningDraftCount: 0 }
-      : collectFieldValues(fillable, packet, basics);
+      : collectFieldValues(
+          fillable,
+          effectivePacket,
+          basics,
+          staged?.answerVault,
+          staged?.baseCv?.fullName,
+        );
   return {
     status, adapterId: resolveAdapter(signals.pageUrl).id, loopId: loop.id, loopName: loop.name,
-    matchScore: signals.matchScore ?? packet.atsCompatibilityScore,
+    matchScore: signals.matchScore ?? effectivePacket.atsCompatibilityScore,
     ...collected, skippedHoneypotKeys, skippedSensitiveKeys,
   };
 }

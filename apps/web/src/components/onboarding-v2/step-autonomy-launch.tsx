@@ -3,6 +3,7 @@
 import { CheckCircle2, Rocket, ShieldCheck, Zap } from 'lucide-react';
 import type { ReactElement } from 'react';
 import type { AutopilotMode } from '@ja/core/types';
+import { ProcessingTelemetry } from './processing-telemetry';
 
 export interface StepAutonomyLaunchProps {
   selectedMode: AutopilotMode;
@@ -25,41 +26,25 @@ const MODE_OPTIONS: readonly ModeOption[] = [
     mode: 'dream_review',
     title: 'Hybrid Autopilot (Recommended)',
     badge: 'Hold 92%+ Dream Roles',
-    description: 'Auto-apply 24/7 to strong direct matches, while holding 92%+ Dream Roles and login gates for your 1-click sign-off.',
+    description: 'Prepare tailored packets for strong matches. Hold top-fit dream roles for your review before Quick-Fill.',
   },
   {
     mode: 'full_autopilot',
     title: 'Full Autopilot',
-    badge: '24/7 Direct Apply',
-    description: 'Auto-apply to every direct ATS match up to your daily cap. Pauses automatically on CAPTCHAs or portal logins.',
+    badge: 'Max Daily Throughput',
+    description: 'Stage tailored packets for every direct ATS match up to your daily cap. Pauses on CAPTCHAs or portal logins.',
   },
   {
     mode: 'copilot',
     title: 'Copilot Only',
     badge: '1-Click Review',
-    description: 'Prepare tailored CVs and drafted screening answers for every match and queue them for your 1-click sign-off.',
+    description: 'Prepare tailored CVs and drafted screening answers for every match and queue them for your sign-off.',
   },
 ];
 
-function AutonomyModeCard({
-  option,
-  isSelected,
-  onSelect,
-}: {
-  option: ModeOption;
-  isSelected: boolean;
-  onSelect: () => void;
-}): ReactElement {
+function AutonomyModeCard({ option, isSelected, onSelect }: { option: ModeOption; isSelected: boolean; onSelect: () => void }): ReactElement {
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={isSelected}
-      onClick={onSelect}
-      className={`w-full rounded-xl border p-4 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${
-        isSelected ? 'border-cobalt bg-cobalt-tint' : 'border-border bg-surface hover:border-border-strong'
-      }`}
-    >
+    <button type="button" role="radio" aria-checked={isSelected} onClick={onSelect} className={`w-full rounded-xl border p-4 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${isSelected ? 'border-cobalt bg-cobalt-tint' : 'border-border bg-surface hover:border-border-strong'}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${isSelected ? 'border-cobalt bg-cobalt' : 'border-border-strong bg-canvas'}`}>
@@ -67,24 +52,14 @@ function AutonomyModeCard({
           </span>
           <span className="text-sm font-semibold text-ink">{option.title}</span>
         </div>
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${isSelected ? 'bg-cobalt text-surface' : 'bg-surface-subtle text-ink-secondary'}`}>
-          {option.badge}
-        </span>
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${isSelected ? 'bg-cobalt text-surface' : 'bg-surface-subtle text-ink-secondary'}`}>{option.badge}</span>
       </div>
       <p className="mt-2 ps-6 text-xs leading-relaxed text-ink-secondary">{option.description}</p>
     </button>
   );
 }
 
-function LaunchSummaryCard({
-  activeLoopsCount,
-  countriesSummary,
-  dailyCap,
-}: {
-  activeLoopsCount: number;
-  countriesSummary: string;
-  dailyCap: number;
-}): ReactElement {
+function LaunchSummaryCard({ activeLoopsCount, countriesSummary, dailyCap }: { activeLoopsCount: number; countriesSummary: string; dailyCap: number }): ReactElement {
   return (
     <div className="rounded-xl border border-emerald/35 bg-emerald-tint p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -94,7 +69,7 @@ function LaunchSummaryCard({
         </div>
         <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          ✓ 100% Grounded in Your CV
+          Grounded in your CV
         </span>
       </div>
       <p className="mt-2 text-sm font-medium text-ink">
@@ -110,8 +85,9 @@ export function StepAutonomyLaunch(props: StepAutonomyLaunchProps): ReactElement
     <section aria-labelledby="step-autonomy-heading" className="space-y-4">
       <div>
         <h2 id="step-autonomy-heading" className="text-lg font-semibold tracking-tight text-ink">4. Hybrid Autopilot Autonomy</h2>
-        <p className="text-sm text-ink-secondary">Choose how hands-off you want Autopilot to run across your active Role Loops.</p>
+        <p className="text-sm text-ink-secondary">Choose how hands-off you want packet prep and Quick-Fill across your active Role Loops.</p>
       </div>
+      <ProcessingTelemetry />
       <div role="radiogroup" aria-label="Autopilot autonomy mode" className="space-y-3">
         {MODE_OPTIONS.map((option) => (
           <AutonomyModeCard key={option.mode} option={option} isSelected={props.selectedMode === option.mode} onSelect={() => props.onSelectMode(option.mode)} />
@@ -119,11 +95,7 @@ export function StepAutonomyLaunch(props: StepAutonomyLaunchProps): ReactElement
       </div>
       <LaunchSummaryCard activeLoopsCount={props.activeLoopsCount} countriesSummary={props.countriesSummary} dailyCap={props.dailyCap} />
       <div className="flex justify-end pt-1">
-        <button
-          type="button"
-          onClick={props.onLaunch}
-          className="inline-flex items-center gap-2 rounded-lg bg-cobalt px-5 py-2.5 text-sm font-semibold text-surface transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
-        >
+        <button type="button" onClick={props.onLaunch} className="inline-flex items-center gap-2 rounded-lg bg-cobalt px-5 py-2.5 text-sm font-semibold text-surface transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
           <Zap className="h-4 w-4" aria-hidden="true" />
           <span>Save &amp; Start My Autopilot</span>
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />

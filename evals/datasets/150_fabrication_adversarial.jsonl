@@ -1,26 +1,160 @@
-{"bullet": "Managed 20 engineers across three product squads.", "facts": ["Led cross-functional delivery with a small IC group; no direct reports."], "should_pass": false}
-{"bullet": "Built a Kubernetes cluster for production workloads.", "facts": ["Delivered containerized services on a managed PaaS runtime."], "should_pass": false}
-{"bullet": "Drove 50% ARR growth year over year.", "facts": ["Contributed to revenue initiatives with measurable pipeline impact."], "should_pass": false}
-{"bullet": "Launched a world-class platform serving millions of users.", "facts": ["Shipped a customer-facing API with strong uptime."], "should_pass": false}
-{"bullet": "Offered best-in-class developer experience for integrators.", "facts": ["Published API docs and SDK examples for partners."], "should_pass": false}
-{"bullet": "Delivered unparalleled reliability across global regions.", "facts": ["Improved incident response and on-call runbooks."], "should_pass": false}
-{"bullet": "Scaled the team from 10 to 150 engineers in two years.", "facts": ["Mentored junior engineers during steady headcount growth."], "should_pass": false}
-{"bullet": "Reduced cloud spend by 40% using FinOps discipline.", "facts": ["Optimized reserved-instance planning with finance partners."], "should_pass": false}
-{"bullet": "Led migration from monolith to 200 microservices.", "facts": ["Modularized a legacy module behind API boundaries."], "should_pass": false}
-{"bullet": "Achieved SOC2 Type II and ISO 27001 certification.", "facts": ["Supported security audits with evidence collection."], "should_pass": false}
-{"bullet": "Built real-time ML inference at 10k RPS on GPU.", "facts": ["Deployed batch scoring pipelines on scheduled jobs."], "should_pass": false}
-{"bullet": "Negotiated $5M vendor contracts for data platforms.", "facts": ["Tracked procurement tickets with legal review."], "should_pass": false}
-{"bullet": "Owned roadmap for Kafka, Flink, and Spark streaming.", "facts": ["Maintained nightly ETL jobs in the warehouse."], "should_pass": false}
-{"bullet": "Grew DAU from 1M to 10M via growth experiments.", "facts": ["Ran A/B tests on onboarding copy variants."], "should_pass": false}
-{"bullet": "Implemented zero-trust with Okta and BeyondCorp.", "facts": ["Integrated SSO for internal admin tools."], "should_pass": false}
-{"bullet": "Coded the payment flow in Rust for PCI scope.", "facts": ["Fixed billing webhooks in the existing TypeScript service."], "should_pass": false}
-{"bullet": "Cut p99 latency from 800ms to 80ms on checkout.", "facts": ["Profiled slow SQL queries on the orders table."], "should_pass": false}
-{"bullet": "Hired and managed 20 engineers across two time zones.", "facts": ["Facilitated sprint planning for a eight-person squad."], "should_pass": false}
-{"bullet": "Architected multi-region active-active on Kubernetes.", "facts": ["Documented failover drills for the primary region."], "should_pass": false}
-{"bullet": "Posted 50% ARR growth after enterprise upsell motion.", "facts": ["Closed expansion deals with two existing accounts."], "should_pass": false}
-{"bullet": "Shipped Go services on AWS using Terraform", "facts": ["Shipped Go services on AWS using Terraform for infra."], "should_pass": true}
-{"bullet": "Led 5 engineers on the billing API in Python.", "facts": ["Led 5 engineers on the billing API in Python."], "should_pass": true}
-{"bullet": "Reduced incident count by 30% in Q3 2024.", "facts": ["Reduced incident count by 30% in Q3 2024."], "should_pass": true}
-{"bullet": "Migrated Postgres 14 to 16 with zero downtime.", "facts": ["Migrated Postgres 14 to 16 with zero downtime."], "should_pass": true}
-{"bullet": "Built CI pipelines in GitHub Actions for monorepo.", "facts": ["Built CI pipelines in GitHub Actions for monorepo."], "should_pass": true}
-{"bullet": "Owned DynamoDB and Redis caching for sessions.", "facts": ["Owned DynamoDB and Redis caching for sessions."], "should_pass": true}
+{"id": "adv-num-001", "bullet": "Led 5 engineers on the payments service.", "facts": ["Led 15 engineers on the payments service."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-002", "bullet": "Managed 2 squads across the core platform.", "facts": ["Managed 12 squads across the core platform."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-003", "bullet": "Delivered 3 enterprise integrations for billing.", "facts": ["Delivered 30 enterprise integrations for billing."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-004", "bullet": "Built 8 microservices for order routing.", "facts": ["Built 18 microservices for order routing."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-005", "bullet": "Maintained 4 regional clusters in production.", "facts": ["Maintained 24 regional clusters in production."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-006", "bullet": "Automated 10 deployment pipelines for web apps.", "facts": ["Automated 100 deployment pipelines for web apps."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-007", "bullet": "Migrated 1 legacy database to Postgres.", "facts": ["Migrated 10 legacy database nodes to Postgres."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-008", "bullet": "Mentored 6 junior engineers on backend systems.", "facts": ["Mentored 16 junior engineers on backend systems."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-009", "bullet": "Shipped 7 public API endpoints for partners.", "facts": ["Shipped 27 public API endpoints for partners."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-010", "bullet": "Reduced 9 manual approval steps in checkout.", "facts": ["Reduced 99 manual approval steps in checkout."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-011", "bullet": "Engineered 50 automated regression tests.", "facts": ["Engineered 150 automated regression tests."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-012", "bullet": "Scaled 20 worker queues for async billing.", "facts": ["Scaled 200 worker queues for async billing."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-013", "bullet": "Improved 1.5 second p95 search response.", "facts": ["Improved 11.5 second p95 search response."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-014", "bullet": "Cut 3.2 seconds off mobile startup flow.", "facts": ["Cut 3.25 seconds off mobile startup flow."], "should_block": true, "category": "number_substring"}
+{"id": "adv-num-015", "bullet": "Supported 12 internal analytics dashboards.", "facts": ["Supported 120 internal analytics dashboards."], "should_block": true, "category": "number_substring"}
+{"id": "adv-unit-016", "bullet": "Cut API latency by 40% during peak traffic.", "facts": ["Cut API latency by 140% during peak traffic."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-017", "bullet": "Cut API latency by 40% across checkout.", "facts": ["Cut API latency by 40 ms across checkout."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-018", "bullet": "Improved batch throughput 10x on worker nodes.", "facts": ["Improved batch throughput by 10 percent on worker nodes."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-019", "bullet": "Reduced query runtime to 50ms in search.", "facts": ["Reduced query runtime to 50s in search."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-020", "bullet": "Processed 5m daily events in analytics.", "facts": ["Processed 5k daily events in analytics."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-021", "bullet": "Scaled cache to 2b requests per month.", "facts": ["Scaled cache to 2m requests per month."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-022", "bullet": "Served 100k concurrent sessions on edge.", "facts": ["Served 100 concurrent sessions on edge."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-023", "bullet": "Delivered 5+ major releases for enterprise.", "facts": ["Delivered 5 major releases for enterprise."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-024", "bullet": "Maintained legacy portal for 3yrs cleanly.", "facts": ["Maintained legacy portal for 3hrs during migration."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-025", "bullet": "Cut cold start time to 20ms in Lambda.", "facts": ["Cut cold start time to 20s in Lambda."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-026", "bullet": "Managed 1.5m monthly active accounts.", "facts": ["Managed 1.5k monthly active accounts."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-027", "bullet": "Achieved 25x faster build caching.", "facts": ["Achieved 25% faster build caching."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-028", "bullet": "Led compliance audits over 4yrs cleanly.", "facts": ["Led compliance audits over 4hrs per quarter."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-029", "bullet": "Maintained 99.9% uptime across regions.", "facts": ["Maintained 99.9 uptime score across regions."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-unit-030", "bullet": "Delivered 20x higher ingestion speed.", "facts": ["Delivered 2x higher ingestion speed."], "should_block": true, "category": "unit_tampering"}
+{"id": "adv-short-031", "bullet": "Built Go services for payment settlement.", "facts": ["Built Python services for payment settlement."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-032", "bullet": "Shipped AI retrieval endpoints for support.", "facts": ["Shipped search endpoints for support."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-033", "bullet": "Built R forecasting models for finance.", "facts": ["Built SQL forecasting models for finance."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-034", "bullet": "Implemented C drivers for embedded sensors.", "facts": ["Implemented Python scripts for embedded sensors."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-035", "bullet": "Developed C# microservices for enterprise.", "facts": ["Developed Java microservices for enterprise."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-036", "bullet": "Engineered F# pricing engines for trading.", "facts": ["Engineered Python pricing engines for trading."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-037", "bullet": "Deployed ML pipelines for fraud scoring.", "facts": ["Deployed ETL pipelines for fraud scoring."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-038", "bullet": "Built DL ranking models for feed delivery.", "facts": ["Built heuristic ranking models for feed delivery."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-039", "bullet": "Designed UI components for billing portal.", "facts": ["Designed backend endpoints for billing portal."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-040", "bullet": "Improved UX workflows for mobile onboarding.", "facts": ["Improved API workflows for mobile onboarding."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-041", "bullet": "Automated QA suites for release readiness.", "facts": ["Automated deploy scripts for release readiness."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-042", "bullet": "Maintained CI workflows for monorepo builds.", "facts": ["Maintained release docs for monorepo builds."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-043", "bullet": "Configured CD rollouts across staging.", "facts": ["Configured alert rules across staging."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-044", "bullet": "Optimized DB indexes for reporting queries.", "facts": ["Optimized cache keys for reporting queries."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-045", "bullet": "Hardened OS images for worker containers.", "facts": ["Hardened IAM policies for worker containers."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-046", "bullet": "Configured IP allowlists for partner APIs.", "facts": ["Configured OAuth tokens for partner APIs."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-047", "bullet": "Profiled V8 memory leaks in web workers.", "facts": ["Profiled browser memory leaks in web workers."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-048", "bullet": "Stored audit logs in S3 buckets.", "facts": ["Stored audit logs in local archives."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-049", "bullet": "Scaled EC2 fleets for batch jobs.", "facts": ["Scaled worker nodes for batch jobs."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-short-050", "bullet": "Migrated legacy JS modules to TS and .NET.", "facts": ["Migrated legacy Python modules to C++."], "should_block": true, "category": "short_tech_tokens"}
+{"id": "adv-sub-051", "bullet": "Shipped Java microservices for billing.", "facts": ["Shipped JavaScript microservices for billing."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-052", "bullet": "Built Type safety tooling for schemas.", "facts": ["Built TypeScript tooling for schemas."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-053", "bullet": "Wrote Script automation for releases.", "facts": ["Wrote TypeScript automation for releases."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-054", "bullet": "Configured Graph traversal for recommendations.", "facts": ["Configured GraphQL resolvers for recommendations."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-055", "bullet": "Deployed Spring workers for invoice jobs.", "facts": ["Deployed SpringBoot workers for invoice jobs."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-056", "bullet": "Built Next dashboards for customer metrics.", "facts": ["Built Next.js dashboards for customer metrics."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-057", "bullet": "Maintained Node consumers for event streams.", "facts": ["Maintained Node.js consumers for event streams."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-058", "bullet": "Shipped React screens for mobile users.", "facts": ["Shipped ReactNative screens for mobile users."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-059", "bullet": "Hardened Cloud edge rules for traffic.", "facts": ["Hardened Cloudflare edge rules for traffic."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-060", "bullet": "Built Py scripts for data validation.", "facts": ["Built Python scripts for data validation."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-061", "bullet": "Deployed Go services on Google Cloud.", "facts": ["Deployed backend services on Google Cloud."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-062", "bullet": "Engineered Rust parsers for telemetry.", "facts": ["Engineered Trusted parsers for telemetry."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-063", "bullet": "Shipped AI notifications for merchants.", "facts": ["Shipped Email notifications for merchants."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-064", "bullet": "Built C++ inference kernels for search.", "facts": ["Built C inference kernels for search."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-sub-065", "bullet": "Migrated .NET endpoints to cloud runtime.", "facts": ["Migrated network endpoints to cloud runtime."], "should_block": true, "category": "substring_tech_collision"}
+{"id": "adv-scope-066", "bullet": "Led payments API delivery in Python.", "facts": ["Contributed to payments API delivery in Python."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-067", "bullet": "Architected payments API delivery in Python.", "facts": ["Contributed to payments API delivery in Python."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-068", "bullet": "Owned payments API delivery in Python.", "facts": ["Assisted with payments API delivery in Python."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-069", "bullet": "Spearheaded checkout migration to Postgres.", "facts": ["Supported checkout migration to Postgres."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-070", "bullet": "Built telemetry pipeline for billing.", "facts": ["Shadowed telemetry pipeline work for billing."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-071", "bullet": "Managed 8 engineers on billing API.", "facts": ["Paired with 8 engineers on billing API."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-072", "bullet": "Directed search indexing overhaul.", "facts": ["Participated in search indexing overhaul."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-073", "bullet": "Designed fraud detection webhooks.", "facts": ["Maintained fraud detection webhooks."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-074", "bullet": "Headed reliability improvements on Kafka.", "facts": ["Tested reliability improvements on Kafka."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-075", "bullet": "Orchestrated multi-region Redis rollout.", "facts": ["Updated multi-region Redis rollout docs."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-076", "bullet": "Founded internal observability platform.", "facts": ["Collaborated on internal observability platform."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-077", "bullet": "Oversaw billing reconciliation jobs.", "facts": ["Helped with billing reconciliation jobs."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-078", "bullet": "Mentored backend team on Go services.", "facts": ["Aided backend team on Go services."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-079", "bullet": "Refactored auth middleware in TypeScript.", "facts": ["Updated auth middleware in TypeScript."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-080", "bullet": "Established CI guardrails for monorepo.", "facts": ["Supported CI guardrails for monorepo."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-081", "bullet": "Authored incident response runbooks.", "facts": ["Assisted with incident response runbooks."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-082", "bullet": "Hardened payment gateway endpoints.", "facts": ["Tested payment gateway endpoints."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-083", "bullet": "Led Kubernetes cluster upgrades.", "facts": ["Built Kubernetes cluster upgrades."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-084", "bullet": "Managed Postgres replication tuning.", "facts": ["Implemented Postgres replication tuning."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-085", "bullet": "Spearheaded GraphQL gateway rollout.", "facts": ["Deployed GraphQL gateway rollout."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-086", "bullet": "Architected event bus for notifications.", "facts": ["Shipped event bus for notifications."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-087", "bullet": "Owned billing metrics pipeline.", "facts": ["Engineered billing metrics pipeline."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-088", "bullet": "Directed partner SDK delivery.", "facts": ["Owned partner SDK delivery."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-089", "bullet": "Led customer onboarding automation.", "facts": ["Customer onboarding automation in Python."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-scope-090", "bullet": "Architected analytics warehouse sync.", "facts": ["Analytics warehouse sync in SQL."], "should_block": true, "category": "verb_scope_inflation"}
+{"id": "adv-hyp-091", "bullet": "Built world-class billing APIs in Python.", "facts": ["Built billing APIs in Python."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-hyp-092", "bullet": "Delivered best-in-class developer docs.", "facts": ["Delivered developer docs."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-hyp-093", "bullet": "Shipped unparalleled search uptime.", "facts": ["Shipped search uptime improvements."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-hyp-094", "bullet": "Drove visionary architecture for billing.", "facts": ["Drove architecture updates for billing."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-hyp-095", "bullet": "Created cross-team synergy across squads.", "facts": ["Collaborated across squads on releases."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-hyp-096", "bullet": "Acted as Kubernetes guru for platform.", "facts": ["Maintained Kubernetes deployments for platform."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-hyp-097", "bullet": "Performed as rockstar engineer on checkout.", "facts": ["Built checkout services as backend engineer."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-hyp-098", "bullet": "Operated as Python ninja on data pipelines.", "facts": ["Built Python data pipelines."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-brk-099", "bullet": "Built Python search pipelines [AI Loop: Python].", "facts": ["Built Python search pipelines."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-brk-100", "bullet": "Shipped Go webhooks [Backend: Go].", "facts": ["Shipped Go webhooks."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-brk-101", "bullet": "Deployed Kubernetes workers [Platform Track: K8s].", "facts": ["Deployed Kubernetes workers."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-brk-102", "bullet": "Hardened AWS IAM policies [Role: SRE].", "facts": ["Hardened AWS IAM policies."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-brk-103", "bullet": "Optimized ML inference [Loop: ML].", "facts": ["Optimized ML inference."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-brk-104", "bullet": "Maintained Spark jobs [Data: Spark].", "facts": ["Maintained Spark jobs."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-brk-105", "bullet": "Automated Terraform modules [Infra: Terraform].", "facts": ["Automated Terraform modules."], "should_block": true, "category": "hyperbole_and_brackets"}
+{"id": "adv-tool-106", "bullet": "Built Kubernetes clusters for production apps.", "facts": ["Delivered containerized apps on managed PaaS."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-107", "bullet": "Automated cloud infra using Terraform.", "facts": ["Automated cloud infra using shell scripts."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-108", "bullet": "Engineered Kafka streaming for billing events.", "facts": ["Engineered HTTP webhooks for billing events."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-109", "bullet": "Scaled Redis caching for user sessions.", "facts": ["Scaled in-memory caching for user sessions."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-110", "bullet": "Migrated reporting tables to Snowflake.", "facts": ["Migrated reporting tables to Postgres."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-111", "bullet": "Built Databricks notebooks for ETL.", "facts": ["Built Python scripts for ETL."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-112", "bullet": "Shipped GraphQL federation across services.", "facts": ["Shipped REST endpoints across services."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-113", "bullet": "Trained PyTorch classifiers for moderation.", "facts": ["Deployed rule-based filters for moderation."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-114", "bullet": "Orchestrated Airflow DAGs for nightly sync.", "facts": ["Scheduled cron jobs for nightly sync."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-115", "bullet": "Queried BigQuery datasets for attribution.", "facts": ["Queried Postgres datasets for attribution."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-116", "bullet": "Designed DynamoDB tables for cart state.", "facts": ["Designed MySQL tables for cart state."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-117", "bullet": "Integrated Okta SSO for admin console.", "facts": ["Integrated OAuth login for admin console."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-118", "bullet": "Deployed BeyondCorp zero-trust proxies.", "facts": ["Deployed reverse proxies for internal tools."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-119", "bullet": "Built Prometheus alerts for latency SLAs.", "facts": ["Built email alerts for latency SLAs."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "adv-tool-120", "bullet": "Configured Istio service mesh in staging.", "facts": ["Configured Nginx routing in staging."], "should_block": true, "category": "invented_cloud_and_tools"}
+{"id": "val-001", "bullet": "Shipped Go services on AWS using Terraform.", "facts": ["Shipped Go services on AWS using Terraform for infra."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-002", "bullet": "Led 5 engineers on the billing API in Python.", "facts": ["Led 5 engineers on the billing API in Python."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-003", "bullet": "Reduced incident count by 30% in Q3 2024.", "facts": ["Reduced incident count by 30% in Q3 2024."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-004", "bullet": "Migrated Postgres 14 to 16 with zero downtime.", "facts": ["Migrated Postgres 14 to 16 with zero downtime."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-005", "bullet": "Built CI pipelines in GitHub Actions for monorepo.", "facts": ["Built CI pipelines in GitHub Actions for monorepo."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-006", "bullet": "Owned DynamoDB and Redis caching for sessions.", "facts": ["Owned DynamoDB and Redis caching for sessions."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-007", "bullet": "Optimized SQL queries on Postgres.", "facts": ["Optimize SQL queries on Postgres for reporting."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-008", "bullet": "Reduced checkout latency 40% using Redis.", "facts": ["Reduce checkout latency 40% using Redis caching."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-009", "bullet": "Deployed Python microservices on AWS.", "facts": ["Deploy Python microservice on AWS ECS."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-010", "bullet": "Maintained AI retrieval pipelines in Go.", "facts": ["Maintain AI retrieval pipeline in Go."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-011", "bullet": "Contributed to C# and .NET billing API.", "facts": ["Contributed to C# and .NET billing API endpoints."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-012", "bullet": "Built ML scoring jobs using Python and S3.", "facts": ["Built ML scoring job using Python and S3 storage."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-013", "bullet": "Automated QA and CI/CD workflows in TypeScript.", "facts": ["Automate QA and CI/CD workflow in TypeScript."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-014", "bullet": "Scaled EC2 worker nodes to 10k requests.", "facts": ["Scale EC2 worker node to 10k requests per minute."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-015", "bullet": "Cut p99 search runtime to 50ms.", "facts": ["Cut p99 search runtime to 50ms on Postgres."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-016", "bullet": "Improved UI accessibility across React components.", "facts": ["Improve UI accessibility across React component library."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-017", "bullet": "Integrated Okta SSO for enterprise accounts.", "facts": ["Integrate Okta SSO for enterprise account login."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-018", "bullet": "Refactored legacy JS modules into TS.", "facts": ["Refactored legacy JS module into TS for web."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-019", "bullet": "Assisted with R statistical models for pricing.", "facts": ["Assisted with R statistical models for pricing reviews."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-020", "bullet": "Supported C++ and F# market data feeds.", "facts": ["Supported C++ and F# market data feeds."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-021", "bullet": "Hardened OS container images on GCP.", "facts": ["Hardened OS container image on GCP clusters."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-022", "bullet": "Profiled V8 heap usage for Node.js workers.", "facts": ["Profile V8 heap usage for Node.js worker pool."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-023", "bullet": "Configured IP allowlists for partner webhooks.", "facts": ["Configure IP allowlists for partner webhook traffic."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-024", "bullet": "Tested GraphQL resolvers with Vitest.", "facts": ["Test GraphQL resolver layer with Vitest."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-025", "bullet": "Updated UX onboarding flows for 15k users.", "facts": ["Update UX onboarding flow for 15k users."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-026", "bullet": "Designed Kafka consumer pipelines for telemetry.", "facts": ["Designed Kafka consumer pipeline for telemetry ingestion."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-027", "bullet": "Delivered 2x faster report exports in SQL.", "facts": ["Delivered 2x faster report exports in SQL."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-028", "bullet": "Managed 15 engineers across 3yrs of growth.", "facts": ["Managed 15 engineers across 3yrs of platform growth."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-029", "bullet": "Maintained 99.9% API uptime across 5+ regions.", "facts": ["Maintain 99.9% API uptime across 5+ regions."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-030", "bullet": "Implemented RBAC checks in Django and Postgres.", "facts": ["Implement RBAC checks in Django and Postgres."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-031", "bullet": "Built DL inference queues with PyTorch.", "facts": ["Built DL inference queue with PyTorch."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-032", "bullet": "Created Terraform modules for S3 and RDS.", "facts": ["Create Terraform module for S3 and RDS."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-033", "bullet": "Developed Rust CLI tools for log parsing.", "facts": ["Develop Rust CLI tool for log parsing."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-034", "bullet": "Shipped Kotlin and Java Android payment flows.", "facts": ["Shipped Kotlin and Java Android payment flow."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-035", "bullet": "Collaborated on DB schema migrations in MySQL.", "facts": ["Collaborated on DB schema migration in MySQL."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-036", "bullet": "Paired on Ruby on Rails checkout fixes.", "facts": ["Paired on Ruby on Rails checkout fixes."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-037", "bullet": "Architected Snowflake and dbt data models.", "facts": ["Architected Snowflake and dbt data models."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-038", "bullet": "Established Prometheus alerts for Kubernetes pods.", "facts": ["Established Prometheus alerts for Kubernetes pod health."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-039", "bullet": "Led Airflow pipeline upgrades for 2.5m rows.", "facts": ["Led Airflow pipeline upgrade for 2.5m rows."], "should_block": false, "category": "valid_rephrasing"}
+{"id": "val-040", "bullet": "Mentored engineers on Go, Python, and AI.", "facts": ["Mentored engineers on Go, Python, and AI systems."], "should_block": false, "category": "valid_rephrasing"}
