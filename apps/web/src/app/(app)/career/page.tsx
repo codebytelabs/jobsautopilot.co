@@ -1,4 +1,4 @@
-import { ArrowUpRight, LayoutTemplate, Radar, Scale, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Briefcase, LayoutTemplate, Radar, Scale } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 
@@ -41,12 +41,12 @@ const WORKSPACE_ACTIONS: readonly ActionCard[] = [
     icon: 'autopilot',
   },
   {
-    href: '/tools',
-    title: 'Verification Tools',
-    description: 'Inspect visa sponsor fixtures, ghost-job freshness, country CV lint, and profile scorecards.',
-    badge: 'Public Suite',
+    href: '/jobs',
+    title: 'Jobs Portal',
+    description: 'Filter live ATS roles by region, fit score, and work mode with instant 1-click tailoring.',
+    badge: 'Live ATS',
     badgeTone: 'cobalt',
-    metric: '4 utilities',
+    metric: 'Instant Tailor',
     icon: 'tools',
   },
 ];
@@ -67,7 +67,7 @@ function ActionIcon({ icon }: { icon: ActionCard['icon'] }): ReactElement {
   if (icon === 'scale') return <Scale className="size-4" aria-hidden="true" />;
   if (icon === 'studio') return <LayoutTemplate className="size-4" aria-hidden="true" />;
   if (icon === 'autopilot') return <Radar className="size-4" aria-hidden="true" />;
-  return <ShieldCheck className="size-4" aria-hidden="true" />;
+  return <Briefcase className="size-4" aria-hidden="true" />;
 }
 
 function WorkspaceActionCard({ card }: { card: ActionCard }): ReactElement {
@@ -136,7 +136,7 @@ export default function CareerHubPage(): ReactElement {
         </div>
         <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight text-ink">Career OS</h1>
         <p className="mt-1 max-w-2xl text-sm text-ink-secondary">
-          Navigate from verified CV tailoring and Role Loops to side-by-side compensation analysis and public verification tools.
+          Navigate from verified CV tailoring and Role Loops to side-by-side compensation analysis and warm referrals.
         </p>
       </header>
       <section aria-label="Primary workspaces" className="grid grid-cols-1 gap-4 md:grid-cols-2">

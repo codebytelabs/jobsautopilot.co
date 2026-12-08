@@ -6,8 +6,8 @@ import {
   CommandPaletteSeparator, CommandPaletteShortcut,
 } from '@ja/ui';
 import {
-  Briefcase, Calculator, CheckCircle2, Compass, FileCheck2, FileText, LayoutTemplate,
-  Radar, Rows3, Search, Settings, ShieldCheck, SlidersHorizontal, SunMoon, Zap, type LucideIcon,
+  Briefcase, Calculator, CheckCircle2, FileText, LayoutTemplate,
+  Radar, Rows3, Search, Settings, SlidersHorizontal, SunMoon, Zap, type LucideIcon,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactElement } from 'react';
@@ -28,9 +28,6 @@ const NAV_COMMANDS: readonly (PaletteCommand & { href: string })[] = [
   { id: 'applications', href: '/applications', label: 'Applied Tracker', icon: CheckCircle2, keywords: ['applied', 'tracker', 'kanban'] },
   { id: 'profiles', href: '/profiles', label: 'My Profiles & CVs', icon: FileText, keywords: ['profiles', 'cvs', 'resume', 'facts'] },
   { id: 'offers', href: '/offers', label: 'Offer Calculator', icon: Calculator, keywords: ['offers', 'salary', 'compensation'] },
-  { id: 'tools', href: '/tools', label: 'Free Verification Tools', icon: Compass, keywords: ['tools', 'free', 'verification'] },
-  { id: 'visa', href: '/tools/visa-checker', label: 'Visa Sponsor Checker', icon: ShieldCheck, keywords: ['visa', 'sponsor', 'check'] },
-  { id: 'cv-lint', href: '/tools/cv-lint', label: 'CV Standards Linter', icon: FileCheck2, keywords: ['cv', 'lint', 'ats', 'standards'] },
   { id: 'onboarding', href: '/onboarding', label: 'Setup Wizard', icon: SlidersHorizontal, keywords: ['onboarding', 'setup', 'wizard'] },
   { id: 'settings', href: '/settings', label: 'Settings', icon: Settings, keywords: ['settings', 'preferences', 'account'] },
 ];

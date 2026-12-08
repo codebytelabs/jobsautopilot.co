@@ -4,7 +4,7 @@ import type { AutopilotWorkspaceState } from '@ja/core/types';
 import { BrandLogo } from '@ja/ui';
 import {
   Briefcase, CheckCircle2, FileText, LayoutTemplate, Radar,
-  Scale, Settings, ShieldCheck, SlidersHorizontal, Users, type LucideIcon,
+  Scale, Settings, SlidersHorizontal, Users, type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -26,7 +26,6 @@ const MAIN_NAV_TABS: readonly NavTabItem[] = [
 const UTILITY_NAV_LINKS: readonly NavTabItem[] = [
   { href: '/offers', label: 'Offers', icon: Scale },
   { href: '/referrals', label: 'Referrals', icon: Users },
-  { href: '/tools', label: 'Free Tools', icon: ShieldCheck },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 

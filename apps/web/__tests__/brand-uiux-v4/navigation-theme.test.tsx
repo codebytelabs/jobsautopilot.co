@@ -3,7 +3,6 @@ import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import MarketingLayout from '../../src/app/(marketing)/layout';
-import ToolsLayout from '../../src/app/(marketing)/tools/layout';
 import { AppSidebar, MobileBottomNav } from '../../src/components/shell/app-sidebar';
 import { AppTopbar } from '../../src/components/shell/app-topbar';
 import { ThemeToggle } from '../../src/components/shell/theme-toggle';
@@ -39,7 +38,7 @@ describe('v4 Navigation IA, Brand Chrome, Density & Theme Persistence', () => {
     stubWorkspaceFetch();
   });
 
-  it('renders MarketingLayout with BrandLogo navbar, Free Tools, cobalt Start CTA, and MarketingFooter', () => {
+  it('renders MarketingLayout with BrandLogo navbar, Platform & Standards footer, cobalt Start CTA, and zero Free Tools stubs', () => {
     render(
       <MarketingLayout>
         <section>Marketing Content</section>
@@ -48,9 +47,7 @@ describe('v4 Navigation IA, Brand Chrome, Density & Theme Persistence', () => {
 
     const header = screen.getByRole('banner');
     expect(header.querySelector('svg[viewBox="0 0 100 100"]')).not.toBeNull();
-
-    const freeToolsLink = within(header).getByRole('link', { name: 'Free Tools' });
-    expect(freeToolsLink).toHaveAttribute('href', '/tools');
+    expect(within(header).queryByRole('link', { name: /Free Tools/i })).toBeNull();
 
     const startCta = within(header).getByRole('link', { name: 'Start' });
     expect(startCta).toHaveAttribute('href', '/onboarding');
@@ -58,32 +55,8 @@ describe('v4 Navigation IA, Brand Chrome, Density & Theme Persistence', () => {
 
     const footer = screen.getByRole('contentinfo');
     expect(footer.querySelector('svg[viewBox="0 0 100 100"]')).not.toBeNull();
-    expect(within(footer).getByRole('link', { name: 'All Free Utilities' })).toHaveAttribute('href', '/tools');
-  });
-
-  it('renders ToolsLayout with ToolsSubnav links and active aria-current="page"', () => {
-    mockPathname = '/tools/visa-checker';
-    render(
-      <ToolsLayout>
-        <div>Visa Checker Body</div>
-      </ToolsLayout>,
-    );
-
-    const subnav = screen.getByRole('navigation', { name: 'Free tools navigation' });
-    const expectedHrefs = [
-      '/tools',
-      '/tools/visa-checker',
-      '/tools/ghost-check',
-      '/tools/cv-lint',
-      '/tools/linkedin-audit',
-    ] as const;
-
-    const links = within(subnav).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([...expectedHrefs]);
-
-    const activeLink = within(subnav).getByRole('link', { name: 'Visa Checker' });
-    expect(activeLink).toHaveAttribute('aria-current', 'page');
-    expect(within(subnav).getByRole('link', { name: 'All Tools' })).not.toHaveAttribute('aria-current');
+    expect(within(footer).queryByRole('link', { name: /Free Utilities/i })).toBeNull();
+    expect(within(footer).getByRole('link', { name: 'Global CV Standards' })).toHaveAttribute('href', '/#cv-standards');
   });
 
   it('renders AppSidebar and MobileBottomNav with Studio (/studio) at slot 1, BrandLogo, and utilities', () => {
@@ -106,7 +79,8 @@ describe('v4 Navigation IA, Brand Chrome, Density & Theme Persistence', () => {
 
     const utilitiesGroup = within(sidebar).getByRole('group', { name: 'Utilities' });
     expect(within(utilitiesGroup).getByRole('link', { name: 'Offers' })).toHaveAttribute('href', '/offers');
-    expect(within(utilitiesGroup).getByRole('link', { name: 'Free Tools' })).toHaveAttribute('href', '/tools');
+    expect(within(utilitiesGroup).getByRole('link', { name: 'Referrals' })).toHaveAttribute('href', '/referrals');
+    expect(within(utilitiesGroup).queryByRole('link', { name: /Free Tools/i })).toBeNull();
     expect(within(utilitiesGroup).getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
 
     const mobileNav = screen.getByRole('navigation', { name: 'Mobile workspace navigation' });

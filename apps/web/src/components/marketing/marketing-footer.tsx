@@ -16,12 +16,12 @@ const PRODUCT_LINKS: readonly FooterLink[] = [
   { href: '/onboarding', label: '2-Min Setup Wizard' },
 ];
 
-const UTILITY_LINKS: readonly FooterLink[] = [
-  { href: '/tools/visa-checker', label: 'Official Visa Sponsor Checker' },
-  { href: '/tools/ghost-check', label: 'Active Role Freshness Checker' },
-  { href: '/tools/cv-lint', label: 'Local CV Format Checker' },
-  { href: '/tools/linkedin-audit', label: 'LinkedIn 14-Point Profile Audit' },
-  { href: '/tools', label: 'All Free Utilities' },
+const STANDARD_LINKS: readonly FooterLink[] = [
+  { href: '/#cv-standards', label: 'Global CV Standards' },
+  { href: '/#how-it-works', label: 'How Autopilot Works' },
+  { href: '/#pricing', label: 'Starter & Pricing' },
+  { href: '/studio?demo=1', label: 'Explore Sample Studio' },
+  { href: '/onboarding', label: 'Start Setup Wizard' },
 ];
 
 function FooterLinkColumn({
@@ -60,7 +60,7 @@ export function MarketingFooter(): ReactElement {
           </p>
         </div>
         <FooterLinkColumn heading="Autopilot Workspace" links={PRODUCT_LINKS} />
-        <FooterLinkColumn heading="Free Career Utilities" links={UTILITY_LINKS} />
+        <FooterLinkColumn heading="Platform & Standards" links={STANDARD_LINKS} />
       </div>
       <div className="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-border px-4 pt-6 text-xs text-ink-tertiary sm:px-6">
         <span>© 2026 JobsAutopilot. Multi-Profile Global Job Hunting on Autopilot.</span>

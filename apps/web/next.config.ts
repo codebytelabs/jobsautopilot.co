@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
+  async redirects(): Promise<
+    Array<{ source: string; destination: string; permanent: boolean }>
+  > {
+    return [
+      { source: '/tools', destination: '/', permanent: false },
+      { source: '/tools/:path*', destination: '/', permanent: false },
+    ];
+  },
   async headers(): Promise<
     Array<{ source: string; headers: Array<{ key: string; value: string }> }>
   > {
