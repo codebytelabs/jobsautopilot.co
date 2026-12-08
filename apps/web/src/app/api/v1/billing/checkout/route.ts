@@ -6,7 +6,8 @@ import {
   buildStripeCheckout,
   createStripeCheckoutSession,
 } from '../../../../../lib/billing/stripe-adapter';
-import { isPlanId, type PlanId } from '../../../../../lib/billing/plans';
+import { resolvePlanId } from '../../../../../lib/billing/plan-catalog';
+import { type PlanId } from '../../../../../lib/billing/plans';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,10 +27,10 @@ async function handleCheckout(
   ctx: { userId: string; requestId: string },
 ): Promise<Response> {
   const body = CheckoutBodySchema.safeParse(await readJson(request));
-  if (!body.success || !isPlanId(body.data.plan_id)) {
+  const planId = body.success ? resolvePlanId(body.data.plan_id) : null;
+  if (!body.success || !planId) {
     return jsonError(400, 'VALIDATION_FAILED', 'Invalid checkout request.', ctx.requestId);
   }
-  const planId = body.data.plan_id as PlanId;
   if (planId === 'aim_free') {
     return jsonError(400, 'NOT_CHECKOUTABLE', 'Aim Free does not require checkout.', ctx.requestId);
   }

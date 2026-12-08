@@ -45,7 +45,7 @@ function InputModeToggle({ mode, onChange }: { mode: InputMode; onChange: (next:
 
 function CvDropzoneCard({ baseCv, isDragging, onFileSelected, onDragState }: { baseCv: BaseCvProfile; isDragging: boolean; onFileSelected: (file: File | null) => void; onDragState: (dragging: boolean) => void }): ReactElement {
   const handleDrop = (e: DragEvent<HTMLLabelElement>): void => { e.preventDefault(); onDragState(false); onFileSelected(e.dataTransfer.files.item(0)); };
-  const zoneClass = isDragging ? 'border-cobalt bg-cobalt-tint' : 'border-border-strong bg-surface-subtle hover:border-cobalt';
+  const zoneClass = isDragging ? 'border-cobalt bg-cobalt-tint text-ink' : 'border-border-strong bg-surface text-ink hover:border-cobalt hover:bg-surface-subtle';
   return (
     <label htmlFor="v2-cv-upload" onDragOver={(e) => { e.preventDefault(); onDragState(true); }} onDragLeave={() => onDragState(false)} onDrop={handleDrop} className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-5 text-center transition-colors ${zoneClass}`}>
       <Upload className="mb-2 h-5 w-5 text-cobalt" aria-hidden="true" />

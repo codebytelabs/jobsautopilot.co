@@ -12,6 +12,7 @@
     "./tailoring": "./src/tailoring/index.ts",
     "./product": "./src/product/index.ts",
     "./server/docx": "./src/docx/index.ts",
+    "./server/pdf": "./src/server/pdf.ts",
     "./server/workflows": "./src/workflows/index.ts",
     "./server/storage": "./src/storage/index.ts",
     "./server/telemetry": "./src/telemetry/index.ts"
@@ -26,6 +27,7 @@
     "@aws-sdk/s3-request-presigner": "^3.750.0",
     "@hatchet-dev/typescript-sdk": "^1.49.2",
     "docx": "^9.1.1",
+    "pdf-lib": "^1.17.1",
     "posthog-node": "^4.7.0",
     "zod": "^3.24.2"
   },

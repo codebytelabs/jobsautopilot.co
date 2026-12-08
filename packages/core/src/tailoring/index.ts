@@ -12,3 +12,19 @@ export * from './role-expander';
 export * from './outreach-drafter';
 export * from './cv-compiler';
 export * from './ats-verifier';
+export {
+  rewriteBulletsWithFactLock,
+  verifyRestitchedBullet,
+} from './llm-restitcher';
+export type {
+  LlmRewriteFn,
+  LlmTailorInput,
+  LlmTailorOutput,
+  TailorMode,
+} from './llm-restitcher';
+export { buildInterviewPrepDossier } from './interview-prep';
+export type {
+  DomainPrepQuestion,
+  InterviewPrepDossier,
+  StarPromptCard,
+} from './interview-prep';

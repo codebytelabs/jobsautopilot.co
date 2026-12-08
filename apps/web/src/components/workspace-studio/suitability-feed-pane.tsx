@@ -8,6 +8,7 @@ import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { isLiveJob } from '../../lib/autopilot/live-jobs';
 import { FeedFiltersBar, type FeedPill } from './feed-filters-bar';
 import { GuestPeekGate } from './guest-peek-gate';
+import { QuickUrlTailor } from './quick-url-tailor';
 import { SkillBridgeBar } from './skill-bridge-bar';
 
 export interface SuitabilityFeedPaneProps {
@@ -174,19 +175,13 @@ function StudioJobFeedList(props: {
   }
   const peekJobs = props.scoredJobs.slice(0, PEEK_FREE);
   const gatedJobs = props.scoredJobs.slice(PEEK_FREE);
-  const listProps = {
-    baseCv: props.baseCv,
-    selectedJobId: props.selectedJobId,
-    onSelectJob: props.onSelectJob,
-    stagePacket: props.stagePacket,
-    markSubmitted: props.markSubmitted,
-  };
+  const { baseCv, selectedJobId, onSelectJob, stagePacket, markSubmitted } = props;
   return (
     <>
-      {renderJobList(peekJobs, listProps.baseCv, listProps.selectedJobId, listProps.onSelectJob, listProps.stagePacket, listProps.markSubmitted)}
+      {renderJobList(peekJobs, baseCv, selectedJobId, onSelectJob, stagePacket, markSubmitted)}
       {gatedJobs.length > 0 ? (
         <GuestPeekGate isGuestPeek={props.isGuestPeek}>
-          {renderJobList(gatedJobs, listProps.baseCv, listProps.selectedJobId, listProps.onSelectJob, listProps.stagePacket, listProps.markSubmitted)}
+          {renderJobList(gatedJobs, baseCv, selectedJobId, onSelectJob, stagePacket, markSubmitted)}
         </GuestPeekGate>
       ) : null}
     </>
@@ -207,6 +202,7 @@ export function SuitabilityFeedPane({ activeLoop, selectedJobId, onSelectJob, is
         <h2 id="studio-jobs-heading" className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">Ranked for {activeLoop.name}</h2>
         <p className="mt-0.5 text-[11px] text-ink-tertiary">Scores refresh when you switch profiles or confirm new skills.</p>
       </header>
+      <QuickUrlTailor loopId={activeLoop.id} onSelectJob={onSelectJob} />
       <FeedFiltersBar query={query} pill={pill} locations={locations} onQuery={setQuery} onPill={setPill} onLocations={setLocations} />
       <StudioJobFeedList
         scoredJobs={scoredJobs}

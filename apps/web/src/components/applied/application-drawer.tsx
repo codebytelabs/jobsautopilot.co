@@ -6,6 +6,7 @@ import type { AnswerVault, ApplicationStage, AppliedApplication, BaseCvProfile, 
 import { DEFAULT_ANSWER_VAULT } from '@ja/core/types';
 import { getMatchTone, getStageTone } from '@ja/ui';
 import { Download, FileText, ShieldCheck, X } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 
@@ -52,9 +53,7 @@ async function triggerDocxDownload(app: AppliedApplication, baseCv: BaseCvProfil
       saveBlob(await res.blob(), `${fileSlug(app)}-cv.docx`);
       return;
     }
-  } catch {
-    /* fallback */
-  }
+  } catch { /* fallback */ }
   saveBlob(new Blob([formatPacketText(app)], { type: 'text/plain;charset=utf-8' }), `${fileSlug(app)}-packet.txt`);
 }
 
@@ -145,6 +144,12 @@ function ScreeningQaTab({ app }: { app: AppliedApplication }): ReactElement {
 function InterviewPrepTab({ app }: { app: AppliedApplication }): ReactElement {
   return (
     <div className="space-y-4">
+      <Link
+        href={`/tracker/${app.id}/prep`}
+        className="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt hover:bg-cobalt-hover"
+      >
+        Open Full Prep Studio ↗
+      </Link>
       <div className="rounded-xl border border-border bg-canvas p-4">
         <p className="text-xs font-medium text-ink-tertiary">Application Status Note</p>
         <p className="mt-1 text-sm text-ink">{app.latestNote}</p>
@@ -154,8 +159,7 @@ function InterviewPrepTab({ app }: { app: AppliedApplication }): ReactElement {
         <ul className="mt-3 space-y-2.5">
           {app.interviewPrepPoints.map((point) => (
             <li key={point} className="flex items-start gap-2 text-sm text-ink-secondary">
-              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-cobalt" aria-hidden="true" />
-              <span>{point}</span>
+              <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-cobalt" aria-hidden="true" /><span>{point}</span>
             </li>
           ))}
         </ul>
@@ -187,9 +191,7 @@ function useDrawerEscapeClose(app: AppliedApplication | null, onClose: () => voi
   useEffect(() => {
     if (!app) return;
     closeRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onClose();
-    };
+    const onKeyDown = (event: KeyboardEvent): void => { if (event.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [app, onClose, closeRef]);

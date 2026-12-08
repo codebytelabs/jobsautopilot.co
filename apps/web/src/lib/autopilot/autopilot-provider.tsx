@@ -2,7 +2,6 @@
 
 import { restitchCvForJob } from '@ja/core/tailoring';
 import {
-  AutopilotWorkspaceStateSchema,
   DEFAULT_ANSWER_VAULT,
   type AnswerVault,
   type ApplicationStage,
@@ -16,12 +15,18 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
   type MutableRefObject, type ReactElement, type ReactNode,
 } from 'react';
+import {
+  CloudSyncBanner,
+  fetchCloudWorkspaceState,
+  hasActiveSessionCookie,
+  pushCloudWorkspaceState,
+  readLocalWorkspaceState,
+  writeLocalWorkspaceState,
+} from './cloud-sync';
 import { applySingleJob, buildImportedPortalJob, executeAutopilotBatch, type CustomJobImportInput } from './engine-runner';
 import { INITIAL_AUTOPILOT_STATE } from './seed-state';
 import { isLiveJob } from './live-jobs';
 import { useLiveJobsSync, type LiveJobsMeta } from './use-live-jobs';
-
-const STORAGE_KEY = 'ja_autopilot_v2_state';
 
 export interface OnboardingCompletionPayload {
   baseCv: BaseCvProfile;
@@ -57,33 +62,6 @@ export interface AutopilotContextValue {
 const AutopilotContext = createContext<AutopilotContextValue | null>(null);
 type StateUpdater = (prev: AutopilotWorkspaceState) => AutopilotWorkspaceState;
 type Commit = (updater: StateUpdater) => void;
-
-function readStoredState(): AutopilotWorkspaceState | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = AutopilotWorkspaceStateSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
-  } catch { return null; }
-}
-
-function writeStoredState(next: AutopilotWorkspaceState): void {
-  if (typeof window === 'undefined') return;
-  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* quota */ }
-}
-
-async function fetchRemoteState(): Promise<AutopilotWorkspaceState | null> {
-  if (typeof document === 'undefined' || !/(ja[.-]session_token)=/.test(document.cookie)) return null;
-  try {
-    const res = await fetch('/api/v1/autopilot/state', { method: 'GET', cache: 'no-store' });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { ok?: boolean; persistence?: string; data?: unknown };
-    if (!json.ok || json.persistence !== 'postgres') return null;
-    const parsed = AutopilotWorkspaceStateSchema.safeParse(json.data);
-    return parsed.success ? parsed.data : null;
-  } catch { return null; }
-}
 
 function useProfileActions(commit: Commit) {
   const toggleMasterAutopilot = useCallback(() => {
@@ -194,22 +172,33 @@ function useJobFlowActions(ref: MutableRefObject<AutopilotWorkspaceState>, commi
   return { ...cycle, ...studio, ...workspace };
 }
 
+function scheduleCloudPush(timerRef: MutableRefObject<ReturnType<typeof setTimeout> | null>, next: AutopilotWorkspaceState): void {
+  if (!hasActiveSessionCookie()) return;
+  if (timerRef.current) clearTimeout(timerRef.current);
+  timerRef.current = setTimeout(() => { void pushCloudWorkspaceState(next); }, 800);
+}
+
 export function AutopilotProvider({ children }: { children: ReactNode }): ReactElement {
   const [state, setState] = useState<AutopilotWorkspaceState>(INITIAL_AUTOPILOT_STATE);
   const [isHydrated, setIsHydrated] = useState(false);
   const [cycleBannerMessage, setCycleBannerMessage] = useState<string | null>(null);
   const stateRef = useRef<AutopilotWorkspaceState>(INITIAL_AUTOPILOT_STATE);
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commitState = useCallback((updater: StateUpdater) => {
     const next = updater(stateRef.current);
     stateRef.current = next;
     setState(next);
-    writeStoredState(next);
+    writeLocalWorkspaceState(next);
+    scheduleCloudPush(syncTimerRef, next);
   }, []);
   useEffect(() => {
-    const stored = readStoredState();
+    const stored = readLocalWorkspaceState();
     if (stored) { stateRef.current = stored; setState(stored); }
     setIsHydrated(true);
-    void fetchRemoteState().then((remote) => { if (remote && !stored) { stateRef.current = remote; setState(remote); } });
+    void fetchCloudWorkspaceState().then((remote) => {
+      if (remote && !stored) { stateRef.current = remote; setState(remote); writeLocalWorkspaceState(remote); }
+    });
+    return () => { if (syncTimerRef.current) clearTimeout(syncTimerRef.current); };
   }, []);
   const clearCycleBanner = useCallback(() => setCycleBannerMessage(null), []);
   const loopKey = useMemo(() => `${state.loops.filter((l) => l.isActive).map((l) => l.id).join(',')}|${state.baseCv.skills.join(',')}`, [state.loops, state.baseCv.skills]);
@@ -220,7 +209,7 @@ export function AutopilotProvider({ children }: { children: ReactNode }): ReactE
     () => ({ state, isHydrated, cycleBannerMessage, clearCycleBanner, liveJobs, refreshLiveJobs, ...profileActions, ...flowActions }),
     [state, isHydrated, cycleBannerMessage, clearCycleBanner, liveJobs, refreshLiveJobs, profileActions, flowActions],
   );
-  return <AutopilotContext.Provider value={value}>{children}</AutopilotContext.Provider>;
+  return <AutopilotContext.Provider value={value}><CloudSyncBanner state={state} />{children}</AutopilotContext.Provider>;
 }
 
 export function useAutopilot(): AutopilotContextValue {

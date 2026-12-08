@@ -60,9 +60,9 @@ export function CommandPaletteTrigger({ onClick, open = false, className }: Comm
       aria-haspopup="dialog"
       aria-expanded={open}
       title="Search / Jump (⌘K)"
-      className={`inline-flex h-9 items-center gap-2 rounded-md border border-border bg-surface-subtle ps-2.5 pe-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink ${className ?? ''}`}
+      className={`inline-flex h-9 items-center gap-2 rounded-md border border-border-strong bg-surface ps-2.5 pe-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle ${className ?? ''}`}
     >
-      <Search className="size-3.5 shrink-0 text-ink-tertiary" aria-hidden="true" />
+      <Search className="size-3.5 shrink-0 text-ink-secondary" aria-hidden="true" />
       <span>Search / Jump</span>
       <kbd aria-hidden="true" className="ms-auto rounded border border-border-strong bg-surface px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink-secondary">
         ⌘K

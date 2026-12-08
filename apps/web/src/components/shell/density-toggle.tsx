@@ -28,7 +28,7 @@ export function DensityToggle(): ReactElement {
   const isCommand = density === 'command';
   const toneClass = isCommand
     ? 'border-cobalt-border bg-cobalt-tint text-cobalt'
-    : 'border-border bg-surface-subtle text-ink-secondary hover:border-border-strong hover:text-ink';
+    : 'border-border-strong bg-surface text-ink hover:bg-surface-subtle';
 
   return (
     <button

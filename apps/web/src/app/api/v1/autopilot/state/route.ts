@@ -4,7 +4,7 @@ import {
   type ProfileLoop,
   type WorkArrangement,
 } from '@ja/core/types';
-import { profileLoops, withTenantContext } from '@ja/db';
+import { profileLoops, profiles, withTenantContext, type TenantTransaction } from '@ja/db';
 import { eq } from '../../../../../lib/auth/drizzle';
 import { readJson } from '../../../../../lib/auth/http';
 import { hasSessionCookie } from '../../../../../lib/auth/request-guard';
@@ -15,7 +15,6 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 type DbLoopRow = typeof profileLoops.$inferSelect;
 
 async function resolveSessionUserId(request: Request): Promise<string | null> {
@@ -73,30 +72,59 @@ function extractCandidateState(body: unknown): unknown {
   return body;
 }
 
-async function persistLoopsToDb(userId: string, loops: ProfileLoop[]): Promise<boolean> {
+async function syncUuidLoops(tx: TenantTransaction, loops: ProfileLoop[]): Promise<void> {
+  for (const loop of loops) {
+    if (!UUID_RE.test(loop.id)) continue;
+    await tx.update(profileLoops).set({
+      name: loop.name, roleTitles: loop.roleTitles, targetCountries: loop.targetCountries,
+      minSalaryUsd: loop.minSalaryUsd, stretchMode: loop.stretchMode, autopilotMode: loop.autopilotMode,
+      dreamThreshold: loop.dreamThreshold, dailyLimit: loop.dailyLimit,
+      visaSponsorshipNeeded: loop.visaSponsorshipNeeded, isActive: loop.isActive,
+      highlightedSkills: loop.highlightedSkills, accentAngle: loop.accentAngle, updatedAt: new Date(),
+    }).where(eq(profileLoops.id, loop.id));
+  }
+}
+
+async function readWorkspaceFromDb(userId: string): Promise<AutopilotWorkspaceState | null> {
+  try {
+    return await withTenantContext(userId, async (tx) => {
+      const profileRows = await tx.select({ jsonResume: profiles.jsonResume })
+        .from(profiles).where(eq(profiles.userId, userId)).limit(1);
+      const parsed = AutopilotWorkspaceStateSchema.safeParse(profileRows[0]?.jsonResume?.['autopilotWorkspace']);
+      if (parsed.success) return parsed.data;
+      const loopRows = await tx.select().from(profileLoops).where(eq(profileLoops.userId, userId));
+      if (loopRows.length === 0) return null;
+      return { ...INITIAL_AUTOPILOT_STATE, loops: loopRows.map(mapDbLoopToProfileLoop) };
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function persistWorkspaceToDb(
+  userId: string,
+  state: AutopilotWorkspaceState,
+): Promise<boolean> {
   try {
     await withTenantContext(userId, async (tx) => {
-      for (const loop of loops) {
-        if (!UUID_RE.test(loop.id)) continue;
-        await tx
-          .update(profileLoops)
-          .set({
-            name: loop.name,
-            roleTitles: loop.roleTitles,
-            targetCountries: loop.targetCountries,
-            minSalaryUsd: loop.minSalaryUsd,
-            stretchMode: loop.stretchMode,
-            autopilotMode: loop.autopilotMode,
-            dreamThreshold: loop.dreamThreshold,
-            dailyLimit: loop.dailyLimit,
-            visaSponsorshipNeeded: loop.visaSponsorshipNeeded,
-            isActive: loop.isActive,
-            highlightedSkills: loop.highlightedSkills,
-            accentAngle: loop.accentAngle,
-            updatedAt: new Date(),
-          })
-          .where(eq(profileLoops.id, loop.id));
-      }
+      const existingRows = await tx
+        .select({ jsonResume: profiles.jsonResume })
+        .from(profiles)
+        .where(eq(profiles.userId, userId))
+        .limit(1);
+      const nextResume: Record<string, unknown> = {
+        ...(existingRows[0]?.jsonResume ?? {}),
+        autopilotWorkspace: state,
+      };
+      const updatedAt = new Date();
+      await tx
+        .insert(profiles)
+        .values({ userId, jsonResume: nextResume, updatedAt })
+        .onConflictDoUpdate({
+          target: profiles.userId,
+          set: { jsonResume: nextResume, updatedAt },
+        });
+      await syncUuidLoops(tx, state.loops);
     });
     return true;
   } catch {
@@ -106,21 +134,9 @@ async function persistLoopsToDb(userId: string, loops: ProfileLoop[]): Promise<b
 
 export async function GET(request: Request): Promise<Response> {
   const userId = await resolveSessionUserId(request);
-  if (userId) {
-    try {
-      const rows = await withTenantContext(userId, (tx) =>
-        tx.select().from(profileLoops).where(eq(profileLoops.userId, userId)),
-      );
-      if (rows.length > 0) {
-        const data: AutopilotWorkspaceState = {
-          ...INITIAL_AUTOPILOT_STATE,
-          loops: rows.map(mapDbLoopToProfileLoop),
-        };
-        return Response.json({ ok: true, persistence: 'postgres', data }, { status: 200 });
-      }
-    } catch {
-      // Fall back cleanly to offline/local workspace state.
-    }
+  const dbState = userId ? await readWorkspaceFromDb(userId) : null;
+  if (dbState) {
+    return Response.json({ ok: true, persistence: 'postgres', data: dbState }, { status: 200 });
   }
   return Response.json(
     { ok: true, persistence: 'local_workspace', data: INITIAL_AUTOPILOT_STATE },
@@ -138,7 +154,7 @@ export async function PUT(request: Request): Promise<Response> {
     );
   }
   const userId = await resolveSessionUserId(request);
-  const savedToDb = userId ? await persistLoopsToDb(userId, parsed.data.loops) : false;
+  const savedToDb = userId ? await persistWorkspaceToDb(userId, parsed.data) : false;
   return Response.json(
     {
       ok: true,

@@ -14,7 +14,7 @@ export function ThemeToggle(): ReactElement {
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-pressed={isDark}
-      className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-surface-subtle px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink"
+      className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border-strong bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle"
     >
       {isDark ? (
         <Sun className="size-3.5 shrink-0" aria-hidden="true" />

@@ -1,5 +1,6 @@
 export const PLAN_IDS = [
   'aim_free',
+  'starter_monthly',
   'sprint_30d',
   'pass_90d',
   'pro_monthly',
@@ -33,6 +34,17 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     stripeMode: null,
     neverAutoRenew: true,
     description: 'Truth Ledger, scored jobs, 3 tailored CVs per month.',
+  },
+  starter_monthly: {
+    id: 'starter_monthly',
+    label: 'Starter / Grad & PPP',
+    priceUsdCents: 1200,
+    priceInrPaise: 39_900,
+    tailoredCvsPerMonth: 35,
+    durationDays: null,
+    stripeMode: 'subscription',
+    neverAutoRenew: false,
+    description: '35 tailored CVs per month, grad & PPP friendly. Cancel in one step.',
   },
   sprint_30d: {
     id: 'sprint_30d',

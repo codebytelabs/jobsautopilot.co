@@ -1,64 +1,38 @@
-import { buildDto, stripHtml } from './live-normalize';
-import type { LiveAtsProvider, LiveBoardStatus, LiveJobDto, LiveJobsResponse } from './live-types';
+import { fetchPublicAggregators } from './live-aggregators';
+import { LIVE_BOARDS, parseCustomBoardsParam, selectBoardsForQuery, type BoardSpec } from './live-boards-catalog';
+import { buildDto, extractSkills, inferCountry, inferVisaFriendly, inferWorkMode, postedAgoLabel, stripHtml } from './live-normalize';
+import type { CustomBoardSpec, IndustryVertical, LiveBoardStatus, LiveJobDto, LiveJobsResponse } from './live-types';
 
-export interface BoardSpec {
-  company: string;
-  provider: LiveAtsProvider;
-  slug: string;
-  leverRegion?: 'us' | 'eu';
+export { LIVE_BOARDS, parseCustomBoardsParam, selectBoardsForQuery, type BoardSpec };
+
+export interface GetLiveJobsOptions {
+  readonly force?: boolean;
+  readonly vertical?: IndustryVertical;
+  readonly q?: string;
+  readonly customBoards?: readonly CustomBoardSpec[];
+  readonly includeAggregators?: boolean;
 }
 
-export const LIVE_BOARDS: readonly BoardSpec[] = [
-  { company: 'Stripe', provider: 'Greenhouse', slug: 'stripe' },
-  { company: 'Cloudflare', provider: 'Greenhouse', slug: 'cloudflare' },
-  { company: 'Datadog', provider: 'Greenhouse', slug: 'datadog' },
-  { company: 'Figma', provider: 'Greenhouse', slug: 'figma' },
-  { company: 'Anthropic', provider: 'Greenhouse', slug: 'anthropic' },
-  { company: 'Databricks', provider: 'Greenhouse', slug: 'databricks' },
-  { company: 'Airbnb', provider: 'Greenhouse', slug: 'airbnb' },
-  { company: 'MongoDB', provider: 'Greenhouse', slug: 'mongodb' },
-  { company: 'Palantir', provider: 'Lever', slug: 'palantir' },
-  { company: 'Spotify', provider: 'Lever', slug: 'spotify' },
-  { company: 'Booking.com', provider: 'Lever', slug: 'bookingcom', leverRegion: 'eu' },
-  { company: 'Adyen', provider: 'Lever', slug: 'adyen', leverRegion: 'eu' },
-  { company: 'Linear', provider: 'Ashby', slug: 'linear' },
-  { company: 'Ramp', provider: 'Ashby', slug: 'ramp' },
-  { company: 'OpenAI', provider: 'Ashby', slug: 'openai' },
-  { company: 'Notion', provider: 'Ashby', slug: 'notion' },
-  { company: 'Supabase', provider: 'Ashby', slug: 'supabase' },
-  { company: 'Veeva', provider: 'SmartRecruiters', slug: 'Veeva' },
-  { company: 'Bosch', provider: 'SmartRecruiters', slug: 'Bosch' },
-  { company: 'Adidas', provider: 'SmartRecruiters', slug: 'Adidas' },
-  { company: 'Sage', provider: 'SmartRecruiters', slug: 'Sage' },
-  { company: 'Mollie', provider: 'Recruitee', slug: 'mollie' },
-  { company: 'Personio', provider: 'Recruitee', slug: 'personio' },
-  { company: 'Remote', provider: 'Recruitee', slug: 'remote' },
-];
-
 const PER_BOARD_CAP = 20;
+const BATCH_SIZE = 18;
 const CACHE_TTL_MS = 15 * 60 * 1000;
+const MAX_CACHE_ENTRIES = 24;
 const FETCH_TIMEOUT_MS = 8500;
 const USER_AGENT = 'JobsAutopilotBot/1.0 (+https://jobsautopilot.co/bot)';
 
 type Row = Record<string, unknown>;
+type DtoFields = {
+  externalId: string; title: string; location: string; url: string; text: string;
+  postedAt: string | number | null | undefined; workplaceHint: string; now: number;
+};
 
-function rows(value: unknown): Row[] {
-  return Array.isArray(value) ? value.filter((v): v is Row => typeof v === 'object' && v !== null) : [];
-}
-
-function str(value: unknown): string {
-  return typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
-}
+const rows = (v: unknown): Row[] => (Array.isArray(v) ? v.filter((x): x is Row => typeof x === 'object' && x !== null) : []);
+const str = (v: unknown): string => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
 
 function boardUrl(spec: BoardSpec): string {
   if (spec.provider === 'Greenhouse') return `https://boards-api.greenhouse.io/v1/boards/${spec.slug}/jobs?content=true`;
-  if (spec.provider === 'Lever') {
-    const host = spec.leverRegion === 'eu' ? 'api.eu.lever.co' : 'api.lever.co';
-    return `https://${host}/v0/postings/${spec.slug}?mode=json`;
-  }
-  if (spec.provider === 'SmartRecruiters') {
-    return `https://api.smartrecruiters.com/v1/companies/${spec.slug}/postings?limit=100`;
-  }
+  if (spec.provider === 'Lever') return `https://${spec.leverRegion === 'eu' ? 'api.eu.lever.co' : 'api.lever.co'}/v0/postings/${spec.slug}?mode=json`;
+  if (spec.provider === 'SmartRecruiters') return `https://api.smartrecruiters.com/v1/companies/${spec.slug}/postings?limit=100`;
   if (spec.provider === 'Recruitee') return `https://${spec.slug}.recruitee.com/api/offers/`;
   return `https://api.ashbyhq.com/posting-api/job-board/${spec.slug}`;
 }
@@ -71,16 +45,29 @@ function srLocation(row: Row): string {
 function srText(jobAd: unknown): string {
   const ad = (jobAd as Row | undefined) ?? {};
   const sections = rows(ad.sections);
-  if (sections.length > 0) return sections.map((s) => stripHtml(str(s.text))).filter(Boolean).join('\n');
-  return stripHtml(str(ad.text));
+  return sections.length > 0 ? sections.map((s) => stripHtml(str(s.text))).filter(Boolean).join('\n') : stripHtml(str(ad.text));
 }
 
-function mapDto(spec: BoardSpec, fields: {
-  externalId: string; title: string; location: string; url: string; text: string;
-  postedAt: string | number | null | undefined; workplaceHint: string; now: number;
-}): LiveJobDto | null {
+function mapDto(spec: BoardSpec, fields: DtoFields): LiveJobDto | null {
   const dto = buildDto({ provider: spec.provider, company: spec.company, ...fields });
-  return dto;
+  if (dto) return { ...dto, industryVertical: spec.vertical };
+  if (spec.vertical === 'software_ai' || !fields.url.startsWith('https://') || !fields.title.trim()) return null;
+  const slug = spec.company.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return {
+    id: `live-${spec.provider.toLowerCase()}-${slug}-${fields.externalId}`,
+    title: fields.title.trim(),
+    company: spec.company,
+    location: fields.location.trim() || 'Not specified',
+    countryCode: inferCountry(fields.location),
+    workMode: inferWorkMode(fields.location, fields.workplaceHint),
+    atsProvider: spec.provider,
+    sourceUrl: fields.url,
+    summary: fields.text.slice(0, 520),
+    skills: extractSkills(`${fields.title} ${fields.text}`),
+    visaFriendly: inferVisaFriendly(fields.text),
+    postedAgo: postedAgoLabel(fields.postedAt, fields.now),
+    industryVertical: spec.vertical,
+  };
 }
 
 function parseGreenhouse(spec: BoardSpec, body: unknown, now: number): LiveJobDto[] {
@@ -163,19 +150,51 @@ async function fetchBoard(spec: BoardSpec, now: number): Promise<{ status: LiveB
   }
 }
 
-let cache: { at: number; value: LiveJobsResponse } | null = null;
+function dedupeAndFilter(jobs: LiveJobDto[], q: string): LiveJobDto[] {
+  const seen = new Set<string>();
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return jobs.filter((job) => {
+    if (seen.has(job.id)) return false;
+    seen.add(job.id);
+    if (terms.length === 0) return true;
+    const hay = `${job.title} ${job.company} ${job.location} ${job.summary} ${job.skills.join(' ')}`.toLowerCase();
+    return terms.every((term) => hay.includes(term));
+  });
+}
 
-export async function getLiveJobs(force = false): Promise<LiveJobsResponse> {
+const cache = new Map<string, { at: number; value: LiveJobsResponse }>();
+
+export function clearLiveJobsCache(): void {
+  cache.clear();
+}
+
+export async function getLiveJobs(options: GetLiveJobsOptions | boolean = false): Promise<LiveJobsResponse> {
+  const opts: GetLiveJobsOptions = typeof options === 'boolean' ? { force: options } : options;
+  const vertical = opts.vertical ?? 'all';
+  const q = (opts.q ?? '').trim();
+  const customBoards = opts.customBoards ?? [];
+  const customKey = customBoards.map((c) => `${c.provider}:${c.slug.toLowerCase()}`).sort().join(',');
+  const cacheKey = `${vertical}:${q.toLowerCase()}:${customKey}`;
   const now = Date.now();
-  if (!force && cache && now - cache.at < CACHE_TTL_MS) return cache.value;
-  const results = await Promise.all(LIVE_BOARDS.map((spec) => fetchBoard(spec, now)));
-  const jobs = results.flatMap((r) => r.jobs);
+  const cached = cache.get(cacheKey);
+  if (!opts.force && cached && now - cached.at < CACHE_TTL_MS) return cached.value;
+
+  const boardsToPoll = selectBoardsForQuery(vertical, customBoards, BATCH_SIZE);
+  const [boardResults, aggJobs] = await Promise.all([
+    Promise.all(boardsToPoll.map((spec) => fetchBoard(spec, now))),
+    opts.includeAggregators === false ? Promise.resolve([]) : fetchPublicAggregators(q, vertical),
+  ]);
+  const jobs = dedupeAndFilter([...boardResults.flatMap((r) => r.jobs), ...aggJobs], q);
   const value: LiveJobsResponse = {
-    ok: jobs.length > 0,
-    fetchedAt: new Date(now).toISOString(),
-    boards: results.map((r) => r.status),
-    jobs,
+    ok: jobs.length > 0, fetchedAt: new Date(now).toISOString(),
+    boards: boardResults.map((r) => r.status), jobs, vertical, totalCatalogBoards: LIVE_BOARDS.length,
   };
-  if (value.ok) cache = { at: now, value };
+  if (value.ok) {
+    if (cache.size >= MAX_CACHE_ENTRIES) {
+      const oldest = cache.keys().next().value;
+      if (oldest) cache.delete(oldest);
+    }
+    cache.set(cacheKey, { at: now, value });
+  }
   return value;
 }

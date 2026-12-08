@@ -33,11 +33,11 @@ export const HERO_DEFAULTS: {
 };
 
 export const HERO_COPY = {
-  badge: 'Borderless Career Studio · All countries',
+  badge: 'Borderless Career Studio · Human-in-the-Loop',
   headlineLead: 'One Base CV. Tailored to any country & role.',
   headlineAccent: 'Put your entire job hunt on Autopilot.',
   description:
-    'Applied at 10× reach with verified re-stitching, regional CV formats, and 1-click Quick-Fill packets — never invented resume claims.',
+    '24/7 Discovery & Fact-Locked Tailoring + 1-Click Human-in-the-Loop Extension Quick-Fill (You always click Submit) — regional CV formats and zero invented resume claims.',
   dropTitle: 'Drop your CV (.pdf / .docx / .txt)',
   dropHint: 'or click to browse — parsed locally, then opens your studio',
   sampleLink: 'or try the sample senior CV in guided 30s setup',

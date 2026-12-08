@@ -3,8 +3,10 @@
 import { X, Zap } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { GuidedApplyDrawerHost } from '../applied/guided-apply-drawer';
 import { CommandPalette } from './command-palette';
 import { DensityToggle } from './density-toggle';
+import { ExtensionStatusPill } from './extension-status-pill';
 import { NewLoopModal } from './new-loop-modal';
 import { ThemeToggle } from './theme-toggle';
 
@@ -50,6 +52,7 @@ function TopbarActions(props: {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <CommandPalette onRunCycle={props.onRunCycle} />
+      <ExtensionStatusPill />
       <DensityToggle />
       <button
         type="button"
@@ -62,7 +65,7 @@ function TopbarActions(props: {
       <button
         type="button"
         onClick={props.onOpenNewLoop}
-        className="inline-flex h-9 items-center gap-1 rounded-md border border-border bg-surface-subtle px-3 text-xs font-medium text-ink transition-colors hover:border-border-strong hover:bg-canvas"
+        className="inline-flex h-9 items-center gap-1 rounded-md border border-border-strong bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle"
       >
         <span>+ New Loop</span>
       </button>
@@ -121,6 +124,7 @@ export function AppTopbar(): ReactElement {
         <CycleFeedbackBanner message={cycleBannerMessage} onDismiss={clearCycleBanner} />
       ) : null}
       <NewLoopModal open={isLoopModalOpen} onClose={() => setIsLoopModalOpen(false)} />
+      <GuidedApplyDrawerHost />
     </header>
   );
 }

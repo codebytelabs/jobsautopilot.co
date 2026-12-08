@@ -1,5 +1,36 @@
 export type LiveAtsProvider = 'Greenhouse' | 'Lever' | 'Ashby' | 'SmartRecruiters' | 'Recruitee';
 
+export type IndustryVertical =
+  | 'all'
+  | 'software_ai'
+  | 'finance_fintech'
+  | 'product_design'
+  | 'marketing_media'
+  | 'operations_logistics'
+  | 'healthcare_biotech'
+  | 'climate_energy'
+  | 'global_remote';
+
+export type NonAllVertical = Exclude<IndustryVertical, 'all'>;
+
+export const INDUSTRY_VERTICALS: readonly NonAllVertical[] = [
+  'software_ai',
+  'finance_fintech',
+  'product_design',
+  'marketing_media',
+  'operations_logistics',
+  'healthcare_biotech',
+  'climate_energy',
+  'global_remote',
+];
+
+export interface CustomBoardSpec {
+  readonly company: string;
+  readonly provider: LiveAtsProvider;
+  readonly slug: string;
+  readonly vertical: NonAllVertical;
+}
+
 export interface LiveJobDto {
   id: string;
   title: string;
@@ -7,12 +38,13 @@ export interface LiveJobDto {
   location: string;
   countryCode: string;
   workMode: 'remote' | 'hybrid' | 'onsite';
-  atsProvider: LiveAtsProvider;
+  atsProvider: LiveAtsProvider | 'Direct';
   sourceUrl: string;
   summary: string;
   skills: string[];
   visaFriendly: boolean;
   postedAgo: string;
+  industryVertical?: NonAllVertical;
 }
 
 export interface LiveBoardStatus {
@@ -26,10 +58,17 @@ export interface LiveJobsResponse {
   fetchedAt: string;
   boards: LiveBoardStatus[];
   jobs: LiveJobDto[];
+  vertical?: IndustryVertical;
+  totalCatalogBoards?: number;
 }
 
 function isString(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0;
+}
+
+export function isIndustryVertical(value: unknown): value is IndustryVertical {
+  if (value === 'all') return true;
+  return typeof value === 'string' && (INDUSTRY_VERTICALS as readonly string[]).includes(value);
 }
 
 export function isLiveJobDto(value: unknown): value is LiveJobDto {

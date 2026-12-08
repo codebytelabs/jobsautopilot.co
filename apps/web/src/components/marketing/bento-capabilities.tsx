@@ -31,10 +31,10 @@ const CAPABILITIES: readonly CapabilityCard[] = [
   },
   {
     code: '03',
-    badge: 'Honest lifecycle',
-    title: 'Packet prepared → Quick-Fill → submitted',
+    badge: 'Honest HITL lifecycle',
+    title: '1-Click Human-in-the-Loop Quick-Fill (You click Submit)',
     description:
-      'Roles stage as application packets first. The Chrome Companion fills official forms for your review; you click submit on employer sites — including dream-company holds.',
+      '24/7 Discovery & Fact-Locked Tailoring + 1-Click Human-in-the-Loop Extension Quick-Fill (You always click Submit). No unattended cloud auto-submit — plus a Guided Apply Kit fallback anytime.',
     tone: 'amber',
     icon: 'shield',
   },
@@ -43,7 +43,7 @@ const CAPABILITIES: readonly CapabilityCard[] = [
     badge: 'Global standards',
     title: 'Regional CV formats & live boards',
     description:
-      'Eight canonical archetypes (Letter vs A4, compliance strips, spelling) pair with live global boards, visa-friendly tags, and 1-click Quick-Fill bridges.',
+      'Eight canonical archetypes (Letter vs A4, compliance strips, spelling) pair with live global boards, visa-friendly tags, and Guided Apply .PDF + Answer Vault packets.',
     tone: 'emerald',
     icon: 'globe',
   },
@@ -91,10 +91,10 @@ export function BentoCapabilities(): ReactElement {
             How JobsAutopilot Works
           </p>
           <h2 id="capabilities-heading" className="mt-2 font-sans text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            Engine precision under the hood. Honest velocity on stage.
+            Fact-locked tailoring under the hood. You always click Submit on stage.
           </h2>
           <p className="mt-3 text-base text-ink-secondary">
-            Built for senior candidates who want high reach without generic spam or invented resume claims.
+            Built for senior candidates who want 24/7 discovery and tailored packets without spam bots or invented resume claims.
           </p>
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-2">

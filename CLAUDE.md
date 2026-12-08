@@ -6,11 +6,12 @@
 
 ## 1. Master Blueprint Navigation (Single Source of Truth)
 
-Read `07-BRAND-UIUX-V4-BURST-SPEC.md` and `06-GLOBAL-STUDIO-V3-BURST-SPEC.md` FIRST before writing code or modifying UI/architecture:
+Read `08-MARKET-READY-V5-BURST-SPEC.md`, `07-BRAND-UIUX-V4-BURST-SPEC.md`, and `06-GLOBAL-STUDIO-V3-BURST-SPEC.md` FIRST before writing code or modifying UI/architecture:
 
 | File | Audience | Purpose |
 | :--- | :--- | :--- |
-| [07-BRAND-UIUX-V4-BURST-SPEC.md](Docs/MASTER_BLUEPRINT/07-BRAND-UIUX-V4-BURST-SPEC.md) | **ALL Burst Agents (READ FIRST)** | **ACTIVE SUPERSEDING BRAND & UI/UX SPEC (v4.0)**: `<BrandLogo />` (`Flight Director Delta`), unified OKLCH `Archival Vellum × Cockpit Obsidian` tokens, `bg-cobalt-btn text-ink-on-cobalt`, semantic telemetry, `Calm`↔`Command` + `Cmd+K`, unified Nav IA (`BU-01`..`BU-10`) |
+| [08-MARKET-READY-V5-BURST-SPEC.md](Docs/MASTER_BLUEPRINT/08-MARKET-READY-V5-BURST-SPEC.md) | **ALL Burst Agents (READ FIRST)** | **ACTIVE MARKET-READY LAUNCH SPEC (v5.0)**: Fact-Locked LLM tailoring, real server `.pdf` export, 120+ global ATS boards, inline Paper CV editor & ATS X-Ray, honest HITL rails, STAR Interview Prep, Warm Referrals, 4-tier Sprint/PPP pricing, Better Auth UI & Cloud State Sync (`MR-01`..`MR-12`) |
+| [07-BRAND-UIUX-V4-BURST-SPEC.md](Docs/MASTER_BLUEPRINT/07-BRAND-UIUX-V4-BURST-SPEC.md) | **ALL Burst Agents** | **ACTIVE BRAND & UI/UX SPEC (v4.0)**: `<BrandLogo />` (`Flight Director Delta`), unified OKLCH `Archival Vellum × Cockpit Obsidian` tokens, `bg-cobalt-btn text-ink-on-cobalt`, semantic telemetry, `Calm`↔`Command` + `Cmd+K`, unified Nav IA (`BU-01`..`BU-10`) |
 | [06-GLOBAL-STUDIO-V3-BURST-SPEC.md](Docs/MASTER_BLUEPRINT/06-GLOBAL-STUDIO-V3-BURST-SPEC.md) | **ALL Burst Agents** | **ACTIVE ARCHITECTURE & STUDIO SPEC (v3.0)**: Audit P0-1..P0-5 fixes, 249-country Global Atlas, Multi-Standard CV Compiler (`PDF/DOCX/TEX/MD`), Spatial 3-Pane Studio (`/studio`), 14 disjoint tickets (`GS-01`..`GS-14`) |
 | [05-AUTOPILOT-V2-BURST-SPEC.md](Docs/MASTER_BLUEPRINT/05-AUTOPILOT-V2-BURST-SPEC.md) | Reference (v2 Baseline) | 5-tab workspace baseline, `0005_profile_loops.sql`, Dual-Mode `AutopilotProvider` (`AP-01`..`AP-12`) |
 | [PRE-BETA-PENDING.md](Docs/PRE-BETA-PENDING.md) | Release / Beta Leads | Explicitly deferred Pre-Beta items (Better Auth UI & Stripe/Razorpay Subscription paywalls) |
