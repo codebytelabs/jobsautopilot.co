@@ -82,7 +82,7 @@ function WizardProgressBar({ step, onSelectStep }: { step: number; onSelectStep:
 
 function WizardFooterNav({ step, onBack, onNext }: { step: number; onBack: () => void; onNext: () => void }): ReactElement {
   return (
-    <div className="mt-4 flex items-center justify-between border-t border-border pt-3.5">
+    <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
       <button type="button" disabled={step === 0} onClick={onBack} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3.5 py-2 text-xs font-medium text-ink hover:border-border-strong disabled:opacity-40">
         <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" /> Back
       </button>
@@ -191,10 +191,10 @@ export function OnboardingWizard(): ReactElement {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-3xl space-y-3">
       <WizardHeaderBar />
       <WizardProgressBar step={draft.step} onSelectStep={draft.setStep} />
-      <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
+      <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-sm sm:p-4">
         {renderActiveStep(draft, state.settings.dailyApplicationCap, handleLaunch)}
         <WizardFooterNav step={draft.step} onBack={() => draft.setStep((s) => Math.max(0, s - 1))} onNext={() => draft.setStep((s) => Math.min(3, s + 1))} />
       </div>

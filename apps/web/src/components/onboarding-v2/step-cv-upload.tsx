@@ -48,7 +48,7 @@ function CvDropzoneCard({ baseCv, isDragging, onFileSelected, onDragState }: { b
   const zoneClass = isDragging ? 'border-cobalt bg-cobalt-tint text-ink' : 'border-border-strong bg-surface text-ink hover:border-cobalt hover:bg-surface-subtle';
   const hasFile = baseCv.sourceFileName.trim().length > 0;
   return (
-    <label htmlFor="v2-cv-upload" onDragOver={(e) => { e.preventDefault(); onDragState(true); }} onDragLeave={() => onDragState(false)} onDrop={handleDrop} className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-4 text-center ${zoneClass}`}>
+    <label htmlFor="v2-cv-upload" onDragOver={(e) => { e.preventDefault(); onDragState(true); }} onDragLeave={() => onDragState(false)} onDrop={handleDrop} className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-3 text-center ${zoneClass}`}>
       <Upload className="mb-1.5 h-5 w-5 text-cobalt" aria-hidden="true" />
       <span className="text-sm font-semibold text-ink">Drop Base CV (.pdf, .docx, .txt) or browse</span>
       <span className="mt-0.5 text-xs text-ink-tertiary">Parsed locally first — never modified or embellished</span>
@@ -121,9 +121,9 @@ function StepCvUploadHeader({
 
 function CvSummaryEditor({ summary, onChangeCv }: { summary: string; onChangeCv: (patch: Partial<BaseCvProfile>) => void }): ReactElement {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <label htmlFor="cv-summary-input" className="mb-1.5 block text-xs font-medium text-ink-secondary">Core summary</label>
-      <textarea id="cv-summary-input" rows={2} value={summary} onChange={(e) => onChangeCv({ summary: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+    <div className="rounded-xl border border-border bg-surface p-3">
+      <label htmlFor="cv-summary-input" className="mb-1 block text-xs font-medium text-ink-secondary">Core summary</label>
+      <textarea id="cv-summary-input" rows={1} value={summary} onChange={(e) => onChangeCv({ summary: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-sm text-ink focus:border-cobalt focus:outline-none" />
     </div>
   );
 }
@@ -153,7 +153,7 @@ export function StepCvUpload({ baseCv, isSampleLoaded, onChangeCv, onParsedCv, o
   };
 
   return (
-    <section aria-labelledby="step-cv-heading" className="space-y-4">
+    <section aria-labelledby="step-cv-heading" className="space-y-3">
       <StepCvUploadHeader isSampleLoaded={isSampleLoaded} onLoadSample={onLoadSample} />
       <InputModeToggle mode={inputMode} onChange={setInputMode} />
       {inputMode === 'upload' ? (

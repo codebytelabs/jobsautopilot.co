@@ -10,7 +10,8 @@ export function isLiveJob(job: Pick<PortalJob, 'id'>): boolean {
 }
 
 const AMBIGUOUS_SHORT_SKILLS = new Set(['go', 'c', 'r', 'ai']);
-const TECH_ROLE_CUE = /\b(engineer|developer|architect|sre|devops|platform|backend|frontend|full[- ]?stack|infrastructure|software|data|ml|ai|systems|security|cloud)\b/i;
+const TECH_ROLE_CUE = /\b(engineer|developer|architect|sre|devops|programmer|scientist|coder)\b/i;
+const NON_TECH_TITLE_CUE = /\b(business\s+development|partner|partnerships|marketing|sales|account\s+executive|recruiter|talent|finance|accounting|legal|counsel|operations|hr|people|payroll|customer\s+success)\b/i;
 const NON_TECH_GO_CUE = /\bgo[- ]to[- ]market\b|\bgo[- ]live\b/i;
 
 function escapeRegex(value: string): string {
@@ -31,7 +32,7 @@ function hasWholeSkillToken(haystack: string, skill: string): boolean {
 
 function userSkillsFound(state: AutopilotWorkspaceState, dto: LiveJobDto): string[] {
   const haystack = `${dto.title} ${dto.summary}`;
-  const isTechnical = TECH_ROLE_CUE.test(dto.title);
+  const isTechnical = TECH_ROLE_CUE.test(dto.title) && !NON_TECH_TITLE_CUE.test(dto.title);
   return state.baseCv.skills.filter((skill) => {
     const norm = skill.trim().toLowerCase();
     if (AMBIGUOUS_SHORT_SKILLS.has(norm) && !isTechnical) return false;

@@ -1,7 +1,7 @@
 'use client';
 
 import type { OpenEndedIntent } from '@ja/core/types';
-import { Sparkles } from 'lucide-react';
+import { Compass } from 'lucide-react';
 import { useId, type ReactElement } from 'react';
 
 export interface OpenIntentBoxProps {
@@ -63,10 +63,10 @@ export function OpenIntentBox({
   const chips = collectSignalChips(parsedIntent);
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-border bg-surface p-4">
+    <div className="space-y-1.5 rounded-xl border border-border bg-surface p-3">
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={textareaId} className="flex items-center gap-1.5 text-xs font-medium text-ink">
-          <Sparkles className="size-3.5 text-cobalt" aria-hidden="true" />
+          <Compass className="size-3.5 text-cobalt" aria-hidden="true" />
           <span>Open-Ended Career Intent (Optional)</span>
         </label>
         {onApplySignals && (
@@ -82,11 +82,11 @@ export function OpenIntentBox({
       </div>
       <textarea
         id={textareaId}
-        rows={3}
+        rows={1}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Tell us in your own words what roles, countries/cities, remote setup, skills, visa needs, or industries to target or avoid..."
-        className="w-full resize-y rounded-lg border border-border bg-canvas p-3 text-start text-xs leading-relaxed text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none"
+        className="w-full resize-y rounded-lg border border-border bg-canvas px-3 py-2 text-start text-xs leading-relaxed text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none"
       />
       <SignalChipList chips={chips} />
     </div>

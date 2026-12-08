@@ -98,14 +98,17 @@ function EditableBulletRow({ bulletId, text, hidden, editing, draft, unverified,
   return (
     <li className="group">
       <div className="flex items-start justify-between gap-1.5">
-        <div className="min-w-0 flex-1">
-          {editing ? (
-            <InlineTextarea label={`Edit bullet ${bulletId}`} value={draft} onChange={onDraftChange} onCommit={onCommit} onCancel={onCancel} />
-          ) : (
-            <button type="button" onClick={onStartEdit} className={`w-full cursor-text rounded-sm text-start text-[11px] leading-snug transition-colors hover:bg-zinc-50 ${hidden ? 'text-zinc-400 line-through opacity-60' : 'text-zinc-800'}`}>
-              {highlightTerms(text, keywords, highlightMatches)}
-            </button>
-          )}
+        <div className="flex min-w-0 flex-1 items-start gap-2">
+          <span aria-hidden="true" className="mt-[0.42em] size-1 shrink-0 rounded-full bg-zinc-700" />
+          <div className="min-w-0 flex-1">
+            {editing ? (
+              <InlineTextarea label={`Edit bullet ${bulletId}`} value={draft} onChange={onDraftChange} onCommit={onCommit} onCancel={onCancel} />
+            ) : (
+              <button type="button" onClick={onStartEdit} className={`w-full cursor-text rounded-sm text-start text-[11px] leading-snug transition-colors hover:bg-zinc-50 ${hidden ? 'text-zinc-400 line-through opacity-60' : 'text-zinc-800'}`}>
+                {highlightTerms(text, keywords, highlightMatches)}
+              </button>
+            )}
+          </div>
         </div>
         <button type="button" onClick={onToggle} aria-label={hidden ? 'Show bullet' : 'Hide bullet'} title={hidden ? 'Show bullet' : 'Hide bullet'} className={`mt-0.5 shrink-0 rounded p-0.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 ${hidden ? 'opacity-100' : 'opacity-60 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 focus-visible:opacity-100'}`}>
           {hidden ? <EyeOff className="size-3.5" aria-hidden="true" /> : <Eye className="size-3.5" aria-hidden="true" />}
@@ -192,7 +195,7 @@ function ExperienceList({ doc, spec, keywords, highlightMatches, ctrl }: {
               <span className="text-[10px] font-normal text-zinc-600">{exp.period}</span>
             </div>
             <p className="text-[10.5px] italic text-zinc-600">{exp.location}</p>
-            <ul className="mt-1 list-disc space-y-0.5 ps-4 text-[11px] leading-snug text-zinc-800">
+            <ul className="mt-1 list-none space-y-1 ps-1 text-[11px] leading-snug text-zinc-800">
               {exp.bullets.map((bullet, idx) => {
                 const id = `${exp.id}-b${idx}`;
                 const text = ctrl.overrides[id] ?? bullet;

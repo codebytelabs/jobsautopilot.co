@@ -71,7 +71,9 @@ function StudioTopBar(props: {
           ATS <span className="sr-only">Parse </span>{props.atsScore}/100
         </button>
         <span className="tabular-telemetry whitespace-nowrap text-[11px] text-ink-secondary">
-          Page {props.estimatedPages} of {props.maxPages} · {props.paperSize.toUpperCase()}
+          {props.estimatedPages > props.maxPages
+            ? `${props.estimatedPages} pages (${props.maxPages} pg target) · ${props.paperSize.toUpperCase()}`
+            : `Page 1 of ${props.estimatedPages} · ${props.paperSize.toUpperCase()}`}
         </span>
       </div>
     </div>

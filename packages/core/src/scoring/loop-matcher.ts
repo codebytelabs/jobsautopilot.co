@@ -49,7 +49,8 @@ function hasCountryAlignment(loop: ProfileLoop, job: PortalJob): boolean {
 }
 
 const TECH_LOOP_CUE = /\b(engineer|developer|architect|sre|devops|platform|backend|frontend|full[- ]?stack|infrastructure|software|systems|security|data|ml|ai)\b/i;
-const NON_TECH_TITLE_CUE = /\b(partner|marketing|sales|account\s+executive|recruiter|talent|finance|accounting|legal|counsel|operations|hr|people|payroll|customer\s+success)\b/i;
+const BUILDER_TITLE_CUE = /\b(engineer|developer|architect|sre|devops|programmer|scientist)\b/i;
+const NON_TECH_TITLE_CUE = /\b(business\s+development|partner|partnerships|marketing|sales|account\s+executive|recruiter|talent|finance|accounting|legal|counsel|operations|hr|people|payroll|customer\s+success)\b/i;
 
 function computeScore(
   loop: ProfileLoop,
@@ -71,7 +72,7 @@ function computeScore(
     loop.stretchMode === 'stretch_pivot' ? 3 : loop.stretchMode === 'strict' && verifiedSkills.length < reqCount ? -4 : 0;
   const raw = Math.round(skillPts + highlightPts + titlePts + geoPts + compPts + visaPts + stretchDelta);
   const techLoop = TECH_LOOP_CUE.test([loop.name, ...loop.roleTitles].join(' '));
-  const nonTechRole = !TECH_LOOP_CUE.test(job.title) && NON_TECH_TITLE_CUE.test(job.title);
+  const nonTechRole = !BUILDER_TITLE_CUE.test(job.title) && NON_TECH_TITLE_CUE.test(job.title);
   if (techLoop && nonTechRole) return Math.max(0, Math.min(raw, 48));
   if (!titleAligned && verifiedSkills.length < 2) return Math.max(0, Math.min(raw, 58));
   return Math.max(0, Math.min(100, raw));

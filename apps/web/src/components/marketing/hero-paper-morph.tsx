@@ -195,7 +195,7 @@ export function HeroPaperMorph({
         </div>
       </div>
       <p className="text-xs text-ink-tertiary">
-        Sample preview · <bdi dir="ltr">{policy.paperSize === 'letter' ? 'US Letter' : 'A4'}</bdi> · {policy.maxPages}–{policy.seniorMaxPages} page target · {policy.spellingLocale}
+        Sample preview · <bdi dir="ltr">{policy.paperSize === 'letter' ? 'US Letter' : 'A4'}</bdi> · {policy.maxPages === policy.seniorMaxPages ? `${policy.maxPages}` : `${policy.maxPages}–${policy.seniorMaxPages}`} page target · {policy.spellingLocale}
       </p>
     </div>
   );

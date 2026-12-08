@@ -133,7 +133,7 @@ describe('three-pane studio (GS-14)', () => {
   it('collapses location filter into a popover and groups secondary exports under Export menu', async () => {
     renderStudio();
     await waitFor(() => {
-      expect(screen.getByPlaceholderText('Paste job URL (Greenhouse, Lever, Ashby)…')).toBeInTheDocument();
+      expect(screen.getByPlaceholderText('Paste job URL (Greenhouse, Ashby)…')).toBeInTheDocument();
     });
 
     expect(screen.queryByPlaceholderText(/Search any of 249 countries/i)).not.toBeInTheDocument();
@@ -145,7 +145,7 @@ describe('three-pane studio (GS-14)', () => {
 
     expect(screen.getByLabelText(/^Format$/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Style$/i)).toBeInTheDocument();
-    expect(screen.getByText(/Page \d+ of \d+ · (LETTER|A4)/i)).toBeInTheDocument();
+    expect(screen.getByText(/^(?:Page \d+ of \d+|\d+ pages \(\d+ pg target\)) · (LETTER|A4)$/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Download \.PDF/i })).toBeInTheDocument();
 
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();

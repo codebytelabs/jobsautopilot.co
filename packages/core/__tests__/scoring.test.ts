@@ -68,6 +68,31 @@ describe('match rubric', () => {
       },
     );
     expect(result.score).toBeLessThanOrEqual(48);
+
+    const bizDev = scoreJobAgainstLoop(
+      {
+        fullName: 'Alex Rivera', headline: 'Senior Backend Engineer', location: 'New York, NY',
+        summary: 'Backend systems engineer', skills: ['Go', 'PostgreSQL', 'Kafka'],
+        education: 'B.S. CS', languages: ['English'], experiences: [], sourceFileName: 'cv.pdf', updatedAt: '2026-12-08',
+      },
+      {
+        id: 'loop-backend', name: 'Founding Full-Stack Engineer', roleTitles: ['Founding Full-Stack Engineer'],
+        targetCountries: ['US'], workModes: ['hybrid'], minSalaryUsd: 150000, currency: 'USD',
+        stretchMode: 'smart_restitch', autopilotMode: 'copilot', dreamThreshold: 92, dailyLimit: 10,
+        visaSponsorshipNeeded: false, isActive: true, highlightedSkills: ['Go'], accentAngle: 'Full-Stack',
+        stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 },
+      },
+      {
+        id: 'live-notion-bizdev', title: 'Business Development Manager, Product & Platform',
+        company: 'Notion', location: 'San Francisco, CA', countryCode: 'US', workMode: 'hybrid',
+        salaryLabel: 'Not listed', salaryMinUsd: 0, atsProvider: 'Ashby',
+        directAutoApplySupported: false, hasCaptchaOrLoginWall: false, visaFriendly: true,
+        verifiedActive: true, postedAgo: '5m ago', matchedLoopId: 'loop-backend', matchScore: 0,
+        matchReasons: [], requiredSkills: ['Platform'], descriptionSummary: 'Grow Notion ecosystem platform partnerships.',
+        sourceUrl: 'https://jobs.ashbyhq.com/notion/bizdev', status: 'discovered',
+      },
+    );
+    expect(bizDev.score).toBeLessThanOrEqual(48);
   });
 });
 
