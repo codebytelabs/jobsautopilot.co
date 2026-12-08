@@ -206,13 +206,18 @@ function normalizeHref(raw: string): string {
 }
 
 function templateDir(): string {
-  let dir = dirname(fileURLToPath(import.meta.url));
-  for (let depth = 0; depth < 6; depth += 1) {
-    const packages = join(dir, 'country-packs/templates/docx');
-    if (existsSync(packages)) return packages;
-    const repo = join(dir, 'packages/country-packs/templates/docx');
-    if (existsSync(repo)) return repo;
-    dir = dirname(dir);
+  const candidates = [dirname(fileURLToPath(import.meta.url)), process.cwd()];
+  for (const start of candidates) {
+    let dir = start;
+    for (let depth = 0; depth < 12; depth += 1) {
+      const packages = join(dir, 'country-packs/templates/docx');
+      if (existsSync(packages)) return packages;
+      const repo = join(dir, 'packages/country-packs/templates/docx');
+      if (existsSync(repo)) return repo;
+      const parent = dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
   }
   throw new Error('docx layout templates were not found');
 }

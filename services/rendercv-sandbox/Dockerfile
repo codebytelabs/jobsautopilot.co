@@ -36,4 +36,4 @@ RUN mkdir -p /tmp/cv-warm \
 USER 10001
 EXPOSE 8085
 
-CMD ["python3", "-m", "uvicorn", "app.server:app", "--host", "0.0.0.0", "--port", "8085"]
+CMD ["sh", "-c", "python3 -m uvicorn app.server:app --host 0.0.0.0 --port ${PORT:-8085}"]
