@@ -113,7 +113,7 @@ function drawHeader(cursor: PdfCursor, doc: CanonicalCvDocument, spec: ThemeSpec
   });
   if (hasPhoto) cursor.y = Math.min(cursor.y, startY - 58);
   if (spec.headerBar === 'navy') drawRule(cursor, cursor.marginX, cursor.width - cursor.marginX, 4, 0.9, spec.accent);
-  if (doc.complianceItems.length > 0) {
+  if (doc.complianceItems?.length) {
     cursor.y -= 5;
     drawTextLines(cursor, doc.complianceItems.join('  |  '), { font: cursor.fonts.italic, size: 8.5, lineHeight: 11.2, color: spec.muted, align: spec.align });
   }
@@ -215,11 +215,11 @@ function drawOptionalSections(cursor: PdfCursor, doc: CanonicalCvDocument, spec:
 }
 
 function drawExperienceList(cursor: PdfCursor, doc: CanonicalCvDocument, spec: ThemeSpec, heading: string, bodySize: number, lineHeight: number, density: DensityAdjust): void {
-  if (doc.experiences.length === 0) return;
+  if (!doc.experiences?.length) return;
   drawSectionHeading(cursor, heading, spec);
   for (const exp of doc.experiences) {
     drawEntryHeader(cursor, exp, spec, lineHeight);
-    for (const bullet of exp.bullets) {
+    for (const bullet of exp.bullets ?? []) {
       drawHangingBullet(cursor, bullet, { font: cursor.fonts.regular, size: bodySize, lineHeight, color: spec.primary, bulletGlyph: spec.bulletGlyph, bulletIndent: spec.bulletIndent });
       cursor.y -= density.bulletGap;
     }
@@ -235,19 +235,19 @@ export function renderCanonicalDocument(cursor: PdfCursor, doc: CanonicalCvDocum
   const lineHeight = Number((spec.lineHeight * density.lineScale).toFixed(2));
   drawHeader(cursor, doc, spec);
   if (doc.summary) { drawSectionHeading(cursor, theme === 'harvard_finance' ? 'Summary' : doc.summaryHeading, spec); drawRichTextLines(cursor, doc.summary, { size: bodySize, lineHeight, color: spec.primary }); }
-  const drawSkills = (heading: string): void => { if (doc.skillGroups.length) { drawSectionHeading(cursor, heading, spec); for (const g of doc.skillGroups) drawSkillGroup(cursor, g, spec, bodySize, lineHeight); } };
+  const drawSkills = (heading: string): void => { if (doc.skillGroups?.length) { drawSectionHeading(cursor, heading, spec); for (const g of doc.skillGroups) drawSkillGroup(cursor, g, spec, bodySize, lineHeight); } };
   if (theme === 'harvard_finance') {
     drawExperienceList(cursor, doc, spec, 'Work Experience', bodySize, lineHeight, density);
     drawEducationSection(cursor, doc, spec, bodySize, lineHeight);
     drawOptionalSections(cursor, doc, spec, bodySize, lineHeight);
-    if (doc.languages.length) { drawSectionHeading(cursor, 'Languages', spec); drawTextLines(cursor, doc.languages.join(' \u00b7 '), { font: cursor.fonts.regular, size: bodySize, lineHeight, color: spec.primary }); }
+    if (doc.languages?.length) { drawSectionHeading(cursor, 'Languages', spec); drawTextLines(cursor, doc.languages.join(' \u00b7 '), { font: cursor.fonts.regular, size: bodySize, lineHeight, color: spec.primary }); }
     drawSkills('Skills');
   } else {
     if (doc.skillsPosition === 'top') { drawSkills('Core Technical Skills'); drawExperienceList(cursor, doc, spec, 'Experience', bodySize, lineHeight, density); }
     else { drawExperienceList(cursor, doc, spec, 'Experience', bodySize, lineHeight, density); drawSkills('Core Technical Skills'); }
     drawEducationSection(cursor, doc, spec, bodySize, lineHeight);
     drawOptionalSections(cursor, doc, spec, bodySize, lineHeight);
-    if (doc.languages.length) { drawSectionHeading(cursor, 'Languages', spec); drawTextLines(cursor, doc.languages.join(' \u00b7 '), { font: cursor.fonts.regular, size: bodySize, lineHeight, color: spec.primary }); }
+    if (doc.languages?.length) { drawSectionHeading(cursor, 'Languages', spec); drawTextLines(cursor, doc.languages.join(' \u00b7 '), { font: cursor.fonts.regular, size: bodySize, lineHeight, color: spec.primary }); }
   }
   if (doc.refereesText) { drawSectionHeading(cursor, 'Referees', spec); drawTextLines(cursor, doc.refereesText, { font: cursor.fonts.regular, size: bodySize, lineHeight, color: spec.primary }); }
 }
