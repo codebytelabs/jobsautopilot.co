@@ -33,14 +33,20 @@ function QuotaUsagePills(props: {
   exportsRemaining: number; exportsLimit: number; isFreePlan: boolean;
   profilesCount: number; profilesLimit: number; trialDaysRemaining: number | null;
 }): ReactElement {
-  const pill = 'tabular-telemetry whitespace-nowrap rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-cobalt-border hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
+  const pill = 'tabular-telemetry shrink-0 whitespace-nowrap rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-cobalt-border hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
   return (
-    <Link href="/billing" title="View plan usage and billing" className="hidden items-center gap-1.5 xl:flex">
-      <span className={pill}><bdi dir="ltr">{props.exportsRemaining}/{props.exportsLimit}</bdi> {props.isFreePlan ? 'free exports left' : 'exports left'}</span>
-      <span className={pill}>Profiles <bdi dir="ltr">{props.profilesCount}/{props.profilesLimit}</bdi></span>
+    <Link href="/billing" title="View plan usage and billing" className="hidden min-w-0 items-center gap-1.5 xl:flex">
+      <span className={pill}>
+        <bdi dir="ltr">{props.exportsRemaining}/{props.exportsLimit}</bdi>{' '}
+        {props.isFreePlan ? 'free' : 'exports'}
+        <span className="hidden 2xl:inline"> exports left</span>
+      </span>
+      <span className={pill}>
+        Profiles <bdi dir="ltr">{props.profilesCount}/{props.profilesLimit}</bdi>
+      </span>
       {props.trialDaysRemaining !== null ? (
-        <span className="tabular-telemetry whitespace-nowrap rounded-full border border-cobalt-border bg-cobalt-tint px-2 py-0.5 text-[11px] font-medium text-cobalt">
-          Autopilot Trial: <bdi dir="ltr">{props.trialDaysRemaining}d</bdi> left
+        <span className="tabular-telemetry hidden shrink-0 whitespace-nowrap rounded-full border border-cobalt-border bg-cobalt-tint px-2 py-0.5 text-[11px] font-medium text-cobalt 2xl:inline-flex">
+          Trial <bdi dir="ltr">{props.trialDaysRemaining}d</bdi> left
         </span>
       ) : null}
     </Link>
@@ -49,7 +55,7 @@ function QuotaUsagePills(props: {
 
 function TopbarActions(props: { onRunCycle: () => void; onOpenNewLoop: () => void }): ReactElement {
   return (
-    <div className="flex flex-wrap items-center gap-1.5 lg:flex-nowrap">
+    <div className="flex shrink-0 flex-wrap items-center gap-1.5 lg:flex-nowrap">
       <CommandPalette onRunCycle={props.onRunCycle} />
       <ExtensionStatusPill />
       <DensityToggle />
