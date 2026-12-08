@@ -19,6 +19,26 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const AnyThemeSchema = z.union([
+  CvVisualThemeSchema,
+  z.enum(['harvard_classic', 'minimalist_clean', 'sb2nov', 'engineeringresumes', 'classic', 'harvard', 'ink']),
+]);
+
+const THEME_ALIAS_MAP: Record<string, CvVisualTheme> = {
+  harvard_classic: 'harvard_finance',
+  harvard: 'harvard_finance',
+  minimalist_clean: 'modern_minimal',
+  ink: 'modern_minimal',
+  sb2nov: 'classic_engineering',
+  engineeringresumes: 'engineering_ats',
+  classic: 'executive_international',
+};
+
+function normalizeThemeInput(theme: string | undefined): CvVisualTheme | undefined {
+  if (!theme) return undefined;
+  return THEME_ALIAS_MAP[theme] ?? (CvVisualThemeSchema.safeParse(theme).success ? (theme as CvVisualTheme) : undefined);
+}
+
 const ApplicationExportSchema = z.object({
   application: AppliedApplicationSchema,
   baseCv: BaseCvProfileSchema,
@@ -26,20 +46,20 @@ const ApplicationExportSchema = z.object({
   archetype: CvArchetypeIdSchema.optional(),
   answerVault: AnswerVaultSchema.optional(),
   vault: AnswerVaultSchema.optional(),
-  theme: CvVisualThemeSchema.optional(),
+  theme: AnyThemeSchema.optional(),
 });
 
 const CanonicalDocShapeSchema = z.object({
   archetype: z.string().min(1),
   countryPack: CountryPackIdSchema,
   paperSize: z.enum(['letter', 'A4']),
-  theme: CvVisualThemeSchema.optional(),
+  theme: AnyThemeSchema.optional(),
   rtl: z.boolean().optional(),
   summaryHeading: z.string().min(1),
   summary: z.string().optional(),
   skillsPosition: z.enum(['top', 'bottom']),
   complianceItems: z.array(z.string()).default([]),
-  skillGroups: z.array(z.object({ category: z.string(), skills: z.array(z.string()) })).default([]),
+  skillGroups: z.array(z.object({ category: z.string(), skills: z.array(z.string()) }).passthrough()).default([]),
   experiences: z.array(z.object({
     id: z.string().optional(),
     roleTitle: z.string().min(1),
@@ -47,7 +67,7 @@ const CanonicalDocShapeSchema = z.object({
     location: z.string().default(''),
     period: z.string().default(''),
     bullets: z.array(z.string()).default([]),
-  })),
+  }).passthrough()),
   education: z.string().default(''),
   refereesText: z.string().optional(),
   contact: z.object({
@@ -59,18 +79,18 @@ const CanonicalDocShapeSchema = z.object({
     linkedinUrl: z.string().optional(),
     githubUrl: z.string().optional(),
     portfolioUrl: z.string().optional(),
-  }),
-});
+  }).passthrough(),
+}).passthrough();
 
 const PayloadEnvelopeSchema = z.object({
   payload: DocxResumePayloadSchema,
-  theme: CvVisualThemeSchema.optional(),
+  theme: AnyThemeSchema.optional(),
 });
 
 const DocumentEnvelopeSchema = z.object({
   document: CanonicalDocShapeSchema.optional(),
   canonicalDocument: CanonicalDocShapeSchema.optional(),
-  theme: CvVisualThemeSchema.optional(),
+  theme: AnyThemeSchema.optional(),
 });
 
 function resolveArchetype(value: z.infer<typeof CvArchetypeIdSchema> | undefined): CanonicalArchetypeId | undefined {
@@ -83,32 +103,33 @@ function resolveDocxExportInput(body: unknown): { readonly input: unknown; reado
   if (appParsed.success) {
     const archetype = resolveArchetype(appParsed.data.archetype);
     const vault = appParsed.data.answerVault ?? appParsed.data.vault;
+    const normTheme = normalizeThemeInput(appParsed.data.theme);
     const options: TailoredDocxOptions = {
       ...(appParsed.data.countryPack ? { countryPack: appParsed.data.countryPack } : {}),
       ...(archetype ? { archetype } : {}),
-      ...(appParsed.data.theme ? { theme: appParsed.data.theme } : {}),
+      ...(normTheme ? { theme: normTheme } : {}),
       ...(vault ? { vault } : {}),
     };
     const doc = buildTailoredCvDocument(appParsed.data.application, appParsed.data.baseCv, options);
-    return { input: doc, theme: appParsed.data.theme, slugSource: appParsed.data.application.company };
+    return { input: doc, theme: normTheme, slugSource: appParsed.data.application.company };
   }
   const envParsed = DocumentEnvelopeSchema.safeParse(body);
   const canonicalDoc = envParsed.success ? (envParsed.data.document ?? envParsed.data.canonicalDocument) : undefined;
   if (envParsed.success && canonicalDoc) {
-    const theme = envParsed.data.theme ?? canonicalDoc.theme;
+    const theme = normalizeThemeInput(envParsed.data.theme ?? canonicalDoc.theme);
     return { input: canonicalDoc, theme, slugSource: canonicalDoc.contact.fullName };
   }
   const payloadParsed = PayloadEnvelopeSchema.safeParse(body);
   if (payloadParsed.success) {
-    return { input: payloadParsed.data.payload, theme: payloadParsed.data.theme, slugSource: payloadParsed.data.payload.contact.full_name };
+    return { input: payloadParsed.data.payload, theme: normalizeThemeInput(payloadParsed.data.theme), slugSource: payloadParsed.data.payload.contact.full_name };
   }
   const rawPayload = DocxResumePayloadSchema.safeParse(body);
   if (rawPayload.success) {
-    return { input: rawPayload.data, theme: rawPayload.data.theme, slugSource: rawPayload.data.contact.full_name };
+    return { input: rawPayload.data, theme: normalizeThemeInput(rawPayload.data.theme), slugSource: rawPayload.data.contact.full_name };
   }
   const rawDoc = CanonicalDocShapeSchema.safeParse(body);
   if (rawDoc.success) {
-    return { input: rawDoc.data, theme: rawDoc.data.theme, slugSource: rawDoc.data.contact.fullName };
+    return { input: rawDoc.data, theme: normalizeThemeInput(rawDoc.data.theme), slugSource: rawDoc.data.contact.fullName };
   }
   return null;
 }

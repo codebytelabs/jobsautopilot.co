@@ -10,6 +10,7 @@ import {
   CvArchetypeIdSchema,
   CvVisualThemeSchema,
   type CountryPackId,
+  type CvVisualTheme,
 } from '@ja/core/types';
 import { z } from 'zod';
 import { gateExport } from '../../../../lib/billing/export-gate';
@@ -48,15 +49,35 @@ const LegacyPayloadInputSchema = z.object({
   })).min(1),
 });
 
+const AnyThemeSchema = z.union([
+  CvVisualThemeSchema,
+  z.enum(['harvard_classic', 'minimalist_clean', 'sb2nov', 'engineeringresumes', 'classic', 'harvard', 'ink']),
+]);
+
+const THEME_ALIAS_MAP: Record<string, CvVisualTheme> = {
+  harvard_classic: 'harvard_finance',
+  harvard: 'harvard_finance',
+  minimalist_clean: 'modern_minimal',
+  ink: 'modern_minimal',
+  sb2nov: 'classic_engineering',
+  engineeringresumes: 'engineering_ats',
+  classic: 'executive_international',
+};
+
+function normalizeThemeInput(theme: string | undefined): CvVisualTheme | undefined {
+  if (!theme) return undefined;
+  return THEME_ALIAS_MAP[theme] ?? (CvVisualThemeSchema.safeParse(theme).success ? (theme as CvVisualTheme) : undefined);
+}
+
 const ExportPdfRequestSchema = z.union([
   z.object({
     document: CanonicalDocumentInputSchema,
-    theme: CvVisualThemeSchema.optional(),
+    theme: AnyThemeSchema.optional(),
     paperSize: z.enum(['letter', 'A4']).optional(),
   }),
   z.object({
     payload: LegacyPayloadInputSchema,
-    theme: CvVisualThemeSchema.optional(),
+    theme: AnyThemeSchema.optional(),
     paperSize: z.enum(['letter', 'A4']).optional(),
   }),
   z.object({
@@ -64,7 +85,7 @@ const ExportPdfRequestSchema = z.union([
     baseCv: BaseCvProfileSchema,
     countryPack: CountryPackIdSchema.optional(),
     archetype: CvArchetypeIdSchema.optional(),
-    theme: CvVisualThemeSchema.optional(),
+    theme: AnyThemeSchema.optional(),
     answerVault: AnswerVaultSchema.optional(),
   }),
 ]);
@@ -93,6 +114,7 @@ function resolveArchetype(
 type ParsedExportRequest = z.infer<typeof ExportPdfRequestSchema>;
 
 async function renderPdfFromRequest(data: ParsedExportRequest): Promise<{ readonly bytes: Uint8Array; readonly slug: string; readonly meta: PdfExportResult }> {
+  const normalizedTheme = normalizeThemeInput(data.theme);
   if ('document' in data) {
     const doc = data.document as unknown as CanonicalCvDocument;
     const meta = await renderPdfExportResult(doc, {
@@ -113,11 +135,11 @@ async function renderPdfFromRequest(data: ParsedExportRequest): Promise<{ readon
   const options: TailoredDocxOptions = {
     ...(data.countryPack ? { countryPack: data.countryPack } : {}),
     ...(archetype ? { archetype } : {}),
-    ...(data.theme ? { theme: data.theme } : {}),
+    ...(normalizedTheme ? { theme: normalizedTheme } : {}),
     ...(data.answerVault ? { vault: data.answerVault } : {}),
   };
   const doc = buildTailoredCvDocument(data.application, data.baseCv, options);
-  const meta = await renderPdfExportResult(doc, { theme: doc.theme, paperSize: doc.paperSize });
+  const meta = await renderPdfExportResult(doc, { theme: data.theme ?? doc.theme, paperSize: doc.paperSize });
   return { bytes: meta.buffer, meta, slug: data.application.company.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
 }
 
