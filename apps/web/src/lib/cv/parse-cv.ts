@@ -1,5 +1,6 @@
 import type { BaseCvExperience, BaseCvProfile, ProfileLoop } from '@ja/core/types';
 import {
+  cvProfileDtoToCanonicalV2,
   parseCvTier1,
   type CvProfileV2Dto,
   type Tier0Extraction,
@@ -42,6 +43,7 @@ export function v2ToBaseCvProfile(v2: CvProfileV2Dto): BaseCvProfile {
     experiences: mapExperiences(v2),
     sourceFileName: v2.sourceFileName,
     updatedAt: v2.updatedAt,
+    v2: cvProfileDtoToCanonicalV2(v2, 'tier1'),
   };
 }
 

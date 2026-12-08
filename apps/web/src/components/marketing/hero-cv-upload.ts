@@ -115,9 +115,10 @@ async function parseViaServerApi(file: File, mode?: CvParseMode): Promise<ParseC
     if (!res.ok || !json.ok || !json.baseCv) {
       return { ok: false, message: json.message ?? 'Could not parse that file. Try a text-based PDF or DOCX.' };
     }
+    const enrichedBaseCv = json.v2 ? { ...json.baseCv, v2: json.v2 } : json.baseCv;
     return {
       ok: true,
-      baseCv: json.baseCv,
+      baseCv: enrichedBaseCv,
       loops: json.suggestedLoops ?? [],
       charCount: json.charCount ?? 0,
       ...(json.v2 ? { v2: json.v2 } : {}),
@@ -138,11 +139,19 @@ export async function parseCvFile(file: File, options?: { mode?: CvParseMode }):
   const local = await tryParseResumeLocally(file);
   if (local.handled) {
     if (!local.ok) return { ok: false, message: local.message };
-    if (mode !== 'tier1' && local.baseCv.experiences.length === 0 && file.size <= MAX_UPLOAD_BYTES) {
+    const coverage = local.baseCv.v2?.extractionAudit.coverageRatio ?? 1;
+    if (mode !== 'tier1' && (local.baseCv.experiences.length === 0 || coverage < 0.88) && file.size <= MAX_UPLOAD_BYTES) {
       const escalated = await parseViaServerApi(file, mode);
       if (escalated.ok) return escalated;
     }
-    return { ok: true, baseCv: local.baseCv, loops: local.loops, charCount: local.charCount, tierUsed: 'tier1' };
+    return {
+      ok: true,
+      baseCv: local.baseCv,
+      loops: local.loops,
+      charCount: local.charCount,
+      ...(local.baseCv.v2 ? { v2: local.baseCv.v2 } : {}),
+      tierUsed: 'tier1',
+    };
   }
   return parseViaServerApi(file, mode);
 }

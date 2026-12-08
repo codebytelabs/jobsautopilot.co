@@ -15,6 +15,7 @@ import { signInternalEngineJwt } from '../src/lib/auth/jwt';
 import { createCleanWorkspaceState, INITIAL_AUTOPILOT_STATE } from '../src/lib/autopilot/seed-state';
 import { assertAutopilotEligible } from '../src/lib/billing/entitlement-service';
 import { createEntitlementStore, resetBillingStoreForTests } from '../src/lib/billing/entitlements';
+import { parseResumeTextToBaseCv } from '../src/lib/cv/parse-cv';
 
 const inflateNode = async (slice: Uint8Array): Promise<Uint8Array> => inflateRawSync(slice);
 const USER_ID = '77777777-7777-4777-8777-777777777777';
@@ -140,6 +141,13 @@ describe('V8-10 Web Pipeline E2E Regression', () => {
     const jsonBody = (await jsonRes.json()) as ParseApiBody;
     expect(jsonBody.v2.experiences).toHaveLength(6);
     expect(jsonBody.v2.experiences.reduce((n, e) => n + e.highlights.length, 0)).toBe(44);
+
+    const clientBaseCv = parseResumeTextToBaseCv(tier0.plainText, 'arjun_mehta_dba.docx', tier0);
+    expect(clientBaseCv.v2?.extractionAudit.tierUsed).toBe('tier1');
+    expect(clientBaseCv.v2?.certifications).toHaveLength(4);
+    expect(clientBaseCv.v2?.languages).toHaveLength(5);
+    expect(clientBaseCv.v2?.experiences).toHaveLength(6);
+    expect(clientBaseCv.v2?.contact.links.length).toBeGreaterThanOrEqual(1);
   });
 
   it('POST /api/public/cv/parse handles multi-domain text and generated DOCX roundtrip cleanly', async () => {

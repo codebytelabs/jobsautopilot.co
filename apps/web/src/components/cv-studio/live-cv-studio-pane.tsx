@@ -170,6 +170,13 @@ function StudioSectionsEditorTab({ baseCv, onSaveV2 }: {
   );
 }
 
+function computePageDisplay(derived: StudioDerived, tab: StudioTab): { estimated: number; maxPages: number } {
+  const maxPages = derived.resolvedDensity === '1_page_compact' ? 1
+    : derived.resolvedDensity === '2_page_balanced' ? 2
+    : Math.max(derived.atsReport.maxPages, derived.atsReport.estimatedPages);
+  return { estimated: tab === 'cover' ? 1 : Math.min(derived.atsReport.estimatedPages, maxPages), maxPages };
+}
+
 export function LiveCvStudioPane({ activeLoop, selectedJob, isGuestPeek = false, onOpenAtsXray }: LiveCvStudioPaneProps): ReactElement {
   const { state, confirmSkillIntoBaseCv, updateBaseCvV2, saveStudioSnapshot } = useAutopilot();
   const [tab, setTab] = useState<StudioTab>('sheet');
@@ -185,12 +192,13 @@ export function LiveCvStudioPane({ activeLoop, selectedJob, isGuestPeek = false,
   const onThemeChange = (next: CvVisualTheme): void => { setLocalTheme(next); saveStudioSnapshot(effectiveJob.id, studioEditsToSnapshot(effectiveJob.id, editsCtrl.current, next, selectedArchetype)); };
   const onArchetypeChange = (next: CvArchetypeId): void => { setLocalArchetype(next); saveStudioSnapshot(effectiveJob.id, studioEditsToSnapshot(effectiveJob.id, editsCtrl.current, theme, next)); };
   const derived = useStudioDerived(state, activeLoop, effectiveJob, selectedArchetype, theme, editsCtrl.current, editsCtrl.pageDensity);
+  const pageDisplay = computePageDisplay(derived, tab);
   const openXray = onOpenAtsXray
     ? (): void => onOpenAtsXray({ atsReport: derived.atsReport, matchedKeywords: derived.matchedKeywords, missingKeywords: derived.missingKeywords, archetypeLabel: derived.archetype.label })
     : undefined;
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col">
-      <StudioTopBar tab={tab} sheetView={sheetView} highlightMatches={highlightMatches} atsScore={derived.atsReport.score} estimatedPages={derived.atsReport.estimatedPages} maxPages={derived.atsReport.maxPages} paperSize={derived.archetype.paperSize} onSelectPaper={() => { setTab('sheet'); setSheetView('preview'); }} onSelectDiff={() => { setTab('sheet'); setSheetView('diff'); }} onSelectTab={setTab} onToggleHighlights={() => setHighlightMatches((v) => !v)} onOpenAtsXray={openXray} />
+      <StudioTopBar tab={tab} sheetView={sheetView} highlightMatches={highlightMatches} atsScore={derived.atsReport.score} estimatedPages={pageDisplay.estimated} maxPages={pageDisplay.maxPages} paperSize={derived.archetype.paperSize} onSelectPaper={() => { setTab('sheet'); setSheetView('preview'); }} onSelectDiff={() => { setTab('sheet'); setSheetView('diff'); }} onSelectTab={setTab} onToggleHighlights={() => setHighlightMatches((v) => !v)} onOpenAtsXray={openXray} />
       {tab === 'sheet' ? (
         <div className="shrink-0 border-b border-border bg-surface-subtle/70 px-3 py-2">
           <CvFormatExportBar archetype={derived.archetype} atsReport={derived.atsReport} theme={theme} onThemeChange={onThemeChange} selectedArchetype={selectedArchetype} onArchetypeChange={onArchetypeChange} pageDensity={editsCtrl.pageDensity} onPageDensityChange={editsCtrl.setPageDensity} canonicalDoc={derived.canonicalDoc} compilerInput={derived.compilerInput} previewApplication={derived.previewApplication} baseCv={derived.exportBaseCv} disabled={isGuestPeek} onOpenAtsXray={openXray} />
