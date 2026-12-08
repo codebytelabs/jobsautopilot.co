@@ -24,7 +24,7 @@ function NavbarActions({
     <div className="flex items-center gap-2 sm:gap-3">
       <ThemeToggle />
       <Link
-        href="/studio?demo=1"
+        href="/studio"
         className="hidden rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-border-strong sm:inline-flex"
       >
         Open Studio
@@ -59,8 +59,8 @@ function MobileNavDrawer({ open, onClose }: { open: boolean; onClose: () => void
             {item.label}
           </Link>
         ))}
-        <Link href="/studio?demo=1" onClick={onClose} className="mt-1 rounded-md border border-border bg-canvas px-3 py-2 text-center text-sm font-medium text-ink sm:hidden">
-          Open Sample Studio
+        <Link href="/studio" onClick={onClose} className="mt-1 rounded-md border border-border bg-canvas px-3 py-2 text-center text-sm font-medium text-ink sm:hidden">
+          Open Studio
         </Link>
       </div>
     </nav>

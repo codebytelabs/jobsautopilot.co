@@ -9,7 +9,6 @@ import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { isWorkspaceConfigured } from '../../lib/autopilot/seed-state';
 import { WorkspaceOnboardingPrompt } from '../shell/workspace-onboarding-prompt';
 import { ProfilesTrackPane } from './profiles-track-pane';
-import { SampleProfileBanner } from './sample-profile-banner';
 import { SuitabilityFeedPane } from './suitability-feed-pane';
 
 type MobilePane = 'jobs' | 'cv';
@@ -162,7 +161,6 @@ export function ThreePaneStudio(): ReactElement {
           Switch profiles, rank roles, and tailor verified CV sheets on-device.
         </p>
       </header>
-      <SampleProfileBanner />
       <MobilePaneSwitcher active={studio.mobilePane} onChange={studio.setMobilePane} />
       <StudioTwoPaneGrid
         mobilePane={studio.mobilePane}

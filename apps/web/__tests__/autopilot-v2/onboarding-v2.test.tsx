@@ -42,10 +42,12 @@ describe('onboarding v2 wizard (/onboarding)', () => {
     renderOnboarding();
 
     expect(screen.getByRole('heading', { name: /1\. Upload your Base CV/i })).toBeInTheDocument();
-    expect(screen.queryByText(/Alex_Rivera_Principal_2026\.pdf/i)).toBeNull();
+    expect(screen.queryByText(/Alex Rivera/i)).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /Load Sample Senior CV/i }));
-    expect(screen.getByText(/Alex_Rivera_Principal_2026\.pdf/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Quick manual form/i }));
+    fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: 'Priya Nair' } });
+    fireEvent.change(screen.getByLabelText(/Current \/ target role/i), { target: { value: 'Staff Backend Engineer' } });
+    fireEvent.click(screen.getByRole('button', { name: /Apply quick profile/i }));
 
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     expect(

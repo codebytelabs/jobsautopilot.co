@@ -47,7 +47,7 @@ function SignupForm(props: {
         <label htmlFor="signup-name" className="block text-start text-xs font-medium text-ink-secondary">Full name (optional)</label>
         <input
           id="signup-name" type="text" autoComplete="name" value={props.fullName}
-          onChange={(e) => props.onNameChange(e.target.value)} placeholder="Alex Rivera"
+          onChange={(e) => props.onNameChange(e.target.value)} placeholder="Your full name"
           className="mt-1 h-11 w-full rounded-lg border border-border bg-canvas px-3 text-start text-sm text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none"
         />
       </div>

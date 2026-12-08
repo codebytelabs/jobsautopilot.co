@@ -39,12 +39,16 @@ function BlockedCompaniesEditor({ blocked, onUpdate }: { blocked: readonly strin
     <div className="space-y-2.5">
       <span className="text-xs font-medium text-ink-secondary">Blocked Companies (Never Apply)</span>
       <div className="flex flex-wrap gap-1.5">
-        {blocked.map((name) => (
-          <span key={name} className="inline-flex items-center gap-1 rounded-md border border-border bg-canvas px-2.5 py-1 text-xs text-ink">
-            <span>{name}</span>
-            <button type="button" aria-label={`Unblock ${name}`} onClick={() => onUpdate(blocked.filter((c) => c !== name))} className="text-ink-tertiary hover:text-crimson"><X className="h-3 w-3" aria-hidden="true" /></button>
-          </span>
-        ))}
+        {blocked.length === 0 ? (
+          <p className="text-xs text-ink-tertiary">No excluded employers yet.</p>
+        ) : (
+          blocked.map((name) => (
+            <span key={name} className="inline-flex items-center gap-1 rounded-md border border-border bg-canvas px-2.5 py-1 text-xs text-ink">
+              <span>{name}</span>
+              <button type="button" aria-label={`Unblock ${name}`} onClick={() => onUpdate(blocked.filter((c) => c !== name))} className="text-ink-tertiary hover:text-crimson"><X className="h-3 w-3" aria-hidden="true" /></button>
+            </span>
+          ))
+        )}
       </div>
       <form onSubmit={handleAdd} className="flex gap-2">
         <input type="text" value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Add current or excluded employer..." aria-label="Add blocked company" className="flex-1 rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink" />
@@ -65,6 +69,19 @@ function TrackingEmailBox({ email }: { email: string }): ReactElement {
       setCopied(false);
     }
   }
+  if (!email.trim()) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-canvas p-3">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-ink-secondary">Auto-Tracking Forwarding Email</p>
+          <p className="text-xs text-ink-tertiary">Not provisioned yet — sign in to generate your private forwarding inbox.</p>
+        </div>
+        <Link href="/login" className="inline-flex items-center rounded-lg border border-border bg-surface-subtle px-2.5 py-1.5 text-xs font-medium text-ink hover:border-border-strong">
+          Sign in
+        </Link>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-canvas p-3">
       <div className="min-w-0">
@@ -83,11 +100,11 @@ function PlanAndResetBar({ onReset }: { onReset: () => void }): ReactElement {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2 text-xs">
-        <span className="rounded-full bg-emerald-tint px-2.5 py-1 font-semibold text-emerald">Autopilot Pro · Active</span>
+        <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-1 font-medium text-ink-secondary">Free Explorer · Local Workspace</span>
         <Link href="/billing" className="font-medium text-cobalt hover:underline">Manage Plan</Link>
       </div>
       <button type="button" onClick={onReset} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink">
-        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /><span>Reset Workspace Demo Data</span>
+        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /><span>Clear Local Workspace</span>
       </button>
     </div>
   );

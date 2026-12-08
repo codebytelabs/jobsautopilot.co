@@ -1,17 +1,15 @@
 'use client';
 
 import type { BaseCvProfile, OpenEndedIntent, ProfileLoop } from '@ja/core/types';
-import { CheckCircle2, Compass, FileText, Upload } from 'lucide-react';
+import { CheckCircle2, FileText, Upload } from 'lucide-react';
 import { useMemo, useState, type DragEvent, type ReactElement } from 'react';
 import { parseOpenEndedIntent } from '../../../../../packages/core/src/tailoring/role-expander';
 import { OpenIntentBox } from '../global-inputs/open-intent-box';
 
 export interface StepCvUploadProps {
   baseCv: BaseCvProfile;
-  isSampleLoaded: boolean;
   onChangeCv: (patch: Partial<BaseCvProfile>) => void;
   onParsedCv?: (cv: BaseCvProfile, loops: ProfileLoop[]) => void;
-  onLoadSample: () => void;
   onApplyIntent?: (intent: OpenEndedIntent) => void;
 }
 
@@ -99,22 +97,11 @@ function ManualProfileForm({ baseCv, onChangeCv }: { baseCv: BaseCvProfile; onCh
   );
 }
 
-function StepCvUploadHeader({
-  isSampleLoaded,
-  onLoadSample,
-}: {
-  isSampleLoaded: boolean;
-  onLoadSample: () => void;
-}): ReactElement {
+function StepCvUploadHeader(): ReactElement {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 id="step-cv-heading" className="text-lg font-semibold tracking-tight text-ink">1. Upload your Base CV</h2>
-        <p className="text-sm text-ink-secondary">Upload once or enter a quick profile — Autopilot re-stitches verified experience per role.</p>
-      </div>
-      <button type="button" onClick={onLoadSample} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium ${isSampleLoaded ? 'border-cobalt bg-cobalt-tint text-cobalt' : 'border-border bg-surface-subtle text-ink hover:border-cobalt'}`}>
-        <Compass className="h-3.5 w-3.5" aria-hidden="true" /> Load Sample Senior CV (Alex Rivera)
-      </button>
+    <div>
+      <h2 id="step-cv-heading" className="text-lg font-semibold tracking-tight text-ink">1. Upload your Base CV</h2>
+      <p className="text-sm text-ink-secondary">Upload once or enter a quick profile — Autopilot re-stitches verified experience per role.</p>
     </div>
   );
 }
@@ -128,7 +115,7 @@ function CvSummaryEditor({ summary, onChangeCv }: { summary: string; onChangeCv:
   );
 }
 
-export function StepCvUpload({ baseCv, isSampleLoaded, onChangeCv, onParsedCv, onLoadSample, onApplyIntent }: StepCvUploadProps): ReactElement {
+export function StepCvUpload({ baseCv, onChangeCv, onParsedCv, onApplyIntent }: StepCvUploadProps): ReactElement {
   const [inputMode, setInputMode] = useState<InputMode>('upload');
   const [isDragging, setIsDragging] = useState(false);
   const [parseStatus, setParseStatus] = useState<string | null>(null);
@@ -154,7 +141,7 @@ export function StepCvUpload({ baseCv, isSampleLoaded, onChangeCv, onParsedCv, o
 
   return (
     <section aria-labelledby="step-cv-heading" className="space-y-3">
-      <StepCvUploadHeader isSampleLoaded={isSampleLoaded} onLoadSample={onLoadSample} />
+      <StepCvUploadHeader />
       <InputModeToggle mode={inputMode} onChange={setInputMode} />
       {inputMode === 'upload' ? (
         <CvDropzoneCard baseCv={baseCv} isDragging={isDragging} onFileSelected={(f) => void handleFileSelected(f)} onDragState={setIsDragging} />

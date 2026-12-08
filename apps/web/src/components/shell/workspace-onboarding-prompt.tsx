@@ -1,44 +1,69 @@
 'use client';
 
-import { ArrowRight, Compass, FileUp } from 'lucide-react';
+import type { BaseCvProfile, ProfileLoop } from '@ja/core/types';
+import { ArrowRight, FileUp, Upload } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactElement } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 
-export function WorkspaceOnboardingPrompt({ surfaceTitle }: { surfaceTitle: string }): ReactElement {
-  const { resetDemoWorkspace } = useAutopilot();
+async function parseUploadedCv(file: File): Promise<{ baseCv: BaseCvProfile; loops: ProfileLoop[] } | null> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch('/api/public/cv/parse', { method: 'POST', body: form });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { ok?: boolean; baseCv?: BaseCvProfile; suggestedLoops?: ProfileLoop[] };
+  return data.ok && data.baseCv ? { baseCv: data.baseCv, loops: data.suggestedLoops ?? [] } : null;
+}
 
+function useInlineCvUpload() {
+  const { completeOnboarding } = useAutopilot();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+
+  async function onPickFile(e: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy(true);
+    setStatus(`Parsing ${file.name}…`);
+    const parsed = await parseUploadedCv(file);
+    setBusy(false);
+    if (!parsed) {
+      setStatus('Could not parse file — use .pdf, .docx, or .txt, or run Guided Setup.');
+      return;
+    }
+    completeOnboarding({ baseCv: parsed.baseCv, loops: parsed.loops, settings: { onboardingCompleted: true } });
+    setStatus(null);
+  }
+  return { inputRef, busy, status, onPickFile };
+}
+
+export function WorkspaceOnboardingPrompt({ surfaceTitle }: { surfaceTitle: string }): ReactElement {
+  const { inputRef, busy, status, onPickFile } = useInlineCvUpload();
   return (
-    <section
-      aria-label={`${surfaceTitle} setup prompt`}
-      className="mx-auto my-8 max-w-2xl rounded-2xl border border-border bg-surface p-8 text-center shadow-sm"
-    >
+    <section aria-label={`${surfaceTitle} setup prompt`} className="mx-auto my-8 max-w-2xl rounded-2xl border border-border bg-surface p-8 text-center">
       <div className="mx-auto mb-4 flex size-11 items-center justify-center rounded-xl border border-cobalt-border bg-cobalt-tint text-cobalt">
         <FileUp className="size-5" aria-hidden="true" />
       </div>
       <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink">
-        Start {surfaceTitle} with your real CV
+        Your {surfaceTitle} is ready
       </h1>
       <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-secondary">
-        Upload your resume once in our 60-second setup to generate tailored role tracks and live job matches — or load our sample senior engineering workspace to explore first.
+        Drop your resume to populate your real career facts and target tracks in seconds — or walk through the 2-minute guided setup. Nothing is pre-filled or shared.
       </p>
+      <input ref={inputRef} type="file" accept=".pdf,.docx,.txt" aria-label="Upload your Base CV" className="sr-only" onChange={(e) => void onPickFile(e)} />
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-        <Link
-          href="/onboarding"
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-cobalt-btn px-4 text-sm font-semibold text-ink-on-cobalt hover:bg-cobalt-hover"
-        >
-          <span>Upload CV &amp; Set Up</span>
+        <button type="button" disabled={busy} onClick={() => inputRef.current?.click()} className="inline-flex h-10 items-center gap-2 rounded-lg bg-cobalt-btn px-4 text-sm font-semibold text-ink-on-cobalt hover:bg-cobalt-hover disabled:opacity-50">
+          <Upload className="size-4" aria-hidden="true" />
+          <span>{busy ? 'Parsing CV…' : 'Drop or Upload CV (.pdf/.docx)'}</span>
+        </button>
+        <Link href="/onboarding" className="inline-flex h-10 items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle">
+          <span>2-Min Guided Setup</span>
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
-        <button
-          type="button"
-          onClick={resetDemoWorkspace}
-          className="inline-flex h-10 items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 text-sm font-medium text-ink hover:bg-surface-subtle"
-        >
-          <Compass className="size-4 text-cobalt" aria-hidden="true" />
-          <span>Explore Sample Profile (Alex Rivera)</span>
-        </button>
       </div>
+      {status ? <p role="status" className="mt-3 text-xs text-ink-secondary">{status}</p> : null}
     </section>
   );
 }

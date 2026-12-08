@@ -97,15 +97,14 @@ describe('Market-Readiness v5 End-to-End Release Gate (MR-12)', () => {
     expect(json.packet.bulletDiffs.length).toBeGreaterThan(0);
   });
 
-  it('supports SampleProfileBanner dismissal, inline Fact-Lock Amber warning, Diff toggle, and ATS X-Ray skill confirmation', async () => {
+  it('supports inline Fact-Lock Amber warning, Diff toggle, and ATS X-Ray skill confirmation without sample banner', async () => {
     seedStudioState(true);
     renderWithProvider(<ThreePaneStudio />);
 
     await waitFor(() => {
-      expect(screen.getByRole('region', { name: /Sample profile notice/i })).toBeInTheDocument();
+      expect(screen.getByLabelText(/Live CV sheet —/i)).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByRole('button', { name: /Dismiss sample CV banner/i }));
-    expect(screen.queryByRole('region', { name: /Sample profile notice/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /Sample profile notice/i })).toBeNull();
 
     const cvSheet = screen.getByLabelText(/Live CV sheet —/i);
     const bulletButtons = within(cvSheet)

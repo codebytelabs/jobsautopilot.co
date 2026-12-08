@@ -40,10 +40,9 @@ export const HERO_COPY = {
     'Tailor your real experience to any country format in seconds, track active boards, and quick-fill applications — you always click Submit.',
   dropTitle: 'Drop your CV (.pdf, .docx, .txt) or click to browse',
   dropHint: 'Parsed locally on-device — opens straight into your Studio',
-  sampleLink: 'Or explore with a sample senior CV',
   regionsLabel: 'Target regions',
   primaryCta: 'Start with Your CV',
-  secondaryCta: 'Explore Interactive Studio',
+  secondaryCta: 'Open Studio',
 } as const;
 
 export const REGION_PILLS: readonly { label: string; archetype: CanonicalArchetypeId }[] = [

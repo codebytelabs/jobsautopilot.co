@@ -6,6 +6,7 @@ import MarketingLayout from '../../src/app/(marketing)/layout';
 import { AppSidebar, MobileBottomNav } from '../../src/components/shell/app-sidebar';
 import { AppTopbar } from '../../src/components/shell/app-topbar';
 import { ThemeToggle } from '../../src/components/shell/theme-toggle';
+import { WorkspaceGuideBubble } from '../../src/components/shell/workspace-guide-bubble';
 import { AutopilotProvider } from '../../src/lib/autopilot/autopilot-provider';
 
 let mockPathname = '/studio';
@@ -131,6 +132,23 @@ describe('v4 Navigation IA, Brand Chrome, Density & Theme Persistence', () => {
 
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(window.localStorage.getItem('ja_theme')).toBe('light');
+  });
+
+  it('shows skippable bottom-left WorkspaceGuideBubble on blank workspace and hides it on Skip', async () => {
+    render(
+      <AutopilotProvider>
+        <WorkspaceGuideBubble />
+      </AutopilotProvider>,
+    );
+
+    const guide = await screen.findByRole('complementary', { name: /Quick start guide/i });
+    expect(within(guide).getByText(/1\. Start with your real Base CV/i)).toBeInTheDocument();
+
+    fireEvent.click(within(guide).getByRole('button', { name: /^Next$/i }));
+    expect(within(guide).getByText(/2\. Match boards or paste any job URL/i)).toBeInTheDocument();
+
+    fireEvent.click(within(guide).getByRole('button', { name: /^Skip$/i }));
+    expect(screen.queryByRole('complementary', { name: /Quick start guide/i })).toBeNull();
   });
 
   it('keeps local /offers accessible without sign-in redirect while protecting /api/v1 and /org', async () => {

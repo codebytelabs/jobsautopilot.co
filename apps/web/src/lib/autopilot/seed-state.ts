@@ -169,7 +169,7 @@ export function createCleanWorkspaceState(
       pauseOnCaptchaOrLogin: true,
       preferVisaSponsors: true,
       blockedCompanies: [],
-      inboundTrackingEmail: 'track@jobsautopilot.co',
+      inboundTrackingEmail: '',
       onboardingCompleted: configured,
       lastCycleAtLabel: 'Not run yet',
     },

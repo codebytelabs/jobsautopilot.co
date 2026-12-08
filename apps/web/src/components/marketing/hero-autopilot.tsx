@@ -134,7 +134,7 @@ function HeroAutopilotCtas(): ReactElement {
         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
       </Link>
       <Link
-        href="/studio?demo=1"
+        href="/studio"
         className="inline-flex items-center rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle"
       >
         {HERO_COPY.secondaryCta}
@@ -149,9 +149,6 @@ function HeroAutopilotLead({ hero }: { hero: HeroController }): ReactElement {
       <HeroAutopilotCopy />
       <HeroAutopilotCtas />
       <HeroDropzone onFile={hero.handleFile} status={hero.status} busy={hero.busy} />
-      <Link href="/studio?demo=1" className="mt-2 inline-block text-xs font-medium text-cobalt hover:underline">
-        {HERO_COPY.sampleLink}
-      </Link>
       <RegionPills activeLabel={hero.regionLabel} onSelect={hero.handleRegionSelect} />
     </div>
   );

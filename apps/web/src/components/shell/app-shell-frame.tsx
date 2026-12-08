@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import type { ReactElement, ReactNode } from 'react';
 import { AppSidebar, MobileBottomNav } from './app-sidebar';
 import { AppTopbar } from './app-topbar';
+import { WorkspaceGuideBubble } from './workspace-guide-bubble';
 
 export function AppShellFrame({ children }: { children: ReactNode }): ReactElement {
   const pathname = usePathname();
@@ -33,6 +34,7 @@ export function AppShellFrame({ children }: { children: ReactNode }): ReactEleme
         </main>
       </div>
       <MobileBottomNav />
+      <WorkspaceGuideBubble />
     </div>
   );
 }

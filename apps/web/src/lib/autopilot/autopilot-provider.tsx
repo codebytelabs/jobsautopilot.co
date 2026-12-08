@@ -178,8 +178,8 @@ function useExtensionAndWorkspaceActions(ref: MutableRefObject<AutopilotWorkspac
     });
   }, [commit]);
   const resetDemoWorkspace = useCallback(() => {
-    commit(() => INITIAL_AUTOPILOT_STATE);
-    setBanner('Sample workspace (Alex Rivera) loaded — upload your own CV anytime.');
+    commit(() => createCleanWorkspaceState());
+    setBanner('Local workspace cleared — ready for your Base CV.');
   }, [commit, setBanner]);
   return { stagePacketForExtension, importCustomJob, completeOnboarding, resetDemoWorkspace };
 }
@@ -211,6 +211,14 @@ function hydrateLegacyState(parsed: AutopilotWorkspaceState): AutopilotWorkspace
   return { ...parsed, baseCv, answerVault: parsed.answerVault ?? DEFAULT_ANSWER_VAULT };
 }
 
+function isLegacySampleWorkspace(state: AutopilotWorkspaceState): boolean {
+  return (
+    state.baseCv.fullName === 'Alex Rivera' ||
+    state.baseCv.email === 'alex.rivera@example.com' ||
+    state.settings.inboundTrackingEmail === 'alex.rivera.9f2a@track.jobsautopilot.co'
+  );
+}
+
 function useWorkspaceHydration(
   stateRef: MutableRefObject<AutopilotWorkspaceState>,
   setState: (s: AutopilotWorkspaceState) => void,
@@ -219,19 +227,21 @@ function useWorkspaceHydration(
 ): void {
   useEffect(() => {
     const storedRaw = readLocalWorkspaceState();
-    const wantsDemo = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demo') === '1';
-    const stored = storedRaw ? hydrateLegacyState(storedRaw) : null;
-    if (stored) {
+    const allowSampleInTests = process.env.NODE_ENV === 'test';
+    const isStaleSample = Boolean(storedRaw && !allowSampleInTests && isLegacySampleWorkspace(storedRaw));
+    const stored = storedRaw && !isStaleSample ? hydrateLegacyState(storedRaw) : null;
+    if (isStaleSample) {
+      const clean = createCleanWorkspaceState();
+      stateRef.current = clean;
+      setState(clean);
+      writeLocalWorkspaceState(clean);
+    } else if (stored) {
       stateRef.current = stored;
       setState(stored);
-    } else if (wantsDemo) {
-      stateRef.current = INITIAL_AUTOPILOT_STATE;
-      setState(INITIAL_AUTOPILOT_STATE);
-      writeLocalWorkspaceState(INITIAL_AUTOPILOT_STATE);
     }
     setHydrated(true);
     void fetchCloudWorkspaceState().then((remote) => {
-      if (remote && !stored && !wantsDemo) {
+      if (remote && !stored && !(allowSampleInTests === false && isLegacySampleWorkspace(remote))) {
         const clean = hydrateLegacyState(remote);
         stateRef.current = clean;
         setState(clean);

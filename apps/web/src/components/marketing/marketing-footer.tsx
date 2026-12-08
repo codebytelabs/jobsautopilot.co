@@ -20,7 +20,7 @@ const STANDARD_LINKS: readonly FooterLink[] = [
   { href: '/#cv-standards', label: 'Global CV Standards' },
   { href: '/#how-it-works', label: 'How Autopilot Works' },
   { href: '/#pricing', label: 'Starter & Pricing' },
-  { href: '/studio?demo=1', label: 'Explore Sample Studio' },
+  { href: '/studio', label: 'Open Studio' },
   { href: '/onboarding', label: 'Start Setup Wizard' },
 ];
 
