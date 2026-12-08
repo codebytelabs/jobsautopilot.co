@@ -6,11 +6,13 @@ import { useCallback, useMemo, useState, type ReactElement } from 'react';
 import { AtsXrayModal } from '../cv-studio/ats-xray-modal';
 import { LiveCvStudioPane, type AtsXrayContext } from '../cv-studio/live-cv-studio-pane';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { isWorkspaceConfigured } from '../../lib/autopilot/seed-state';
+import { WorkspaceOnboardingPrompt } from '../shell/workspace-onboarding-prompt';
 import { ProfilesTrackPane } from './profiles-track-pane';
 import { SampleProfileBanner } from './sample-profile-banner';
 import { SuitabilityFeedPane } from './suitability-feed-pane';
 
-type MobilePane = 'profiles' | 'jobs' | 'cv';
+type MobilePane = 'jobs' | 'cv';
 
 function useGuestPeek(): boolean {
   const search = useSearchParams();
@@ -25,7 +27,7 @@ function MobilePaneSwitcher({ active, onChange }: { active: MobilePane; onChange
       role="tab"
       aria-selected={active === id}
       onClick={() => onChange(id)}
-      className={`flex-1 rounded-md px-2 py-2 text-xs font-semibold transition-colors ${
+      className={`flex-1 rounded-md px-2 py-1.5 text-xs font-semibold transition-colors ${
         active === id ? 'bg-cobalt-btn text-ink-on-cobalt hover:bg-cobalt-hover' : 'text-ink-secondary hover:text-ink'
       }`}
     >
@@ -33,17 +35,21 @@ function MobilePaneSwitcher({ active, onChange }: { active: MobilePane; onChange
     </button>
   );
   return (
-    <div className="mb-3 inline-flex w-full rounded-lg border border-border bg-surface p-0.5 lg:hidden" role="tablist" aria-label="Studio panes">
-      {item('profiles', 'Profiles')}
-      {item('jobs', 'Jobs')}
+    <div className="mb-2 inline-flex w-full rounded-lg border border-border bg-surface p-0.5 lg:hidden" role="tablist" aria-label="Studio panes">
+      {item('jobs', 'Jobs & Profiles')}
       {item('cv', 'CV Studio')}
     </div>
   );
 }
 
-function paneClass(active: MobilePane, pane: MobilePane): string {
+function leftRailClass(active: MobilePane): string {
   const shell = 'min-h-0 min-w-0 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-surface';
-  return active === pane ? `${shell} flex flex-col` : `${shell} hidden flex-col lg:flex`;
+  return active === 'jobs' ? `${shell} flex flex-col` : `${shell} hidden flex-col lg:flex`;
+}
+
+function rightCanvasClass(active: MobilePane): string {
+  const shell = 'min-h-0 min-w-0 overflow-hidden rounded-xl border border-border bg-surface';
+  return active === 'cv' ? `${shell} flex flex-col` : `${shell} hidden flex-col lg:flex`;
 }
 
 function useStudioPaneState(loops: readonly ProfileLoop[], jobs: readonly PortalJob[]) {
@@ -82,7 +88,7 @@ function resolveLiveKeywords(
   return { matchedKeywords, missingKeywords };
 }
 
-function StudioThreePaneGrid(props: {
+function StudioTwoPaneGrid(props: {
   mobilePane: MobilePane;
   activeLoop: ProfileLoop;
   selectedJob: PortalJob | null;
@@ -93,12 +99,12 @@ function StudioThreePaneGrid(props: {
   onOpenAtsXray: (ctx: AtsXrayContext) => void;
 }): ReactElement {
   return (
-    <div className="grid min-h-0 w-full min-w-0 flex-1 gap-3 lg:grid-cols-[196px_minmax(0,1fr)_minmax(0,1.25fr)] xl:grid-cols-[204px_minmax(0,1fr)_minmax(0,1.25fr)] 2xl:grid-cols-[236px_minmax(320px,1fr)_440px]">
-      <div className={paneClass(props.mobilePane, 'profiles')}><ProfilesTrackPane selectedLoopId={props.activeLoop.id} onSelectLoop={props.onSelectLoop} /></div>
-      <div className={paneClass(props.mobilePane, 'jobs')}>
+    <div className="grid min-h-0 w-full min-w-0 flex-1 gap-3 lg:grid-cols-[minmax(320px,38%)_minmax(0,62%)]">
+      <div className={leftRailClass(props.mobilePane)}>
+        <ProfilesTrackPane selectedLoopId={props.activeLoop.id} onSelectLoop={props.onSelectLoop} />
         <SuitabilityFeedPane activeLoop={props.activeLoop} selectedJobId={props.selectedJobId} onSelectJob={props.onSelectJob} isGuestPeek={props.isGuestPeek} />
       </div>
-      <div className={paneClass(props.mobilePane, 'cv')}>
+      <div className={rightCanvasClass(props.mobilePane)}>
         <LiveCvStudioPane activeLoop={props.activeLoop} selectedJob={props.selectedJob} isGuestPeek={props.isGuestPeek} onOpenAtsXray={props.onOpenAtsXray} />
       </div>
     </div>
@@ -138,24 +144,27 @@ function StudioXrayLayer({
 }
 
 export function ThreePaneStudio(): ReactElement {
-  const { state, confirmSkillIntoBaseCv } = useAutopilot();
+  const { state, isHydrated, confirmSkillIntoBaseCv } = useAutopilot();
   const isGuestPeek = useGuestPeek();
   const studio = useStudioPaneState(state.loops, state.jobs);
   const [xrayCtx, setXrayCtx] = useState<AtsXrayContext | null>(null);
+  if (isHydrated && !isWorkspaceConfigured(state)) {
+    return <WorkspaceOnboardingPrompt surfaceTitle="Studio" />;
+  }
   if (!studio.activeLoop) {
-    return <p className="text-sm text-ink-secondary">Add a profile loop in My Profiles &amp; CVs to open the studio.</p>;
+    return <WorkspaceOnboardingPrompt surfaceTitle="Studio" />;
   }
   return (
-    <div className="flex min-h-[32rem] w-full min-w-0 flex-col lg:h-[calc(100dvh-7.5rem)]">
-      <header className="mb-3 shrink-0">
+    <div className="flex min-h-[32rem] w-full min-w-0 flex-col lg:h-[calc(100dvh-6.5rem)]">
+      <header className="mb-2 flex shrink-0 flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-lg font-semibold text-ink">Studio</h1>
         <p className="text-xs text-ink-secondary">
-          Switch profiles, rank roles, and preview verified CV packets — instant on-device transitions.
+          Switch profiles, rank roles, and tailor verified CV sheets on-device.
         </p>
       </header>
       <SampleProfileBanner />
       <MobilePaneSwitcher active={studio.mobilePane} onChange={studio.setMobilePane} />
-      <StudioThreePaneGrid
+      <StudioTwoPaneGrid
         mobilePane={studio.mobilePane}
         activeLoop={studio.activeLoop}
         selectedJob={studio.selectedJob}

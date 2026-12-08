@@ -5,14 +5,14 @@ import type { ReactElement } from 'react';
 import { useState } from 'react';
 
 const COUNTRIES = [
-  { code: 'us', label: 'US · Letter · No photo or DOB' },
-  { code: 'uk', label: 'UK · A4 · No photo or marital status' },
-  { code: 'de_dach', label: 'DE / DACH · A4 · Formal chronology' },
-  { code: 'nl_eu', label: 'NL / EU · A4 · Concise Europass-safe' },
-  { code: 'sg_apac', label: 'SG / APAC · A4 · COMPASS aligned' },
-  { code: 'au', label: 'AU · A4 · Referee-ready structure' },
-  { code: 'in', label: 'IN · A4 · Technical detail pack' },
-  { code: 'gulf_mena', label: 'Gulf / MENA · A4 · Cross-border pack' },
+  { code: 'us', label: 'US (Letter, no photo or DOB)' },
+  { code: 'uk', label: 'UK (A4, no photo or marital status)' },
+  { code: 'de_dach', label: 'DE / DACH (A4, formal chronology)' },
+  { code: 'nl_eu', label: 'NL / EU (A4, concise Europass-safe)' },
+  { code: 'sg_apac', label: 'SG / APAC (A4, COMPASS aligned)' },
+  { code: 'au', label: 'AU (A4, referee-ready structure)' },
+  { code: 'in', label: 'IN (A4, technical detail pack)' },
+  { code: 'gulf_mena', label: 'Gulf / MENA (A4, cross-border pack)' },
 ] as const;
 
 type CountryCode = (typeof COUNTRIES)[number]['code'];
@@ -141,7 +141,7 @@ function CvLintResultCard({ result, country }: { result: CvLintResponse; country
     <article className="space-y-4 rounded-xl border border-border bg-surface p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-medium tracking-wide text-ink-tertiary uppercase">
+          <p className="text-xs font-medium text-ink-tertiary">
             Pack <bdi dir="ltr" className="tabular-telemetry">{country}</bdi>
           </p>
           <p className="mt-1 text-2xl font-semibold text-ink">

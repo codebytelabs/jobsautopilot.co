@@ -121,8 +121,13 @@ export function AtsXrayModal(props: AtsXrayModalProps): ReactElement | null {
 
   if (!props.open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 p-4 backdrop-blur-sm" onClick={props.onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="ats-xray-title" onClick={(e) => e.stopPropagation()} className="max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-xl border border-border-strong bg-surface p-5 shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 p-4 backdrop-blur-sm"
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) props.onClose();
+      }}
+    >
+      <div role="dialog" aria-modal="true" aria-labelledby="ats-xray-title" className="max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-xl border border-border-strong bg-surface p-5 shadow-2xl">
         <XrayHeader score={props.score} estimatedPages={props.estimatedPages} maxPages={props.maxPages} archetypeLabel={props.archetypeLabel} onClose={props.onClose} />
         <div className="mt-4 space-y-4">
           <ParserChecksSection checks={props.checks} />

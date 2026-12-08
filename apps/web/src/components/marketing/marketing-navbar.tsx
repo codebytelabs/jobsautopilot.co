@@ -1,6 +1,9 @@
+'use client';
+
 import { BrandLogo } from '@ja/ui';
+import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { ThemeToggle } from '../shell/theme-toggle';
 
 const NAV_ANCHORS: readonly { href: string; label: string }[] = [
@@ -11,12 +14,18 @@ const NAV_ANCHORS: readonly { href: string; label: string }[] = [
   { href: '/#pricing', label: 'Pricing' },
 ];
 
-function NavbarActions(): ReactElement {
+function NavbarActions({
+  menuOpen,
+  onToggleMenu,
+}: {
+  menuOpen: boolean;
+  onToggleMenu: () => void;
+}): ReactElement {
   return (
     <div className="flex items-center gap-2 sm:gap-3">
       <ThemeToggle />
       <Link
-        href="/studio"
+        href="/studio?demo=1"
         className="hidden rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-border-strong sm:inline-flex"
       >
         Open Studio
@@ -27,13 +36,52 @@ function NavbarActions(): ReactElement {
       >
         Start
       </Link>
+      <button
+        type="button"
+        aria-expanded={menuOpen}
+        aria-controls="mobile-marketing-menu"
+        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+        onClick={onToggleMenu}
+        className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-surface text-ink lg:hidden"
+      >
+        {menuOpen ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}
+      </button>
     </div>
   );
 }
 
-export function MarketingNavbar(): ReactElement {
+function MobileNavDrawer({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement | null {
+  if (!open) return null;
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-canvas/85 backdrop-blur-md">
+    <nav id="mobile-marketing-menu" aria-label="Mobile navigation" className="border-t border-border bg-surface px-4 py-3 lg:hidden">
+      <div className="flex flex-col gap-1">
+        {NAV_ANCHORS.map((item) => (
+          <Link key={item.href} href={item.href} onClick={onClose} className="rounded-md px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink">
+            {item.label}
+          </Link>
+        ))}
+        <Link href="/studio?demo=1" onClick={onClose} className="mt-1 rounded-md border border-border bg-canvas px-3 py-2 text-center text-sm font-medium text-ink sm:hidden">
+          Open Sample Studio
+        </Link>
+      </div>
+    </nav>
+  );
+}
+
+export function MarketingNavbar(): ReactElement {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center text-ink">
           <BrandLogo variant="lockup" size="md" showDomain />
@@ -45,8 +93,9 @@ export function MarketingNavbar(): ReactElement {
             </Link>
           ))}
         </nav>
-        <NavbarActions />
+        <NavbarActions menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((v) => !v)} />
       </div>
+      <MobileNavDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
     </header>
   );
 }

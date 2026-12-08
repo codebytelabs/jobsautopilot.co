@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import AppShellLayout from '../../src/app/(app)/layout';
 import AutopilotPage from '../../src/app/(app)/autopilot/page';
+import { INITIAL_AUTOPILOT_STATE } from '../../src/lib/autopilot/seed-state';
 
 vi.mock('next/navigation', () => ({
   usePathname: (): string => '/autopilot',
@@ -29,7 +30,7 @@ const EXPECTED_TABS = [
 
 function readAutoAppliedKpi(): number {
   const kpiSection = screen.getByRole('region', { name: 'Autopilot live telemetry' });
-  const labelNode = within(kpiSection).getByText('Auto-Applied');
+  const labelNode = within(kpiSection).getByText('Confirmed Sends');
   const card = labelNode.closest('div');
   const countText = card?.querySelector('bdi')?.textContent ?? '0';
   return Number.parseInt(countText, 10);
@@ -47,7 +48,7 @@ function stubWorkspaceFetch(): void {
 
 describe('autopilot command center (/autopilot)', () => {
   beforeEach(() => {
-    window.localStorage.clear();
+    window.localStorage.setItem('ja_autopilot_v2_state', JSON.stringify(INITIAL_AUTOPILOT_STATE));
     stubWorkspaceFetch();
   });
 
@@ -69,7 +70,7 @@ describe('autopilot command center (/autopilot)', () => {
     }
   });
 
-  it('toggles Master Autopilot and increments Auto-Applied & activity feed when running a cycle', () => {
+  it('toggles Master Autopilot and increments Confirmed Sends & activity feed when running a cycle', () => {
     render(
       <AppShellLayout>
         <AutopilotPage />

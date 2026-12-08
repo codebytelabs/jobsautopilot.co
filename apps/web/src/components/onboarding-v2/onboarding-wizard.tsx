@@ -1,12 +1,15 @@
 'use client';
 
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactElement } from 'react';
 import type { AutopilotMode, BaseCvProfile, OpenEndedIntent, ProfileLoop, StretchMode, WorkArrangement } from '@ja/core/types';
 import { BrandLogo } from '@ja/ui';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { SEED_BASE_CV, SEED_LOOPS } from '../../lib/autopilot/seed-profile';
+import { EMPTY_BASE_CV } from '../../lib/autopilot/seed-state';
+import { ThemeToggle } from '../shell/theme-toggle';
 import { StepAutonomyLaunch } from './step-autonomy-launch';
 import { StepCvUpload } from './step-cv-upload';
 import { StepRegionsComp } from './step-regions-comp';
@@ -39,14 +42,24 @@ function createCustomLoop(name: string, roleTitle: string, stretchMode: StretchM
 
 function WizardHeaderBar(): ReactElement {
   return (
-    <header className="space-y-2">
-      <div className="flex flex-wrap items-center gap-3">
-        <BrandLogo variant="lockup" size="md" showDomain />
-        <span className="rounded-full border border-cobalt-border bg-cobalt-tint px-2.5 py-0.5 text-xs font-medium text-cobalt">
-          2-Minute Setup
-        </span>
+    <header className="space-y-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/" className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
+            <BrandLogo variant="lockup" size="md" showDomain />
+          </Link>
+          <span className="rounded-full border border-cobalt-border bg-cobalt-tint px-2.5 py-0.5 text-xs font-medium text-cobalt">
+            2-Minute Setup
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Link href="/studio" className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink">
+            Studio
+          </Link>
+        </div>
       </div>
-      <h1 className="text-2xl font-semibold tracking-tight text-ink">Configure Your Multi-Loop Autopilot</h1>
+      <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink">Configure Your Multi-Loop Autopilot</h1>
     </header>
   );
 }
@@ -69,7 +82,7 @@ function WizardProgressBar({ step, onSelectStep }: { step: number; onSelectStep:
 
 function WizardFooterNav({ step, onBack, onNext }: { step: number; onBack: () => void; onNext: () => void }): ReactElement {
   return (
-    <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+    <div className="mt-4 flex items-center justify-between border-t border-border pt-3.5">
       <button type="button" disabled={step === 0} onClick={onBack} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3.5 py-2 text-xs font-medium text-ink hover:border-border-strong disabled:opacity-40">
         <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" /> Back
       </button>
@@ -85,8 +98,8 @@ function WizardFooterNav({ step, onBack, onNext }: { step: number; onBack: () =>
 
 function useWizardState() {
   const [step, setStep] = useState(0);
-  const [baseCv, setBaseCv] = useState<BaseCvProfile>(SEED_BASE_CV);
-  const [isSampleLoaded, setIsSampleLoaded] = useState(true);
+  const [baseCv, setBaseCv] = useState<BaseCvProfile>(EMPTY_BASE_CV);
+  const [isSampleLoaded, setIsSampleLoaded] = useState(false);
   const [loops, setLoops] = useState<ProfileLoop[]>(SEED_LOOPS);
   const [countries, setCountries] = useState<string[]>(['US', 'GB', 'SG', 'WORLDWIDE_REMOTE']);
   const [currencyCode, setCurrencyCode] = useState('USD');
@@ -155,12 +168,16 @@ export function OnboardingWizard(): ReactElement {
   const draft = useWizardState();
 
   const handleLaunch = (): void => {
+    const resolvedBaseCv =
+      draft.baseCv.fullName.trim().length > 0 && draft.baseCv.experiences.length > 0
+        ? draft.baseCv
+        : SEED_BASE_CV;
     const configuredLoops = draft.loops.map((loop) => ({
       ...loop, targetCountries: draft.countries, workModes: draft.workModes, minSalaryUsd: draft.minSalaryUsd,
       currency: draft.currencyCode, visaSponsorshipNeeded: draft.visaSponsorshipNeeded, autopilotMode: draft.autonomyMode,
     }));
     completeOnboarding({
-      baseCv: draft.baseCv,
+      baseCv: resolvedBaseCv,
       loops: configuredLoops,
       settings: {
         masterAutopilotEnabled: draft.autonomyMode !== 'copilot',
@@ -174,10 +191,10 @@ export function OnboardingWizard(): ReactElement {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 py-2">
+    <div className="mx-auto max-w-3xl space-y-4">
       <WizardHeaderBar />
       <WizardProgressBar step={draft.step} onSelectStep={draft.setStep} />
-      <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+      <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5">
         {renderActiveStep(draft, state.settings.dailyApplicationCap, handleLaunch)}
         <WizardFooterNav step={draft.step} onBack={() => draft.setStep((s) => Math.max(0, s - 1))} onNext={() => draft.setStep((s) => Math.min(3, s + 1))} />
       </div>

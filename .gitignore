@@ -48,3 +48,4 @@ graphify-out/converted/
 graphify-out/.rebuild.lock
 graphify-out/.graphify_*
 .vercel
+.unslop-anything/

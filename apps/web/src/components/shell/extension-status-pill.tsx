@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, Puzzle, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Puzzle, X } from 'lucide-react';
 import { useEffect, useState, type ReactElement } from 'react';
 
 interface HandshakeState {
@@ -68,8 +68,8 @@ function StatusPopover({ status, onClose }: { status: HandshakeState; onClose: (
           : 'Chrome Extension not detected. Use Guided Apply Kit for 1-click .PDF download, cover letter copy, and Answer Vault copy.'}
       </p>
       <button type="button" onClick={openGuidedPreview} className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-cobalt-btn px-3 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
-        <Sparkles className="size-3.5" aria-hidden="true" />
         <span>Open Guided Apply Kit</span>
+        <ArrowUpRight className="size-3.5" aria-hidden="true" />
       </button>
     </div>
   );
@@ -84,8 +84,8 @@ export function ExtensionStatusPill(): ReactElement {
 
   return (
     <div className="relative">
-      <button type="button" onClick={() => setOpen((prev) => !prev)} aria-expanded={open} className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors ${pillStyle}`}>
-        <span className={`size-2 rounded-full ${status.connected ? 'bg-emerald' : 'bg-ink-tertiary'}`} aria-hidden="true" />
+      <button type="button" onClick={() => setOpen((prev) => !prev)} aria-expanded={open} className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium transition-colors ${pillStyle}`}>
+        <Puzzle className="size-3.5 shrink-0" aria-hidden="true" />
         <span>{status.connected ? 'Companion Connected' : 'Guided Apply Mode'}</span>
         <ChevronDown className="size-3 opacity-70" aria-hidden="true" />
       </button>

@@ -9,12 +9,14 @@ export default function ReferralsPage(): ReactElement {
       <header className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border bg-surface p-5">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded border border-emerald-border bg-emerald-tint px-2 py-0.5 text-[11px] font-semibold tracking-wide text-emerald">
-              FACT-LOCKED OUTREACH
+            <span className="inline-flex items-center rounded border border-emerald-border bg-emerald-tint px-2 py-0.5 text-xs font-semibold text-emerald">
+              Fact-locked outreach
             </span>
-            <span className="text-xs text-ink-tertiary">
-              Public Boolean discovery · Grounded templates · Local tracker
-            </span>
+            <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-tertiary">
+              <li>Public Boolean discovery</li>
+              <li>Grounded templates</li>
+              <li>Local tracker</li>
+            </ul>
           </div>
           <h1 className="font-serif text-3xl font-medium tracking-tight text-ink">
             Warm Referrals &amp; Insider Outreach

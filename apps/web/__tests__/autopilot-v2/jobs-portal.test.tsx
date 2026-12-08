@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { JobsPortalView } from '../../src/components/jobs-portal/jobs-portal-view';
 import { AutopilotProvider } from '../../src/lib/autopilot/autopilot-provider';
+import { INITIAL_AUTOPILOT_STATE } from '../../src/lib/autopilot/seed-state';
 
 function stubWorkspaceFetch(): void {
   vi.stubGlobal(
@@ -26,7 +27,7 @@ function renderJobsPortal(): ReturnType<typeof render> {
 
 describe('jobs portal live re-stitch (/jobs)', () => {
   beforeEach(() => {
-    window.localStorage.clear();
+    window.localStorage.setItem('ja_autopilot_v2_state', JSON.stringify(INITIAL_AUTOPILOT_STATE));
     stubWorkspaceFetch();
   });
 

@@ -159,7 +159,7 @@ function ErrorBanner({ message }: { message: string }): ReactElement {
 function CompassExplainer({ note }: { note: string }): ReactElement {
   return (
     <div className="rounded-xl border border-cobalt-border bg-cobalt-tint p-4 text-sm text-ink">
-      <p className="text-xs font-semibold tracking-wide text-cobalt uppercase">SG COMPASS Guidance</p>
+      <p className="text-xs font-semibold text-cobalt">SG COMPASS guidance</p>
       <p className="mt-1 text-ink-secondary">{note}</p>
     </div>
   );

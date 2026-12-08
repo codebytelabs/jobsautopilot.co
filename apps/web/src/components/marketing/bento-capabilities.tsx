@@ -87,10 +87,7 @@ export function BentoCapabilities(): ReactElement {
     <section id="how-it-works" aria-labelledby="capabilities-heading" className="border-b border-border py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl text-start">
-          <p className="tabular-telemetry text-xs font-medium uppercase tracking-wider text-cobalt">
-            How JobsAutopilot Works
-          </p>
-          <h2 id="capabilities-heading" className="mt-2 font-sans text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          <h2 id="capabilities-heading" className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             Fact-locked tailoring under the hood. You always click Submit on stage.
           </h2>
           <p className="mt-3 text-base text-ink-secondary">

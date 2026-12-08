@@ -6,6 +6,8 @@ import type {
   AutopilotActivityEvent,
   AutopilotGlobalSettings,
   AutopilotWorkspaceState,
+  BaseCvProfile,
+  ProfileLoop,
 } from '@ja/core/types';
 import { DEFAULT_ANSWER_VAULT } from '@ja/core/types';
 import { SEED_PORTAL_JOBS } from './seed-jobs';
@@ -82,7 +84,7 @@ const SEED_APPLICATION_SPECS: AppSpecTuple[] = [
   ],
   [
     'app-linear', 'job-linear', 'auto_applied', 'autopilot_24_7', '2m ago',
-    'Marked submitted after your confirmation — tailored Ashby packet saved.',
+    'Submitted after your confirmation — tailored Ashby packet saved.',
     ['Discuss TypeScript sync-engine throughput and Redis caching.', 'Detail canary rollouts cutting MTTR from 41m to 6m.'],
   ],
   [
@@ -92,7 +94,7 @@ const SEED_APPLICATION_SPECS: AppSpecTuple[] = [
   ],
   [
     'app-raycast', 'job-raycast', 'screening', 'autopilot_24_7', '42m ago',
-    'Application confirmed; screening Q&A passed initial team review.',
+    'Application submitted; screening Q&A passed initial team review.',
     ['Show 1.8M daily inference gateway routing and latency savings.', 'Discuss keyboard-first Next.js and React craftsmanship.'],
   ],
   [
@@ -110,11 +112,11 @@ const SEED_APPLICATION_SPECS: AppSpecTuple[] = [
 ];
 
 const SEED_ACTIVITY_ROWS: EventTuple[] = [
-  ['evt-1', '2m ago', 'loop-backend', 'Senior Backend Engineer', 'job-linear', 'Linear', 'Senior Backend Systems Engineer', 'auto_applied', 'Marked submitted to Linear after your confirmation.'],
+  ['evt-1', '2m ago', 'loop-backend', 'Senior Backend Engineer', 'job-linear', 'Linear', 'Senior Backend Systems Engineer', 'auto_applied', 'Submitted to Linear after your confirmation.'],
   ['evt-2', '11m ago', 'loop-backend', 'Senior Backend Engineer', 'job-stripe', 'Stripe', 'Staff Infrastructure Engineer', 'held_dream_role', 'Held at 96% match (>=92% dream threshold) for your 1-click approval.'],
   ['evt-3', '24m ago', 'loop-founding', 'Founding Full-Stack Engineer', 'job-vercel', 'Vercel', 'Senior AI Platform Engineer', 'reply_received', 'Recruiter invited you to a 45-min technical architecture screen.'],
   ['evt-4', '35m ago', 'loop-backend', 'Senior Backend Engineer', 'job-datadog', 'Datadog', 'Principal SRE & Telemetry Lead', 'paused_captcha', 'Paused cleanly at Workday login wall — ready for 1-click quick-fill.'],
-  ['evt-5', '42m ago', 'loop-founding', 'Founding Full-Stack Engineer', 'job-raycast', 'Raycast', 'Founding Product Engineer', 'auto_applied', 'Marked submitted to Raycast after your confirmation; screening active.'],
+  ['evt-5', '42m ago', 'loop-founding', 'Founding Full-Stack Engineer', 'job-raycast', 'Raycast', 'Founding Product Engineer', 'auto_applied', 'Submitted to Raycast after your confirmation; screening active.'],
   ['evt-6', '58m ago', 'loop-ai', 'AI Platform Engineer', 'job-cohere', 'Cohere', 'AI Evaluation & RAG Engineer', 'restitched', 'Re-stitched Base CV for RAG & LLM Evals (93% Loop match).'],
 ];
 
@@ -130,6 +132,54 @@ const SEED_SETTINGS: AutopilotGlobalSettings = {
   onboardingCompleted: true,
   lastCycleAtLabel: '2m ago',
 };
+
+export const EMPTY_BASE_CV: BaseCvProfile = {
+  fullName: '',
+  headline: '',
+  location: '',
+  email: '',
+  phone: '',
+  linkedinUrl: '',
+  githubUrl: '',
+  summary: '',
+  skills: [],
+  education: '',
+  languages: ['English'],
+  experiences: [],
+  sourceFileName: '',
+  updatedAt: '',
+};
+
+export function createCleanWorkspaceState(
+  baseCv?: BaseCvProfile,
+  loops?: ProfileLoop[],
+): AutopilotWorkspaceState {
+  const configured = Boolean(baseCv?.fullName.trim() && (baseCv?.experiences.length ?? 0) > 0);
+  return {
+    baseCv: baseCv ?? EMPTY_BASE_CV,
+    loops: loops ?? [],
+    jobs: [],
+    applications: [],
+    activityFeed: [],
+    settings: {
+      masterAutopilotEnabled: false,
+      dailyApplicationCap: 15,
+      dreamRoleThreshold: 92,
+      holdDreamRolesForReview: true,
+      pauseOnCaptchaOrLogin: true,
+      preferVisaSponsors: true,
+      blockedCompanies: [],
+      inboundTrackingEmail: 'track@jobsautopilot.co',
+      onboardingCompleted: configured,
+      lastCycleAtLabel: 'Not run yet',
+    },
+    answerVault: DEFAULT_ANSWER_VAULT,
+  };
+}
+
+export function isWorkspaceConfigured(state: AutopilotWorkspaceState): boolean {
+  return state.baseCv.fullName.trim().length > 0 && state.baseCv.experiences.length > 0;
+}
 
 export const INITIAL_AUTOPILOT_STATE: AutopilotWorkspaceState = {
   baseCv: SEED_BASE_CV,

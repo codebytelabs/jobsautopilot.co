@@ -50,8 +50,7 @@ function matchesQuery(job: PortalJob, query: string): boolean {
 
 function LivePill(): ReactElement {
   return (
-    <span className="inline-flex items-center gap-1 rounded bg-emerald-tint px-2 py-0.5 text-[11px] font-medium text-emerald">
-      <span className="size-1.5 rounded-full bg-emerald" aria-hidden="true" />
+    <span className="inline-flex items-center rounded bg-emerald-tint px-2 py-0.5 text-[11px] font-medium text-emerald">
       Live
     </span>
   );
@@ -197,9 +196,9 @@ export function SuitabilityFeedPane({ activeLoop, selectedJobId, onSelectJob, is
   const markSubmitted = (id: string): void => applyOrApproveJob(id, 'browser_companion');
 
   return (
-    <section aria-labelledby="studio-jobs-heading" className="flex h-full flex-col gap-3 p-3">
+    <section aria-labelledby="studio-jobs-heading" className="flex flex-col gap-2.5 p-3">
       <header>
-        <h2 id="studio-jobs-heading" className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">Ranked for {activeLoop.name}</h2>
+        <h2 id="studio-jobs-heading" className="text-xs font-semibold text-ink-secondary">Ranked for {activeLoop.name}</h2>
         <p className="mt-0.5 text-[11px] text-ink-tertiary">Scores refresh when you switch profiles or confirm new skills.</p>
       </header>
       <QuickUrlTailor loopId={activeLoop.id} onSelectJob={onSelectJob} />

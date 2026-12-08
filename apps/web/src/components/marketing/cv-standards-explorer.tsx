@@ -104,8 +104,7 @@ function shortTabLabel(id: CanonicalArchetypeId): string {
 function CvStandardsIntro(): ReactElement {
   return (
     <div className="max-w-2xl text-start">
-      <p className="tabular-telemetry text-xs font-medium uppercase tracking-wider text-cobalt">Regional standards</p>
-      <h2 id="cv-standards-heading" className="mt-2 font-sans text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+      <h2 id="cv-standards-heading" className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
         Global CV standards &amp; free starter templates
       </h2>
       <p className="mt-3 text-base text-ink-secondary">

@@ -13,8 +13,8 @@ export default function BillingPage(): ReactElement {
       className="mx-auto max-w-5xl space-y-6 py-2 text-start"
     >
       <header className="space-y-2 border-b border-border pb-4">
-        <p className="tabular-telemetry text-xs font-medium uppercase tracking-wider text-cobalt">
-          Transparent Commerce
+        <p className="tabular-telemetry text-xs font-medium text-cobalt">
+          Transparent commerce
         </p>
         <h1
           id="billing-page-heading"

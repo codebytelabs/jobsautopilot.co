@@ -4,7 +4,9 @@ import type { BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
 import { useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { isLiveJob } from '../../lib/autopilot/live-jobs';
+import { isWorkspaceConfigured } from '../../lib/autopilot/seed-state';
 import type { CustomJobImportInput } from '../../lib/autopilot/engine-runner';
+import { WorkspaceOnboardingPrompt } from '../shell/workspace-onboarding-prompt';
 import { ImportJobModal } from './import-job-modal';
 import { PortalFilterBar, type PortalFilters } from './portal-filter-bar';
 import { PortalJobCard } from './portal-job-card';
@@ -45,14 +47,15 @@ function JobsEmptyState({ onReset }: { onReset: () => void }): ReactElement {
   );
 }
 
-function PortalHeader(): ReactElement {
+function PortalHeader({ filteredCount }: { filteredCount: number }): ReactElement {
   const { liveJobs, refreshLiveJobs, state } = useAutopilot();
+  const totalOpen = state.jobs.filter((job) => job.status !== 'applied' && job.status !== 'skipped').length;
   const liveCount = state.jobs.filter(isLiveJob).length;
   const stamp = liveJobs.fetchedAt ? new Date(liveJobs.fetchedAt).toLocaleTimeString() : null;
   const statusText =
     liveJobs.status === 'loading' ? 'Syncing live company boards…'
-    : liveJobs.status === 'error' ? 'Live boards unreachable — showing sample roles.'
-    : `${liveCount} live roles matched from ${liveJobs.boardCount} company boards${stamp ? ` · ${stamp}` : ''}`;
+    : liveJobs.status === 'error' ? 'Live boards unreachable — showing curated roles.'
+    : `${filteredCount} shown (${totalOpen} open, ${liveCount} live across ${liveJobs.boardCount} boards)${stamp ? ` · ${stamp}` : ''}`;
   return (
     <header className="flex flex-wrap items-baseline justify-between gap-2">
       <div>
@@ -110,7 +113,7 @@ function JobsSplitPane({
 }
 
 export function JobsPortalView(): ReactElement {
-  const { state, applyOrApproveJob, importCustomJob } = useAutopilot();
+  const { state, isHydrated, applyOrApproveJob, importCustomJob } = useAutopilot();
   const [filters, setFilters] = useState<PortalFilters>(DEFAULT_FILTERS);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -120,6 +123,9 @@ export function JobsPortalView(): ReactElement {
     [state.jobs, filters],
   );
   const selectedJob = filteredJobs.find((job) => job.id === selectedJobId) ?? filteredJobs[0] ?? null;
+  if (isHydrated && !isWorkspaceConfigured(state)) {
+    return <WorkspaceOnboardingPrompt surfaceTitle="Jobs Portal" />;
+  }
 
   function handleImport(input: CustomJobImportInput): void {
     const created = importCustomJob(input);
@@ -130,7 +136,7 @@ export function JobsPortalView(): ReactElement {
 
   return (
     <div className="space-y-4">
-      <PortalHeader />
+      <PortalHeader filteredCount={filteredJobs.length} />
       <PortalFilterBar filters={filters} loops={state.loops} resultCount={filteredJobs.length} onChange={setFilters} onOpenImport={() => setIsImportOpen(true)} />
       {filteredJobs.length === 0 ? (
         <JobsEmptyState onReset={() => setFilters(DEFAULT_FILTERS)} />

@@ -24,7 +24,7 @@ import {
   writeLocalWorkspaceState,
 } from './cloud-sync';
 import { applySingleJob, buildImportedPortalJob, executeAutopilotBatch, type CustomJobImportInput } from './engine-runner';
-import { INITIAL_AUTOPILOT_STATE } from './seed-state';
+import { INITIAL_AUTOPILOT_STATE, createCleanWorkspaceState, isWorkspaceConfigured } from './seed-state';
 import { isLiveJob } from './live-jobs';
 import { useLiveJobsSync, type LiveJobsMeta } from './use-live-jobs';
 
@@ -79,7 +79,20 @@ function useProfileActions(commit: Commit) {
     return created;
   }, [commit]);
   const updateBaseCv = useCallback((patch: Partial<BaseCvProfile>) => {
-    commit((p) => ({ ...p, baseCv: { ...p.baseCv, ...patch, updatedAt: new Date().toISOString() } }));
+    commit((p) => {
+      const replacingSample =
+        p.baseCv.fullName === 'Alex Rivera' &&
+        typeof patch.fullName === 'string' &&
+        patch.fullName.trim().length > 0 &&
+        patch.fullName.trim() !== 'Alex Rivera';
+      return {
+        ...p,
+        baseCv: { ...p.baseCv, ...patch, updatedAt: new Date().toISOString() },
+        ...(replacingSample
+          ? { applications: [], activityFeed: [], settings: { ...p.settings, onboardingCompleted: true } }
+          : {}),
+      };
+    });
   }, [commit]);
   const updateSettings = useCallback((patch: Partial<AutopilotGlobalSettings>) => {
     commit((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
@@ -153,14 +166,20 @@ function useExtensionAndWorkspaceActions(ref: MutableRefObject<AutopilotWorkspac
     return job;
   }, [ref, commit]);
   const completeOnboarding = useCallback((payload: OnboardingCompletionPayload) => {
-    commit((p) => ({
-      ...p, baseCv: payload.baseCv, loops: payload.loops.length > 0 ? payload.loops : p.loops,
-      settings: { ...p.settings, ...payload.settings, onboardingCompleted: true },
-    }));
+    commit((p) => {
+      const replacingSample = p.baseCv.fullName === 'Alex Rivera' && payload.baseCv.fullName !== 'Alex Rivera';
+      return {
+        ...p,
+        baseCv: payload.baseCv,
+        loops: payload.loops.length > 0 ? payload.loops : p.loops,
+        ...(replacingSample ? { applications: [], activityFeed: [] } : {}),
+        settings: { ...p.settings, ...payload.settings, onboardingCompleted: true },
+      };
+    });
   }, [commit]);
   const resetDemoWorkspace = useCallback(() => {
     commit(() => INITIAL_AUTOPILOT_STATE);
-    setBanner('Demo workspace restored to initial flagship state.');
+    setBanner('Sample workspace (Alex Rivera) loaded — upload your own CV anytime.');
   }, [commit, setBanner]);
   return { stagePacketForExtension, importCustomJob, completeOnboarding, resetDemoWorkspace };
 }
@@ -192,11 +211,43 @@ function hydrateLegacyState(parsed: AutopilotWorkspaceState): AutopilotWorkspace
   return { ...parsed, baseCv, answerVault: parsed.answerVault ?? DEFAULT_ANSWER_VAULT };
 }
 
+function useWorkspaceHydration(
+  stateRef: MutableRefObject<AutopilotWorkspaceState>,
+  setState: (s: AutopilotWorkspaceState) => void,
+  setHydrated: (v: boolean) => void,
+  syncTimerRef: MutableRefObject<ReturnType<typeof setTimeout> | null>,
+): void {
+  useEffect(() => {
+    const storedRaw = readLocalWorkspaceState();
+    const wantsDemo = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demo') === '1';
+    const stored = storedRaw ? hydrateLegacyState(storedRaw) : null;
+    if (stored) {
+      stateRef.current = stored;
+      setState(stored);
+    } else if (wantsDemo) {
+      stateRef.current = INITIAL_AUTOPILOT_STATE;
+      setState(INITIAL_AUTOPILOT_STATE);
+      writeLocalWorkspaceState(INITIAL_AUTOPILOT_STATE);
+    }
+    setHydrated(true);
+    void fetchCloudWorkspaceState().then((remote) => {
+      if (remote && !stored && !wantsDemo) {
+        const clean = hydrateLegacyState(remote);
+        stateRef.current = clean;
+        setState(clean);
+        writeLocalWorkspaceState(clean);
+      }
+    });
+    const timerRef = syncTimerRef;
+    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
+  }, [stateRef, setState, setHydrated, syncTimerRef]);
+}
+
 export function AutopilotProvider({ children }: { children: ReactNode }): ReactElement {
-  const [state, setState] = useState<AutopilotWorkspaceState>(INITIAL_AUTOPILOT_STATE);
+  const [state, setState] = useState<AutopilotWorkspaceState>(() => createCleanWorkspaceState());
   const [isHydrated, setIsHydrated] = useState(false);
   const [cycleBannerMessage, setCycleBannerMessage] = useState<string | null>(null);
-  const stateRef = useRef<AutopilotWorkspaceState>(INITIAL_AUTOPILOT_STATE);
+  const stateRef = useRef<AutopilotWorkspaceState>(state);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commitState = useCallback((updater: StateUpdater) => {
     const next = updater(stateRef.current);
@@ -205,24 +256,10 @@ export function AutopilotProvider({ children }: { children: ReactNode }): ReactE
     writeLocalWorkspaceState(next);
     scheduleCloudPush(syncTimerRef, next);
   }, []);
-  useEffect(() => {
-    const storedRaw = readLocalWorkspaceState();
-    const stored = storedRaw ? hydrateLegacyState(storedRaw) : null;
-    if (stored) { stateRef.current = stored; setState(stored); }
-    setIsHydrated(true);
-    void fetchCloudWorkspaceState().then((remote) => {
-      if (remote && !stored) {
-        const clean = hydrateLegacyState(remote);
-        stateRef.current = clean;
-        setState(clean);
-        writeLocalWorkspaceState(clean);
-      }
-    });
-    return () => { if (syncTimerRef.current) clearTimeout(syncTimerRef.current); };
-  }, []);
+  useWorkspaceHydration(stateRef, setState, setIsHydrated, syncTimerRef);
   const clearCycleBanner = useCallback(() => setCycleBannerMessage(null), []);
   const loopKey = useMemo(() => `${state.loops.filter((l) => l.isActive).map((l) => l.id).join(',')}|${state.baseCv.skills.join(',')}`, [state.loops, state.baseCv.skills]);
-  const { liveJobs, refreshLiveJobs } = useLiveJobsSync(stateRef, commitState, isHydrated, loopKey);
+  const { liveJobs, refreshLiveJobs } = useLiveJobsSync(stateRef, commitState, isHydrated && isWorkspaceConfigured(state), loopKey);
   const profileActions = useProfileActions(commitState);
   const flowActions = useJobFlowActions(stateRef, commitState, setCycleBannerMessage);
   const value = useMemo<AutopilotContextValue>(

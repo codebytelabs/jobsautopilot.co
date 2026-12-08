@@ -103,7 +103,7 @@ function LinkedinAuditResultCard({ result }: { result: AuditResponse }): ReactEl
     <article className="space-y-4 rounded-xl border border-border bg-surface p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-medium tracking-wide text-ink-tertiary uppercase">14-point rubric</p>
+          <p className="text-xs font-medium text-ink-tertiary">14-point rubric</p>
           <p className="mt-1 text-2xl font-semibold text-ink">
             Score <bdi dir="ltr" className="tabular-telemetry">{result.score}</bdi>
             <span className="text-sm font-normal text-ink-tertiary">

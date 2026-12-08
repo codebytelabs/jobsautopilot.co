@@ -168,8 +168,13 @@ export function ImportJobModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="import-job-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-lg rounded-xl border border-border-strong bg-surface p-5 shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 p-4 backdrop-blur-sm"
+      onPointerDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div role="dialog" aria-modal="true" aria-labelledby="import-job-title" className="w-full max-w-lg rounded-xl border border-border-strong bg-surface p-5 shadow-2xl">
         <ModalHeader onClose={onClose} />
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           <ModalPrimaryFields form={activeForm} urlRef={urlRef} urlNote={urlNote} isFetchingUrl={isFetchingUrl} onFetchUrl={() => void handleFetchUrl()} onPatch={(p) => setForm((prev) => ({ ...prev, ...p }))} />

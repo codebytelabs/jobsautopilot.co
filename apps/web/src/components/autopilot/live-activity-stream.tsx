@@ -6,13 +6,19 @@ import type { ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 
 const EVENT_STYLE_MAP: Record<AutopilotActivityEvent['actionType'], { label: string; pillClass: string }> = {
-  auto_applied: { label: 'Auto-Applied', pillClass: 'bg-emerald-tint text-emerald' },
+  auto_applied: { label: 'Confirmed Send', pillClass: 'bg-emerald-tint text-emerald' },
   held_dream_role: { label: 'Dream Hold', pillClass: 'bg-amber-tint text-amber' },
   paused_captcha: { label: 'Portal Pause', pillClass: 'bg-amber-tint text-amber' },
   reply_received: { label: 'Reply Received', pillClass: 'bg-cobalt-tint text-cobalt' },
   restitched: { label: 'CV Re-Stitched', pillClass: 'bg-cobalt-tint text-cobalt' },
   discovered: { label: 'Matched', pillClass: 'bg-surface-subtle text-ink-secondary' },
 };
+
+function humanizeSummary(summary: string): string {
+  return summary
+    .replaceAll('Paused (portal 1click)', 'Ready for 1-click fill')
+    .replaceAll('Paused (captcha or login)', 'Awaiting login or check');
+}
 
 function ActivityEventRow({ event }: { event: AutopilotActivityEvent }): ReactElement {
   const badge = EVENT_STYLE_MAP[event.actionType];
@@ -21,7 +27,7 @@ function ActivityEventRow({ event }: { event: AutopilotActivityEvent }): ReactEl
     <li className="relative flex gap-3 border-s border-border ps-4 pb-4 last:pb-0">
       <span
         aria-hidden="true"
-        className="absolute -start-1.5 top-1.5 size-2.5 rounded-full border border-surface bg-cobalt"
+        className="absolute -start-[3px] top-1.5 h-2.5 w-1 rounded-xs bg-cobalt"
       />
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -35,7 +41,7 @@ function ActivityEventRow({ event }: { event: AutopilotActivityEvent }): ReactEl
         <p className="text-xs font-semibold text-ink">
           {event.company} · <span className="font-medium text-ink-secondary">{event.roleTitle}</span>
         </p>
-        <p className="text-xs leading-relaxed text-ink-secondary">{event.summary}</p>
+        <p className="text-xs leading-relaxed text-ink-secondary">{humanizeSummary(event.summary)}</p>
         <p className="text-[11px] text-ink-tertiary">{event.loopName}</p>
       </div>
     </li>

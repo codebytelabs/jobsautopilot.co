@@ -7,7 +7,7 @@ import {
 } from '@ja/ui';
 import {
   Briefcase, Calculator, CheckCircle2, Compass, FileCheck2, FileText, LayoutTemplate,
-  Radar, Rows3, Search, Settings, ShieldCheck, Sparkles, SunMoon, Zap, type LucideIcon,
+  Radar, Rows3, Search, Settings, ShieldCheck, SlidersHorizontal, SunMoon, Zap, type LucideIcon,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactElement } from 'react';
@@ -31,7 +31,7 @@ const NAV_COMMANDS: readonly (PaletteCommand & { href: string })[] = [
   { id: 'tools', href: '/tools', label: 'Free Verification Tools', icon: Compass, keywords: ['tools', 'free', 'verification'] },
   { id: 'visa', href: '/tools/visa-checker', label: 'Visa Sponsor Checker', icon: ShieldCheck, keywords: ['visa', 'sponsor', 'check'] },
   { id: 'cv-lint', href: '/tools/cv-lint', label: 'CV Standards Linter', icon: FileCheck2, keywords: ['cv', 'lint', 'ats', 'standards'] },
-  { id: 'onboarding', href: '/onboarding', label: 'Setup Wizard', icon: Sparkles, keywords: ['onboarding', 'setup', 'wizard'] },
+  { id: 'onboarding', href: '/onboarding', label: 'Setup Wizard', icon: SlidersHorizontal, keywords: ['onboarding', 'setup', 'wizard'] },
   { id: 'settings', href: '/settings', label: 'Settings', icon: Settings, keywords: ['settings', 'preferences', 'account'] },
 ];
 
@@ -60,7 +60,7 @@ export function CommandPaletteTrigger({ onClick, open = false, className }: Comm
       aria-haspopup="dialog"
       aria-expanded={open}
       title="Search / Jump (⌘K)"
-      className={`inline-flex h-9 items-center gap-2 rounded-md border border-border-strong bg-surface ps-2.5 pe-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle ${className ?? ''}`}
+      className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-border-strong bg-surface ps-2.5 pe-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle ${className ?? ''}`}
     >
       <Search className="size-3.5 shrink-0 text-ink-secondary" aria-hidden="true" />
       <span>Search / Jump</span>

@@ -23,13 +23,13 @@ function ApplyCapabilityBadge({ job }: { job: PortalJob }): ReactElement {
   if (job.directAutoApplySupported && !job.hasCaptchaOrLoginWall) {
     return (
       <span className="rounded bg-emerald-tint px-2 py-0.5 text-[11px] font-medium text-emerald">
-        ⚡ Auto-Apply Ready
+        Auto-Apply Ready
       </span>
     );
   }
   return (
     <span className="rounded bg-amber-tint px-2 py-0.5 text-[11px] font-medium text-amber">
-      {isLiveJob(job) ? 'Finish on official page' : '🔒 Portal 1-Click'}
+      {isLiveJob(job) ? 'Finish on official page' : 'Portal 1-Click'}
     </span>
   );
 }
@@ -41,7 +41,7 @@ function CardBadgesRow({ job, loopName }: { job: PortalJob; loopName: string }):
         {loopName}
       </span>
       {isLiveJob(job) ? (
-        <span className="rounded bg-emerald-tint px-2 py-0.5 text-[11px] font-medium text-emerald">● Live</span>
+        <span className="rounded bg-emerald-tint px-2 py-0.5 text-[11px] font-medium text-emerald">Live</span>
       ) : (
         <span className="rounded bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-tertiary">Sample</span>
       )}

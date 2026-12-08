@@ -142,21 +142,21 @@ describe('v4 Navigation IA, Brand Chrome, Density & Theme Persistence', () => {
     expect(window.localStorage.getItem('ja_density')).toBe('calm');
   });
 
-  it('toggles ThemeToggle between dark and light and persists ja_theme in localStorage', () => {
+  it('toggles ThemeToggle between light and dark and persists ja_theme in localStorage', () => {
     render(<ThemeToggle />);
 
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    const toLightBtn = screen.getByRole('button', { name: /Switch to light mode/i });
-    fireEvent.click(toLightBtn);
-
     expect(document.documentElement.dataset.theme).toBe('light');
-    expect(window.localStorage.getItem('ja_theme')).toBe('light');
-
     const toDarkBtn = screen.getByRole('button', { name: /Switch to dark mode/i });
     fireEvent.click(toDarkBtn);
 
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(window.localStorage.getItem('ja_theme')).toBe('dark');
+
+    const toLightBtn = screen.getByRole('button', { name: /Switch to light mode/i });
+    fireEvent.click(toLightBtn);
+
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(window.localStorage.getItem('ja_theme')).toBe('light');
   });
 
   it('keeps local /offers accessible without sign-in redirect while protecting /api/v1 and /org', async () => {

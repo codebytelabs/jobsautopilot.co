@@ -6,7 +6,7 @@ import {
   type CvVisualTheme,
   type ProfileLoop,
 } from '@ja/core/types';
-import { INITIAL_AUTOPILOT_STATE } from '../../lib/autopilot/seed-state';
+import { createCleanWorkspaceState } from '../../lib/autopilot/seed-state';
 
 const STORAGE_KEY = 'ja_autopilot_v2_state';
 
@@ -34,16 +34,16 @@ export const HERO_DEFAULTS: {
 
 export const HERO_COPY = {
   badge: 'Borderless Career Studio · Human-in-the-Loop',
-  headlineLead: 'One Base CV. Tailored to any country & role.',
+  headlineLead: 'One Base CV.',
   headlineAccent: 'Put your entire job hunt on Autopilot.',
   description:
-    '24/7 Discovery & Fact-Locked Tailoring + 1-Click Human-in-the-Loop Extension Quick-Fill (You always click Submit) — regional CV formats and zero invented resume claims.',
-  dropTitle: 'Drop your CV (.pdf / .docx / .txt)',
-  dropHint: 'or click to browse — parsed locally, then opens your studio',
-  sampleLink: 'or try the sample senior CV in guided 30s setup',
-  regionsLabel: 'Target anywhere',
-  primaryCta: 'Open Studio',
-  secondaryCta: 'Guided 30s setup',
+    'Tailor your real experience to any country format in seconds, track active boards, and quick-fill applications — you always click Submit.',
+  dropTitle: 'Drop your CV (.pdf, .docx, .txt) or click to browse',
+  dropHint: 'Parsed locally on-device — opens straight into your Studio',
+  sampleLink: 'Or explore with a sample senior CV',
+  regionsLabel: 'Target regions',
+  primaryCta: 'Start with Your CV',
+  secondaryCta: 'Explore Interactive Studio',
 } as const;
 
 export const REGION_PILLS: readonly { label: string; archetype: CanonicalArchetypeId }[] = [
@@ -62,16 +62,21 @@ export const ACCEPTED_TYPES =
 
 export function persistUpload(baseCv: BaseCvProfile, loops: ProfileLoop[]): void {
   const raw = typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : null;
-  let base: AutopilotWorkspaceState = INITIAL_AUTOPILOT_STATE;
+  let base: AutopilotWorkspaceState = createCleanWorkspaceState(baseCv, loops);
   if (raw) {
     try {
       const parsed = AutopilotWorkspaceStateSchema.safeParse(JSON.parse(raw));
-      if (parsed.success) base = parsed.data;
+      if (parsed.success && parsed.data.baseCv.fullName !== 'Alex Rivera') base = parsed.data;
     } catch {
-      base = INITIAL_AUTOPILOT_STATE;
+      base = createCleanWorkspaceState(baseCv, loops);
     }
   }
-  const next: AutopilotWorkspaceState = { ...base, baseCv, loops: loops.length > 0 ? loops : base.loops };
+  const next: AutopilotWorkspaceState = {
+    ...base,
+    baseCv,
+    loops: loops.length > 0 ? loops : base.loops,
+    settings: { ...base.settings, onboardingCompleted: true },
+  };
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
 }
 

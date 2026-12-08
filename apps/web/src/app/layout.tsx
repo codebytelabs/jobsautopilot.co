@@ -1,18 +1,18 @@
 import { DensityProvider } from '@ja/ui';
 import type { Metadata } from 'next';
-import { Geist, IBM_Plex_Sans_Arabic, JetBrains_Mono, Newsreader } from 'next/font/google';
+import { Hanken_Grotesk, IBM_Plex_Sans_Arabic, JetBrains_Mono, Source_Serif_4 } from 'next/font/google';
 import type { ReactElement, ReactNode } from 'react';
 import { ThemeDensitySync } from '../lib/theme/theme-density-script';
 import './globals.css';
 
-const geist = Geist({
+const hankenGrotesk = Hanken_Grotesk({
   subsets: ['latin'],
-  variable: '--font-geist',
+  variable: '--font-hanken',
 });
 
-const newsreader = Newsreader({
+const sourceSerif = Source_Serif_4({
   subsets: ['latin'],
-  variable: '--font-newsreader',
+  variable: '--font-source-serif',
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -44,8 +44,8 @@ export default function RootLayout({
   const locale = process.env.NEXT_PUBLIC_DEFAULT_LOCALE ?? 'en';
   const dir = resolveDocumentDirection(locale);
   const fontClasses = [
-    geist.variable,
-    newsreader.variable,
+    hankenGrotesk.variable,
+    sourceSerif.variable,
     jetbrainsMono.variable,
     ibmPlexArabic.variable,
   ].join(' ');
@@ -54,7 +54,7 @@ export default function RootLayout({
     <html
       lang={locale}
       dir={dir}
-      data-theme="dark"
+      data-theme="light"
       data-density="calm"
       suppressHydrationWarning
       className={fontClasses}

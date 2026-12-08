@@ -34,7 +34,7 @@ export function SkillBridgeBar({ baseCv, job }: SkillBridgeBarProps): ReactEleme
   const gapSkills = missing.slice(0, 2);
   if (matched.length === 0 && gapSkills.length === 0) return null;
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-1.5" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+    <div className="mt-2 flex flex-wrap items-center gap-1.5">
       {matched.length > 0 ? (
         <span className="rounded bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
           {matched.length} verified skill{matched.length === 1 ? '' : 's'} match

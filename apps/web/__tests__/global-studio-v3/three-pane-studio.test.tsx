@@ -129,4 +129,32 @@ describe('three-pane studio (GS-14)', () => {
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Studio' })).toBeInTheDocument());
     expect(await axe(rtlView.container)).toHaveNoViolations();
   });
+
+  it('collapses location filter into a popover and groups secondary exports under Export menu', async () => {
+    renderStudio();
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText('Paste job URL (Greenhouse, Lever, Ashby)…')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByPlaceholderText(/Search any of 249 countries/i)).not.toBeInTheDocument();
+    const locationToggle = screen.getByRole('button', { name: /^Location$/i });
+    fireEvent.click(locationToggle);
+    expect(screen.getByPlaceholderText(/Search any of 249 countries/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Done$/i }));
+    expect(screen.queryByPlaceholderText(/Search any of 249 countries/i)).not.toBeInTheDocument();
+
+    expect(screen.getByLabelText(/^Format$/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Style$/i)).toBeInTheDocument();
+    expect(screen.getByText(/Page \d+ of \d+ · (LETTER|A4)/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Download \.PDF/i })).toBeInTheDocument();
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Export$/i }));
+    const menu = screen.getByRole('menu', { name: /Additional export formats/i });
+    expect(within(menu).getByRole('menuitem', { name: /Download \.DOCX/i })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: /Print View/i })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: /LaTeX \(\.tex\)/i })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: /Download \.MD/i })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitem', { name: /Guided Apply/i })).toBeInTheDocument();
+  });
 });

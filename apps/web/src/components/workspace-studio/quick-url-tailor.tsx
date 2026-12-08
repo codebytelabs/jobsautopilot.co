@@ -90,9 +90,9 @@ export function QuickUrlTailor({ onSelectJob, loopId }: QuickUrlTailorProps): Re
             type="url"
             value={url}
             onChange={(e) => { setUrl(e.target.value); if (error) setError(null); }}
-            placeholder="Paste any Job URL (Greenhouse, Lever, Ashby, Workday…) -> Instant Tailor"
+            placeholder="Paste job URL (Greenhouse, Lever, Ashby)…"
             aria-label="Paste any Job URL for instant tailoring"
-            className="w-full rounded-lg border border-border bg-canvas py-1.5 ps-8 pe-2.5 text-xs text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none"
+            className="w-full rounded-lg border border-border bg-canvas py-1.5 ps-8 pe-2.5 text-xs text-ink placeholder:text-ink-tertiary focus:border-cobalt focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cobalt"
           />
         </div>
         <button type="submit" disabled={loading || url.trim().length === 0} className="shrink-0 rounded-lg bg-cobalt-btn px-2.5 py-1.5 text-[11px] font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover disabled:opacity-50">

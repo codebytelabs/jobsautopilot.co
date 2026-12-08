@@ -87,37 +87,59 @@ function ThemeToggle({
   );
 }
 
+function ExperienceShowcase(): ReactElement {
+  return (
+    <section className="mt-2">
+      <p className="border-b border-[#E5E7EB] pb-0.5 text-[8.5px] font-bold uppercase tracking-wider text-[#374151]">Experience</p>
+      <div className="mt-1">
+        <div className="flex items-baseline justify-between gap-2 font-semibold text-[#111827]">
+          <span>Staff Infrastructure Engineer · PayFlow</span>
+          <span className="text-[8.5px] font-normal text-[#4B5563]">2023 – Present</span>
+        </div>
+        <ul className="mt-0.5 list-disc space-y-0.5 ps-3.5 text-[#374151]">
+          <li>Architected Kafka payment pipelines in Go processing 42,000 events/sec at 18ms p99 latency across 3 AWS regions.</li>
+          <li>Scaled Terraform multi-cluster failover for PostgreSQL and Redis, reducing checkout tail latency by 38%.</li>
+        </ul>
+      </div>
+      <div className="mt-1.5">
+        <div className="flex items-baseline justify-between gap-2 font-semibold text-[#111827]">
+          <span>Senior AI Platform Engineer · Verve AI</span>
+          <span className="text-[8.5px] font-normal text-[#4B5563]">2021 – 2023</span>
+        </div>
+        <ul className="mt-0.5 list-disc space-y-0.5 ps-3.5 text-[#374151]">
+          <li>
+            Built production Python + pgvector RAG orchestration over <bdi dir="ltr">14M</bdi> records achieving{' '}
+            <bdi dir="ltr">94%</bdi> precision.
+          </li>
+          <li className="list-none pt-0.5 text-[8.5px] font-medium text-[#065F46]">Every claim 100% grounded in candidate career history</li>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function PaperBody({ archetypeId, theme }: { archetypeId: CanonicalArchetypeId; theme: CvVisualTheme }): ReactElement {
   const policy = CV_ARCHETYPES[archetypeId];
-  const isClassic = theme === 'classic_engineering';
-  const bodyClass = isClassic ? 'font-serif text-[10px] leading-snug' : 'font-sans text-[10px] leading-snug';
-
+  const bodyClass = theme === 'classic_engineering' ? 'font-serif text-[10px] leading-snug' : 'font-sans text-[10px] leading-snug';
   return (
     <div className={`${bodyClass} text-[#111827]`}>
       <MetricsStrip theme={theme} />
       {policy.showSummary ? (
         <section className="mt-2">
-          <p className="text-[9px] font-bold uppercase tracking-wide text-[#4B5563]">{policy.summaryHeading}</p>
-          <p className="mt-0.5 text-[#4B5563]">
-            Principal engineer shipping grounded CV retailoring across {policy.paperSize} markets.
+          <p className="border-b border-[#E5E7EB] pb-0.5 text-[8.5px] font-bold uppercase tracking-wider text-[#374151]">{policy.summaryHeading}</p>
+          <p className="mt-1 text-[#374151]">
+            Principal engineer with 7+ years scaling distributed Go payment systems, production RAG pipelines, and multi-region Kubernetes platforms across {policy.paperSize} markets.
           </p>
         </section>
       ) : null}
       {policy.skillsPosition === 'top' ? <SkillsBlock /> : null}
-      <section className="mt-2">
-        <p className="text-[9px] font-bold uppercase tracking-wide text-[#4B5563]">Experience</p>
-        <ul className="mt-1 list-none space-y-1 ps-0">
-          <li>
-            Built production Python + pgvector RAG orchestration over <bdi dir="ltr">14M</bdi> records achieving{' '}
-            <bdi dir="ltr">94%</bdi> precision.
-          </li>
-          <li className="text-[9px] font-medium text-[#065F46]">Verified metrics — zero invented claims</li>
-        </ul>
-      </section>
+      <ExperienceShowcase />
       {policy.skillsPosition === 'bottom' ? <SkillsBlock /> : null}
-      {policy.showReferees ? (
-        <p className="mt-2 text-[9px] text-[#4B5563]">Referees: Available upon request</p>
-      ) : null}
+      <section className="mt-2">
+        <p className="border-b border-[#E5E7EB] pb-0.5 text-[8.5px] font-bold uppercase tracking-wider text-[#374151]">Education</p>
+        <p className="mt-0.5 text-[#374151]">B.S. Computer Science · UC Berkeley</p>
+      </section>
+      {policy.showReferees ? <p className="mt-1.5 text-[8.5px] text-[#4B5563]">Referees: Available upon request</p> : null}
     </div>
   );
 }
@@ -146,8 +168,8 @@ function MetricsStrip({ theme }: { theme: CvVisualTheme }): ReactElement {
 function SkillsBlock(): ReactElement {
   return (
     <section className="mt-2">
-      <p className="text-[9px] font-bold uppercase tracking-wide text-[#4B5563]">Technical Skills</p>
-      <p className="mt-0.5 text-[#4B5563]">Python · Go · Kafka · Kubernetes · PostgreSQL</p>
+      <p className="border-b border-[#E5E7EB] pb-0.5 text-[8.5px] font-bold uppercase tracking-wider text-[#374151]">Technical Skills</p>
+      <p className="mt-0.5 text-[#374151]">Go, TypeScript, Python, Kafka, Kubernetes, Terraform, PostgreSQL, pgvector, Redis</p>
     </section>
   );
 }
@@ -159,24 +181,21 @@ export function HeroPaperMorph({
   onThemeChange,
 }: HeroPaperMorphProps): ReactElement {
   const policy = CV_ARCHETYPES[archetypeId];
-  const ratioClass = policy.paperSize === 'letter' ? 'aspect-[8.5/11]' : 'aspect-[210/297]';
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2.5">
       <ArchetypePillRow activeId={archetypeId} onSelect={onArchetypeChange} />
       <ThemeToggle theme={theme} onThemeChange={onThemeChange} />
-      <div className="w-full max-w-md rounded-2xl border border-border-strong bg-surface-sunken p-4">
+      <div className="w-full max-w-lg rounded-2xl border border-border-strong bg-surface-sunken p-3">
         <div
-          className={`${ratioClass} w-full overflow-hidden rounded-sm border border-[#E5E7EB] bg-[#FFFFFF] p-4 paper-sheet-shadow sm:p-5`}
+          className="w-full overflow-hidden rounded-sm border border-[#E5E7EB] bg-[#FFFFFF] p-4 paper-sheet-shadow sm:p-5"
           aria-label={`CV paper preview — ${policy.label}`}
         >
           <PaperBody archetypeId={archetypeId} theme={theme} />
         </div>
       </div>
       <p className="text-xs text-ink-tertiary">
-        <bdi dir="ltr">{policy.paperSize === 'letter' ? 'US Letter' : 'A4'}</bdi>
-        {' · '}
-        {policy.maxPages}–{policy.seniorMaxPages} page target · {policy.spellingLocale}
+        Sample preview · <bdi dir="ltr">{policy.paperSize === 'letter' ? 'US Letter' : 'A4'}</bdi> · {policy.maxPages}–{policy.seniorMaxPages} page target · {policy.spellingLocale}
       </p>
     </div>
   );

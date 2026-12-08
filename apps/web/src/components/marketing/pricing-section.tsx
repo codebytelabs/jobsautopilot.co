@@ -135,10 +135,7 @@ export function PricingSection(): ReactElement {
     <section id="pricing" aria-labelledby="pricing-heading" className="border-b border-border py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl text-start">
-          <p className="tabular-telemetry text-xs font-medium uppercase tracking-wider text-cobalt">
-            Anti-Dark-Pattern Pricing
-          </p>
-          <h2 id="pricing-heading" className="mt-2 font-sans text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          <h2 id="pricing-heading" className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             Start free. Sprint when you are ready.
           </h2>
           <p className="mt-3 text-base text-ink-secondary">

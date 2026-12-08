@@ -1,7 +1,7 @@
 'use client';
 
 import { useDensity, type DensityMode } from '@ja/ui';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 
 export type { DensityMode };
 export type ThemeMode = 'dark' | 'light';
@@ -20,11 +20,19 @@ interface SyncSpec<T extends string> {
   isValid: (value: string | null) => value is T;
 }
 
-const THEME_SPEC: SyncSpec<ThemeMode> = { storageKey: THEME_STORAGE_KEY, datasetKey: 'theme', eventName: 'ja:theme-change', fallback: 'dark', isValid: isTheme };
+const THEME_SPEC: SyncSpec<ThemeMode> = { storageKey: THEME_STORAGE_KEY, datasetKey: 'theme', eventName: 'ja:theme-change', fallback: 'light', isValid: isTheme };
 const DENSITY_SPEC: SyncSpec<DensityMode> = { storageKey: DENSITY_STORAGE_KEY, datasetKey: 'density', eventName: 'ja:density-change', fallback: 'calm', isValid: isDensity };
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 function setDataset<T extends string>(spec: SyncSpec<T>, value: T): void {
-  if (typeof document !== 'undefined') document.documentElement.dataset[spec.datasetKey] = value;
+  if (typeof document === 'undefined') return;
+  if (spec.datasetKey === 'theme') {
+    document.documentElement.dataset.themeSwitching = '1';
+    document.documentElement.dataset[spec.datasetKey] = value;
+    requestAnimationFrame(() => { delete document.documentElement.dataset.themeSwitching; });
+    return;
+  }
+  document.documentElement.dataset[spec.datasetKey] = value;
 }
 
 function readCookie(name: string): string | null {
@@ -56,7 +64,7 @@ export const applyDensityToDom = (next: DensityMode): void => writePref(DENSITY_
 
 function useSyncedPref<T extends string>(spec: SyncSpec<T>): [T, (next: T) => void] {
   const [value, setValueState] = useState<T>(spec.fallback);
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     const initial = readStored(spec);
     setDataset(spec, initial);
     setValueState(initial);

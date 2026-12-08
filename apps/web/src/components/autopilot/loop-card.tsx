@@ -2,7 +2,7 @@
 
 import { formatSalaryFloor } from '@ja/core/country';
 import type { AutopilotMode, ProfileLoop } from '@ja/core/types';
-import { Globe, Pause, Play, SlidersHorizontal, Zap } from 'lucide-react';
+import { Globe, Pause, Play, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
@@ -17,12 +17,12 @@ function LoopStatusPill({ loop }: { loop: ProfileLoop }): ReactElement {
   return (
     <div className="flex items-center gap-2">
       <span
-        aria-hidden="true"
-        className={`inline-block size-2 shrink-0 rounded-full ${
-          loop.isActive ? 'bg-emerald animate-pulse' : 'bg-ink-tertiary'
+        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+          loop.isActive ? 'bg-emerald-tint text-emerald' : 'bg-surface-subtle text-ink-tertiary'
         }`}
-      />
-      <span className="text-xs font-medium text-ink-secondary">{loop.isActive ? 'Loop ON' : 'Paused'}</span>
+      >
+        {loop.isActive ? 'Loop ON' : 'Paused'}
+      </span>
       {loop.visaSponsorshipNeeded ? (
         <span className="rounded-full bg-emerald-tint px-2 py-0.5 text-[11px] font-medium text-emerald">
           Visa Priority
@@ -34,7 +34,7 @@ function LoopStatusPill({ loop }: { loop: ProfileLoop }): ReactElement {
 
 function LoopCardHeader({ loop, onToggle }: { loop: ProfileLoop; onToggle: () => void }): ReactElement {
   return (
-    <div className="flex items-start justify-between gap-2">
+    <div className="flex min-h-[3.5rem] items-start justify-between gap-2">
       <div className="min-w-0">
         <LoopStatusPill loop={loop} />
         <h3 className="mt-1.5 font-sans text-base font-semibold leading-snug tracking-tight text-ink">
@@ -112,7 +112,7 @@ function LoopCardActions({ onRun }: { onRun: () => void }): ReactElement {
         onClick={onRun}
         className="inline-flex min-h-8 items-center gap-1 rounded-md bg-cobalt-tint px-2.5 text-xs font-medium text-cobalt transition-colors hover:bg-cobalt-hover hover:text-ink-on-cobalt"
       >
-        <Zap className="size-3.5" aria-hidden="true" />
+        <Play className="size-3.5" aria-hidden="true" />
         <span>Run Loop Now</span>
       </button>
     </div>
@@ -128,7 +128,7 @@ export function LoopCard({ loop }: { loop: ProfileLoop }): ReactElement {
   };
 
   return (
-    <article className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-border-strong">
+    <article className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-4 hover:border-border-strong">
       <div className="space-y-3">
         <LoopCardHeader loop={loop} onToggle={() => toggleLoopActive(loop.id)} />
         <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">

@@ -2,7 +2,7 @@
 
 import type { ActionHoldReason, AppliedApplication } from '@ja/core/types';
 import { getMatchTone } from '@ja/ui';
-import { ArrowUpRight, CheckCircle2, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Send, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
@@ -47,14 +47,20 @@ function HoldCardHeader({ app, meta }: { app: AppliedApplication; meta: HoldMeta
   );
 }
 
+function humanizeHoldText(text: string): string {
+  return text
+    .replaceAll('Paused (portal 1click)', 'Ready for 1-click fill')
+    .replaceAll('Paused (captcha or login)', 'Awaiting login or check');
+}
+
 function HoldCardSnippet({ snippet }: { snippet: string }): ReactElement {
   return (
     <div className="rounded-lg border border-border bg-surface-subtle p-2.5">
       <p className="flex items-center gap-1.5 text-[11px] font-medium text-emerald">
-        <Sparkles className="size-3" aria-hidden="true" />
+        <CheckCircle2 className="size-3" aria-hidden="true" />
         <span>Re-stitched highlight · 100% Grounded in Your CV</span>
       </p>
-      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-secondary">{snippet}</p>
+      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-secondary">{humanizeHoldText(snippet)}</p>
     </div>
   );
 }
@@ -88,7 +94,8 @@ function HoldCardActions({
         </div>
       ) : (
         <button type="button" onClick={() => onApprove(app.jobId, viaMode)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
-          <span>⚡ Approve &amp; Auto-Send</span>
+          <Send className="size-3.5" aria-hidden="true" />
+          <span>Approve &amp; Mark Ready</span>
         </button>
       )}
     </div>
@@ -108,7 +115,7 @@ function HoldApplicationCard({
   const bulletSnippet = app.restitchedPacket.bulletDiffs[0]?.restitchedBullet ?? app.latestNote;
 
   return (
-    <article className="space-y-3 rounded-xl border border-border bg-canvas p-4 transition-colors hover:border-border-strong">
+    <article className="space-y-3 rounded-xl border border-border bg-canvas p-4 hover:border-border-strong">
       <HoldCardHeader app={app} meta={meta} />
       <HoldCardSnippet snippet={bulletSnippet} />
       <HoldCardActions app={app} liveUrl={liveUrl} viaMode={meta.viaMode} onApprove={onApprove} />

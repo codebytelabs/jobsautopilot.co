@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hardFilter } from '../src/scoring/filters';
+import { scoreJobAgainstLoop } from '../src/scoring/loop-matcher';
 import { scoreJob, type RubricInput } from '../src/scoring/rubric';
 
 describe('match rubric', () => {
@@ -41,6 +42,32 @@ describe('match rubric', () => {
     );
     expect(decision.passed).toBe(false);
     expect(decision.reasons).toContain('Country is outside targets');
+  });
+  it('caps non-engineering roles below engineering loop thresholds', () => {
+    const result = scoreJobAgainstLoop(
+      {
+        fullName: 'Alex Rivera', headline: 'Senior Backend Engineer', location: 'New York, NY',
+        summary: 'Backend systems engineer', skills: ['Go', 'PostgreSQL', 'Kafka'],
+        education: 'B.S. CS', languages: ['English'], experiences: [], sourceFileName: 'cv.pdf', updatedAt: '2026-12-08',
+      },
+      {
+        id: 'loop-backend', name: 'Senior Backend Engineer', roleTitles: ['Senior Backend Engineer'],
+        targetCountries: ['US'], workModes: ['hybrid'], minSalaryUsd: 150000, currency: 'USD',
+        stretchMode: 'smart_restitch', autopilotMode: 'copilot', dreamThreshold: 92, dailyLimit: 10,
+        visaSponsorshipNeeded: false, isActive: true, highlightedSkills: ['Go'], accentAngle: 'Backend',
+        stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 },
+      },
+      {
+        id: 'live-ramp-partner', title: 'Senior Channel Partner Manager, Global Advisory',
+        company: 'Ramp', location: 'New York, NY (HQ)', countryCode: 'US', workMode: 'hybrid',
+        salaryLabel: 'Not listed', salaryMinUsd: 0, atsProvider: 'Ashby',
+        directAutoApplySupported: false, hasCaptchaOrLoginWall: false, visaFriendly: true,
+        verifiedActive: true, postedAgo: '2m ago', matchedLoopId: 'loop-backend', matchScore: 0,
+        matchReasons: [], requiredSkills: ['Go'], descriptionSummary: 'Lead go-to-market channel partnerships.',
+        sourceUrl: 'https://jobs.ashbyhq.com/ramp/123', status: 'discovered',
+      },
+    );
+    expect(result.score).toBeLessThanOrEqual(48);
   });
 });
 

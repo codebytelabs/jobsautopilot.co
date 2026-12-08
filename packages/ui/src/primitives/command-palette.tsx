@@ -86,7 +86,7 @@ export function CommandPaletteInput({
         aria-label={ariaLabel ?? placeholder}
         placeholder={placeholder}
         className={cn(
-          'h-12 w-full bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] focus:outline-none',
+          'h-12 w-full rounded bg-transparent text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]',
           className,
         )}
         {...props}

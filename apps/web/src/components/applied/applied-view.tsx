@@ -4,6 +4,8 @@ import type { ProfileLoop } from '@ja/core/types';
 import { LayoutGrid, Search, Table2 } from 'lucide-react';
 import { useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { isWorkspaceConfigured } from '../../lib/autopilot/seed-state';
+import { WorkspaceOnboardingPrompt } from '../shell/workspace-onboarding-prompt';
 import { ApplicationDrawer } from './application-drawer';
 import { AppliedBoard } from './applied-board';
 import { AppliedTable } from './applied-table';
@@ -74,7 +76,7 @@ function AppliedFilters({
 }
 
 export function AppliedView(): ReactElement {
-  const { state, moveApplicationStage, applyOrApproveJob } = useAutopilot();
+  const { state, isHydrated, moveApplicationStage, applyOrApproveJob } = useAutopilot();
   const [viewMode, setViewMode] = useState<ViewMode>('board');
   const [selectedLoopId, setSelectedLoopId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -88,6 +90,9 @@ export function AppliedView(): ReactElement {
   }, [state.applications, selectedLoopId, searchQuery]);
   const selectedApp = useMemo(() => state.applications.find((app) => app.id === selectedAppId) ?? null, [state.applications, selectedAppId]);
   const handleApprove = (jobId: string): void => applyOrApproveJob(jobId, '1click_approved');
+  if (isHydrated && !isWorkspaceConfigured(state)) {
+    return <WorkspaceOnboardingPrompt surfaceTitle="Applied Pipeline" />;
+  }
 
   return (
     <div className="space-y-5">

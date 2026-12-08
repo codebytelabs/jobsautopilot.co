@@ -9,7 +9,7 @@ export default function OffersPage(): ReactElement {
       <header className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border bg-surface p-5">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded border border-amber-border bg-amber-tint px-2 py-0.5 text-[11px] font-semibold tracking-wide text-amber">
+            <span className="inline-flex items-center rounded border border-amber-border bg-amber-tint px-2 py-0.5 text-xs font-semibold text-amber">
               ESTIMATE
             </span>
             <span className="tabular-telemetry text-xs text-ink-tertiary">

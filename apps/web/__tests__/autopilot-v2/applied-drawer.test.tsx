@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { AppliedView } from '../../src/components/applied/applied-view';
 import { AutopilotProvider } from '../../src/lib/autopilot/autopilot-provider';
+import { INITIAL_AUTOPILOT_STATE } from '../../src/lib/autopilot/seed-state';
 
 function stubWorkspaceFetch(): void {
   vi.stubGlobal(
@@ -26,7 +27,7 @@ function renderAppliedView(): ReturnType<typeof render> {
 
 describe('applied transparency drawer (/applications)', () => {
   beforeEach(() => {
-    window.localStorage.clear();
+    window.localStorage.setItem('ja_autopilot_v2_state', JSON.stringify(INITIAL_AUTOPILOT_STATE));
     stubWorkspaceFetch();
   });
 

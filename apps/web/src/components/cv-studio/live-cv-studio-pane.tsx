@@ -32,37 +32,48 @@ export interface LiveCvStudioPaneProps {
   onOpenAtsXray?: ((ctx: AtsXrayContext) => void) | undefined;
 }
 
-function StudioTabBar({ active, onChange }: { active: StudioTab; onChange: (tab: StudioTab) => void }): ReactElement {
-  const item = (id: StudioTab, label: string): ReactElement => (
-    <button
-      key={id} type="button" role="tab" aria-selected={active === id} onClick={() => onChange(id)}
-      className={`min-w-0 flex-1 truncate rounded-md px-1.5 py-1.5 text-xs font-medium transition-colors ${active === id ? 'bg-cobalt-btn text-ink-on-cobalt hover:bg-cobalt-hover' : 'text-ink-secondary hover:text-ink'}`}
-    >
-      {label}
-    </button>
-  );
+function StudioViewTabs(props: {
+  isPaper: boolean; isDiff: boolean; tab: StudioTab;
+  onSelectPaper: () => void; onSelectDiff: () => void; onSelectTab: (tab: Exclude<StudioTab, 'sheet'>) => void;
+}): ReactElement {
+  const activeCls = 'bg-cobalt-btn text-ink-on-cobalt hover:bg-cobalt-hover';
+  const idleCls = 'text-ink-secondary hover:text-ink';
+  const cls = 'whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors';
   return (
-    <div className="flex w-full min-w-0 rounded-lg border border-border bg-surface p-0.5" role="tablist" aria-label="CV studio views">
-      {item('sheet', 'Live CV Sheet')}
-      {item('cover', 'Cover Letter & DM')}
-      {item('vault', 'Answer Vault')}
+    <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-surface-subtle p-0.5">
+      <div className="inline-flex flex-wrap items-center gap-0.5" role="tablist" aria-label="CV studio views">
+        <button type="button" role="tab" aria-selected={props.isPaper} onClick={props.onSelectPaper} className={`${cls} ${props.isPaper ? activeCls : idleCls}`}>Live CV Sheet</button>
+        <button type="button" role="tab" aria-selected={props.tab === 'cover'} onClick={() => props.onSelectTab('cover')} className={`${cls} ${props.tab === 'cover' ? activeCls : idleCls}`}>Cover Letter &amp; DM</button>
+        <button type="button" role="tab" aria-selected={props.tab === 'vault'} onClick={() => props.onSelectTab('vault')} className={`${cls} ${props.tab === 'vault' ? activeCls : idleCls}`}>Answer Vault</button>
+      </div>
+      <button type="button" aria-pressed={props.isDiff} onClick={props.onSelectDiff} className={`${cls} ${props.isDiff ? activeCls : idleCls}`}>Diff &amp; Provenance</button>
     </div>
   );
 }
 
-function SheetSubToggle({ active, onChange }: { active: SheetSubView; onChange: (v: SheetSubView) => void }): ReactElement {
-  const btn = (id: SheetSubView, label: string): ReactElement => (
-    <button
-      key={id} type="button" aria-pressed={active === id} onClick={() => onChange(id)}
-      className={`min-w-0 flex-1 truncate rounded-md px-2 py-1 text-xs font-medium transition-colors ${active === id ? 'bg-cobalt-btn text-ink-on-cobalt hover:bg-cobalt-hover' : 'text-ink-secondary hover:text-ink'}`}
-    >
-      {label}
-    </button>
-  );
+function StudioTopBar(props: {
+  tab: StudioTab; sheetView: SheetSubView; highlightMatches: boolean; atsScore: number;
+  estimatedPages: number; maxPages: number; paperSize: string; onSelectPaper: () => void;
+  onSelectDiff: () => void; onSelectTab: (tab: Exclude<StudioTab, 'sheet'>) => void;
+  onToggleHighlights: () => void; onOpenAtsXray?: (() => void) | undefined;
+}): ReactElement {
+  const isPaper = props.tab === 'sheet' && props.sheetView === 'preview';
   return (
-    <div className="flex w-full min-w-0 rounded-lg border border-border bg-surface p-0.5" role="group" aria-label="Paper preview or diff">
-      {btn('preview', 'Paper Preview')}
-      {btn('diff', 'Diff & Provenance')}
+    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
+      <StudioViewTabs isPaper={isPaper} isDiff={props.tab === 'sheet' && props.sheetView === 'diff'} tab={props.tab} onSelectPaper={props.onSelectPaper} onSelectDiff={props.onSelectDiff} onSelectTab={props.onSelectTab} />
+      <div className="flex flex-wrap items-center gap-2">
+        {isPaper ? (
+          <button type="button" aria-pressed={props.highlightMatches} onClick={props.onToggleHighlights} className={`whitespace-nowrap rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${props.highlightMatches ? 'border-amber/40 bg-amber-tint text-amber' : 'border-border bg-surface text-ink-secondary hover:text-ink'}`}>
+            Highlight JD
+          </button>
+        ) : null}
+        <button type="button" onClick={props.onOpenAtsXray} className="tabular-telemetry whitespace-nowrap rounded-full border border-emerald/30 bg-emerald-tint px-2.5 py-0.5 text-[11px] font-semibold text-emerald transition-colors hover:border-cobalt-border hover:text-ink">
+          ATS <span className="sr-only">Parse </span>{props.atsScore}/100
+        </button>
+        <span className="tabular-telemetry whitespace-nowrap text-[11px] text-ink-secondary">
+          Page {props.estimatedPages} of {props.maxPages} · {props.paperSize.toUpperCase()}
+        </span>
+      </div>
     </div>
   );
 }
@@ -139,63 +150,42 @@ function SheetPasteboard({
   onConfirmFactSkill: (skill: string) => void;
 }): ReactElement {
   const edits = editsCtrl.current;
+  if (sheetView === 'preview') {
+    return (
+      <PaperCvSheet
+        baseCv={derived.baseCv} packet={derived.packet} archetype={derived.archetype}
+        theme={theme} vault={derived.vault} job={derived.effectiveJob}
+        highlightMatches={highlightMatches} estimatedPages={derived.atsReport.estimatedPages}
+        editedSummary={edits?.summaryOverride} onEditSummary={editsCtrl.editSummary}
+        bulletOverrides={edits?.bulletOverrides} onEditBullet={editsCtrl.editBullet}
+        hiddenBulletIds={edits?.hiddenBulletIds} onToggleBullet={editsCtrl.toggleBullet}
+        onConfirmFactSkill={onConfirmFactSkill}
+      />
+    );
+  }
   return (
-    <div className="rounded-xl border border-border bg-surface-sunken p-3">
-      {sheetView === 'preview' ? (
-        <PaperCvSheet
-          baseCv={derived.baseCv} packet={derived.packet} archetype={derived.archetype}
-          theme={theme} vault={derived.vault} job={derived.effectiveJob}
-          highlightMatches={highlightMatches} estimatedPages={derived.atsReport.estimatedPages}
-          editedSummary={edits?.summaryOverride} onEditSummary={editsCtrl.editSummary}
-          bulletOverrides={edits?.bulletOverrides} onEditBullet={editsCtrl.editBullet}
-          hiddenBulletIds={edits?.hiddenBulletIds} onToggleBullet={editsCtrl.toggleBullet}
-          onConfirmFactSkill={onConfirmFactSkill}
-        />
-      ) : (
-        <InlineDiffPanel
-          baseCv={derived.baseCv} loop={activeLoop} job={derived.effectiveJob}
-          packet={derived.packet} onApplyTailoredPacket={editsCtrl.applyAiPacket} disabled={isGuestPeek}
-        />
-      )}
-    </div>
+    <InlineDiffPanel
+      baseCv={derived.baseCv} loop={activeLoop} job={derived.effectiveJob}
+      packet={derived.packet} onApplyTailoredPacket={editsCtrl.applyAiPacket} disabled={isGuestPeek}
+    />
   );
 }
 
-function StudioSheetView(props: {
-  derived: StudioDerived; activeLoop: ProfileLoop; theme: CvVisualTheme;
-  onThemeChange: (next: CvVisualTheme) => void; selectedArchetype: CvArchetypeId;
-  onArchetypeChange: (next: CvArchetypeId) => void; isGuestPeek: boolean;
-  sheetView: SheetSubView; onSheetViewChange: (v: SheetSubView) => void;
-  highlightMatches: boolean; onToggleHighlights: () => void;
-  editsCtrl: ReturnType<typeof usePerJobEdits>; onConfirmFactSkill: (skill: string) => void;
-  onOpenAtsXray?: (() => void) | undefined;
+function StudioExportStrip(props: {
+  derived: StudioDerived; theme: CvVisualTheme; selectedArchetype: CvArchetypeId;
+  isGuestPeek: boolean; onThemeChange: (n: CvVisualTheme) => void;
+  onArchetypeChange: (n: CvArchetypeId) => void; onOpenXray?: (() => void) | undefined;
 }): ReactElement {
-  const { derived } = props;
   return (
-    <>
-      <div className="rounded-lg border border-border bg-surface-subtle p-3">
-        <CvFormatExportBar
-          archetype={derived.archetype} atsReport={derived.atsReport} theme={props.theme}
-          onThemeChange={props.onThemeChange} selectedArchetype={props.selectedArchetype}
-          onArchetypeChange={props.onArchetypeChange} compilerInput={derived.compilerInput}
-          previewApplication={derived.previewApplication} baseCv={derived.exportBaseCv}
-          disabled={props.isGuestPeek} onOpenAtsXray={props.onOpenAtsXray}
-        />
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="min-w-0 flex-1"><SheetSubToggle active={props.sheetView} onChange={props.onSheetViewChange} /></div>
-        {props.sheetView === 'preview' ? (
-          <button type="button" aria-pressed={props.highlightMatches} onClick={props.onToggleHighlights} className={`shrink-0 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${props.highlightMatches ? 'border-amber/40 bg-amber-tint text-amber' : 'border-border bg-surface text-ink-secondary hover:text-ink'}`}>
-            Highlight JD Matches
-          </button>
-        ) : null}
-      </div>
-      <SheetPasteboard
-        derived={derived} activeLoop={props.activeLoop} theme={props.theme}
-        isGuestPeek={props.isGuestPeek} sheetView={props.sheetView} highlightMatches={props.highlightMatches}
-        editsCtrl={props.editsCtrl} onConfirmFactSkill={props.onConfirmFactSkill}
+    <div className="shrink-0 border-b border-border bg-surface-subtle/70 px-3 py-2">
+      <CvFormatExportBar
+        archetype={props.derived.archetype} atsReport={props.derived.atsReport} theme={props.theme}
+        onThemeChange={props.onThemeChange} selectedArchetype={props.selectedArchetype}
+        onArchetypeChange={props.onArchetypeChange} compilerInput={props.derived.compilerInput}
+        previewApplication={props.derived.previewApplication} baseCv={props.derived.exportBaseCv}
+        disabled={props.isGuestPeek} onOpenAtsXray={props.onOpenXray}
       />
-    </>
+    </div>
   );
 }
 
@@ -212,25 +202,17 @@ export function LiveCvStudioPane({
   const editsCtrl = usePerJobEdits(effectiveJob.id);
   const derived = useStudioDerived(state, activeLoop, effectiveJob, selectedArchetype, theme, editsCtrl.current);
   const openXray = onOpenAtsXray
-    ? (): void => onOpenAtsXray({
-        atsReport: derived.atsReport, matchedKeywords: derived.matchedKeywords,
-        missingKeywords: derived.missingKeywords, archetypeLabel: derived.archetype.label,
-      })
+    ? (): void => onOpenAtsXray({ atsReport: derived.atsReport, matchedKeywords: derived.matchedKeywords, missingKeywords: derived.missingKeywords, archetypeLabel: derived.archetype.label })
     : undefined;
   return (
-    <div className="flex h-full min-w-0 flex-col gap-3 p-3">
-      <StudioTabBar active={tab} onChange={setTab} />
-      {tab === 'sheet' ? (
-        <StudioSheetView
-          derived={derived} activeLoop={activeLoop} theme={theme} onThemeChange={setTheme}
-          selectedArchetype={selectedArchetype} onArchetypeChange={setSelectedArchetype}
-          isGuestPeek={isGuestPeek} sheetView={sheetView} onSheetViewChange={setSheetView}
-          highlightMatches={highlightMatches} onToggleHighlights={() => setHighlightMatches((v) => !v)}
-          editsCtrl={editsCtrl} onConfirmFactSkill={confirmSkillIntoBaseCv} onOpenAtsXray={openXray}
-        />
-      ) : null}
-      {tab === 'cover' ? <CoverOutreachPanel draft={derived.coverDraft} company={derived.effectiveJob.company} /> : null}
-      {tab === 'vault' ? <AnswerVaultPanel /> : null}
+    <div className="flex h-full min-h-0 min-w-0 flex-col">
+      <StudioTopBar tab={tab} sheetView={sheetView} highlightMatches={highlightMatches} atsScore={derived.atsReport.score} estimatedPages={derived.atsReport.estimatedPages} maxPages={derived.atsReport.maxPages} paperSize={derived.archetype.paperSize} onSelectPaper={() => { setTab('sheet'); setSheetView('preview'); }} onSelectDiff={() => { setTab('sheet'); setSheetView('diff'); }} onSelectTab={setTab} onToggleHighlights={() => setHighlightMatches((v) => !v)} onOpenAtsXray={openXray} />
+      {tab === 'sheet' ? <StudioExportStrip derived={derived} theme={theme} selectedArchetype={selectedArchetype} isGuestPeek={isGuestPeek} onThemeChange={setTheme} onArchetypeChange={setSelectedArchetype} onOpenXray={openXray} /> : null}
+      <div className="min-h-0 flex-1 overflow-y-auto bg-surface-sunken p-3 sm:p-4">
+        {tab === 'sheet' ? <SheetPasteboard derived={derived} activeLoop={activeLoop} theme={theme} isGuestPeek={isGuestPeek} sheetView={sheetView} highlightMatches={highlightMatches} editsCtrl={editsCtrl} onConfirmFactSkill={confirmSkillIntoBaseCv} /> : null}
+        {tab === 'cover' ? <CoverOutreachPanel draft={derived.coverDraft} company={derived.effectiveJob.company} /> : null}
+        {tab === 'vault' ? <AnswerVaultPanel /> : null}
+      </div>
     </div>
   );
 }

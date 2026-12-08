@@ -9,9 +9,34 @@ export function isLiveJob(job: Pick<PortalJob, 'id'>): boolean {
   return job.id.startsWith('live-');
 }
 
+const AMBIGUOUS_SHORT_SKILLS = new Set(['go', 'c', 'r', 'ai']);
+const TECH_ROLE_CUE = /\b(engineer|developer|architect|sre|devops|platform|backend|frontend|full[- ]?stack|infrastructure|software|data|ml|ai|systems|security|cloud)\b/i;
+const NON_TECH_GO_CUE = /\bgo[- ]to[- ]market\b|\bgo[- ]live\b/i;
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function hasWholeSkillToken(haystack: string, skill: string): boolean {
+  const norm = skill.trim().toLowerCase();
+  if (!norm) return false;
+  const re = new RegExp(`(?<![a-z0-9+#._-])${escapeRegex(norm)}(?![a-z0-9+#._-])`, 'i');
+  if (!re.test(haystack)) return false;
+  if (norm === 'go') {
+    const cleaned = haystack.replace(NON_TECH_GO_CUE, ' ');
+    return /\b(golang|go\s+(?:services?|backend|api|apis|systems|microservices|runtime|developer|engineer)|python[,\s/]+go)\b/i.test(cleaned);
+  }
+  return true;
+}
+
 function userSkillsFound(state: AutopilotWorkspaceState, dto: LiveJobDto): string[] {
-  const haystack = `${dto.title} ${dto.summary}`.toLowerCase();
-  return state.baseCv.skills.filter((skill) => haystack.includes(skill.trim().toLowerCase()));
+  const haystack = `${dto.title} ${dto.summary}`;
+  const isTechnical = TECH_ROLE_CUE.test(dto.title);
+  return state.baseCv.skills.filter((skill) => {
+    const norm = skill.trim().toLowerCase();
+    if (AMBIGUOUS_SHORT_SKILLS.has(norm) && !isTechnical) return false;
+    return hasWholeSkillToken(haystack, skill);
+  });
 }
 
 function mergedSkills(state: AutopilotWorkspaceState, dto: LiveJobDto): string[] {

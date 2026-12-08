@@ -45,13 +45,13 @@ function DensityProbe(): ReactElement {
 describe('Design System Tokens & RTL Contract', () => {
   const tokensCss = readFileSync(TOKENS_CSS_PATH, 'utf8');
 
-  it('defines Tailwind v4 @theme with Archival Vellum (Light) and Cockpit Obsidian (Dark) OKLCH tokens', () => {
+  it('defines Tailwind v4 @theme with Gallery Daylight (Light) and Graphite Studio (Dark) OKLCH tokens', () => {
     expect(tokensCss).toContain("@import 'tailwindcss';");
     expect(tokensCss).toContain('@theme {');
 
-    // Light (Archival Vellum v4)
-    expect(tokensCss).toContain('oklch(0.982 0.004 95)');
-    expect(tokensCss).toContain('oklch(0.468 0.215 264)');
+    // Light (Gallery Daylight v7)
+    expect(tokensCss).toContain('oklch(0.988 0.002 250)');
+    expect(tokensCss).toContain('oklch(0.455 0.195 260)');
     expect(tokensCss).toContain('oklch(0.475 0.115 163)');
     expect(tokensCss).toContain('oklch(0.495 0.13 58)');
     expect(tokensCss).toContain('oklch(0.475 0.165 302)');

@@ -93,7 +93,7 @@ export function StepRegionsComp(props: StepRegionsCompProps): ReactElement {
           <label htmlFor="min-salary" className="mb-2 block text-xs font-medium text-ink-secondary">Minimum annual compensation</label>
           <div className="flex items-center gap-2 rounded-lg border border-border bg-canvas px-3 py-2 focus-within:border-cobalt">
             <span className="text-sm text-ink-tertiary">{props.currencyCode}</span>
-            <input id="min-salary" type="number" min={0} step={5000} value={props.minSalaryUsd} onChange={(e) => props.onChangeSalary(Math.max(0, Number(e.target.value) || 0))} className="tabular-telemetry w-full bg-transparent text-sm text-ink focus:outline-none" />
+            <input id="min-salary" type="number" min={0} step={5000} value={props.minSalaryUsd} onChange={(e) => props.onChangeSalary(Math.max(0, Number(e.target.value) || 0))} className="tabular-telemetry w-full rounded bg-transparent text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt" />
           </div>
         </div>
         <CurrencySelector value={props.currencyCode} onChange={props.onChangeCurrency} />

@@ -22,7 +22,7 @@ function loopJobCount(baseCv: BaseCvProfile, loop: ProfileLoop, jobs: readonly P
   return count;
 }
 
-function TrackRow({
+function TrackChip({
   loop,
   matchedCount,
   isSelected,
@@ -34,22 +34,24 @@ function TrackRow({
   onSelect: () => void;
 }): ReactElement {
   const shell = isSelected
-    ? 'border-cobalt bg-cobalt-tint/40'
-    : 'border-border bg-surface hover:border-border-strong hover:bg-surface-subtle';
+    ? 'border-cobalt bg-cobalt-tint/50 text-ink'
+    : 'border-border bg-surface text-ink-secondary hover:border-border-strong hover:bg-surface-subtle hover:text-ink';
   return (
-    <button type="button" onClick={onSelect} aria-pressed={isSelected} className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-start transition-colors ${shell}`}>
-      <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-ink">{loop.name}</p>
-        <p className="truncate text-xs text-ink-secondary">{loop.roleTitles[0] ?? loop.name}</p>
-      </div>
-      <span className="shrink-0 rounded-full border border-border bg-canvas px-2 py-0.5 text-[11px] font-medium tabular-nums text-ink-secondary">
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={isSelected}
+      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-start transition-colors ${shell}`}
+    >
+      <span className="text-xs font-semibold">{loop.name}</span>
+      <span className="rounded-full border border-border bg-canvas px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-ink-secondary">
         {matchedCount}
       </span>
     </button>
   );
 }
 
-function SuggestedRow({
+function SuggestedChip({
   loop,
   onPreview,
   onAdd,
@@ -59,12 +61,15 @@ function SuggestedRow({
   onAdd: () => void;
 }): ReactElement {
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-dashed border-border-strong bg-surface-subtle px-3 py-2">
-      <button type="button" onClick={onPreview} className="min-w-0 flex-1 text-start">
-        <p className="truncate text-sm font-medium text-ink">{loop.name}</p>
-        <p className="truncate text-xs text-ink-secondary">{loop.roleTitles.join(' · ')}</p>
+    <div className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-border-strong bg-surface-subtle px-2.5 py-1">
+      <button type="button" onClick={onPreview} className="text-start">
+        <span className="text-sm font-medium text-ink hover:text-cobalt">{loop.name}</span>
       </button>
-      <button type="button" onClick={onAdd} className="shrink-0 rounded-lg border border-cobalt-border bg-cobalt-tint px-2.5 py-1 text-xs font-semibold text-cobalt transition-colors hover:bg-cobalt/10">
+      <button
+        type="button"
+        onClick={onAdd}
+        className="shrink-0 rounded-md border border-cobalt-border bg-cobalt-tint px-2 py-0.5 text-[11px] font-semibold text-cobalt transition-colors hover:bg-cobalt/10"
+      >
         + Add
       </button>
     </div>
@@ -124,19 +129,21 @@ function SuggestedProfilesBlock(props: {
   activateSuggestedLoop: (loop: ProfileLoop) => void;
 }): ReactElement {
   return (
-    <div className="space-y-2 border-t border-border pt-3">
+    <div className="space-y-1.5 border-t border-border/70 pt-2">
       <h3 className="text-xs font-semibold text-ink-secondary">Suggested Adjacent Profiles</h3>
-      {props.suggestedLoops.slice(0, 4).map((loop) => (
-        <SuggestedRow
-          key={loop.id}
-          loop={loop}
-          onPreview={() => props.onSelectLoop(loop)}
-          onAdd={() => {
-            props.activateSuggestedLoop(loop);
-            props.onSelectLoop({ ...loop, isActive: true });
-          }}
-        />
-      ))}
+      <div className="flex flex-wrap gap-1.5">
+        {props.suggestedLoops.slice(0, 3).map((loop) => (
+          <SuggestedChip
+            key={loop.id}
+            loop={loop}
+            onPreview={() => props.onSelectLoop(loop)}
+            onAdd={() => {
+              props.activateSuggestedLoop(loop);
+              props.onSelectLoop({ ...loop, isActive: true });
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -156,16 +163,16 @@ export function ProfilesTrackPane({ selectedLoopId, onSelectLoop }: ProfilesTrac
   const templateLoop = activeLoops[0] ?? state.loops[0];
 
   return (
-    <section aria-labelledby="studio-profiles-heading" className="flex h-full flex-col gap-3 p-3">
-      <header>
-        <h2 id="studio-profiles-heading" className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">
+    <section aria-labelledby="studio-profiles-heading" className="flex flex-col gap-2.5 border-b border-border p-3">
+      <header className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="studio-profiles-heading" className="text-xs font-semibold text-ink-secondary">
           Active profiles
         </h2>
-        <p className="mt-0.5 text-[11px] text-ink-tertiary">Switch tracks — counts show roles at {MATCH_MIN}%+ fit.</p>
+        <p className="text-[11px] text-ink-tertiary">Counts show roles at {MATCH_MIN}%+ fit.</p>
       </header>
-      <div className="space-y-1.5">
+      <div className="flex flex-wrap gap-1.5">
         {activeLoops.map((loop) => (
-          <TrackRow
+          <TrackChip
             key={loop.id}
             loop={loop}
             matchedCount={counts.get(loop.id) ?? 0}

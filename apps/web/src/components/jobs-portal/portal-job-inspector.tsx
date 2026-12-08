@@ -192,7 +192,7 @@ function InspectorFooterCta({ job, onApply }: { job: PortalJob; onApply: (jobId:
         <LiveJobActions job={job} onApply={onApply} />
       ) : (
         <button type="button" onClick={() => onApply(job.id)} className="inline-flex items-center gap-1.5 rounded-md bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
-          <span>⚡ Auto-Tailor &amp; Apply Now</span>
+          <span>Auto-Tailor &amp; Apply Now</span>
         </button>
       )}
     </footer>

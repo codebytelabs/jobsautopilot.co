@@ -50,10 +50,6 @@ function RowActions({
   );
 }
 
-function isInteractiveTarget(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && target.closest('button, select, a, input') !== null;
-}
-
 function StageSelectCell({
   app,
   onMoveStage,
@@ -85,9 +81,9 @@ function TableRowItem({
   onApproveJob: (jobId: string) => void;
 }): ReactElement {
   return (
-    <tr onClick={(e) => { if (!isInteractiveTarget(e.target)) onSelect(app.id); }} className="cursor-pointer border-b border-border last:border-b-0 hover:bg-surface-subtle/70">
+    <tr className="border-b border-border last:border-b-0 hover:bg-surface-subtle/70">
       <td className="px-4 py-3 text-start">
-        <button type="button" onClick={() => onSelect(app.id)} className="text-start hover:text-cobalt">
+        <button type="button" onClick={() => onSelect(app.id)} className="block w-full rounded text-start hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
           <div className="font-medium text-ink">{app.company}</div>
           <div className="text-xs text-ink-secondary">{app.roleTitle}</div>
         </button>

@@ -34,23 +34,23 @@ function SectionHeading({ title, spec }: { title: string; spec: PaperThemeStyleS
     return (
       <div className="flex items-center gap-2">
         <span className="h-px flex-1 bg-zinc-400" aria-hidden="true" />
-        <h3 className={`text-[10px] font-bold uppercase tracking-wider ${spec.headingColorClass}`}>{title}</h3>
+        <h3 className={`text-[11px] font-bold ${spec.headingColorClass}`}>{title}</h3>
         <span className="h-px flex-1 bg-zinc-400" aria-hidden="true" />
       </div>
     );
   }
   if (spec.ruleMode === 'accent-bar') {
-    return <h3 className={`border-s-[3px] border-[#2563eb] border-b border-zinc-200 ps-1.5 pb-0.5 text-[10px] font-bold uppercase tracking-wider ${spec.headingColorClass}`}>{title}</h3>;
+    return <h3 className={`border-s-[3px] border-[#2563eb] border-b border-zinc-200 ps-1.5 pb-0.5 text-[11px] font-bold ${spec.headingColorClass}`}>{title}</h3>;
   }
   if (spec.ruleMode === 'partial') {
     return (
       <div className="flex items-center gap-2">
-        <h3 className={`shrink-0 text-[10px] font-bold uppercase tracking-wider ${spec.headingColorClass}`}>{title}</h3>
+        <h3 className={`shrink-0 text-[11px] font-bold ${spec.headingColorClass}`}>{title}</h3>
         <span className="h-px flex-1 bg-[#1b365d]/35" aria-hidden="true" />
       </div>
     );
   }
-  return <h3 className={`border-b border-zinc-800 pb-0.5 text-[10px] font-bold uppercase tracking-wider ${spec.headingColorClass}`}>{title}</h3>;
+  return <h3 className={`border-b border-zinc-800 pb-0.5 text-[11px] font-bold ${spec.headingColorClass}`}>{title}</h3>;
 }
 
 function SheetHeader({ doc, spec }: { doc: CanonicalCvDocument; spec: PaperThemeStyleSpec }): ReactElement {
@@ -85,7 +85,7 @@ function InlineTextarea({ label, value, onChange, onCommit, onCancel }: {
     <textarea
       aria-label={label} rows={2} autoFocus value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown}
       onBlur={() => { if (skipBlur.current) { skipBlur.current = false; return; } onCommit(); }}
-      className="w-full rounded border border-cobalt bg-white p-1.5 text-[11px] leading-snug text-zinc-900 focus:outline-none"
+      className="w-full rounded border border-cobalt bg-white p-1.5 text-[11px] leading-snug text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
     />
   );
 }
@@ -214,7 +214,7 @@ export function PaperCvSheet(props: PaperCvSheetProps): ReactElement {
   const keywords = [...new Set([...packet.bulletDiffs.flatMap((d) => d.matchedKeywords), ...job.requiredSkills])];
   const ratioClass = doc.paperSize === 'letter' ? 'aspect-[8.5/11]' : 'aspect-[210/297]';
   return (
-    <div className={`${ratioClass} w-full max-w-full overflow-y-auto rounded-sm bg-white shadow-modal paper-sheet-shadow`}>
+    <div className={`${ratioClass} mx-auto w-full max-w-[760px] rounded-sm bg-white shadow-modal paper-sheet-shadow`}>
       <article className={`min-h-full rounded-sm border border-zinc-200 bg-white ${spec.compact ? 'p-5' : 'p-6'} text-xs leading-snug text-zinc-900 ${spec.fontClass}`} aria-label={`Live CV sheet — ${doc.policy.label}`}>
         <SheetHeader doc={doc} spec={spec} />
         {doc.skillsPosition === 'top' ? <SkillsBlock groups={doc.skillGroups} spec={spec} keywords={keywords} highlightMatches={highlightMatches} /> : null}

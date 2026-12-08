@@ -26,14 +26,14 @@ function buildKpiItems(state: AutopilotWorkspaceState): KpiItem[] {
     { id: 'active-loops', label: 'Active Role Loops', value: activeLoops, detail: `${state.loops.length} configured tracks`, accentClass: 'text-emerald' },
     { id: 'jobs-matched', label: 'Jobs Matched', value: Math.max(state.jobs.length, sumLoopStat(state, 'matchedCount')), detail: 'Verified active roles', accentClass: 'text-cobalt' },
     { id: 'cvs-restitched', label: 'CVs Re-Stitched', value: sumLoopStat(state, 'restitchedCount'), detail: '100% grounded in CV', accentClass: 'text-ink' },
-    { id: 'auto-applied', label: 'Auto-Applied', value: sumLoopStat(state, 'autoAppliedCount'), detail: '24/7 direct ATS runs', accentClass: 'text-emerald' },
+    { id: 'auto-applied', label: 'Confirmed Sends', value: sumLoopStat(state, 'autoAppliedCount'), detail: 'Human-confirmed packets', accentClass: 'text-emerald' },
     { id: 'replies-screens', label: 'Replies / Screens', value: Math.max(activeScreens, sumLoopStat(state, 'repliesCount')), detail: 'Live recruiter responses', accentClass: 'text-amber' },
   ];
 }
 
 function KpiMetricCard({ item }: { item: KpiItem }): ReactElement {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4 transition-colors hover:border-border-strong">
+    <div className="rounded-xl border border-border bg-surface p-4 hover:border-border-strong">
       <p className="text-xs font-medium text-ink-secondary">{item.label}</p>
       <p className={`mt-2 text-2xl font-semibold tracking-tight tabular-telemetry ${item.accentClass}`}>
         <bdi dir="ltr">{item.value}</bdi>

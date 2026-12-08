@@ -4,7 +4,7 @@ import type { AutopilotWorkspaceState } from '@ja/core/types';
 import { BrandLogo } from '@ja/ui';
 import {
   Briefcase, CheckCircle2, FileText, LayoutTemplate, Radar,
-  Scale, Settings, ShieldCheck, Sparkles, Users, type LucideIcon,
+  Scale, Settings, ShieldCheck, SlidersHorizontal, Users, type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -42,7 +42,7 @@ function resolveTabBadge(href: string, counts: SidebarCounts): number | null {
 }
 
 function SidebarNavRow(props: {
-  item: NavTabItem; active: boolean; badge: number | null; showPulseDot: boolean;
+  item: NavTabItem; active: boolean; badge: number | null;
 }): ReactElement {
   const Icon = props.item.icon;
   const activeStyle = props.active
@@ -59,14 +59,11 @@ function SidebarNavRow(props: {
         <Icon className="size-4 shrink-0" aria-hidden="true" />
         <span className="truncate">{props.item.label}</span>
       </span>
-      <span className="flex items-center gap-1.5">
-        {props.showPulseDot ? <span className="size-2 rounded-full bg-emerald animate-pulse" aria-hidden="true" /> : null}
-        {props.badge !== null ? (
-          <bdi dir="ltr" className="tabular-telemetry rounded-full bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
-            {props.badge}
-          </bdi>
-        ) : null}
-      </span>
+      {props.badge !== null ? (
+        <bdi dir="ltr" className="tabular-telemetry rounded-full bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+          {props.badge}
+        </bdi>
+      ) : null}
     </Link>
   );
 }
@@ -82,12 +79,12 @@ function sidebarNavCounts(state: AutopilotWorkspaceState): SidebarCounts {
 function SidebarUtilitiesSection({ pathname }: { pathname: string }): ReactElement {
   return (
     <div className="border-t border-border pt-3">
-      <p id="sidebar-utilities-heading" className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-wider text-ink-tertiary">
+      <p id="sidebar-utilities-heading" className="mb-1.5 px-3 text-xs font-medium text-ink-tertiary">
         Utilities
       </p>
       <div role="group" aria-labelledby="sidebar-utilities-heading" className="flex flex-col gap-1">
         {UTILITY_NAV_LINKS.map((item) => (
-          <SidebarNavRow key={item.href} item={item} active={isTabActive(pathname, item.href)} badge={null} showPulseDot={false} />
+          <SidebarNavRow key={item.href} item={item} active={isTabActive(pathname, item.href)} badge={null} />
         ))}
       </div>
     </div>
@@ -97,7 +94,6 @@ function SidebarUtilitiesSection({ pathname }: { pathname: string }): ReactEleme
 function SidebarTopBlock(props: {
   pathname: string;
   counts: ReturnType<typeof sidebarNavCounts>;
-  masterAutopilotEnabled: boolean;
 }): ReactElement {
   return (
     <div>
@@ -112,7 +108,6 @@ function SidebarTopBlock(props: {
               item={item}
               active={isTabActive(props.pathname, item.href)}
               badge={resolveTabBadge(item.href, props.counts)}
-              showPulseDot={item.href === '/autopilot' && props.masterAutopilotEnabled}
             />
           ))}
         </div>
@@ -128,11 +123,11 @@ export function AppSidebar(): ReactElement {
   const counts = sidebarNavCounts(state);
 
   return (
-    <aside aria-label="Primary workspace navigation" className="hidden w-64 shrink-0 flex-col justify-between border-e border-border bg-surface p-4 md:flex">
-      <SidebarTopBlock pathname={pathname} counts={counts} masterAutopilotEnabled={state.settings.masterAutopilotEnabled} />
+    <aside aria-label="Primary workspace navigation" className="hidden w-64 shrink-0 flex-col justify-between overflow-y-auto border-e border-border bg-surface p-4 md:sticky md:top-0 md:flex md:h-dvh lg:sticky lg:top-0 lg:h-dvh">
+      <SidebarTopBlock pathname={pathname} counts={counts} />
       <div className="border-t border-border pt-3">
         <Link href="/onboarding" className="flex min-h-9 items-center gap-2 rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink">
-          <Sparkles className="size-3.5 text-cobalt" aria-hidden="true" />
+          <SlidersHorizontal className="size-3.5 text-cobalt" aria-hidden="true" />
           <span>Run Setup Wizard</span>
         </Link>
       </div>

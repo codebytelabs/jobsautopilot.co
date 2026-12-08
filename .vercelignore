@@ -1,0 +1,12 @@
+.git
+.venv
+**/node_modules
+**/.next
+**/.turbo
+Docs
+graphify-out
+services
+.unslop-anything
+coverage
+test-results
+playwright-report

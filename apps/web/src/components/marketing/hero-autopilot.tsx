@@ -51,7 +51,7 @@ function HeroDropzone({ onFile, status, busy }: { onFile: (file: File) => void; 
   const dz = useHeroDropzone(onFile);
   const boxTone = dz.dragging ? 'border-cobalt bg-cobalt-tint/40' : 'border-border-strong bg-surface hover:border-cobalt';
   return (
-    <div className="mt-6">
+    <div className="mt-5">
       <button
         type="button"
         onClick={dz.pick}
@@ -59,11 +59,15 @@ function HeroDropzone({ onFile, status, busy }: { onFile: (file: File) => void; 
         onDragLeave={dz.onDragLeave}
         onDrop={dz.onDrop}
         disabled={busy}
-        className={`flex w-full flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-8 text-center transition-colors ${boxTone}`}
+        className={`flex w-full items-center gap-3 rounded-xl border border-dashed px-4 py-4 text-start transition-colors ${boxTone}`}
       >
-        <Upload className="h-6 w-6 text-cobalt" aria-hidden="true" />
-        <span className="text-sm font-medium text-ink">{HERO_COPY.dropTitle}</span>
-        <span className="text-xs text-ink-tertiary">{HERO_COPY.dropHint}</span>
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-cobalt-border bg-cobalt-tint text-cobalt">
+          <Upload className="h-4 w-4" aria-hidden="true" />
+        </div>
+        <div className="min-w-0">
+          <span className="block text-sm font-medium text-ink">{HERO_COPY.dropTitle}</span>
+          <span className="block text-xs text-ink-tertiary">{HERO_COPY.dropHint}</span>
+        </div>
       </button>
       <input ref={dz.inputRef} type="file" accept={ACCEPTED_TYPES} className="sr-only" onChange={dz.onInput} aria-label="Upload CV file" />
       {status ? <p className="mt-2 text-xs text-ink-secondary">{status}</p> : null}
@@ -107,32 +111,31 @@ function RegionPills({
 function HeroAutopilotCopy(): ReactElement {
   return (
     <>
-      <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink-secondary">
-        <span className="h-2 w-2 rounded-full bg-emerald" aria-hidden="true" />
-        {HERO_COPY.badge}
-      </div>
-      <h1 className="mt-5 font-sans text-4xl font-semibold tracking-tight text-ink sm:text-5xl sm:leading-[1.08]">
-        {HERO_COPY.headlineLead}
-        <span className="mt-2 block text-cobalt">{HERO_COPY.headlineAccent}</span>
+      <p className="text-xs font-medium text-cobalt">Borderless CV Studio · Human-Confirmed Submissions</p>
+      <h1
+        className="mt-3 font-serif text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-[2.75rem] sm:leading-[1.08]"
+        style={{ textWrap: 'balance' }}
+      >
+        {HERO_COPY.headlineLead} {HERO_COPY.headlineAccent}
       </h1>
-      <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-secondary">{HERO_COPY.description}</p>
+      <p className="mt-3.5 max-w-xl text-base leading-relaxed text-ink-secondary">{HERO_COPY.description}</p>
     </>
   );
 }
 
 function HeroAutopilotCtas(): ReactElement {
   return (
-    <div className="mt-8 flex flex-wrap gap-3">
+    <div className="mt-5 flex flex-wrap gap-3">
       <Link
-        href="/studio"
-        className="inline-flex items-center gap-2 rounded-lg bg-cobalt-btn px-5 py-3 text-sm font-semibold text-ink-on-cobalt shadow-sm transition-colors hover:bg-cobalt-hover"
+        href="/onboarding"
+        className="inline-flex items-center gap-2 rounded-lg bg-cobalt-btn px-5 py-2.5 text-sm font-semibold text-ink-on-cobalt shadow-sm transition-colors hover:bg-cobalt-hover"
       >
         {HERO_COPY.primaryCta}
         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
       </Link>
       <Link
-        href="/onboarding"
-        className="inline-flex items-center rounded-lg border border-border-strong bg-surface px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle"
+        href="/studio?demo=1"
+        className="inline-flex items-center rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-subtle"
       >
         {HERO_COPY.secondaryCta}
       </Link>
@@ -144,12 +147,12 @@ function HeroAutopilotLead({ hero }: { hero: HeroController }): ReactElement {
   return (
     <div className="text-start">
       <HeroAutopilotCopy />
+      <HeroAutopilotCtas />
       <HeroDropzone onFile={hero.handleFile} status={hero.status} busy={hero.busy} />
-      <Link href="/onboarding" className="mt-2 inline-block text-xs font-medium text-cobalt hover:underline">
+      <Link href="/studio?demo=1" className="mt-2 inline-block text-xs font-medium text-cobalt hover:underline">
         {HERO_COPY.sampleLink}
       </Link>
       <RegionPills activeLabel={hero.regionLabel} onSelect={hero.handleRegionSelect} />
-      <HeroAutopilotCtas />
     </div>
   );
 }
@@ -183,7 +186,7 @@ function useHeroAutopilotController(): HeroController {
 export function HeroAutopilot(): ReactElement {
   const hero = useHeroAutopilotController();
   return (
-    <section className="border-b border-border pt-12 pb-14 sm:pt-16 sm:pb-20">
+    <section className="border-b border-border pt-8 pb-10 sm:pt-10 sm:pb-12">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:items-start lg:gap-12">
         <HeroAutopilotLead hero={hero} />
         <HeroPaperMorph
