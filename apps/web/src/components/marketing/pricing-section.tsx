@@ -29,7 +29,7 @@ const PRICING_TIERS: readonly PricingTier[] = [
     features: [
       '1 Role Loop across 120+ Global Boards',
       'Live CV Preview with verified fact links',
-      '4 Free Verification Tools included',
+      'All 8 Regional CV Format Presets included',
       '1-Click HITL Extension Quick-Fill & Guided Apply Kit',
     ],
   },

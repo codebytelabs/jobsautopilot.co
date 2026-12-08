@@ -52,7 +52,7 @@ const WORKSPACE_ACTIONS: readonly ActionCard[] = [
 ];
 
 const CAREER_MODULES = [
-  { href: '/career/linkedin-audit', label: 'LinkedIn 14-point audit', note: 'Rubric scorecard from pasted text' },
+  { href: '/applications', label: 'Applied tracker & prep', note: 'Submission history and interview dossier' },
   { href: '/career/skill-roadmap', label: 'Skill-gap roadmap', note: 'Prioritized 30-day bridge plan' },
   { href: '/referrals', label: 'Warm referrals', note: 'Grounded outreach studio' },
 ] as const;
