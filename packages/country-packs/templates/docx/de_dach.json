@@ -6,7 +6,7 @@
   "date_format": "MM/YYYY",
   "rtl": false,
   "font_family": "Source Sans 3",
-  "section_order": ["summary", "employment", "education", "skills", "languages"],
+  "section_order": ["summary", "experience", "employment", "education", "skills", "languages"],
   "single_column": true,
   "contact_in_body": true,
   "floating_text_boxes": false

@@ -115,7 +115,7 @@ describe('three-pane studio (GS-14)', () => {
 
   it('passes vitest-axe in LTR and RTL layouts', async () => {
     const ltrView = renderStudio();
-    await waitFor(() => expect(screen.getByText(/3-Pane Studio/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Studio' })).toBeInTheDocument());
     expect(await axe(ltrView.container)).toHaveNoViolations();
     ltrView.unmount();
 
@@ -126,7 +126,7 @@ describe('three-pane studio (GS-14)', () => {
         </AutopilotProvider>
       </div>,
     );
-    await waitFor(() => expect(screen.getByText(/3-Pane Studio/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Studio' })).toBeInTheDocument());
     expect(await axe(rtlView.container)).toHaveNoViolations();
   });
 });

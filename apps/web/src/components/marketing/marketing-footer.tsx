@@ -8,7 +8,7 @@ interface FooterLink {
 }
 
 const PRODUCT_LINKS: readonly FooterLink[] = [
-  { href: '/studio', label: '3-Pane Studio' },
+  { href: '/studio', label: 'Studio' },
   { href: '/autopilot', label: 'Autopilot Command Center' },
   { href: '/jobs', label: 'Jobs Portal' },
   { href: '/applications', label: 'Applied Dashboard' },

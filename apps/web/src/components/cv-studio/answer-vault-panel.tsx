@@ -1,6 +1,6 @@
 'use client';
 
-import type { AnswerVault } from '@ja/core/types';
+import { DEFAULT_ANSWER_VAULT, type AnswerVault } from '@ja/core/types';
 import { Plus, Trash2 } from 'lucide-react';
 import { useCallback, type ChangeEvent, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
@@ -193,22 +193,40 @@ function VaultLinkFields({
   );
 }
 
-export function AnswerVaultPanel(): ReactElement {
-  const { state, updateAnswerVault } = useAutopilot();
-  const vault = state.answerVault;
-  const patch = useCallback((slice: Partial<AnswerVault>) => updateAnswerVault(slice), [updateAnswerVault]);
-  const togglePhoto = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => patch({ showPhotoPlaceholder: event.target.checked }),
-    [patch],
+function VaultContactHeaderFields({
+  email,
+  phone,
+  portfolioUrl,
+  onPatchCv,
+  patchVault,
+}: {
+  email: string;
+  phone: string;
+  portfolioUrl: string;
+  onPatchCv: (slice: { email?: string; phone?: string }) => void;
+  patchVault: VaultPatch;
+}): ReactElement {
+  return (
+    <div className="grid grid-cols-1 gap-2.5 rounded-lg border border-border bg-surface-subtle p-3 sm:grid-cols-2">
+      <Field id="vault-cv-email" label="CV Header Email" value={email} placeholder="alex@example.com" onChange={(v) => onPatchCv({ email: v })} />
+      <Field id="vault-cv-phone" label="CV Header Phone" value={phone} placeholder="+1 (415) 555-0194" onChange={(v) => onPatchCv({ phone: v })} />
+      <div className="sm:col-span-2">
+        <Field id="vault-portfolio" label="Portfolio / Personal Site" value={portfolioUrl} placeholder="https://alexrivera.dev" onChange={(v) => patchVault({ portfolioUrl: v })} />
+      </div>
+    </div>
   );
-  if (!vault) {
-    return <p className="text-sm text-ink-tertiary">Answer vault is not ready yet.</p>;
-  }
+}
+
+export function AnswerVaultPanel(): ReactElement {
+  const { state, updateAnswerVault, updateBaseCv } = useAutopilot();
+  const vault = state.answerVault ?? DEFAULT_ANSWER_VAULT;
+  const patch = useCallback((slice: Partial<AnswerVault>) => updateAnswerVault(slice), [updateAnswerVault]);
+  const patchCv = useCallback((slice: { email?: string; phone?: string }) => updateBaseCv({ ...state.baseCv, ...slice }), [state.baseCv, updateBaseCv]);
+  const togglePhoto = useCallback((event: ChangeEvent<HTMLInputElement>) => patch({ showPhotoPlaceholder: event.target.checked }), [patch]);
   return (
     <div className="space-y-4" aria-label="Answer vault">
-      <p className="text-xs text-ink-tertiary">
-        Updates save automatically and apply to every future tailored packet and extension quick-fill.
-      </p>
+      <p className="text-xs text-ink-tertiary">Updates save automatically and apply to every future tailored packet, PDF/DOCX export, and quick-fill.</p>
+      <VaultContactHeaderFields email={state.baseCv.email ?? ''} phone={state.baseCv.phone ?? ''} portfolioUrl={vault.portfolioUrl} onPatchCv={patchCv} patchVault={patch} />
       <VaultEmploymentFields vault={vault} patch={patch} />
       <VaultLinkFields vault={vault} patch={patch} togglePhoto={togglePhoto} />
       <CustomAnswers answers={vault.customAnswers} onPatch={(customAnswers) => patch({ customAnswers })} />

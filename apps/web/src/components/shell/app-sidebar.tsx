@@ -16,7 +16,7 @@ type SidebarCounts = { activeLoops: number; openJobs: number; appliedTotal: numb
 interface NavTabItem { href: string; label: string; icon: LucideIcon }
 
 const MAIN_NAV_TABS: readonly NavTabItem[] = [
-  { href: '/studio', label: '3-Pane Studio', icon: LayoutTemplate },
+  { href: '/studio', label: 'Studio', icon: LayoutTemplate },
   { href: '/autopilot', label: 'Autopilot', icon: Radar },
   { href: '/jobs', label: 'Jobs Portal', icon: Briefcase },
   { href: '/applications', label: 'Applied', icon: CheckCircle2 },

@@ -148,7 +148,7 @@ export function ThreePaneStudio(): ReactElement {
   return (
     <div className="flex min-h-[32rem] w-full min-w-0 flex-col lg:h-[calc(100dvh-7.5rem)]">
       <header className="mb-3 shrink-0">
-        <h1 className="text-lg font-semibold text-ink">3-Pane Studio</h1>
+        <h1 className="text-lg font-semibold text-ink">Studio</h1>
         <p className="text-xs text-ink-secondary">
           Switch profiles, rank roles, and preview verified CV packets — instant on-device transitions.
         </p>

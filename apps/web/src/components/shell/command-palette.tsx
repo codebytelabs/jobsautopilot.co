@@ -22,7 +22,7 @@ interface PaletteCommand {
 }
 
 const NAV_COMMANDS: readonly (PaletteCommand & { href: string })[] = [
-  { id: 'studio', href: '/studio', label: '3-Pane Studio', icon: LayoutTemplate, keywords: ['studio', 'tailor', 'diff', 'cv'] },
+  { id: 'studio', href: '/studio', label: 'Studio', icon: LayoutTemplate, keywords: ['studio', 'tailor', 'diff', 'cv'] },
   { id: 'autopilot', href: '/autopilot', label: 'Autopilot Command', icon: Radar, keywords: ['autopilot', 'loops', 'command'] },
   { id: 'jobs', href: '/jobs', label: 'Jobs Portal', icon: Briefcase, keywords: ['jobs', 'portal', 'matches'] },
   { id: 'applications', href: '/applications', label: 'Applied Tracker', icon: CheckCircle2, keywords: ['applied', 'tracker', 'kanban'] },

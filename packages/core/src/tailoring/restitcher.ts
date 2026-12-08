@@ -50,15 +50,37 @@ function classifyVerifiedSkills(baseCv: BaseCvProfile, loop: ProfileLoop, job: P
 }
 
 function buildHeadline(baseCv: BaseCvProfile, loop: ProfileLoop, topSkills: readonly string[]): string {
-  const focus = topSkills.slice(0, 2);
-  return focus.length > 0
-    ? `${loop.name} (${focus.join(' · ')}) — ${baseCv.headline}`
-    : `${loop.name} — ${baseCv.headline}`;
+  const focus = topSkills.slice(0, 3);
+  if (focus.length > 0) {
+    return `${loop.name} · ${focus.join(' · ')}`;
+  }
+  return loop.name === baseCv.headline ? loop.name : `${loop.name} · ${baseCv.headline}`;
 }
 
-function buildSummary(baseCv: BaseCvProfile, loop: ProfileLoop, job: PortalJob, verifiedFocus: readonly string[]): string {
-  const skillsNote = verifiedFocus.length > 0 ? ` Verified strengths: ${verifiedFocus.slice(0, 4).join(', ')}.` : '';
-  return `${baseCv.summary} Tailored for ${job.company} (${loop.name}): ${loop.accentAngle}.${skillsNote}`;
+function ensureSentence(text: string): string {
+  const trimmed = text.trim().replace(/\s+/g, ' ');
+  if (!trimmed) return '';
+  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+
+function lowercaseLeadIfPlainWord(text: string, preserveTokens: ReadonlySet<string>): string {
+  const firstToken = text.split(/[\s,;/]+/)[0] ?? '';
+  if (!firstToken || preserveTokens.has(firstToken)) return text;
+  if (/^[A-Z][a-z]/.test(text)) {
+    return `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+  }
+  return text;
+}
+
+function buildSummary(baseCv: BaseCvProfile, loop: ProfileLoop): string {
+  const baseSummary = ensureSentence(baseCv.summary);
+  const angle = loop.accentAngle.trim().replace(/[.!?]+$/, '').trim();
+  if (!angle || baseSummary.toLowerCase().includes(angle.toLowerCase())) {
+    return baseSummary;
+  }
+  const preserve = new Set(baseCv.skills);
+  const phrased = lowercaseLeadIfPlainWord(angle, preserve);
+  return `${baseSummary} Focused on ${phrased}.`;
 }
 
 function scoreBulletOverlap(bullet: string, roleTitle: string, loop: ProfileLoop, targetTokens: readonly string[]): number {
@@ -163,7 +185,7 @@ export function restitchCvForJob(baseCv: BaseCvProfile, loop: ProfileLoop, job: 
   const bulletDiffs = rankAndRestitchBullets(baseCv, loop, job, verifiedPool);
   return {
     tailoredHeadline: buildHeadline(baseCv, loop, headlineSkills),
-    tailoredSummary: buildSummary(baseCv, loop, job, headlineSkills),
+    tailoredSummary: buildSummary(baseCv, loop),
     reorderedSkills,
     bulletDiffs,
     screeningQa: buildScreeningQa(baseCv, loop, job, headlineSkills, bulletDiffs[0]),

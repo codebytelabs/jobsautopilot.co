@@ -42,7 +42,7 @@ export const HERO_COPY = {
   dropHint: 'or click to browse — parsed locally, then opens your studio',
   sampleLink: 'or try the sample senior CV in guided 30s setup',
   regionsLabel: 'Target anywhere',
-  primaryCta: 'Launch 3-Pane Studio',
+  primaryCta: 'Open Studio',
   secondaryCta: 'Guided 30s setup',
 } as const;
 

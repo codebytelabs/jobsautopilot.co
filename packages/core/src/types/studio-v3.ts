@@ -15,6 +15,8 @@ export type CvArchetypeId = z.infer<typeof CvArchetypeIdSchema>;
 
 export const CvVisualThemeSchema = z.enum([
   'classic_engineering',
+  'engineering_ats',
+  'harvard_finance',
   'modern_minimal',
   'executive_international',
 ]);

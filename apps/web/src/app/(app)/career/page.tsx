@@ -24,7 +24,7 @@ const WORKSPACE_ACTIONS: readonly ActionCard[] = [
   },
   {
     href: '/studio',
-    title: '3-Pane Studio',
+    title: 'Studio',
     description: 'Match Truth-Ledger facts against role requirements and export regional paper CVs.',
     badge: 'Fact-Locked',
     badgeTone: 'emerald',

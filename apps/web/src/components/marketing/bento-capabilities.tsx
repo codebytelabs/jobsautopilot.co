@@ -13,7 +13,7 @@ interface CapabilityCard {
 const CAPABILITIES: readonly CapabilityCard[] = [
   {
     code: '01',
-    badge: '3-Pane Studio',
+    badge: 'Tailoring Studio',
     title: 'Profiles, jobs, and live paper CV in one view',
     description:
       'Switch job tracks, suitability scores, and regional CV exports in under 50ms with zero page reloads — built for borderless hiring across 249 countries.',

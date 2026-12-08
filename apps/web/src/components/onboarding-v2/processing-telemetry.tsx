@@ -73,7 +73,7 @@ function TelemetryCompleteActions({ onStudio, onAutopilot }: { onStudio: () => v
         onClick={onStudio}
         className="rounded-lg border border-cobalt/50 bg-cobalt-tint px-3.5 py-2 text-xs font-semibold text-cobalt hover:bg-cobalt/10"
       >
-        Open 3-Pane Studio
+        Open Studio
       </button>
       <button
         type="button"

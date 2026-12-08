@@ -15,6 +15,7 @@ app = FastAPI(title="JobsAutopilot RenderCV sandbox", docs_url=None, redoc_url=N
 
 class CompileBody(BaseModel):
     source: str
+    paper: str | None = None
     pack_id: str = "us"
 
 
@@ -28,10 +29,16 @@ def healthz() -> HealthBody:
     return HealthBody(status="ok", offline=os.getenv("RENDERCV_OFFLINE_ONLY") == "true")
 
 
+def _resolve_pack(body: CompileBody) -> str:
+    if body.paper is None:
+        return body.pack_id
+    return "us" if body.paper.strip().lower() == "letter" else "a4"
+
+
 @app.post("/compile")
 def compile_endpoint(body: CompileBody) -> dict[str, object]:
     try:
-        result = compile_resume(body.source, body.pack_id, compile_cv_source)
+        result = compile_resume(body.source, _resolve_pack(body), compile_cv_source)
     except CompileRejected as exc:
         raise HTTPException(status_code=exc.status, detail=exc.code) from exc
     return {

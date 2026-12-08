@@ -1,213 +1,153 @@
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from 'pdf-lib';
-import type { DocxEntry, DocxResumePayload, DocxSection } from '../docx/generator';
+import { PDFDocument } from 'pdf-lib';
+import { CV_ARCHETYPES } from '../country/archetype-resolver';
+import type { DocxEntry, DocxResumePayload } from '../docx/generator';
+import type { CanonicalCvDocument, CanonicalCvExperience } from '../tailoring/cv-document';
+import { compileRenderCvYaml } from '../tailoring/rendercv-yaml';
+import { categorizeSkills, type SkillCategoryGroup } from '../tailoring/skill-categorizer';
 import type { CvVisualTheme } from '../types/studio-v3';
+import { resolveFonts, sanitizeWinAnsi, type PdfCursor } from './pdf-layout';
+import { getThemeMargins, renderCanonicalDocument } from './pdf-themes';
+import { tryRenderCvSandbox } from './rendercv-client';
 
 export type TailoredDocxPayload = DocxResumePayload;
+
 export interface PdfExportOptions {
-  readonly paperSize: 'letter' | 'A4';
-  readonly theme: CvVisualTheme;
-}
-
-interface PdfCursor {
-  readonly doc: PDFDocument;
-  page: PDFPage;
-  y: number;
-  readonly width: number;
-  readonly height: number;
-  readonly regular: PDFFont;
-  readonly bold: PDFFont;
-}
-
-interface DrawTextOptions {
-  readonly font: PDFFont;
-  readonly size: number;
-  readonly lineHeight: number;
-  readonly indent?: number;
-  readonly color?: RGB;
-  readonly maxWidth?: number;
+  readonly paperSize?: 'letter' | 'A4';
+  readonly theme?: CvVisualTheme;
+  readonly useSandbox?: boolean;
+  readonly sandboxRenderer?: (doc: CanonicalCvDocument) => Promise<Uint8Array | null>;
 }
 
 const PAPER_DIMENSIONS: Record<'letter' | 'A4', readonly [number, number]> = {
   letter: [612, 792],
   A4: [595.28, 841.89],
 };
-const MARGIN_X = 48;
-const MARGIN_Y = 48;
-const SANDBOX_TIMEOUT_MS = 3500;
-const INK_PRIMARY = rgb(0.08, 0.1, 0.14);
-const INK_MUTED = rgb(0.32, 0.36, 0.42);
-const RULE_COLOR = rgb(0.82, 0.85, 0.89);
 
-function sanitizeWinAnsi(input: string): string {
-  const normalized = input
-    .replace(/\u2022/g, '-')
-    .replace(/\u2014/g, '--')
-    .replace(/\u2013/g, '-')
-    .replace(/\u00b7/g, '|')
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[\u201c\u201d]/g, '"')
-    .replace(/\u2026/g, '...')
-    .replace(/[\u00a0\r\n\t]+/g, ' ');
-  return normalized.replace(/[^\x20-\x7e\xa0-\xff]|\xad/g, '').replace(/ {2,}/g, ' ').trim();
+function isCanonicalDocument(input: CanonicalCvDocument | DocxResumePayload): input is CanonicalCvDocument {
+  return 'contact' in input && 'fullName' in input.contact;
 }
 
-async function trySandboxRender(
-  payload: DocxResumePayload,
-  options: PdfExportOptions,
-): Promise<Uint8Array | null> {
-  const url = typeof process !== 'undefined' ? process.env?.RENDERCV_SANDBOX_URL : undefined;
-  if (!url) return null;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), SANDBOX_TIMEOUT_MS);
+function parseContactMeta(raw: string): {
+  readonly location: string;
+  readonly linkedinUrl?: string;
+  readonly githubUrl?: string;
+  readonly portfolioUrl?: string;
+} {
+  const parts = raw.split(/\s*(?:\u00b7|\|)\s*/).map((p) => p.trim()).filter(Boolean);
+  let linkedinUrl: string | undefined;
+  let githubUrl: string | undefined;
+  let portfolioUrl: string | undefined;
+  const locParts: string[] = [];
+  for (const part of parts) {
+    const low = part.toLowerCase();
+    if (low.includes('linkedin.com')) linkedinUrl = part;
+    else if (low.includes('github.com')) githubUrl = part;
+    else if (/^(https?:\/\/|[a-z0-9-]+\.[a-z]{2,}\/)/i.test(part)) portfolioUrl = part;
+    else locParts.push(part);
+  }
+  return {
+    location: locParts.join(' \u00b7 '),
+    ...(linkedinUrl ? { linkedinUrl } : {}),
+    ...(githubUrl ? { githubUrl } : {}),
+    ...(portfolioUrl ? { portfolioUrl } : {}),
+  };
+}
+
+function parseSkillLines(paragraphs: readonly string[]): SkillCategoryGroup[] {
+  const groups: SkillCategoryGroup[] = [];
+  const flat: string[] = [];
+  for (const p of paragraphs) {
+    const colonIdx = p.indexOf(':');
+    if (colonIdx > 0 && colonIdx < 32) {
+      const category = p.slice(0, colonIdx).trim();
+      const items = p.slice(colonIdx + 1).split(',').map((s) => s.trim()).filter(Boolean);
+      if (items.length > 0) { groups.push({ category, skills: items }); continue; }
+    }
+    flat.push(...p.split(/[|,]/).map((s) => s.trim()).filter(Boolean));
+  }
+  return groups.length > 0 ? groups : categorizeSkills(flat);
+}
+
+function parseExperienceEntry(entry: DocxEntry, idx: number): CanonicalCvExperience {
+  const subParts = (entry.subtitle ?? '').split(/\s+\u00b7\s+/);
+  const company = subParts[0]?.trim() ?? '';
+  const location = subParts.slice(1).join(' \u00b7 ').trim();
+  return {
+    id: `exp-${idx + 1}`,
+    roleTitle: entry.title,
+    company,
+    location,
+    period: entry.meta ?? '',
+    bullets: [...entry.bullets, ...entry.paragraphs],
+  };
+}
+
+function docxPayloadToCanonical(payload: DocxResumePayload, options: PdfExportOptions): CanonicalCvDocument {
+  const meta = parseContactMeta(payload.contact.location);
+  const findSec = (keys: readonly string[]) => payload.sections.find((s) => keys.includes(s.key));
+  const summarySec = findSec(['summary']);
+  const skillsSec = findSec(['skills']);
+  const expSec = findSec(['experience', 'employment']);
+  const eduSec = findSec(['education']);
+  const refSec = findSec(['referees']);
+  const skillsIdx = payload.sections.findIndex((s) => s.key === 'skills');
+  const expIdx = payload.sections.findIndex((s) => s.key === 'experience' || s.key === 'employment');
+  const skillGroups = skillsSec ? parseSkillLines(skillsSec.paragraphs) : [];
+  const email = (payload.contact.email ?? '').trim();
+  const phone = (payload.contact.phone ?? '').trim();
+  const paperSize = options.paperSize ?? (payload.country_pack === 'us' ? 'letter' : 'A4');
+  const policy = paperSize === 'letter' ? CV_ARCHETYPES.americas_letter : CV_ARCHETYPES.global_universal_a4;
+  return {
+    archetype: policy.id, policy, theme: options.theme ?? 'classic_engineering', paperSize,
+    countryPack: payload.country_pack, rtl: payload.country_pack === 'gulf_mena',
+    contact: { fullName: payload.contact.full_name, headline: '', ...meta, ...(email ? { email } : {}), ...(phone ? { phone } : {}) },
+    complianceItems: [], showPhotoSlot: false, summaryHeading: summarySec?.heading ?? policy.summaryHeading,
+    ...(summarySec && summarySec.paragraphs.length > 0 ? { summary: summarySec.paragraphs.join(' ') } : {}),
+    skillsPosition: skillsIdx !== -1 && (expIdx === -1 || skillsIdx < expIdx) ? 'top' : 'bottom',
+    skills: skillGroups.flatMap((g) => g.skills), skillGroups,
+    experiences: (expSec?.entries ?? []).map(parseExperienceEntry),
+    education: eduSec ? [...eduSec.paragraphs, ...eduSec.entries.map((e) => e.title)].join(' ') : '',
+    languages: [], ...(refSec && refSec.paragraphs.length > 0 ? { refereesText: refSec.paragraphs.join(' ') } : {}),
+  };
+}
+
+async function trySandboxBridge(doc: CanonicalCvDocument, options: PdfExportOptions): Promise<Uint8Array | null> {
+  if (options.useSandbox === false) return null;
+  if (options.sandboxRenderer) return options.sandboxRenderer(doc);
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ payload, options }),
-      signal: controller.signal,
-    });
-    if (!res.ok) return null;
-    const bytes = new Uint8Array(await res.arrayBuffer());
-    const isPdf = bytes.length > 5 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44;
-    return isPdf && bytes[3] === 0x46 && bytes[4] === 0x2d ? bytes : null;
+    const yaml = compileRenderCvYaml(doc);
+    return await tryRenderCvSandbox(yaml, doc.paperSize);
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
-async function resolveFonts(
-  doc: PDFDocument,
-  theme: CvVisualTheme,
-): Promise<{ readonly regular: PDFFont; readonly bold: PDFFont }> {
-  const isSans = theme === 'modern_minimal';
-  const regular = await doc.embedFont(isSans ? StandardFonts.Helvetica : StandardFonts.TimesRoman);
-  const bold = await doc.embedFont(isSans ? StandardFonts.HelveticaBold : StandardFonts.TimesRomanBold);
-  return { regular, bold };
-}
-
-function ensureSpace(cursor: PdfCursor, needed: number): void {
-  if (cursor.y - needed >= MARGIN_Y) return;
-  cursor.page = cursor.doc.addPage([cursor.width, cursor.height]);
-  cursor.y = cursor.height - MARGIN_Y;
-}
-
-function splitLongWord(word: string, font: PDFFont, size: number, maxWidth: number): string[] {
-  const parts: string[] = [];
-  let chunk = '';
-  for (const ch of word) {
-    const next = chunk + ch;
-    if (chunk && font.widthOfTextAtSize(next, size) > maxWidth) {
-      parts.push(chunk);
-      chunk = ch;
-    } else {
-      chunk = next;
-    }
-  }
-  if (chunk) parts.push(chunk);
-  return parts;
-}
-
-function wrapText(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
-  const clean = sanitizeWinAnsi(text);
-  if (!clean) return [];
-  const lines: string[] = [];
-  let current = '';
-  for (const word of clean.split(' ')) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (font.widthOfTextAtSize(candidate, size) <= maxWidth) {
-      current = candidate;
-      continue;
-    }
-    if (current) lines.push(current);
-    if (font.widthOfTextAtSize(word, size) <= maxWidth) {
-      current = word;
-    } else {
-      const broken = splitLongWord(word, font, size, maxWidth);
-      current = broken.pop() ?? '';
-      lines.push(...broken);
-    }
-  }
-  if (current) lines.push(current);
-  return lines;
-}
-
-function drawTextLines(cursor: PdfCursor, text: string, opts: DrawTextOptions): void {
-  const indent = opts.indent ?? 0;
-  const limit = opts.maxWidth ?? cursor.width - MARGIN_X * 2 - indent;
-  for (const line of wrapText(text, opts.font, opts.size, limit)) {
-    ensureSpace(cursor, opts.lineHeight);
-    cursor.page.drawText(line, {
-      x: MARGIN_X + indent,
-      y: cursor.y,
-      size: opts.size,
-      font: opts.font,
-      color: opts.color ?? INK_PRIMARY,
-    });
-    cursor.y -= opts.lineHeight;
-  }
-}
-
-function drawRule(cursor: PdfCursor, offsetY: number): void {
-  cursor.page.drawLine({
-    start: { x: MARGIN_X, y: cursor.y + offsetY },
-    end: { x: cursor.width - MARGIN_X, y: cursor.y + offsetY },
-    thickness: 0.6,
-    color: RULE_COLOR,
-  });
-}
-
-function drawHeader(cursor: PdfCursor, payload: DocxResumePayload): void {
-  drawTextLines(cursor, payload.contact.full_name, { font: cursor.bold, size: 17, lineHeight: 21 });
-  const contact = [payload.contact.email, payload.contact.phone, payload.contact.location].filter(Boolean).join(' | ');
-  drawTextLines(cursor, contact, { font: cursor.regular, size: 9.5, lineHeight: 14, color: INK_MUTED });
-  drawRule(cursor, 2);
-  cursor.y -= 8;
-}
-
-function drawEntry(cursor: PdfCursor, entry: DocxEntry): void {
-  ensureSpace(cursor, 24);
-  const meta = entry.meta ? sanitizeWinAnsi(entry.meta) : '';
-  const metaWidth = meta ? cursor.regular.widthOfTextAtSize(meta, 9.5) : 0;
-  const titleWidth = Math.max(80, cursor.width - MARGIN_X * 2 - (metaWidth > 0 ? metaWidth + 12 : 0));
-  const titlePage = cursor.page;
-  const titleY = cursor.y;
-  drawTextLines(cursor, entry.title, { font: cursor.bold, size: 10.5, lineHeight: 14, maxWidth: titleWidth });
-  if (meta) {
-    titlePage.drawText(meta, { x: cursor.width - MARGIN_X - metaWidth, y: titleY, size: 9.5, font: cursor.regular, color: INK_MUTED });
-  }
-  if (entry.subtitle) {
-    drawTextLines(cursor, entry.subtitle, { font: cursor.regular, size: 9.5, lineHeight: 13, color: INK_MUTED });
-  }
-  for (const p of entry.paragraphs) drawTextLines(cursor, p, { font: cursor.regular, size: 9.8, lineHeight: 13.5 });
-  for (const b of entry.bullets) drawTextLines(cursor, `- ${b}`, { font: cursor.regular, size: 9.8, lineHeight: 13.5, indent: 10 });
-  cursor.y -= 4;
-}
-
-function drawSection(cursor: PdfCursor, section: DocxSection): void {
-  cursor.y -= 6;
-  ensureSpace(cursor, 28);
-  drawTextLines(cursor, section.heading.toUpperCase(), { font: cursor.bold, size: 11, lineHeight: 15 });
-  drawRule(cursor, 4);
-  cursor.y -= 5;
-  for (const p of section.paragraphs) drawTextLines(cursor, p, { font: cursor.regular, size: 9.8, lineHeight: 13.5 });
-  for (const entry of section.entries) drawEntry(cursor, entry);
+export async function generateCvPdfBuffer(
+  input: CanonicalCvDocument | DocxResumePayload,
+  options: PdfExportOptions = {},
+): Promise<Uint8Array> {
+  const baseDoc = isCanonicalDocument(input) ? input : docxPayloadToCanonical(input, options);
+  const docModel: CanonicalCvDocument = {
+    ...baseDoc,
+    theme: options.theme ?? baseDoc.theme,
+    paperSize: options.paperSize ?? baseDoc.paperSize,
+  };
+  const sandboxBytes = await trySandboxBridge(docModel, options);
+  if (sandboxBytes) return sandboxBytes;
+  const [width, height] = PAPER_DIMENSIONS[docModel.paperSize];
+  const { marginX, marginY } = getThemeMargins(docModel.theme);
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(sanitizeWinAnsi(docModel.contact.fullName) || 'Resume');
+  const fonts = await resolveFonts(pdf, docModel.theme);
+  const page = pdf.addPage([width, height]);
+  const cursor: PdfCursor = { doc: pdf, page, y: height - marginY, width, height, marginX, marginY, fonts };
+  renderCanonicalDocument(cursor, docModel);
+  return pdf.save();
 }
 
 export async function generatePdfBuffer(
-  payload: DocxResumePayload,
-  options: PdfExportOptions = { paperSize: 'A4', theme: 'classic_engineering' },
+  input: CanonicalCvDocument | DocxResumePayload,
+  options: PdfExportOptions = {},
 ): Promise<Uint8Array> {
-  const sandboxBytes = await trySandboxRender(payload, options);
-  if (sandboxBytes) return sandboxBytes;
-  const [width, height] = PAPER_DIMENSIONS[options.paperSize];
-  const doc = await PDFDocument.create();
-  doc.setTitle(sanitizeWinAnsi(payload.contact.full_name) || 'Resume');
-  const { regular, bold } = await resolveFonts(doc, options.theme);
-  const page = doc.addPage([width, height]);
-  const cursor: PdfCursor = { doc, page, y: height - MARGIN_Y, width, height, regular, bold };
-  drawHeader(cursor, payload);
-  for (const section of payload.sections) drawSection(cursor, section);
-  return doc.save();
+  return generateCvPdfBuffer(input, options);
 }

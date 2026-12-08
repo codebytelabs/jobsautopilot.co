@@ -70,38 +70,27 @@ function SheetSubToggle({ active, onChange }: { active: SheetSubView; onChange: 
 function usePerJobEdits(jobId: string) {
   const [editsByJob, setEditsByJob] = useState<Record<string, JobStudioEdits>>({});
   const patchJob = useCallback((fn: (cur: JobStudioEdits) => JobStudioEdits) => {
-    setEditsByJob((prev) => {
-      const cur = prev[jobId] ?? { bulletOverrides: {}, hiddenBulletIds: new Set<string>() };
-      return { ...prev, [jobId]: fn(cur) };
-    });
+    setEditsByJob((prev) => ({ ...prev, [jobId]: fn(prev[jobId] ?? { bulletOverrides: {}, hiddenBulletIds: new Set<string>() }) }));
   }, [jobId]);
-  const editSummary = useCallback((next: string | null) => {
-    patchJob((c) => {
-      const rest = { ...c };
-      if (next === null) delete rest.summaryOverride;
-      else rest.summaryOverride = next;
-      return rest;
-    });
-  }, [patchJob]);
-  const editBullet = useCallback((bulletId: string, next: string | null) => {
-    patchJob((c) => {
-      const bulletOverrides = { ...c.bulletOverrides };
-      if (next === null) delete bulletOverrides[bulletId];
-      else bulletOverrides[bulletId] = next;
-      return { ...c, bulletOverrides };
-    });
-  }, [patchJob]);
-  const toggleBullet = useCallback((bulletId: string) => {
-    patchJob((c) => {
-      const hiddenBulletIds = new Set(c.hiddenBulletIds);
-      if (hiddenBulletIds.has(bulletId)) hiddenBulletIds.delete(bulletId);
-      else hiddenBulletIds.add(bulletId);
-      return { ...c, hiddenBulletIds };
-    });
-  }, [patchJob]);
-  const applyAiPacket = useCallback((aiPacket: RestitchedCvPacket) => {
-    patchJob((c) => ({ ...c, aiPacket }));
-  }, [patchJob]);
+  const editSummary = useCallback((next: string | null) => patchJob((c) => {
+    const rest = { ...c };
+    if (next === null) delete rest.summaryOverride;
+    else rest.summaryOverride = next;
+    return rest;
+  }), [patchJob]);
+  const editBullet = useCallback((bulletId: string, next: string | null) => patchJob((c) => {
+    const bulletOverrides = { ...c.bulletOverrides };
+    if (next === null) delete bulletOverrides[bulletId];
+    else bulletOverrides[bulletId] = next;
+    return { ...c, bulletOverrides };
+  }), [patchJob]);
+  const toggleBullet = useCallback((bulletId: string) => patchJob((c) => {
+    const hiddenBulletIds = new Set(c.hiddenBulletIds);
+    if (hiddenBulletIds.has(bulletId)) hiddenBulletIds.delete(bulletId);
+    else hiddenBulletIds.add(bulletId);
+    return { ...c, hiddenBulletIds };
+  }), [patchJob]);
+  const applyAiPacket = useCallback((aiPacket: RestitchedCvPacket) => patchJob((c) => ({ ...c, aiPacket })), [patchJob]);
   return { current: editsByJob[jobId], editSummary, editBullet, toggleBullet, applyAiPacket };
 }
 
@@ -143,10 +132,11 @@ function useStudioDerived(
 }
 
 function SheetPasteboard({
-  derived, activeLoop, theme, isGuestPeek, sheetView, editsCtrl, onConfirmFactSkill,
+  derived, activeLoop, theme, isGuestPeek, sheetView, highlightMatches, editsCtrl, onConfirmFactSkill,
 }: {
   derived: StudioDerived; activeLoop: ProfileLoop; theme: CvVisualTheme; isGuestPeek: boolean;
-  sheetView: SheetSubView; editsCtrl: ReturnType<typeof usePerJobEdits>; onConfirmFactSkill: (skill: string) => void;
+  sheetView: SheetSubView; highlightMatches: boolean; editsCtrl: ReturnType<typeof usePerJobEdits>;
+  onConfirmFactSkill: (skill: string) => void;
 }): ReactElement {
   const edits = editsCtrl.current;
   return (
@@ -155,6 +145,7 @@ function SheetPasteboard({
         <PaperCvSheet
           baseCv={derived.baseCv} packet={derived.packet} archetype={derived.archetype}
           theme={theme} vault={derived.vault} job={derived.effectiveJob}
+          highlightMatches={highlightMatches} estimatedPages={derived.atsReport.estimatedPages}
           editedSummary={edits?.summaryOverride} onEditSummary={editsCtrl.editSummary}
           bulletOverrides={edits?.bulletOverrides} onEditBullet={editsCtrl.editBullet}
           hiddenBulletIds={edits?.hiddenBulletIds} onToggleBullet={editsCtrl.toggleBullet}
@@ -175,6 +166,7 @@ function StudioSheetView(props: {
   onThemeChange: (next: CvVisualTheme) => void; selectedArchetype: CvArchetypeId;
   onArchetypeChange: (next: CvArchetypeId) => void; isGuestPeek: boolean;
   sheetView: SheetSubView; onSheetViewChange: (v: SheetSubView) => void;
+  highlightMatches: boolean; onToggleHighlights: () => void;
   editsCtrl: ReturnType<typeof usePerJobEdits>; onConfirmFactSkill: (skill: string) => void;
   onOpenAtsXray?: (() => void) | undefined;
 }): ReactElement {
@@ -190,10 +182,17 @@ function StudioSheetView(props: {
           disabled={props.isGuestPeek} onOpenAtsXray={props.onOpenAtsXray}
         />
       </div>
-      <SheetSubToggle active={props.sheetView} onChange={props.onSheetViewChange} />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1"><SheetSubToggle active={props.sheetView} onChange={props.onSheetViewChange} /></div>
+        {props.sheetView === 'preview' ? (
+          <button type="button" aria-pressed={props.highlightMatches} onClick={props.onToggleHighlights} className={`shrink-0 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${props.highlightMatches ? 'border-amber/40 bg-amber-tint text-amber' : 'border-border bg-surface text-ink-secondary hover:text-ink'}`}>
+            Highlight JD Matches
+          </button>
+        ) : null}
+      </div>
       <SheetPasteboard
         derived={derived} activeLoop={props.activeLoop} theme={props.theme}
-        isGuestPeek={props.isGuestPeek} sheetView={props.sheetView}
+        isGuestPeek={props.isGuestPeek} sheetView={props.sheetView} highlightMatches={props.highlightMatches}
         editsCtrl={props.editsCtrl} onConfirmFactSkill={props.onConfirmFactSkill}
       />
     </>
@@ -206,6 +205,7 @@ export function LiveCvStudioPane({
   const { state, confirmSkillIntoBaseCv } = useAutopilot();
   const [tab, setTab] = useState<StudioTab>('sheet');
   const [sheetView, setSheetView] = useState<SheetSubView>('preview');
+  const [highlightMatches, setHighlightMatches] = useState(false);
   const [selectedArchetype, setSelectedArchetype] = useState<CvArchetypeId>(state.settings.preferredArchetype ?? 'auto');
   const [theme, setTheme] = useState<CvVisualTheme>(state.settings.preferredVisualTheme ?? 'classic_engineering');
   const effectiveJob = useMemo(() => resolveStudioJob(state.jobs, activeLoop, selectedJob), [state.jobs, activeLoop, selectedJob]);
@@ -225,6 +225,7 @@ export function LiveCvStudioPane({
           derived={derived} activeLoop={activeLoop} theme={theme} onThemeChange={setTheme}
           selectedArchetype={selectedArchetype} onArchetypeChange={setSelectedArchetype}
           isGuestPeek={isGuestPeek} sheetView={sheetView} onSheetViewChange={setSheetView}
+          highlightMatches={highlightMatches} onToggleHighlights={() => setHighlightMatches((v) => !v)}
           editsCtrl={editsCtrl} onConfirmFactSkill={confirmSkillIntoBaseCv} onOpenAtsXray={openXray}
         />
       ) : null}

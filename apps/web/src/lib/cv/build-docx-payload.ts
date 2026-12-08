@@ -1,24 +1,18 @@
 import type { DocxResumePayload, DocxSection } from '@ja/core/server/docx';
+import { type CanonicalArchetypeId } from '@ja/core/country';
 import {
-  CV_ARCHETYPES,
-  type CanonicalArchetypeId,
-} from '@ja/core/country';
-import type {
-  AppliedApplication,
-  BaseCvProfile,
-  CountryPackId,
-} from '@ja/core/types';
-import { DEFAULT_ANSWER_VAULT, type AnswerVault } from '@ja/core/types';
+  ARCHETYPE_COUNTRY_PACK,
+  buildCanonicalCvDocument,
+  type CanonicalCvDocument,
+} from '@ja/core/tailoring';
+import type { AppliedApplication, BaseCvProfile, CountryPackId } from '@ja/core/types';
+import { DEFAULT_ANSWER_VAULT, type AnswerVault, type CvVisualTheme } from '@ja/core/types';
 
-const ARCHETYPE_PACK: Record<CanonicalArchetypeId, CountryPackId> = {
-  americas_letter: 'us',
-  uk_commonwealth_a4: 'uk',
-  eu_dach_a4: 'de_dach',
-  eu_nordic_benelux_a4: 'nl_eu',
-  mena_gcc_a4: 'gulf_mena',
-  apac_metrics_a4: 'sg_apac',
-  oceania_a4: 'au',
-  global_universal_a4: 'us',
+export type TailoredDocxOptions = {
+  readonly countryPack?: CountryPackId;
+  readonly archetype?: CanonicalArchetypeId;
+  readonly theme?: CvVisualTheme;
+  readonly vault?: AnswerVault;
 };
 
 function inferPack(location: string): CountryPackId {
@@ -33,72 +27,58 @@ function inferPack(location: string): CountryPackId {
   return 'us';
 }
 
-function buildExperienceEntries(baseCv: BaseCvProfile, rewrites: Map<string, string>): DocxSection['entries'] {
-  return baseCv.experiences.map((exp) => ({
-    title: `${exp.roleTitle} — ${exp.company}`,
-    subtitle: exp.location,
-    meta: exp.period,
-    paragraphs: [],
-    bullets: exp.bullets.map((b) => rewrites.get(b) ?? b),
-  }));
-}
-
-function buildVaultHeaderParagraphs(
-  vault: AnswerVault,
-  archetype: CanonicalArchetypeId,
-): string[] {
-  const policy = CV_ARCHETYPES[archetype];
-  const rows: string[] = [];
-  if (policy.complianceStripFields.includes('workRights') && vault.workAuthorizationSummary) {
-    rows.push(`Work rights: ${vault.workAuthorizationSummary}`);
-  }
-  if (vault.noticePeriodLabel) rows.push(`Notice period: ${vault.noticePeriodLabel}`);
-  if (policy.complianceStripFields.includes('cefrLanguages') && vault.cefrLanguagesSummary) {
-    rows.push(`Languages: ${vault.cefrLanguagesSummary}`);
-  }
-  if (vault.compensationExpectation) rows.push(`Compensation: ${vault.compensationExpectation}`);
-  const links = [vault.linkedinUrl, vault.githubUrl, vault.portfolioUrl].filter(Boolean);
-  if (links.length) rows.push(links.join(' · '));
-  if (vault.optionalNationality) rows.push(`Nationality: ${vault.optionalNationality}`);
-  return rows;
-}
-
-export type TailoredDocxOptions = {
-  readonly countryPack?: CountryPackId;
-  readonly archetype?: CanonicalArchetypeId;
-  readonly vault?: AnswerVault;
-};
-
 function resolveTailoredDocxOptions(countryPackOrOptions?: CountryPackId | TailoredDocxOptions): TailoredDocxOptions {
   return typeof countryPackOrOptions === 'string' ? { countryPack: countryPackOrOptions } : (countryPackOrOptions ?? {});
 }
 
-function buildTailoredDocxSections(
+export function buildTailoredCvDocument(
   app: AppliedApplication,
   baseCv: BaseCvProfile,
-  archetype: CanonicalArchetypeId,
-  vault: AnswerVault,
-): DocxSection[] {
-  const packet = app.restitchedPacket;
-  const rewrites = new Map(packet.bulletDiffs.map((d) => [d.originalBullet, d.restitchedBullet]));
-  const policy = CV_ARCHETYPES[archetype];
-  const headerParas = buildVaultHeaderParagraphs(vault, archetype);
-  return [
-    {
-      key: 'summary',
-      heading: policy.summaryHeading,
-      paragraphs: [packet.tailoredHeadline, ...headerParas, packet.tailoredSummary].filter(Boolean),
-      entries: [],
-    },
-    {
-      key: 'skills',
-      heading: 'Core Technical Skills',
-      paragraphs: [packet.reorderedSkills.join(' · ')],
-      entries: [],
-    },
-    { key: 'experience', heading: 'Experience', paragraphs: [], entries: buildExperienceEntries(baseCv, rewrites) },
-    { key: 'education', heading: 'Education', paragraphs: [baseCv.education], entries: [] },
-  ];
+  countryPackOrOptions?: CountryPackId | TailoredDocxOptions,
+): CanonicalCvDocument {
+  const opts = resolveTailoredDocxOptions(countryPackOrOptions);
+  const archetype = opts.archetype ?? 'global_universal_a4';
+  return buildCanonicalCvDocument({
+    baseCv,
+    packet: app.restitchedPacket,
+    archetype,
+    theme: opts.theme ?? 'classic_engineering',
+    vault: opts.vault ?? DEFAULT_ANSWER_VAULT,
+    countryPack: opts.countryPack ?? ARCHETYPE_COUNTRY_PACK[archetype] ?? inferPack(app.location),
+  });
+}
+
+function buildDocxSectionsFromDocument(doc: CanonicalCvDocument): DocxSection[] {
+  const sections: DocxSection[] = [];
+  const summaryParas = [...doc.complianceItems, ...(doc.summary ? [doc.summary] : [])];
+  if (summaryParas.length > 0) {
+    sections.push({ key: 'summary', heading: doc.summaryHeading, paragraphs: summaryParas, entries: [] });
+  }
+  const skillsSection: DocxSection = {
+    key: 'skills',
+    heading: 'Core Technical Skills',
+    paragraphs: doc.skillGroups.map((g) => `${g.category}: ${g.skills.join(', ')}`),
+    entries: [],
+  };
+  const expSection: DocxSection = {
+    key: 'experience',
+    heading: 'Experience',
+    paragraphs: [],
+    entries: doc.experiences.map((exp) => ({
+      title: exp.roleTitle,
+      subtitle: exp.location ? `${exp.company} · ${exp.location}` : exp.company,
+      meta: exp.period,
+      paragraphs: [],
+      bullets: [...exp.bullets],
+    })),
+  };
+  if (doc.skillsPosition === 'top') sections.push(skillsSection, expSection);
+  else sections.push(expSection, skillsSection);
+  sections.push({ key: 'education', heading: 'Education', paragraphs: [doc.education], entries: [] });
+  if (doc.refereesText) {
+    sections.push({ key: 'referees', heading: 'Referees', paragraphs: [doc.refereesText], entries: [] });
+  }
+  return sections;
 }
 
 export function buildTailoredDocxPayload(
@@ -106,32 +86,45 @@ export function buildTailoredDocxPayload(
   baseCv: BaseCvProfile,
   countryPackOrOptions?: CountryPackId | TailoredDocxOptions,
 ): DocxResumePayload {
-  const opts = resolveTailoredDocxOptions(countryPackOrOptions);
-  const archetype = opts.archetype ?? 'global_universal_a4';
-  const vault = opts.vault ?? DEFAULT_ANSWER_VAULT;
+  const doc = buildTailoredCvDocument(app, baseCv, countryPackOrOptions);
+  const locationParts = [
+    doc.contact.location,
+    doc.contact.linkedinUrl,
+    doc.contact.githubUrl,
+    doc.contact.portfolioUrl,
+  ].filter(Boolean);
   return {
-    country_pack: opts.countryPack ?? ARCHETYPE_PACK[archetype] ?? inferPack(app.location),
+    country_pack: doc.countryPack,
     contact: {
-      full_name: baseCv.fullName,
-      email: 'candidate@jobsautopilot.co',
-      phone: '+1 (000) 000-0000',
-      location: baseCv.location,
+      full_name: doc.contact.fullName,
+      email: doc.contact.email ?? '',
+      phone: doc.contact.phone ?? '',
+      location: locationParts.join(' · '),
     },
-    sections: buildTailoredDocxSections(app, baseCv, archetype, vault),
+    sections: buildDocxSectionsFromDocument(doc),
   };
 }
 
 export function buildSampleDocxPayload(archetype: CanonicalArchetypeId): DocxResumePayload {
   const vault = { ...DEFAULT_ANSWER_VAULT, workAuthorizationSummary: 'Authorized to work', noticePeriodLabel: '30 days' };
   const baseCv: BaseCvProfile = {
-    fullName: 'Alex Rivera', headline: 'Staff Platform Engineer', location: 'Austin, TX',
-    summary: 'Platform engineer shipping reliable distributed systems.', skills: ['Go', 'Kubernetes'],
-    education: 'B.S. Computer Science, UT Austin', languages: ['English'],
+    fullName: 'Alex Rivera',
+    headline: 'Staff Platform Engineer',
+    location: 'Austin, TX',
+    email: 'alex.rivera@example.com',
+    phone: '+1 (415) 555-0194',
+    linkedinUrl: 'linkedin.com/in/alexrivera',
+    githubUrl: 'github.com/alexrivera',
+    summary: 'Platform engineer shipping reliable distributed systems.',
+    skills: ['Go', 'TypeScript', 'PostgreSQL', 'Kubernetes'],
+    education: 'B.S. Computer Science, UT Austin',
+    languages: ['English'],
     experiences: [{
       id: 'exp-1', roleTitle: 'Staff Engineer', company: 'CloudCore', period: '2022 — Present', location: 'Austin, TX',
       bullets: ['Scaled Go services to 42% more traffic with $140M annual GMV support.'],
     }],
-    sourceFileName: 'sample.pdf', updatedAt: '2025-01-01T00:00:00.000Z',
+    sourceFileName: 'sample.pdf',
+    updatedAt: '2025-01-01T00:00:00.000Z',
   };
   const packet = {
     tailoredHeadline: baseCv.headline, tailoredSummary: baseCv.summary, reorderedSkills: baseCv.skills,

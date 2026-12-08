@@ -1,4 +1,4 @@
-import { generateDocxBuffer } from '@ja/core/server/docx';
+import { DocxResumePayloadSchema, generateDocxBuffer } from '@ja/core/server/docx';
 import type { CanonicalArchetypeId } from '@ja/core/country';
 import {
   AnswerVaultSchema,
@@ -6,22 +6,70 @@ import {
   BaseCvProfileSchema,
   CountryPackIdSchema,
   CvArchetypeIdSchema,
+  CvVisualThemeSchema,
+  type CvVisualTheme,
 } from '@ja/core/types';
 import { z } from 'zod';
 import {
-  buildTailoredDocxPayload,
+  buildTailoredCvDocument,
   type TailoredDocxOptions,
 } from '../../../../lib/cv/build-docx-payload';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const ExportDocxRequestSchema = z.object({
+const ApplicationExportSchema = z.object({
   application: AppliedApplicationSchema,
   baseCv: BaseCvProfileSchema,
   countryPack: CountryPackIdSchema.optional(),
   archetype: CvArchetypeIdSchema.optional(),
   answerVault: AnswerVaultSchema.optional(),
+  vault: AnswerVaultSchema.optional(),
+  theme: CvVisualThemeSchema.optional(),
+});
+
+const CanonicalDocShapeSchema = z.object({
+  archetype: z.string().min(1),
+  countryPack: CountryPackIdSchema,
+  paperSize: z.enum(['letter', 'A4']),
+  theme: CvVisualThemeSchema.optional(),
+  rtl: z.boolean().optional(),
+  summaryHeading: z.string().min(1),
+  summary: z.string().optional(),
+  skillsPosition: z.enum(['top', 'bottom']),
+  complianceItems: z.array(z.string()).default([]),
+  skillGroups: z.array(z.object({ category: z.string(), skills: z.array(z.string()) })).default([]),
+  experiences: z.array(z.object({
+    id: z.string().optional(),
+    roleTitle: z.string().min(1),
+    company: z.string().min(1),
+    location: z.string().default(''),
+    period: z.string().default(''),
+    bullets: z.array(z.string()).default([]),
+  })),
+  education: z.string().default(''),
+  refereesText: z.string().optional(),
+  contact: z.object({
+    fullName: z.string().min(1),
+    headline: z.string().default(''),
+    location: z.string().min(1),
+    email: z.string().optional(),
+    phone: z.string().optional(),
+    linkedinUrl: z.string().optional(),
+    githubUrl: z.string().optional(),
+    portfolioUrl: z.string().optional(),
+  }),
+});
+
+const PayloadEnvelopeSchema = z.object({
+  payload: DocxResumePayloadSchema,
+  theme: CvVisualThemeSchema.optional(),
+});
+
+const DocumentEnvelopeSchema = z.object({
+  document: CanonicalDocShapeSchema.optional(),
+  canonicalDocument: CanonicalDocShapeSchema.optional(),
+  theme: CvVisualThemeSchema.optional(),
 });
 
 function resolveArchetype(value: z.infer<typeof CvArchetypeIdSchema> | undefined): CanonicalArchetypeId | undefined {
@@ -29,22 +77,50 @@ function resolveArchetype(value: z.infer<typeof CvArchetypeIdSchema> | undefined
   return value;
 }
 
+function resolveDocxExportInput(body: unknown): { readonly input: unknown; readonly theme?: CvVisualTheme | undefined; readonly slugSource: string } | null {
+  const appParsed = ApplicationExportSchema.safeParse(body);
+  if (appParsed.success) {
+    const archetype = resolveArchetype(appParsed.data.archetype);
+    const vault = appParsed.data.answerVault ?? appParsed.data.vault;
+    const options: TailoredDocxOptions = {
+      ...(appParsed.data.countryPack ? { countryPack: appParsed.data.countryPack } : {}),
+      ...(archetype ? { archetype } : {}),
+      ...(appParsed.data.theme ? { theme: appParsed.data.theme } : {}),
+      ...(vault ? { vault } : {}),
+    };
+    const doc = buildTailoredCvDocument(appParsed.data.application, appParsed.data.baseCv, options);
+    return { input: doc, theme: appParsed.data.theme, slugSource: appParsed.data.application.company };
+  }
+  const envParsed = DocumentEnvelopeSchema.safeParse(body);
+  const canonicalDoc = envParsed.success ? (envParsed.data.document ?? envParsed.data.canonicalDocument) : undefined;
+  if (envParsed.success && canonicalDoc) {
+    const theme = envParsed.data.theme ?? canonicalDoc.theme;
+    return { input: canonicalDoc, theme, slugSource: canonicalDoc.contact.fullName };
+  }
+  const payloadParsed = PayloadEnvelopeSchema.safeParse(body);
+  if (payloadParsed.success) {
+    return { input: payloadParsed.data.payload, theme: payloadParsed.data.theme, slugSource: payloadParsed.data.payload.contact.full_name };
+  }
+  const rawPayload = DocxResumePayloadSchema.safeParse(body);
+  if (rawPayload.success) {
+    return { input: rawPayload.data, theme: rawPayload.data.theme, slugSource: rawPayload.data.contact.full_name };
+  }
+  const rawDoc = CanonicalDocShapeSchema.safeParse(body);
+  if (rawDoc.success) {
+    return { input: rawDoc.data, theme: rawDoc.data.theme, slugSource: rawDoc.data.contact.fullName };
+  }
+  return null;
+}
+
 export async function POST(request: Request): Promise<Response> {
   try {
-    const body = await request.json();
-    const parsed = ExportDocxRequestSchema.safeParse(body);
-    if (!parsed.success) {
+    const body: unknown = await request.json();
+    const resolved = resolveDocxExportInput(body);
+    if (!resolved) {
       return Response.json({ ok: false, error: 'VALIDATION_FAILED' }, { status: 400 });
     }
-    const archetype = resolveArchetype(parsed.data.archetype);
-    const options: TailoredDocxOptions = {
-      ...(parsed.data.countryPack ? { countryPack: parsed.data.countryPack } : {}),
-      ...(archetype ? { archetype } : {}),
-      ...(parsed.data.answerVault ? { vault: parsed.data.answerVault } : {}),
-    };
-    const payload = buildTailoredDocxPayload(parsed.data.application, parsed.data.baseCv, options);
-    const buf = await generateDocxBuffer(payload);
-    const slug = parsed.data.application.company.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const buf = await generateDocxBuffer(resolved.input, resolved.theme ? { theme: resolved.theme } : undefined);
+    const slug = resolved.slugSource.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     return new Response(new Uint8Array(buf), {
       status: 200,
       headers: {

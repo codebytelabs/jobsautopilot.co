@@ -178,6 +178,20 @@ function scheduleCloudPush(timerRef: MutableRefObject<ReturnType<typeof setTimeo
   timerRef.current = setTimeout(() => { void pushCloudWorkspaceState(next); }, 800);
 }
 
+function hydrateLegacyState(parsed: AutopilotWorkspaceState): AutopilotWorkspaceState {
+  const seedCv = INITIAL_AUTOPILOT_STATE.baseCv;
+  const baseCv = parsed.baseCv.fullName === seedCv.fullName
+    ? {
+        ...parsed.baseCv,
+        email: parsed.baseCv.email ?? seedCv.email,
+        phone: parsed.baseCv.phone ?? seedCv.phone,
+        linkedinUrl: parsed.baseCv.linkedinUrl ?? seedCv.linkedinUrl,
+        githubUrl: parsed.baseCv.githubUrl ?? seedCv.githubUrl,
+      }
+    : parsed.baseCv;
+  return { ...parsed, baseCv, answerVault: parsed.answerVault ?? DEFAULT_ANSWER_VAULT };
+}
+
 export function AutopilotProvider({ children }: { children: ReactNode }): ReactElement {
   const [state, setState] = useState<AutopilotWorkspaceState>(INITIAL_AUTOPILOT_STATE);
   const [isHydrated, setIsHydrated] = useState(false);
@@ -192,11 +206,17 @@ export function AutopilotProvider({ children }: { children: ReactNode }): ReactE
     scheduleCloudPush(syncTimerRef, next);
   }, []);
   useEffect(() => {
-    const stored = readLocalWorkspaceState();
+    const storedRaw = readLocalWorkspaceState();
+    const stored = storedRaw ? hydrateLegacyState(storedRaw) : null;
     if (stored) { stateRef.current = stored; setState(stored); }
     setIsHydrated(true);
     void fetchCloudWorkspaceState().then((remote) => {
-      if (remote && !stored) { stateRef.current = remote; setState(remote); writeLocalWorkspaceState(remote); }
+      if (remote && !stored) {
+        const clean = hydrateLegacyState(remote);
+        stateRef.current = clean;
+        setState(clean);
+        writeLocalWorkspaceState(clean);
+      }
     });
     return () => { if (syncTimerRef.current) clearTimeout(syncTimerRef.current); };
   }, []);

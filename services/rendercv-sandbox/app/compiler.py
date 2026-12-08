@@ -1,4 +1,4 @@
-"""Offline RenderCV CLI compile under /tmp with typst cache on the image."""
+"""Offline RenderCV 2.8 CLI compile under /tmp with typst cache on the image."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from app.ats_qa import page_count_and_fill, recall_score
 from app.guards import BANNED_DIRECTIVES, CompileRejected, CompileResult, reject_typst_injection
 
 _INPUT_NAME = "cv_input.yaml"
+_OUTPUT_PDF = "cv_output.pdf"
 _COMPILE_TIMEOUT_S = 90.0
 
 
@@ -27,15 +28,17 @@ def compile_cv_source(
     run: Callable[..., subprocess.CompletedProcess[bytes]] | None = None,
 ) -> CompileResult:
     reject_typst_injection(source)
-    _parse_cv_yaml(source)
+    loaded = _parse_cv_yaml(source)
     started = time.perf_counter()
     runner = run if run is not None else subprocess.run
-    pdf_bytes = _render_pdf(source, paper, runner)
+    prepared_yaml = _with_page_size(loaded, _paper_page_size(paper))
+    pdf_bytes = _render_pdf(prepared_yaml, runner)
     pages, fill = page_count_and_fill(pdf_bytes)
-    score = recall_score(source, pdf_bytes)
+    cv_content = yaml.safe_dump({"cv": loaded["cv"]}, sort_keys=False, allow_unicode=True)
+    score = recall_score(cv_content, pdf_bytes)
     elapsed_ms = max(1, int((time.perf_counter() - started) * 1000))
     encoded = base64.b64encode(pdf_bytes).decode("ascii")
-    return CompileResult(encoded, pages, fill, score, elapsed_ms, paper)
+    return CompileResult(encoded, pages, fill, score, elapsed_ms, _normalized_paper(paper))
 
 
 def _parse_cv_yaml(source: str) -> dict[str, Any]:
@@ -57,13 +60,28 @@ def _parse_cv_yaml(source: str) -> dict[str, Any]:
     return loaded
 
 
+def _normalized_paper(paper: str) -> str:
+    return "letter" if paper.strip().lower() == "letter" else "a4"
+
+
 def _paper_page_size(paper: str) -> str:
-    return "us-letter" if paper == "letter" else "a4"
+    return "us-letter" if _normalized_paper(paper) == "letter" else "a4"
+
+
+def _with_page_size(loaded: dict[str, Any], page_size: str) -> str:
+    merged = dict(loaded)
+    raw_design = merged.get("design")
+    design = dict(raw_design) if isinstance(raw_design, dict) else {}
+    raw_page = design.get("page")
+    page = dict(raw_page) if isinstance(raw_page, dict) else {}
+    page["size"] = page_size
+    design["page"] = page
+    merged["design"] = design
+    return yaml.safe_dump(merged, sort_keys=False, allow_unicode=True)
 
 
 def _render_pdf(
     yaml_text: str,
-    paper: str,
     run: Callable[..., subprocess.CompletedProcess[bytes]],
 ) -> bytes:
     work = Path("/tmp") / f"ja-compile-{uuid.uuid4().hex}"
@@ -71,19 +89,16 @@ def _render_pdf(
     try:
         input_path = work / _INPUT_NAME
         input_path.write_text(yaml_text, encoding="utf-8")
-        page_size = _paper_page_size(paper)
         cmd = [
             "rendercv",
             "render",
             _INPUT_NAME,
             "-q",
-            "-o",
-            str(work),
+            "--pdf-path",
+            _OUTPUT_PDF,
             "--dont-generate-markdown",
             "--dont-generate-html",
             "--dont-generate-png",
-            "--YAMLLOCATION",
-            f"design.page.size={page_size}",
         ]
         proc = run(
             cmd,
@@ -100,6 +115,9 @@ def _render_pdf(
 
 
 def _locate_pdf(work: Path) -> Path:
+    preferred = work / _OUTPUT_PDF
+    if preferred.is_file():
+        return preferred
     pdfs = sorted(work.glob("*.pdf"))
     if not pdfs:
         raise CompileRejected("rendercv_failed", 422)

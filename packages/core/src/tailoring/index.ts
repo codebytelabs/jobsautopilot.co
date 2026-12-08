@@ -11,6 +11,8 @@ export * from './fact-verifier';
 export * from './role-expander';
 export * from './outreach-drafter';
 export * from './cv-compiler';
+export * from './skill-categorizer';
+export * from './cv-document';
 export * from './ats-verifier';
 export {
   rewriteBulletsWithFactLock,

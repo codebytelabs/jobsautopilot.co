@@ -11,8 +11,10 @@ import { useMemo, useState, type ReactElement } from 'react';
 
 const THEME_PILLS: { id: CvVisualTheme; label: string }[] = [
   { id: 'classic_engineering', label: "Jake's Classic" },
+  { id: 'engineering_ats', label: 'Tech Dense ATS' },
+  { id: 'harvard_finance', label: 'Harvard / Finance' },
   { id: 'modern_minimal', label: 'Modern Minimal' },
-  { id: 'executive_international', label: 'Executive' },
+  { id: 'executive_international', label: 'Executive Global' },
 ];
 const ARCHETYPE_IDS = Object.values(CV_ARCHETYPES).map((item) => item.id);
 const BTN = 'inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-45';
@@ -76,7 +78,7 @@ function buildExportActions(
   selectedArchetype: CvArchetypeId, theme: CvVisualTheme, slug: string, setBusy: (v: string | null) => void,
 ): ExportActionItem[] {
   const onPdf = (): void => void runBinaryDownload('/api/public/export-pdf', { application: previewApplication, baseCv, archetype: selectedArchetype, theme, answerVault: compilerInput.vault }, `${slug}-cv.pdf`, 'pdf', setBusy);
-  const onDocx = (): void => void runBinaryDownload('/api/public/export-docx', { application: previewApplication, baseCv, archetype: selectedArchetype, answerVault: compilerInput.vault }, `${slug}-cv.docx`, 'docx', setBusy);
+  const onDocx = (): void => void runBinaryDownload('/api/public/export-docx', { application: previewApplication, baseCv, archetype: selectedArchetype, theme, answerVault: compilerInput.vault }, `${slug}-cv.docx`, 'docx', setBusy);
   const onGuidedApply = (): void => {
     window.dispatchEvent(new CustomEvent('ja:open-guided-apply', { detail: { application: previewApplication, baseCv, packet: previewApplication.restitchedPacket } }));
   };

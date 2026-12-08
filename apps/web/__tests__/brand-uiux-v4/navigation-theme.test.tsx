@@ -86,7 +86,7 @@ describe('v4 Navigation IA, Brand Chrome, Density & Theme Persistence', () => {
     expect(within(subnav).getByRole('link', { name: 'All Tools' })).not.toHaveAttribute('aria-current');
   });
 
-  it('renders AppSidebar and MobileBottomNav with 3-Pane Studio (/studio) at slot 1, BrandLogo, and utilities', () => {
+  it('renders AppSidebar and MobileBottomNav with Studio (/studio) at slot 1, BrandLogo, and utilities', () => {
     mockPathname = '/studio';
     render(
       <AutopilotProvider>
@@ -101,7 +101,7 @@ describe('v4 Navigation IA, Brand Chrome, Density & Theme Persistence', () => {
     const workspaceNav = within(sidebar).getByRole('navigation', { name: 'Workspace navigation' });
     const workspaceLinks = within(workspaceNav).getAllByRole('link');
     expect(workspaceLinks[0]).toHaveAttribute('href', '/studio');
-    expect(workspaceLinks[0]).toHaveTextContent('3-Pane Studio');
+    expect(workspaceLinks[0]).toHaveTextContent('Studio');
     expect(workspaceLinks[0]).toHaveAttribute('aria-current', 'page');
 
     const utilitiesGroup = within(sidebar).getByRole('group', { name: 'Utilities' });
@@ -113,18 +113,18 @@ describe('v4 Navigation IA, Brand Chrome, Density & Theme Persistence', () => {
     const mobileLinks = within(mobileNav).getAllByRole('link');
     expect(mobileLinks).toHaveLength(5);
     expect(mobileLinks[0]).toHaveAttribute('href', '/studio');
-    expect(mobileLinks[0]).toHaveTextContent('3-Pane Studio');
+    expect(mobileLinks[0]).toHaveTextContent('Studio');
     expect(mobileLinks[0]).toHaveAttribute('aria-current', 'page');
   });
 
-  it('renders AppTopbar without duplicate Open 3-Pane Studio CTA, with Search / Jump, and toggles Density', () => {
+  it('renders AppTopbar without duplicate Open Studio CTA, with Search / Jump, and toggles Density', () => {
     render(
       <AutopilotProvider>
         <AppTopbar />
       </AutopilotProvider>,
     );
 
-    expect(screen.queryByText(/Open 3-Pane Studio/i)).toBeNull();
+    expect(screen.queryByText(/Open Studio/i)).toBeNull();
     expect(screen.getByRole('button', { name: /Search \/ Jump/i })).toBeInTheDocument();
 
     const calmBtn = screen.getByRole('button', { name: /Calm density/i });

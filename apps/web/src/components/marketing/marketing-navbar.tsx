@@ -6,7 +6,7 @@ import { ThemeToggle } from '../shell/theme-toggle';
 const NAV_ANCHORS: readonly { href: string; label: string }[] = [
   { href: '/#how-it-works', label: 'How It Works' },
   { href: '/#cv-standards', label: 'CV Standards' },
-  { href: '/studio', label: '3-Pane Studio' },
+  { href: '/studio', label: 'Studio' },
   { href: '/tools', label: 'Free Tools' },
   { href: '/#pricing', label: 'Pricing' },
 ];
