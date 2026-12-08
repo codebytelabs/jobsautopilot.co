@@ -7,6 +7,7 @@ import {
   type ProfileLoop,
 } from '@ja/core/types';
 import { createCleanWorkspaceState } from '../../lib/autopilot/seed-state';
+import { tryParseResumeLocally } from '../../lib/cv/extract-client-cv';
 
 const STORAGE_KEY = 'ja_autopilot_v2_state';
 
@@ -87,8 +88,14 @@ export type ParseCvFileResult =
 
 export async function parseCvFile(file: File): Promise<ParseCvFileResult> {
   if (file.size === 0) return { ok: false, message: 'That file is empty (0 bytes).' };
+  const local = await tryParseResumeLocally(file);
+  if (local.handled) {
+    return local.ok
+      ? { ok: true, baseCv: local.baseCv, loops: local.loops, charCount: local.charCount }
+      : { ok: false, message: local.message };
+  }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return { ok: false, message: 'File exceeds 4.4 MB upload limit — compress images or export a lighter PDF/DOCX.' };
+    return { ok: false, message: 'PDF exceeds 4.4 MB upload limit — export a lighter text-based PDF or .docx.' };
   }
   const form = new FormData();
   form.append('file', file);

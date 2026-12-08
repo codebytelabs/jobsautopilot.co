@@ -2,7 +2,7 @@
 
 import { Check, Circle, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 
 const STAGES = [
   'Parsed verified facts from your Base CV',
@@ -86,6 +86,13 @@ function TelemetryCompleteActions({ onStudio, onAutopilot }: { onStudio: () => v
   );
 }
 
+function clearTelemetryTimer(timerRef: { current: number | null }): void {
+  if (timerRef.current !== null && typeof window !== 'undefined') {
+    window.clearTimeout(timerRef.current);
+    timerRef.current = null;
+  }
+}
+
 function useProcessingTelemetry(autostart: boolean): {
   activeIdx: number;
   isComplete: boolean;
@@ -93,34 +100,31 @@ function useProcessingTelemetry(autostart: boolean): {
 } {
   const [activeIdx, setActiveIdx] = useState(-1);
   const [isComplete, setIsComplete] = useState(false);
+  const timerRef = useRef<number | null>(null);
 
   const finishAll = useCallback((): void => {
+    clearTelemetryTimer(timerRef);
     setActiveIdx(STAGES.length);
     setIsComplete(true);
   }, []);
 
   const runSequence = useCallback((): void => {
-    if (prefersReducedMotion()) {
-      finishAll();
-      return;
-    }
+    if (prefersReducedMotion()) { finishAll(); return; }
     setActiveIdx(0);
     setIsComplete(false);
     let step = 0;
     const tick = (): void => {
       step += 1;
-      if (step >= STAGES.length) {
-        finishAll();
-        return;
-      }
+      if (step >= STAGES.length) { finishAll(); return; }
       setActiveIdx(step);
-      window.setTimeout(tick, STAGE_MS);
+      timerRef.current = window.setTimeout(tick, STAGE_MS);
     };
-    window.setTimeout(tick, STAGE_MS);
+    timerRef.current = window.setTimeout(tick, STAGE_MS);
   }, [finishAll]);
 
   useEffect(() => {
     if (autostart) runSequence();
+    return () => clearTelemetryTimer(timerRef);
   }, [autostart, runSequence]);
 
   return { activeIdx, isComplete, finishAll };

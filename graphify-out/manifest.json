@@ -916,8 +916,8 @@
     "hash": "441adbbc52b3317e8c699d12726c9c19"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/apps/web/__tests__/autopilot-v2/live-and-cv.test.ts": {
-    "mtime": 1796745800.6406913,
-    "hash": "14e0894e8f08db6ffd319e233c5dca3f"
+    "mtime": 1796746255.943018,
+    "hash": "49b838be94dd5bc2aa2e8b63f49b553c"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/apps/web/__tests__/autopilot-v2/applied-drawer.test.tsx": {
     "mtime": 1796735879.7818367,
@@ -1624,8 +1624,8 @@
     "hash": "35dd265f5ab3dcd6520f29daef0351e6"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/apps/web/src/components/onboarding-v2/processing-telemetry.tsx": {
-    "mtime": 1796705464.5254023,
-    "hash": "249e47230064f044c5d23480c183a9a5"
+    "mtime": 1796746322.0245025,
+    "hash": "0372e85023fcba2d4e4bcd560f3f19f2"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/apps/web/src/components/onboarding-v2/step-regions-comp.tsx": {
     "mtime": 1796736233.9679377,
@@ -1696,8 +1696,8 @@
     "hash": "16c7777849dbf837601509c2521710b4"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/apps/web/src/components/marketing/hero-cv-upload.ts": {
-    "mtime": 1796745271.5015879,
-    "hash": "ed658dbdeb62c1877b8958de6eb67523"
+    "mtime": 1796746215.9350054,
+    "hash": "b51e282f49705eddc572762f8aef54ee"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/apps/web/src/components/marketing/marketing-navbar.tsx": {
     "mtime": 1796744671.1581893,
@@ -1912,12 +1912,20 @@
     "hash": "30205db438804decf0b710b58204264b"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/apps/web/src/lib/cv/extract-resume-text.ts": {
-    "mtime": 1796745299.55804,
-    "hash": "36f2e560b50ff3af151934691c31345b"
+    "mtime": 1796746215.4578373,
+    "hash": "3c8a3389f47ed2458d0120eac34115bf"
+  },
+  "/Users/vishnuvardhanmedara/jobsautopilot.co/apps/web/src/lib/cv/resume-text-utils.ts": {
+    "mtime": 1796746215.120535,
+    "hash": "5ed6647420c9011f60ab401202329f51"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/apps/web/src/lib/cv/build-docx-payload.ts": {
     "mtime": 1796705629.266022,
     "hash": "f64d62e0b2c1200c985de2ee64b25954"
+  },
+  "/Users/vishnuvardhanmedara/jobsautopilot.co/apps/web/src/lib/cv/extract-client-cv.ts": {
+    "mtime": 1796746215.6873214,
+    "hash": "a159455076eb10b9b787c588d86fc601"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/apps/web/src/lib/cv/parse-cv.ts": {
     "mtime": 1796320469.9642003,
@@ -3196,7 +3204,7 @@
     "hash": "f43a8d6411c90dc36589b105475918f7"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/graphify-out/converted/in-03-kapoor_fdf418e0.md": {
-    "mtime": 1796745870.6059918,
+    "mtime": 1796746371.8283203,
     "hash": "565c3f02e666969f71f9d38afb3f6cea"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/fixtures/resumes/layout-2col-us.pdf.docling.txt": {
@@ -3204,7 +3212,7 @@
     "hash": "92217aa484cb4cc0ea9bb350bc6babad"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/graphify-out/converted/gulf-02-farouk_5e290cd5.md": {
-    "mtime": 1796745870.6266754,
+    "mtime": 1796746371.848258,
     "hash": "fe071fe9840b2607027343ff2403ac84"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/fixtures/resumes/scanned-lowtext-uk.pdf.docling.txt": {
@@ -3212,31 +3220,31 @@
     "hash": "1aeb26874577de376557aa2fe857b6e0"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/graphify-out/converted/gulf-01-hassan_34ccbb6b.md": {
-    "mtime": 1796745870.64894,
+    "mtime": 1796746371.8698952,
     "hash": "30f84c8d687002d73f2c7f28a7dd7003"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/graphify-out/converted/uk-03-nair_6d6eb64a.md": {
-    "mtime": 1796745870.6673834,
+    "mtime": 1796746371.8880613,
     "hash": "6972e39650eb44db716cb1ecd0b7b2f2"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/graphify-out/converted/de-03-berg_b4f0d2b0.md": {
-    "mtime": 1796745870.686381,
+    "mtime": 1796746371.9068615,
     "hash": "8d9a2d4aa8142db0d625eb40e7a3c17c"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/graphify-out/converted/sg-03-menon_6c690b1b.md": {
-    "mtime": 1796745870.7052178,
+    "mtime": 1796746371.9256527,
     "hash": "567ae66f0fce6752019822f0f8ee9293"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/graphify-out/converted/nl-03-dejong_7d150cd2.md": {
-    "mtime": 1796745870.7238405,
+    "mtime": 1796746371.9442196,
     "hash": "b49db17755410db7d187a106abec00c7"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/graphify-out/converted/au-03-nguyen_26555b44.md": {
-    "mtime": 1796745870.7416203,
+    "mtime": 1796746371.9623036,
     "hash": "2e672565fdcc8bab7c553f63bbe67d61"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/graphify-out/converted/us-03-chen_27fa9929.md": {
-    "mtime": 1796745870.7598512,
+    "mtime": 1796746371.9806018,
     "hash": "41241e670eac58a104fde02cab68e548"
   },
   "/Users/vishnuvardhanmedara/jobsautopilot.co/fixtures/jds/hostile-hidden.html": {

@@ -1,9 +1,11 @@
+import { randomBytes } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { generateDocxBuffer } from '@ja/core/server/docx';
 import { AutopilotWorkspaceStateSchema } from '@ja/core/types';
 import { buildTailoredDocxPayload } from '../../src/lib/cv/build-docx-payload';
 import { extractResumeFromBytes } from '../../src/lib/cv/extract-resume-text';
+import { parseCvFile } from '../../src/components/marketing/hero-cv-upload';
 import { parseResumeTextToBaseCv, suggestLoopsFromBaseCv } from '../../src/lib/cv/parse-cv';
 import { mergeLiveJobs } from '../../src/lib/autopilot/live-jobs';
 import { createCleanWorkspaceState, INITIAL_AUTOPILOT_STATE } from '../../src/lib/autopilot/seed-state';
@@ -126,15 +128,39 @@ describe('resume parser & real docx export', () => {
     const populated = createCleanWorkspaceState(cv, loops);
     expect(AutopilotWorkspaceStateSchema.safeParse(populated).success).toBe(true);
   });
+
+  it('parses oversized (>4.4 MB) DOCX files on-device without hitting server upload limits', async () => {
+    const bigMedia = randomBytes(Math.floor(4.8 * 1024 * 1024));
+    const zipBuf = buildTestZip([
+      { name: 'word/media/large_photo.bin', content: bigMedia },
+      {
+        name: 'word/document.xml',
+        content: '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Vishnu Medara</w:t></w:r></w:p><w:p><w:r><w:t>Staff Systems Engineer · Go · TypeScript · PostgreSQL</w:t></w:r></w:p><w:p><w:r><w:t>• Designed zero-downtime cloud pipelines across 12 regions.</w:t></w:r></w:p></w:body></w:document>',
+      },
+    ]);
+    expect(zipBuf.byteLength).toBeGreaterThan(4.5 * 1024 * 1024);
+    const ab = zipBuf.buffer.slice(zipBuf.byteOffset, zipBuf.byteOffset + zipBuf.byteLength);
+    const fakeFile = {
+      name: 'large_cv.docx',
+      size: zipBuf.byteLength,
+      arrayBuffer: async () => ab,
+    } as unknown as File;
+    const res = await parseCvFile(fakeFile);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.baseCv.skills).toContain('Go');
+      expect(res.baseCv.skills).toContain('TypeScript');
+    }
+  });
 });
 
-function buildTestZip(entries: Array<{ name: string; content: string }>): Buffer {
+function buildTestZip(entries: Array<{ name: string; content: string | Buffer }>): Buffer {
   const locals: Buffer[] = [];
   const centrals: Buffer[] = [];
   let offset = 0;
   for (const entry of entries) {
     const nameBuf = Buffer.from(entry.name, 'utf8');
-    const raw = Buffer.from(entry.content, 'utf8');
+    const raw = Buffer.isBuffer(entry.content) ? entry.content : Buffer.from(entry.content, 'utf8');
     const comp = deflateRawSync(raw);
     const local = Buffer.alloc(30 + nameBuf.length);
     local.writeUInt32LE(0x04034b50, 0);
