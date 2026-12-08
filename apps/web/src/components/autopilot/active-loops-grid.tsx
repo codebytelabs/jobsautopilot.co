@@ -4,10 +4,16 @@ import type { AutopilotMode, ProfileLoop } from '@ja/core/types';
 import { Plus, X } from 'lucide-react';
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { useOptionalEntitlement } from '../../lib/billing/entitlement-provider';
 import { LoopCard } from './loop-card';
 
 function buildDraftLoop(
-  name: string, countriesInput: string, salaryInput: number, mode: AutopilotMode,
+  name: string,
+  countriesInput: string,
+  salaryInput: number,
+  mode: AutopilotMode,
+  isActive: boolean,
+  highlightedSkills: readonly string[],
 ): Omit<ProfileLoop, 'id' | 'stats'> {
   const countries = countriesInput.split(',').map((item) => item.trim()).filter(Boolean);
   return {
@@ -22,8 +28,8 @@ function buildDraftLoop(
     dreamThreshold: 92,
     dailyLimit: 10,
     visaSponsorshipNeeded: false,
-    isActive: true,
-    highlightedSkills: ['TypeScript', 'Go', 'PostgreSQL', 'Kubernetes'],
+    isActive,
+    highlightedSkills: [...highlightedSkills],
     accentAngle: `Tailored ${name.trim()} track anchored strictly to verified Base CV achievements`,
   };
 }
@@ -61,12 +67,22 @@ function QuickLoopInputs({ draft, onChange }: { draft: QuickDraftState; onChange
   );
 }
 
-function QuickNewLoopForm({ onCreate, onCancel }: { onCreate: (input: Omit<ProfileLoop, 'id' | 'stats'>) => void; onCancel: () => void }): ReactElement {
+function QuickNewLoopForm({
+  canActivateNew,
+  defaultSkills,
+  onCreate,
+  onCancel,
+}: {
+  canActivateNew: boolean;
+  defaultSkills: readonly string[];
+  onCreate: (input: Omit<ProfileLoop, 'id' | 'stats'>) => void;
+  onCancel: () => void;
+}): ReactElement {
   const [draft, setDraft] = useState<QuickDraftState>({ name: '', countries: 'US, UK, Global Remote', salary: '155000', mode: 'dream_review' });
   const handleSubmit = (e: FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
     if (!draft.name.trim()) return;
-    onCreate(buildDraftLoop(draft.name, draft.countries, Number(draft.salary), draft.mode));
+    onCreate(buildDraftLoop(draft.name, draft.countries, Number(draft.salary), draft.mode, canActivateNew, defaultSkills));
     onCancel();
   };
 
@@ -79,35 +95,67 @@ function QuickNewLoopForm({ onCreate, onCancel }: { onCreate: (input: Omit<Profi
           <span>Cancel</span>
         </button>
         <button type="submit" className="min-h-9 rounded-md bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
-          Create Loop
+          {canActivateNew ? 'Create Loop' : 'Create Paused'}
         </button>
       </div>
     </form>
   );
 }
 
+function LoopGridHeader({
+  profilesCount, profilesLimit, activeCount, activeLimit, trialDaysRemaining, onToggleAdd,
+}: {
+  profilesCount: number; profilesLimit: number; activeCount: number; activeLimit: number;
+  trialDaysRemaining: number | null; onToggleAdd: () => void;
+}): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <h2 className="font-sans text-base font-semibold tracking-tight text-ink">Active Role Loops</h2>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="tabular-telemetry rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-ink-secondary">
+            Profiles <bdi dir="ltr">{profilesCount}/{profilesLimit}</bdi>
+          </span>
+          <span className="tabular-telemetry rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-ink-secondary">
+            Active <bdi dir="ltr">{activeCount}/{activeLimit}</bdi>
+          </span>
+          {trialDaysRemaining !== null ? (
+            <span className="tabular-telemetry rounded-full border border-cobalt-border bg-cobalt-tint px-2.5 py-0.5 text-xs font-medium text-cobalt">
+              Autopilot Trial: <bdi dir="ltr">{trialDaysRemaining}d</bdi> left
+            </span>
+          ) : null}
+        </div>
+      </div>
+      <button type="button" onClick={onToggleAdd} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
+        <Plus className="size-3.5 text-cobalt" aria-hidden="true" />
+        <span>New Role Loop</span>
+      </button>
+    </div>
+  );
+}
+
 export function ActiveLoopsGrid(): ReactElement {
   const { state, createLoop } = useAutopilot();
+  const entitlement = useOptionalEntitlement();
   const [isAdding, setIsAdding] = useState(false);
+  const snap = entitlement?.snapshot;
+  const profilesLimit = snap?.roleProfilesLimit ?? 2;
+  const activeLimit = snap?.activeLoopsLimit ?? 1;
+  const trialDays = snap ? snap.trialDaysRemaining : 7;
+  const activeCount = state.loops.filter((l) => l.isActive).length;
+
+  const handleToggleAdd = (): void => {
+    if (!isAdding && state.loops.length >= profilesLimit) {
+      entitlement?.openPaywall({ reason: 'profile_limit_exceeded', used: state.loops.length, limit: profilesLimit });
+      return;
+    }
+    setIsAdding((prev) => !prev);
+  };
 
   return (
     <section aria-label="Active role loops" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <h2 className="font-sans text-base font-semibold tracking-tight text-ink">Active Role Loops</h2>
-          <span className="rounded-full bg-surface-subtle px-2.5 py-0.5 text-xs font-medium text-ink-secondary tabular-telemetry">
-            <bdi dir="ltr">{state.loops.length}</bdi> tracks
-          </span>
-        </div>
-        <button
-          type="button" onClick={() => setIsAdding((prev) => !prev)}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-subtle"
-        >
-          <Plus className="size-3.5 text-cobalt" aria-hidden="true" />
-          <span>New Role Loop</span>
-        </button>
-      </div>
-      {isAdding ? <QuickNewLoopForm onCreate={createLoop} onCancel={() => setIsAdding(false)} /> : null}
+      <LoopGridHeader profilesCount={state.loops.length} profilesLimit={profilesLimit} activeCount={activeCount} activeLimit={activeLimit} trialDaysRemaining={trialDays} onToggleAdd={handleToggleAdd} />
+      {isAdding ? <QuickNewLoopForm canActivateNew={activeCount < activeLimit} defaultSkills={state.baseCv.skills.slice(0, 4)} onCreate={createLoop} onCancel={() => setIsAdding(false)} /> : null}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {state.loops.map((loop) => <LoopCard key={loop.id} loop={loop} />)}
       </div>

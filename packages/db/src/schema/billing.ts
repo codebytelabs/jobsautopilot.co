@@ -22,6 +22,13 @@ export interface EntitlementCounters {
 
 export type PurchaseProvider = 'stripe' | 'stripe_paynow' | 'razorpay_upi' | 'invoice_b2b';
 export type PurchaseStatus = 'pending' | 'succeeded' | 'refunded' | 'disputed' | 'failed';
+export type EntitlementUsageEventKind =
+  | 'cv_download'
+  | 'cover_download'
+  | 'source_export'
+  | 'loop_activate'
+  | 'cv_normalize'
+  | 'cv_bullet_polish';
 
 export const entitlements = pgTable('entitlements', {
   userId: uuid('user_id')
@@ -41,8 +48,44 @@ export const entitlements = pgTable('entitlements', {
     .default({ tailored_cvs: 0, screening_drafts: 0, dossiers: 0 }),
   stripeCustomerId: text('stripe_customer_id').unique(),
   razorpayCustomerId: text('razorpay_customer_id').unique(),
+  trialStartedAt: timestamp('trial_started_at', { withTimezone: true }),
+  trialEndsAt: timestamp('trial_ends_at', { withTimezone: true }),
+  downloadsUsed: integer('downloads_used').notNull().default(0),
+  downloadsLimit: integer('downloads_limit').notNull().default(3),
+  roleProfilesLimit: integer('role_profiles_limit').notNull().default(2),
+  activeLoopsLimit: integer('active_loops_limit').notNull().default(1),
+  aiNormalizeUsed: integer('ai_normalize_used').notNull().default(0),
+  aiPolishUsed: integer('ai_polish_used').notNull().default(0),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const entitlementUsage = pgTable(
+  'entitlement_usage',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
+    anonKey: text('anon_key'),
+    eventKind: text('event_kind').$type<EntitlementUsageEventKind>().notNull(),
+    artifactSha256: text('artifact_sha256'),
+    loopId: text('loop_id'),
+    format: text('format'),
+    costMicros: integer('cost_micros').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('idx_entitlement_usage_user_created').on(t.userId, t.createdAt.desc()),
+    index('idx_entitlement_usage_dedup').on(
+      t.userId,
+      t.eventKind,
+      t.artifactSha256,
+      t.createdAt.desc(),
+    ),
+    check(
+      'chk_entitlement_usage_event_kind',
+      sql`${t.eventKind} IN ('cv_download', 'cover_download', 'source_export', 'loop_activate', 'cv_normalize', 'cv_bullet_polish')`,
+    ),
+  ],
+);
 
 export const purchases = pgTable(
   'purchases',

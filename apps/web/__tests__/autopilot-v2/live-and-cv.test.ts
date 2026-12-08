@@ -108,7 +108,7 @@ describe('resume parser & real docx export', () => {
   });
 
   it('handles RTF resumes and returns explicit guidance on legacy .doc binaries', async () => {
-    const rtf = Buffer.from('{\\rtf1\\ansi Vish Medara\\par Senior Backend Engineer with Python, PostgreSQL, Kubernetes.\\par}', 'utf8');
+    const rtf = Buffer.from('{\\rtf1\\ansi Arjun Mehta\\par Senior Backend Engineer with Python, PostgreSQL, Kubernetes.\\par}', 'utf8');
     const rtfRes = await extractResumeFromBytes(rtf, 'resume.docx');
     expect(rtfRes.ok).toBe(true);
 
@@ -135,7 +135,7 @@ describe('resume parser & real docx export', () => {
       { name: 'word/media/large_photo.bin', content: bigMedia },
       {
         name: 'word/document.xml',
-        content: '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Vishnu Medara</w:t></w:r></w:p><w:p><w:r><w:t>Staff Systems Engineer · Go · TypeScript · PostgreSQL</w:t></w:r></w:p><w:p><w:r><w:t>• Designed zero-downtime cloud pipelines across 12 regions.</w:t></w:r></w:p></w:body></w:document>',
+        content: '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Arjun Mehta</w:t></w:r></w:p><w:p><w:r><w:t>Staff Systems Engineer · Go · TypeScript · PostgreSQL</w:t></w:r></w:p><w:p><w:r><w:t>• Designed zero-downtime cloud pipelines across 12 regions.</w:t></w:r></w:p></w:body></w:document>',
       },
     ]);
     expect(zipBuf.byteLength).toBeGreaterThan(4.5 * 1024 * 1024);

@@ -18,71 +18,73 @@ interface PricingTier {
 
 const PRICING_TIERS: readonly PricingTier[] = [
   {
-    id: 'free',
+    id: 'aim_free',
     name: 'Free Explorer',
     price: '$0',
     cadence: 'forever',
-    summary: 'Upload your Base CV, run 1 Role Loop, and inspect live Fact-Locked previews.',
+    summary: '3 watermark-free exports, 2 Role Profiles, and a 7-day trial on 1 active Autopilot loop.',
     ctaLabel: 'Start Free',
     ctaHref: '/onboarding',
     highlighted: false,
     features: [
-      '1 Role Loop across 120+ Global Boards',
-      'Live CV Preview with verified fact links',
-      'All 8 Regional CV Format Presets included',
+      '3 combined CV + Cover Letter exports (15-min hash dedup)',
+      'Up to 2 distinct Role Profiles · 1 active Autopilot loop (7d)',
+      'Unlimited CV editing, Paper Preview, ATS X-Ray & JSON copy',
       '1-Click HITL Extension Quick-Fill & Guided Apply Kit',
     ],
   },
   {
-    id: 'starter',
+    id: 'starter_monthly',
     name: 'Starter / Grad & PPP',
     price: '$12',
     cadence: '/ month',
+    altPricing: 'India PPP: \u20b9399 / month via Razorpay',
     badge: 'Grad & PPP',
-    summary: 'Built for grads and regional purchasing power parity with unlimited exports.',
-    ctaLabel: 'Start Starter Plan',
-    ctaHref: '/billing',
+    summary: 'Built for grads and steady searchers with 50 exports/month and 1-click cancel.',
+    ctaLabel: 'Start Starter ($12/mo)',
+    ctaHref: '/billing?plan=starter_monthly',
     highlighted: false,
     features: [
-      '2 Role Loops · student & regional PPP friendly',
-      'Unlimited Fact-Locked Tailoring & True .PDF/.DOCX Exports',
-      'ATS X-Ray diagnostics on every role',
-      '1-Click HITL Extension Quick-Fill & Guided Apply Kit',
+      '50 matched CV & Cover Letter exports (.PDF, .DOCX, .TeX, .YAML)',
+      '3 Role Profiles & 2 continuous parallel Autopilot loops',
+      'ATS X-Ray Keyword Matrix with Fact-Locked Bullet Weave',
+      '1-Click HITL Extension Quick-Fill & 1-click cancel',
     ],
   },
   {
-    id: 'sprint-30d',
+    id: 'sprint_30d',
     name: '30-Day Sprint Pass',
     price: '$39',
     cadence: 'one-time · Zero Auto-Renew',
+    altPricing: 'India PPP: \u20b91,299 one-time via Razorpay',
     badge: 'Most Popular',
-    summary: 'Full Pro power for a focused 30-day job search sprint — never auto-renews.',
-    ctaLabel: 'Get 30-Day Sprint Pass',
-    ctaHref: '/billing',
+    summary: 'Full power for a focused 30-day job search sprint — single payment, never auto-renews.',
+    ctaLabel: 'Get 30-Day Sprint ($39)',
+    ctaHref: '/billing?plan=sprint_30d',
     highlighted: true,
     features: [
-      '5 Parallel Loops with Priority LLM Tailoring',
-      'Interview Prep Studio & Warm Referral Hub',
+      '120 CV & Cover Letter exports across all 5 RenderCV themes',
+      '5 Role Profiles & 5 continuous parallel Autopilot loops',
       '1-Click HITL Extension Quick-Fill & Guided Apply Kit',
-      'Single payment — never auto-renews',
+      'Single payment — Zero Auto-Renew guarantee',
     ],
   },
   {
-    id: 'sprint-90d-pro',
-    name: '90-Day Job Hunt Pass',
+    id: 'pass_90d',
+    name: '90-Day Pass & Pro',
     price: '$79',
     cadence: 'one-time · Zero Auto-Renew',
     altPricing: 'Or Pro Monthly ($29 / month · 1-click cancel)',
     badge: 'Extended Sprint',
-    summary: 'Extended 90-day sprint or rolling active search with 1-click cancel.',
-    ctaLabel: 'View 90-Day & Pro Plans',
-    ctaHref: '/billing',
+    summary: '90-day one-time pass ($79) or rolling Pro Monthly ($29/mo) for longer searches.',
+    ctaLabel: 'View 90d ($79) & Pro ($29/mo)',
+    ctaHref: '/billing?plan=pass_90d',
     highlighted: false,
     features: [
-      'Extended 90-day sprint or rolling active search',
-      '5 Parallel Loops & Priority LLM Tailoring',
-      'Interview Prep Studio & Warm Referral Hub',
-      '1-Click HITL Extension Quick-Fill & Guided Apply Kit',
+      '360 exports (90d Pass) or 150/mo (Pro Monthly)',
+      '5 Role Profiles & 5 continuous parallel Autopilot loops',
+      'Interview Prep Studio & Warm Referral Hub included',
+      '1-Click HITL Extension Quick-Fill & Zero Auto-Renew',
     ],
   },
 ];
@@ -123,7 +125,7 @@ function PricingCard({ tier }: { tier: PricingTier }): ReactElement {
         <p className="mt-2 text-sm text-ink-secondary">{tier.summary}</p>
         <FeatureList features={tier.features} />
       </div>
-      <Link href={tier.ctaHref} className={`mt-6 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${ctaClass}`}>
+      <Link href={tier.ctaHref} className={`mt-6 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${ctaClass}`}>
         {tier.ctaLabel}
       </Link>
     </article>
@@ -139,7 +141,7 @@ export function PricingSection(): ReactElement {
             Start free. Sprint when you are ready.
           </h2>
           <p className="mt-3 text-base text-ink-secondary">
-            Every tier keeps your Base CV 100% grounded in verified facts. Sprint passes never auto-renew, and you stay in control of every submission.
+            Every tier keeps your Base CV 100% grounded in verified facts. Sprint passes never auto-renew, and free editing, preview, print, and text copy stay open forever.
           </p>
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

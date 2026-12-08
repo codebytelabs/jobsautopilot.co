@@ -22,6 +22,22 @@ export const CvVisualThemeSchema = z.enum([
 ]);
 export type CvVisualTheme = z.infer<typeof CvVisualThemeSchema>;
 
+export const CV_VISUAL_THEME_ALIASES = [
+  'harvard_classic',
+  'minimalist_clean',
+  'sb2nov',
+  'engineeringresumes',
+  'classic',
+  'ats_single',
+] as const;
+export type CvVisualThemeAlias = (typeof CV_VISUAL_THEME_ALIASES)[number];
+
+export const CvVisualThemeInputSchema = z.union([
+  CvVisualThemeSchema,
+  z.enum(CV_VISUAL_THEME_ALIASES),
+]);
+export type CvVisualThemeInput = z.infer<typeof CvVisualThemeInputSchema>;
+
 export const OpenEndedIntentSchema = z.object({
   rawPrompt: z.string(),
   parsedRoles: z.array(z.string()),

@@ -90,14 +90,14 @@ export function documentStyles(font: string, themeProfile?: DocxThemeProfile): I
   };
 }
 
-export function bulletNumbering(): INumberingOptions {
+export function bulletNumbering(bulletGlyph = '\u2022'): INumberingOptions {
   return {
     config: [{
       reference: BULLET_REFERENCE,
       levels: [{
         level: 0,
         format: LevelFormat.BULLET,
-        text: '\u2022',
+        text: bulletGlyph,
         alignment: AlignmentType.START,
         style: { paragraph: { indent: { left: 360, hanging: 180 } } },
       }],
@@ -129,6 +129,13 @@ function buildRankMap(order: readonly string[], skillsPosition?: 'top' | 'bottom
     const eduRank = rank.get('education') ?? order.length;
     rank.set('skills', eduRank + 0.5);
   }
+  const base = Math.max(order.length, (rank.get('education') ?? order.length) + 1);
+  if (!rank.has('certifications')) rank.set('certifications', base + 1);
+  if (!rank.has('projects')) rank.set('projects', base + 2);
+  if (!rank.has('awards')) rank.set('awards', base + 3);
+  if (!rank.has('publications')) rank.set('publications', base + 4);
+  if (!rank.has('languages')) rank.set('languages', base + 5);
+  if (!rank.has('referees')) rank.set('referees', base + 9);
   return rank;
 }
 

@@ -11,3 +11,4 @@ export {
 export type { DocxContact, DocxEntry, DocxResumePayload, DocxSection } from './generator';
 export { A4_HEIGHT_TWIPS, A4_WIDTH_TWIPS, LETTER_HEIGHT_TWIPS, LETTER_WIDTH_TWIPS, loadDocxLayout } from './styles';
 export type { DocxLayoutProfile } from './styles';
+export { generateCoverLetterDocxBuffer, type CoverLetterDocxInput } from './cover-letter';

@@ -1,8 +1,9 @@
 import mammoth from 'mammoth';
 import { inflateRawSync } from 'node:zlib';
-import { extractText } from 'unpdf';
+import type { Tier0Extraction } from '../../../../../packages/core/src/cv-extract';
+import { extractPdfLayout } from './extract-pdf-layout';
 import {
-  extractDocxXmlWithDecompressor,
+  extractDocxTier0WithDecompressor,
   extractRtfText,
   hasPdfHeader,
   isOle2BinaryHeader,
@@ -11,41 +12,39 @@ import {
 } from './resume-text-utils';
 
 export type ExtractOutcome =
-  | { ok: true; text: string; parser: string }
+  | { ok: true; text: string; parser: string; extraction?: Tier0Extraction }
   | { ok: false; code: 'UNSUPPORTED_FORMAT' | 'LEGACY_DOC' | 'EMPTY_TEXT' | 'PARSE_FAILED'; message: string; status: number };
 
 const UTF8_DECODER = new TextDecoder('utf-8', { fatal: false });
 const inflateNode = async (slice: Uint8Array): Promise<Uint8Array> => inflateRawSync(slice);
 
 async function extractDocxFromZip(bytes: Uint8Array): Promise<ExtractOutcome> {
-  let mammothText = '';
+  let tier0: Tier0Extraction | undefined;
+  try {
+    tier0 = await extractDocxTier0WithDecompressor(bytes, inflateNode);
+  } catch {
+    tier0 = undefined;
+  }
+  const tier0Text = tier0?.plainText.trim() ?? '';
+  if (tier0Text.length >= 20 && tier0) {
+    return { ok: true, text: tier0Text, parser: 'docx_tier0', extraction: tier0 };
+  }
   try {
     const out = await mammoth.extractRawText({ buffer: Buffer.from(bytes) });
-    mammothText = out.value?.trim() ?? '';
-  } catch {
-    mammothText = '';
-  }
-  let xmlText = '';
-  try {
-    xmlText = (await extractDocxXmlWithDecompressor(bytes, inflateNode)).trim();
-  } catch {
-    xmlText = '';
-  }
-  const useMammoth = mammothText.length >= 80 && mammothText.length >= xmlText.length * 0.7;
-  const text = useMammoth ? mammothText : xmlText || mammothText;
-  if (text.length < 20) {
-    return { ok: false, code: 'EMPTY_TEXT', status: 422, message: 'No selectable text found in that DOCX (check it is not only a pasted image).' };
-  }
-  return { ok: true, text, parser: useMammoth ? 'mammoth' : 'docx_xml' };
+    const mammothText = out.value?.trim() ?? '';
+    if (mammothText.length >= 20) return { ok: true, text: mammothText, parser: 'mammoth' };
+  } catch { /* fall through */ }
+  return { ok: false, code: 'EMPTY_TEXT', status: 422, message: 'No selectable text found in that DOCX (check it is not only a pasted image).' };
 }
 
 export async function extractResumeFromBytes(bytes: Uint8Array, name: string): Promise<ExtractOutcome> {
   const lower = name.toLowerCase();
   if (hasPdfHeader(bytes)) {
-    const out = await extractText(bytes, { mergePages: true });
-    const text = (typeof out.text === 'string' ? out.text : '').trim();
-    if (text.length < 20) return { ok: false, code: 'EMPTY_TEXT', status: 422, message: 'No selectable text in PDF — export as text-based PDF or .docx.' };
-    return { ok: true, text, parser: 'unpdf' };
+    const { extraction, parser } = await extractPdfLayout(bytes);
+    if (extraction.plainText.length < 20) {
+      return { ok: false, code: 'EMPTY_TEXT', status: 422, message: 'No selectable text in PDF — export as text-based PDF or .docx.' };
+    }
+    return { ok: true, text: extraction.plainText, parser, extraction };
   }
   if (isZipHeader(bytes)) return extractDocxFromZip(bytes);
   const headText = UTF8_DECODER.decode(bytes.subarray(0, Math.min(bytes.length, 512))).trimStart();

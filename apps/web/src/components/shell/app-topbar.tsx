@@ -1,8 +1,10 @@
 'use client';
 
 import { CheckCircle2, Play, Power, X } from 'lucide-react';
+import Link from 'next/link';
 import { useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { useOptionalEntitlement } from '../../lib/billing/entitlement-provider';
 import { GuidedApplyDrawerHost } from '../applied/guided-apply-drawer';
 import { CommandPalette } from './command-palette';
 import { DensityToggle } from './density-toggle';
@@ -10,64 +12,52 @@ import { ExtensionStatusPill } from './extension-status-pill';
 import { NewLoopModal } from './new-loop-modal';
 import { ThemeToggle } from './theme-toggle';
 
-function MasterAutopilotButton(props: {
-  enabled: boolean;
-  activeLoopsCount: number;
-  dailyCap: number;
-  onToggle: () => void;
-}): ReactElement {
+function MasterAutopilotButton(props: { enabled: boolean; activeLoopsCount: number; dailyCap: number; onToggle: () => void }): ReactElement {
   const pillStyle = props.enabled
     ? 'border-emerald/30 bg-emerald-tint text-emerald'
     : 'border-border bg-surface-subtle text-ink-secondary hover:text-ink';
-
   return (
-    <div className="flex shrink-0 items-center gap-2.5">
-      <button
-        type="button"
-        onClick={props.onToggle}
-        aria-pressed={props.enabled}
-        className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors ${pillStyle}`}
-      >
+    <div className="flex shrink-0 items-center gap-2">
+      <button type="button" onClick={props.onToggle} aria-pressed={props.enabled} className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${pillStyle}`}>
         <Power className="size-3.5 shrink-0" aria-hidden="true" />
         <span>{props.enabled ? 'Autopilot ON' : 'Autopilot Paused'}</span>
       </button>
-      <span className="hidden whitespace-nowrap text-xs text-ink-secondary xl:inline">
-        <bdi dir="ltr" className="tabular-telemetry font-medium text-ink">
-          {props.activeLoopsCount}
-        </bdi>{' '}
-        Active Loops · Daily cap{' '}
-        <bdi dir="ltr" className="tabular-telemetry font-medium text-ink">
-          {props.dailyCap}
-        </bdi>
+      <span className="hidden whitespace-nowrap text-xs text-ink-secondary 2xl:inline">
+        <bdi dir="ltr" className="tabular-telemetry font-medium text-ink">{props.activeLoopsCount}</bdi> Active · Cap <bdi dir="ltr" className="tabular-telemetry font-medium text-ink">{props.dailyCap}</bdi>
       </span>
     </div>
   );
 }
 
-function TopbarActions(props: {
-  onRunCycle: () => void;
-  onOpenNewLoop: () => void;
+function QuotaUsagePills(props: {
+  exportsRemaining: number; exportsLimit: number; isFreePlan: boolean;
+  profilesCount: number; profilesLimit: number; trialDaysRemaining: number | null;
 }): ReactElement {
+  const pill = 'tabular-telemetry whitespace-nowrap rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-cobalt-border hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
+  return (
+    <Link href="/billing" title="View plan usage and billing" className="hidden items-center gap-1.5 xl:flex">
+      <span className={pill}><bdi dir="ltr">{props.exportsRemaining}/{props.exportsLimit}</bdi> {props.isFreePlan ? 'free exports left' : 'exports left'}</span>
+      <span className={pill}>Profiles <bdi dir="ltr">{props.profilesCount}/{props.profilesLimit}</bdi></span>
+      {props.trialDaysRemaining !== null ? (
+        <span className="tabular-telemetry whitespace-nowrap rounded-full border border-cobalt-border bg-cobalt-tint px-2 py-0.5 text-[11px] font-medium text-cobalt">
+          Autopilot Trial: <bdi dir="ltr">{props.trialDaysRemaining}d</bdi> left
+        </span>
+      ) : null}
+    </Link>
+  );
+}
+
+function TopbarActions(props: { onRunCycle: () => void; onOpenNewLoop: () => void }): ReactElement {
   return (
     <div className="flex flex-wrap items-center gap-1.5 lg:flex-nowrap">
       <CommandPalette onRunCycle={props.onRunCycle} />
       <ExtensionStatusPill />
       <DensityToggle />
-      <button
-        type="button"
-        onClick={props.onRunCycle}
-        className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover"
-      >
+      <button type="button" onClick={props.onRunCycle} className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
         <Play className="size-3.5 shrink-0" aria-hidden="true" />
-        <span>
-          Run <span className="sr-only 2xl:not-sr-only">Autopilot </span>Cycle
-        </span>
+        <span>Run <span className="sr-only 2xl:not-sr-only">Autopilot </span>Cycle</span>
       </button>
-      <button
-        type="button"
-        onClick={props.onOpenNewLoop}
-        className="inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-strong bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle"
-      >
+      <button type="button" onClick={props.onOpenNewLoop} className="inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-strong bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
         <span>+ New Loop</span>
       </button>
       <ThemeToggle />
@@ -75,56 +65,64 @@ function TopbarActions(props: {
   );
 }
 
-function CycleFeedbackBanner(props: {
-  message: string;
-  onDismiss: () => void;
-}): ReactElement {
+function CycleFeedbackBanner(props: { message: string; onDismiss: () => void }): ReactElement {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex items-center justify-between gap-3 border-t border-border bg-emerald-tint px-4 py-2 text-xs font-medium text-emerald md:px-6"
-    >
-      <span className="flex items-center gap-2">
-        <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
-        <span>{props.message}</span>
-      </span>
-      <button
-        type="button"
-        onClick={props.onDismiss}
-        aria-label="Dismiss cycle status banner"
-        className="rounded p-1 text-emerald transition-opacity hover:opacity-75"
-      >
+    <div role="status" aria-live="polite" className="flex items-center justify-between gap-3 border-t border-border bg-emerald-tint px-4 py-2 text-xs font-medium text-emerald md:px-6">
+      <span className="flex items-center gap-2"><CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" /><span>{props.message}</span></span>
+      <button type="button" onClick={props.onDismiss} aria-label="Dismiss cycle status banner" className="rounded p-1 text-emerald transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
         <X className="size-3.5" aria-hidden="true" />
       </button>
     </div>
   );
 }
 
-export function AppTopbar(): ReactElement {
-  const { state, cycleBannerMessage, clearCycleBanner, toggleMasterAutopilot, runAutopilotCycle } =
-    useAutopilot();
+function useTopbarActions(profilesCount: number, activeLoopsCount: number) {
+  const { runAutopilotCycle } = useAutopilot();
+  const entitlement = useOptionalEntitlement();
   const [isLoopModalOpen, setIsLoopModalOpen] = useState(false);
+  const snap = entitlement?.snapshot;
+  const profilesLimit = snap?.roleProfilesLimit ?? 2;
+  const activeLoopsLimit = snap?.activeLoopsLimit ?? 1;
+  const trialDays = snap ? snap.trialDaysRemaining : 7;
+
+  const onOpenNewLoop = (): void => {
+    if (entitlement?.isAuthenticated && profilesCount >= profilesLimit) {
+      entitlement.openPaywall({ reason: 'profile_limit_exceeded', used: profilesCount, limit: profilesLimit });
+      return;
+    }
+    setIsLoopModalOpen(true);
+  };
+  const onRunCycle = (): void => {
+    if (entitlement?.isAuthenticated && trialDays === 0) { entitlement.openPaywall({ reason: 'autopilot_trial_expired', trialEndsAt: snap?.trialEndsAt }); return; }
+    if (entitlement?.isAuthenticated && activeLoopsCount > activeLoopsLimit) { entitlement.openPaywall({ reason: 'active_loop_limit', used: activeLoopsCount, limit: activeLoopsLimit }); return; }
+    void runAutopilotCycle();
+  };
+  return { snap, profilesLimit, trialDays, isLoopModalOpen, setIsLoopModalOpen, onOpenNewLoop, onRunCycle };
+}
+
+export function AppTopbar(): ReactElement {
+  const { state, cycleBannerMessage, clearCycleBanner, toggleMasterAutopilot } = useAutopilot();
   const activeLoopsCount = state.loops.filter((loop) => loop.isActive).length;
+  const ctrl = useTopbarActions(state.loops.length, activeLoopsCount);
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur-sm">
       <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 px-4 py-2 md:px-6 lg:h-14 lg:flex-nowrap lg:py-0">
-        <MasterAutopilotButton
-          enabled={state.settings.masterAutopilotEnabled}
-          activeLoopsCount={activeLoopsCount}
-          dailyCap={state.settings.dailyApplicationCap}
-          onToggle={toggleMasterAutopilot}
-        />
-        <TopbarActions
-          onRunCycle={() => void runAutopilotCycle()}
-          onOpenNewLoop={() => setIsLoopModalOpen(true)}
-        />
+        <div className="flex min-w-0 items-center gap-2.5">
+          <MasterAutopilotButton enabled={state.settings.masterAutopilotEnabled} activeLoopsCount={activeLoopsCount} dailyCap={state.settings.dailyApplicationCap} onToggle={toggleMasterAutopilot} />
+          <QuotaUsagePills
+            exportsRemaining={ctrl.snap?.downloadsRemaining ?? 3}
+            exportsLimit={ctrl.snap?.downloadsLimit ?? 3}
+            isFreePlan={(ctrl.snap?.planId ?? 'aim_free') === 'aim_free'}
+            profilesCount={state.loops.length}
+            profilesLimit={ctrl.profilesLimit}
+            trialDaysRemaining={ctrl.trialDays}
+          />
+        </div>
+        <TopbarActions onRunCycle={ctrl.onRunCycle} onOpenNewLoop={ctrl.onOpenNewLoop} />
       </div>
-      {cycleBannerMessage ? (
-        <CycleFeedbackBanner message={cycleBannerMessage} onDismiss={clearCycleBanner} />
-      ) : null}
-      <NewLoopModal open={isLoopModalOpen} onClose={() => setIsLoopModalOpen(false)} />
+      {cycleBannerMessage ? <CycleFeedbackBanner message={cycleBannerMessage} onDismiss={clearCycleBanner} /> : null}
+      <NewLoopModal open={ctrl.isLoopModalOpen} onClose={() => ctrl.setIsLoopModalOpen(false)} />
       <GuidedApplyDrawerHost />
     </header>
   );

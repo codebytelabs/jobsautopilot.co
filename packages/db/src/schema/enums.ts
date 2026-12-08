@@ -86,6 +86,7 @@ export const applicationStatusTypeEnum = pgEnum('application_status_type', [
 
 export const planTierTypeEnum = pgEnum('plan_tier_type', [
   'aim_free',
+  'starter_monthly',
   'sprint_30d',
   'pass_90d',
   'pro_monthly',

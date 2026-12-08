@@ -18,7 +18,7 @@ export { DocxContactSchema, DocxEntrySchema, DocxResumePayloadSchema, DocxSectio
 export type { DocxContact, DocxEntry, DocxResumePayload, DocxSection, DocxSkillGroup };
 
 export interface DocxGenerateOptions {
-  readonly theme?: CvVisualTheme | undefined;
+  readonly theme?: CvVisualTheme | string | undefined;
 }
 
 interface RenderCtx {
@@ -41,14 +41,26 @@ export async function generateDocxBase64(input: unknown, options?: DocxGenerateO
   return buffer.toString('base64');
 }
 
+/** Alias for {@link generateDocxBuffer}. */
+export const generateDocx = generateDocxBuffer;
+
 function buildDocument(payload: DocxResumePayload, ctx: RenderCtx): Document {
-  const m = ctx.profile.marginTwips;
   return new Document({
     title: payload.contact.full_name,
     styles: documentStyles(ctx.font, ctx.profile),
     numbering: bulletNumbering(),
     sections: [{
-      properties: { page: { size: { width: ctx.layout.page_width_twips, height: ctx.layout.page_height_twips }, margin: { top: m, right: m, bottom: m, left: m } } },
+      properties: {
+        page: {
+          size: { width: ctx.layout.page_width_twips, height: ctx.layout.page_height_twips },
+          margin: {
+            top: ctx.profile.marginTopTwips,
+            right: ctx.profile.marginRightTwips,
+            bottom: ctx.profile.marginBottomTwips,
+            left: ctx.profile.marginLeftTwips,
+          },
+        },
+      },
       children: bodyChildren(payload, ctx),
     }],
   });
@@ -67,13 +79,14 @@ function bodyChildren(payload: DocxResumePayload, ctx: RenderCtx): Paragraph[] {
 function contactRows(contact: DocxContact, ctx: RenderCtx): Paragraph[] {
   const rtl = isRtl(contact.full_name, ctx.layout);
   const align = rtl ? AlignmentType.RIGHT : ctx.profile.nameCentered ? AlignmentType.CENTER : AlignmentType.START;
+  const displayName = ctx.profile.uppercaseName ? contact.full_name.toUpperCase() : contact.full_name;
   const rows: Paragraph[] = [
     new Paragraph({
       style: 'CvCandidateName',
       alignment: align,
       spacing: { before: 0, after: 40 },
       ...(rtl ? { bidirectional: true } : {}),
-      children: [new TextRun({ ...runOptions(contact.full_name, ctx.font, rtl), size: ctx.profile.nameSizeHp, bold: true, color: ctx.profile.nameColor })],
+      children: [new TextRun({ ...runOptions(displayName, ctx.font, rtl), size: ctx.profile.nameSizeHp, bold: true, color: ctx.profile.nameColor })],
     }),
   ];
   if (contact.headline && !ctx.profile.nameCentered) {
@@ -97,16 +110,16 @@ function contactRows(contact: DocxContact, ctx: RenderCtx): Paragraph[] {
 function buildContactChildren(contact: DocxContact, ctx: RenderCtx, rtl: boolean): ParagraphChild[] {
   const out: ParagraphChild[] = [];
   collectContactTokens(contact).forEach((tok, idx) => {
-    if (idx > 0) out.push(new TextRun({ text: ' \u00b7 ', font: ctx.font, size: ctx.profile.contactSizeHp, color: ctx.profile.contactMutedColor }));
+    if (idx > 0) out.push(new TextRun({ text: ctx.profile.contactSeparator, font: ctx.font, size: ctx.profile.contactSizeHp, color: ctx.profile.contactMutedColor }));
     out.push(tok.href ? linkRun(tok.label, tok.href, ctx) : new TextRun({ ...runOptions(tok.label, ctx.font, rtl), size: ctx.profile.contactSizeHp, color: ctx.profile.contactMutedColor }));
   });
   return out;
 }
 
-function linkRun(label: string, href: string, ctx: RenderCtx): ExternalHyperlink {
+function linkRun(label: string, href: string, ctx: RenderCtx, sizeHp = ctx.profile.contactSizeHp): ExternalHyperlink {
   return new ExternalHyperlink({
     link: href,
-    children: [new TextRun({ text: label, font: ctx.font, size: ctx.profile.contactSizeHp, color: ctx.profile.linkColor, underline: { type: UnderlineType.SINGLE } })],
+    children: [new TextRun({ text: label, font: ctx.font, size: sizeHp, color: ctx.profile.linkColor, underline: { type: UnderlineType.SINGLE } })],
   });
 }
 
@@ -152,38 +165,91 @@ function skillGroupParagraph(category: string, items: string, ctx: RenderCtx): P
   });
 }
 
-function entryRows(entry: DocxEntry, ctx: RenderCtx): Paragraph[] {
-  const companyLine = entry.company ? (entry.location ? `${entry.company} \u00b7 ${entry.location}` : entry.company) : entry.subtitle;
+function resolveEntryLines(entry: DocxEntry, ctx: RenderCtx): {
+  readonly primary: string;
+  readonly rightTop?: string;
+  readonly secondary?: string;
+  readonly rightSub?: string;
+} {
+  const companyLine = entry.company ? (entry.location ? `${entry.company} · ${entry.location}` : entry.company) : entry.subtitle;
   const dateText = entry.period ?? entry.meta;
-  const rows: Paragraph[] = [entryHeaderParagraph(entry.title, companyLine, dateText, ctx)];
-  const secondLine = ctx.profile.companyFirst && companyLine ? entry.title : !ctx.profile.compactEntryHeader && !ctx.profile.companyFirst ? companyLine : undefined;
-  if (secondLine) {
-    const rtl = isRtl(secondLine, ctx.layout);
-    rows.push(new Paragraph({
-      ...paragraphDirection(rtl),
-      spacing: { after: 30 },
-      keepNext: true,
-      children: [new TextRun({ ...runOptions(secondLine, ctx.font, rtl), size: ctx.profile.subtitleSizeHp, italics: true, color: ctx.profile.contactMutedColor })],
-    }));
+  if (ctx.profile.companyFirst && ctx.profile.uppercaseCompany && entry.company) {
+    return {
+      primary: entry.company.toUpperCase(),
+      ...(entry.location ? { rightTop: entry.location } : {}),
+      secondary: entry.title,
+      ...(dateText ? { rightSub: dateText } : {}),
+    };
+  }
+  if (ctx.profile.companyFirst && companyLine) {
+    const rightTop = [entry.location ? companyLine : entry.company, dateText].filter(Boolean).length
+      ? (entry.company && dateText ? `${entry.location ? `${entry.location} · ` : ''}${dateText}` : dateText)
+      : undefined;
+    return {
+      primary: entry.company ?? companyLine,
+      ...(rightTop ? { rightTop } : {}),
+      secondary: entry.title,
+    };
+  }
+  return {
+    primary: entry.title,
+    ...(dateText ? { rightTop: dateText } : {}),
+    ...(!ctx.profile.compactEntryHeader && companyLine ? { secondary: companyLine } : {}),
+  };
+}
+
+function buildTabbedLineParagraph(
+  leftText: string,
+  rightText: string | undefined,
+  opts: { readonly bold: boolean; readonly italics: boolean; readonly sizeHp: number; readonly before: number; readonly after: number; readonly color: string },
+  ctx: RenderCtx,
+): Paragraph {
+  const rtl = isRtl(leftText, ctx.layout);
+  const usableWidth = usableContentWidth(ctx.layout.page_width_twips, ctx.profile);
+  const children: TextRun[] = [new TextRun({ ...runOptions(leftText, ctx.font, rtl), bold: opts.bold, italics: opts.italics, size: opts.sizeHp, color: opts.color })];
+  if (rightText) {
+    const rtlProps = rtl
+      ? { font: { ascii: ctx.font, hAnsi: ctx.font, cs: ctx.font }, rightToLeft: true, language: { value: 'ar-SA', bidirectional: 'ar-SA' } }
+      : { font: ctx.font };
+    children.push(new TextRun({ ...rtlProps, children: [new Tab(), rightText], italics: ctx.profile.dateItalic, size: ctx.profile.subtitleSizeHp, color: ctx.profile.contactMutedColor }));
+  }
+  return new Paragraph({
+    ...paragraphDirection(rtl),
+    tabStops: [{ type: ctx.layout.rtl ? TabStopType.LEFT : TabStopType.RIGHT, position: usableWidth }],
+    spacing: { before: opts.before, after: opts.after },
+    keepNext: true,
+    children,
+  });
+}
+
+function entryRows(entry: DocxEntry, ctx: RenderCtx): Paragraph[] {
+  const lines = resolveEntryLines(entry, ctx);
+  const rows: Paragraph[] = [
+    ctx.profile.compactEntryHeader && !ctx.profile.companyFirst && entry.subtitle
+      ? compactHeaderParagraph(entry.title, entry.subtitle, entry.period ?? entry.meta, ctx)
+      : buildTabbedLineParagraph(lines.primary, lines.rightTop, { bold: true, italics: false, sizeHp: ctx.profile.entrySizeHp, before: 80, after: 20, color: ctx.profile.bodyColor }, ctx),
+  ];
+  if (lines.secondary) {
+    rows.push(buildTabbedLineParagraph(lines.secondary, lines.rightSub, { bold: false, italics: ctx.profile.roleItalic, sizeHp: ctx.profile.subtitleSizeHp, before: 0, after: 30, color: ctx.profile.contactMutedColor }, ctx));
+  }
+  if (entry.url) {
+    const href = /^https?:\/\//i.test(entry.url) ? entry.url : `https://${entry.url}`;
+    rows.push(new Paragraph({ spacing: { after: 30 }, children: [linkRun(entry.url, href, ctx, ctx.profile.subtitleSizeHp)] }));
   }
   for (const p of entry.paragraphs) rows.push(bodyParagraph(p, ctx));
   for (const b of entry.bullets) rows.push(bulletParagraph(b, ctx));
   return rows;
 }
 
-function entryHeaderParagraph(role: string, companyLine: string | undefined, dateText: string | undefined, ctx: RenderCtx): Paragraph {
-  const primary = ctx.profile.companyFirst && companyLine ? companyLine : role;
-  const rtl = isRtl(primary, ctx.layout);
+function compactHeaderParagraph(role: string, companyLine: string, dateText: string | undefined, ctx: RenderCtx): Paragraph {
+  const rtl = isRtl(role, ctx.layout);
   const usableWidth = usableContentWidth(ctx.layout.page_width_twips, ctx.profile);
-  const children: TextRun[] = [new TextRun({ ...runOptions(primary, ctx.font, rtl), bold: true, size: ctx.profile.entrySizeHp, color: ctx.profile.bodyColor })];
-  if (ctx.profile.compactEntryHeader && companyLine) {
-    children.push(new TextRun({ ...runOptions(`, ${companyLine}`, ctx.font, rtl), italics: true, size: ctx.profile.subtitleSizeHp, color: ctx.profile.contactMutedColor }));
-  }
+  const children: TextRun[] = [
+    new TextRun({ ...runOptions(role, ctx.font, rtl), bold: true, size: ctx.profile.entrySizeHp, color: ctx.profile.bodyColor }),
+    new TextRun({ ...runOptions(`, ${companyLine}`, ctx.font, rtl), italics: true, size: ctx.profile.subtitleSizeHp, color: ctx.profile.contactMutedColor }),
+  ];
   if (dateText) {
-    const rtlProps = rtl
-      ? { font: { ascii: ctx.font, hAnsi: ctx.font, cs: ctx.font }, rightToLeft: true, language: { value: 'ar-SA', bidirectional: 'ar-SA' } }
-      : { font: ctx.font };
-    children.push(new TextRun({ ...rtlProps, children: [new Tab(), dateText], italics: ctx.profile.dateItalic, size: ctx.profile.subtitleSizeHp, color: ctx.profile.contactMutedColor }));
+    children.push(new TextRun({ font: ctx.font, children: [new Tab(), dateText], italics: ctx.profile.dateItalic, size: ctx.profile.subtitleSizeHp, color: ctx.profile.contactMutedColor }));
   }
   return new Paragraph({
     ...paragraphDirection(rtl),
@@ -194,12 +260,31 @@ function entryHeaderParagraph(role: string, companyLine: string | undefined, dat
   });
 }
 
+function buildRichTextRuns(text: string, ctx: RenderCtx, rtl: boolean): TextRun[] {
+  const runs: TextRun[] = [];
+  let idx = 0;
+  const boldRe = /\*\*([^*]+)\*\*/g;
+  for (let m = boldRe.exec(text); m !== null; m = boldRe.exec(text)) {
+    if (m.index > idx) {
+      runs.push(new TextRun({ ...runOptions(text.slice(idx, m.index), ctx.font, rtl), size: ctx.profile.bodySizeHp, color: ctx.profile.bodyColor }));
+    }
+    if (m[1]) {
+      runs.push(new TextRun({ ...runOptions(m[1], ctx.font, rtl), bold: true, size: ctx.profile.bodySizeHp, color: ctx.profile.bodyColor }));
+    }
+    idx = m.index + m[0].length;
+  }
+  if (idx < text.length || runs.length === 0) {
+    runs.push(new TextRun({ ...runOptions(text.slice(idx), ctx.font, rtl), size: ctx.profile.bodySizeHp, color: ctx.profile.bodyColor }));
+  }
+  return runs;
+}
+
 function bodyParagraph(text: string, ctx: RenderCtx): Paragraph {
   const rtl = isRtl(text, ctx.layout);
   return new Paragraph({
     ...paragraphDirection(rtl),
     spacing: { after: 40, line: ctx.profile.lineSpacingTwips },
-    children: [new TextRun({ ...runOptions(text, ctx.font, rtl), size: ctx.profile.bodySizeHp, color: ctx.profile.bodyColor })],
+    children: buildRichTextRuns(text, ctx, rtl),
   });
 }
 
@@ -209,8 +294,8 @@ function bulletParagraph(text: string, ctx: RenderCtx): Paragraph {
     ...paragraphDirection(rtl),
     numbering: { reference: BULLET_REFERENCE, level: 0 },
     indent: { left: 360, hanging: 180 },
-    spacing: { after: 40, line: ctx.profile.lineSpacingTwips },
-    children: [new TextRun({ ...runOptions(text, ctx.font, rtl), size: ctx.profile.bodySizeHp, color: ctx.profile.bodyColor })],
+    spacing: { after: ctx.profile.bulletSpacingAfterTwips, line: ctx.profile.lineSpacingTwips },
+    children: buildRichTextRuns(text, ctx, rtl),
   });
 }
 

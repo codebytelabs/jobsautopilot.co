@@ -1,13 +1,30 @@
 import { jsonOk } from '../../../../../lib/auth/http';
 import { withAuthenticatedTenant } from '../../../../../lib/auth/tenant-context';
-import { getBillingStore, getEntitlement } from '../../../../../lib/billing/entitlements';
+import { getEntitlementStatus } from '../../../../../lib/billing/entitlement-service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request): Promise<Response> {
   return withAuthenticatedTenant(request, async (ctx) => {
-    const entitlement = getEntitlement(getBillingStore(), ctx.userId);
-    return jsonOk({ entitlement }, ctx.requestId);
+    const s = await getEntitlementStatus(ctx.userId);
+    return jsonOk(
+      {
+        entitlement: s,
+        plan: s.plan,
+        downloadsUsed: s.downloadsUsed,
+        downloadsLimit: s.downloadsLimit,
+        downloadsRemaining: s.downloadsRemaining,
+        roleProfilesUsed: s.roleProfilesUsed,
+        roleProfilesLimit: s.roleProfilesLimit,
+        activeLoopsLimit: s.activeLoopsLimit,
+        trialStartedAt: s.trialStartedAt,
+        trialEndsAt: s.trialEndsAt,
+        trialDaysRemaining: s.trialDaysRemaining,
+        aiNormalizeRemaining: s.aiNormalizeRemaining,
+        aiPolishRemaining: s.aiPolishRemaining,
+      },
+      ctx.requestId,
+    );
   });
 }

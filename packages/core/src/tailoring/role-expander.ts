@@ -11,13 +11,17 @@ interface RoleFamilySpec {
 }
 
 const ROLE_FAMILIES: readonly RoleFamilySpec[] = [
+  { id: 'suggested-dba-data-infra', name: 'Database & Data Infrastructure', roleTitles: ['Database Reliability Engineer (DBRE)', 'Lead Database Administrator', 'Cloud Database Architect'], matchKeys: ['dba', 'database', 'dbre', 'db infra'], keywords: ['mssql', 'sql server', 'azure sql', 'oracle', 'sybase', 'postgresql', 'mysql', 'database', 'dba', 'replication', 'backup', 'netbackup', 'commvault', 'ssms', 'dms', 'high availability', 'disaster recovery'], accentAngle: 'High-availability database platforms, cloud DB migrations, and mission-critical DR' },
+  { id: 'suggested-cloud-azure-infra', name: 'Cloud & Azure Infrastructure', roleTitles: ['Cloud Infrastructure Engineer', 'Azure Platform Architect', 'Enterprise Cloud Migration Lead'], matchKeys: ['azure', 'cloud migration', 'infra modernization', 'infrastructure engineer'], keywords: ['azure', 'aws', 'gcp', 'cloud', 'migration', 'modernization', 'powershell', 'azure cli', 'azure data factory', 'vmware', 'linux', 'solaris', 'automation', 'servicenow', 'gitlab'], accentAngle: 'Enterprise cloud modernization, zero-touch automation, and hybrid infrastructure' },
+  { id: 'suggested-fintech-enterprise-ops', name: 'Enterprise & FinTech Infrastructure', roleTitles: ['Enterprise Infrastructure Lead', 'Banking Platform Engineer', 'Production Infrastructure Specialist'], matchKeys: ['fintech', 'banking', 'financial', 'it is', 'production support'], keywords: ['financial services', 'banking', 'compliance', 'servicenow', 'gitlab', 'incident', 'production support', 'merger', 'integration', 'sla', 'capacity planning'], accentAngle: 'Regulated financial infrastructure reliability, compliance, and global operations' },
   { id: 'suggested-backend-distributed', name: 'Backend & Distributed Systems', roleTitles: ['Senior Backend Engineer', 'Distributed Systems Engineer', 'Staff Backend Engineer'], matchKeys: ['backend', 'distributed'], keywords: ['go', 'golang', 'java', 'rust', 'c++', 'kafka', 'grpc', 'postgresql', 'redis', 'microservices', 'sql', 'api', 'backend', 'distributed'], accentAngle: 'High-throughput APIs, distributed systems, and reliable data pipelines' },
-  { id: 'suggested-ai-ml-platform', name: 'AI & ML Platform Engineer', roleTitles: ['AI Platform Engineer', 'LLM Systems Engineer', 'Applied AI Engineer'], matchKeys: ['ai', 'ml', 'llm', 'rag'], keywords: ['python', 'rag', 'llm', 'evals', 'pytorch', 'tensorflow', 'pgvector', 'agent', 'inference', 'ai', 'ml', 'embeddings'], accentAngle: 'Production AI orchestration, retrieval pipelines, and evaluation harnesses' },
+  { id: 'suggested-ai-ml-platform', name: 'AI & ML Platform Engineer', roleTitles: ['AI Platform Engineer', 'LLM Systems Engineer', 'Applied AI Engineer'], matchKeys: ['ai', 'ml', 'llm', 'rag'], keywords: ['python', 'rag', 'llm', 'evals', 'llm evals', 'pytorch', 'tensorflow', 'pgvector', 'agent', 'inference', 'embeddings'], accentAngle: 'Production AI orchestration, retrieval pipelines, and evaluation harnesses' },
   { id: 'suggested-fullstack-product', name: 'Full-Stack & Product Engineer', roleTitles: ['Senior Full-Stack Engineer', 'Product Engineer', 'Founding Engineer'], matchKeys: ['full-stack', 'fullstack', 'product engineer', 'founding'], keywords: ['typescript', 'react', 'next.js', 'nextjs', 'node.js', 'graphql', 'postgresql', 'stripe', 'product', 'full-stack', 'fullstack'], accentAngle: 'End-to-end product execution across web interfaces, APIs, and billing' },
   { id: 'suggested-cloud-sre-devops', name: 'Cloud & SRE Platform Engineer', roleTitles: ['Site Reliability Engineer', 'Cloud Infrastructure Engineer', 'DevOps Platform Engineer'], matchKeys: ['sre', 'reliability', 'devops', 'cloud', 'infrastructure'], keywords: ['kubernetes', 'k8s', 'docker', 'terraform', 'aws', 'gcp', 'azure', 'ci/cd', 'prometheus', 'linux', 'sre', 'devops', 'failover'], accentAngle: 'Multi-region reliability, infrastructure automation, and cloud efficiency' },
-  { id: 'suggested-data-engineering', name: 'Data & Pipeline Engineer', roleTitles: ['Senior Data Engineer', 'Streaming Data Engineer', 'Analytics Platform Engineer'], matchKeys: ['data engineer', 'analytics', 'streaming data'], keywords: ['python', 'sql', 'spark', 'kafka', 'dbt', 'airflow', 'snowflake', 'bigquery', 'etl', 'warehouse', 'data', 'pipeline'], accentAngle: 'Streaming ingestion, warehouse modeling, and high-volume data pipelines' },
+  { id: 'suggested-data-engineering', name: 'Data & Pipeline Engineer', roleTitles: ['Senior Data Engineer', 'Streaming Data Engineer', 'Analytics Platform Engineer'], matchKeys: ['data engineer', 'analytics', 'streaming data'], keywords: ['python', 'sql', 'spark', 'kafka', 'dbt', 'airflow', 'snowflake', 'bigquery', 'etl', 'warehouse', 'azure data factory', 'pipeline'], accentAngle: 'Streaming ingestion, warehouse modeling, and high-volume data pipelines' },
   { id: 'suggested-frontend-design', name: 'Frontend & Design Systems Engineer', roleTitles: ['Senior Frontend Engineer', 'Design Systems Engineer', 'UI Platform Engineer'], matchKeys: ['frontend', 'design system', 'ui platform'], keywords: ['typescript', 'react', 'next.js', 'css', 'tailwind', 'accessibility', 'a11y', 'figma', 'storybook', 'frontend', 'ui'], accentAngle: 'Accessible design systems, responsive web UIs, and client performance' },
   { id: 'suggested-security-platform', name: 'Security & Platform Trust Engineer', roleTitles: ['Platform Security Engineer', 'Application Security Engineer', 'Identity & Auth Engineer'], matchKeys: ['security', 'appsec', 'identity', 'auth'], keywords: ['security', 'oauth', 'oidc', 'iam', 'rls', 'tls', 'auth', 'compliance', 'appsec', 'cryptography', 'hardened'], accentAngle: 'Identity isolation, application hardening, and zero-trust platform controls' },
+  { id: 'suggested-product-program', name: 'Technical Program & Delivery Lead', roleTitles: ['Technical Program Manager', 'Infrastructure Delivery Lead', 'Engineering Operations Lead'], matchKeys: ['program manager', 'delivery lead', 'product manager', 'operations'], keywords: ['roadmap', 'stakeholder', 'program', 'delivery', 'cross-functional', 'agile', 'scrum', 'mentored', 'team lead'], accentAngle: 'Cross-functional program delivery, operational governance, and team leadership' },
   { id: 'suggested-technical-lead', name: 'Staff & Technical Lead', roleTitles: ['Staff Software Engineer', 'Principal Engineer', 'Technical Lead'], matchKeys: ['technical lead', 'principal', 'engineering lead', 'staff software'], keywords: ['staff', 'principal', 'lead', 'architected', 'mentored', 'multi-region', 'roadmap', 'ownership', 'cross-functional'], accentAngle: 'Cross-team technical architecture, mentorship, and execution leadership' },
 ];
 
@@ -161,13 +165,23 @@ function isFamilyActive(family: RoleFamilySpec, activeLoops: readonly ProfileLoo
   });
 }
 
+const CORE_AI_TOKENS = ['rag', 'llm', 'llm evals', 'evals', 'pytorch', 'tensorflow', 'pgvector', 'inference', 'embeddings'];
+
 function scoreFamily(family: RoleFamilySpec, baseCv: BaseCvProfile, intent?: OpenEndedIntent): {
   score: number;
   matchedSkills: string[];
 } {
-  const cvCorpus = [baseCv.headline, baseCv.summary, ...baseCv.skills, ...baseCv.experiences.flatMap((e) => [e.roleTitle, ...e.bullets])].join(' ').toLowerCase();
+  const titleText = [baseCv.headline, ...baseCv.experiences.map((e) => e.roleTitle)].join(' ').toLowerCase();
+  const cvCorpus = [titleText, baseCv.summary, ...baseCv.skills, ...baseCv.experiences.flatMap((e) => e.bullets)].join(' ').toLowerCase();
   const matchedSkills = baseCv.skills.filter((s) => family.keywords.some((k) => s.toLowerCase() === k || s.toLowerCase().includes(k)));
   let score = matchedSkills.length * 3 + family.keywords.filter((k) => hasToken(cvCorpus, k)).length;
+  if (family.id === 'suggested-ai-ml-platform') {
+    const hasCoreAi = CORE_AI_TOKENS.some((t) => hasToken(cvCorpus, t));
+    if (/\b(?:ai platform|ai engineer|ml engineer|llm|rag)\b/i.test(titleText)) score += 10;
+    else if (!hasCoreAi) score -= 12;
+  } else if (family.matchKeys.some((k) => hasToken(titleText, k))) {
+    score += 10;
+  }
   if (intent) {
     const intentText = [...intent.parsedRoles, ...intent.parsedSkills, intent.rawPrompt].join(' ').toLowerCase();
     if (family.matchKeys.some((k) => hasToken(intentText, k))) score += 5;

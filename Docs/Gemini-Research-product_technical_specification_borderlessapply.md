@@ -547,7 +547,7 @@ The Chrome Extension is the product's operational superpower: zero datacenter IP
    * Maps standard inputs using stable ARIA labels, `name`/`autocomplete` attributes, and Workday `data-automation-id` selectors.
    * Dispatches real React/Vue/Angular synthetic input events (`input`, `change`, `blur`) via native property value setters (`Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set`) so SPA form validators register every filled field cleanly.
 4. **Tailored PDF Injector (`content/fileUpload.ts`):**
-   * Background service worker fetches the signed R2 URL for the job's tailored PDF as an `ArrayBuffer`, passes it to the content script, constructs a `File` object (`Vishnu_Medara_Staff_AI_Platform_CV.pdf`), and injects it into the ATS `<input type="file">` via `new DataTransfer()` + `dispatchEvent(new Event('change', { bubbles: true }))`.
+   * Background service worker fetches the signed R2 URL for the job's tailored PDF as an `ArrayBuffer`, passes it to the content script, constructs a `File` object (`Alex_Rivera_Staff_AI_Platform_CV.pdf`), and injects it into the ATS `<input type="file">` via `new DataTransfer()` + `dispatchEvent(new Event('change', { bubbles: true }))`.
 5. **Custom Screening Question Copilot (`content/customQuestions.ts`):**
    * Collects remaining unfilled `<textarea>` and custom radio/dropdown questions.
    * Sends `{ job_id, questions: [...] }` to `POST /api/v1/extension/draft-answers`.

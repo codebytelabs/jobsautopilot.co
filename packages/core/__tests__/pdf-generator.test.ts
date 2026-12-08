@@ -119,10 +119,11 @@ describe('CV-04 pdf-lib publication engine', () => {
     expect(cleaned).not.toContain('日本語');
   });
 
-  it('produces 5 distinct PDFs across all themes with embedded italic fonts and 1-page Letter fit', async () => {
+  it('produces 5 distinct PDFs across all themes with embedded TTF fonts and 1-page Letter fit', async () => {
     const streamFingerprints = new Set<string>();
     for (const theme of ALL_THEMES) {
       const bytes = await generateCvPdfBuffer(buildSampleDoc(theme, 'americas_letter'), { useSandbox: false });
+      expect(bytes.byteLength).toBeGreaterThan(15_000);
       expect(Buffer.from(bytes.slice(0, 5)).toString('ascii')).toBe('%PDF-');
       const loaded = await PDFDocument.load(bytes);
       expect(loaded.getPageCount()).toBe(1);
@@ -132,10 +133,9 @@ describe('CV-04 pdf-lib publication engine', () => {
 
       const { streams, baseFonts, uris } = await inspectPdf(bytes);
       streamFingerprints.add(streams.join('\n'));
-      const expectsSans = theme === 'modern_minimal' || theme === 'executive_international';
-      expect(baseFonts).toContain(expectsSans ? '/Helvetica-Oblique' : '/Times-Italic');
-      expect(streams.join('\n')).toContain('<95> Tj');
-      expect(streams.join('\n')).not.toContain('<2D20');
+      const expectedFamily = theme === 'harvard_finance' ? 'EBGaramond' : theme === 'executive_international' ? 'NotoSans' : 'LiberationSerif';
+      expect(baseFonts.some((f) => f.includes(expectedFamily))).toBe(true);
+      expect(baseFonts.some((f) => f.includes('Bold'))).toBe(true);
       expect(uris).toContain('mailto:alex.rivera@example.com');
       expect(uris).toContain('https://linkedin.com/in/alexrivera');
       expect(uris).toContain('https://github.com/alexrivera');
@@ -151,7 +151,9 @@ describe('CV-04 pdf-lib publication engine', () => {
     expect(width).toBeCloseTo(595.28, 1);
     expect(height).toBeCloseTo(841.89, 1);
     const { streams } = await inspectPdf(bytes);
-    expect(streams.join('\n')).toContain('50484F544F'); // "PHOTO" hex
+    const joined = streams.join('\n');
+    expect(joined).toContain('0.97 0.98 0.99 rg'); // photo box fill
+    expect(joined).toContain('<0050>'); // 'P' in /ToUnicode CMap for "PHOTO"
   });
 
   it('supports legacy DocxResumePayload, multi-page pagination, and optional sandbox bridge', async () => {

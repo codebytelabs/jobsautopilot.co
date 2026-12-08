@@ -7,28 +7,18 @@ import {
 import { profileLoops, profiles, withTenantContext, type TenantTransaction } from '@ja/db';
 import { eq } from '../../../../../lib/auth/drizzle';
 import { readJson } from '../../../../../lib/auth/http';
-import { hasSessionCookie } from '../../../../../lib/auth/request-guard';
-import { getAuth } from '../../../../../lib/auth/server';
 import { INITIAL_AUTOPILOT_STATE } from '../../../../../lib/autopilot/seed-state';
+import {
+  assertAutopilotEligible,
+  assertProfileLimit,
+  resolveOptionalUserId,
+} from '../../../../../lib/billing/entitlement-service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type DbLoopRow = typeof profileLoops.$inferSelect;
-
-async function resolveSessionUserId(request: Request): Promise<string | null> {
-  if (!process.env['DATABASE_URL'] || !hasSessionCookie(request.headers.get('cookie'))) {
-    return null;
-  }
-  try {
-    const session = await getAuth().api.getSession({ headers: request.headers });
-    const userId = session?.user.id;
-    return userId && UUID_RE.test(userId) ? userId : null;
-  } catch {
-    return null;
-  }
-}
 
 function normalizeWorkModes(modes: readonly string[]): WorkArrangement[] {
   const valid = modes.filter(
@@ -86,6 +76,7 @@ async function syncUuidLoops(tx: TenantTransaction, loops: ProfileLoop[]): Promi
 }
 
 async function readWorkspaceFromDb(userId: string): Promise<AutopilotWorkspaceState | null> {
+  if (!process.env['DATABASE_URL']) return null;
   try {
     return await withTenantContext(userId, async (tx) => {
       const profileRows = await tx.select({ jsonResume: profiles.jsonResume })
@@ -105,6 +96,7 @@ async function persistWorkspaceToDb(
   userId: string,
   state: AutopilotWorkspaceState,
 ): Promise<boolean> {
+  if (!process.env['DATABASE_URL']) return false;
   try {
     await withTenantContext(userId, async (tx) => {
       const existingRows = await tx
@@ -133,7 +125,7 @@ async function persistWorkspaceToDb(
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const userId = await resolveSessionUserId(request);
+  const userId = await resolveOptionalUserId(request);
   const dbState = userId ? await readWorkspaceFromDb(userId) : null;
   if (dbState) {
     return Response.json({ ok: true, persistence: 'postgres', data: dbState }, { status: 200 });
@@ -153,7 +145,20 @@ export async function PUT(request: Request): Promise<Response> {
       { status: 400 },
     );
   }
-  const userId = await resolveSessionUserId(request);
+  const userId = await resolveOptionalUserId(request);
+  const profileGate = await assertProfileLimit({ userId, roleProfilesCount: parsed.data.loops.length });
+  if (!profileGate.allowed) {
+    return Response.json(profileGate.errorBody, { status: profileGate.status });
+  }
+  const activeLoopsCount = parsed.data.loops.filter((loop) => loop.isActive).length;
+  const autopilotGate = await assertAutopilotEligible({
+    userId,
+    activeLoopsCount,
+    masterAutopilotEnabled: parsed.data.settings.masterAutopilotEnabled,
+  });
+  if (!autopilotGate.allowed) {
+    return Response.json(autopilotGate.errorBody, { status: autopilotGate.status });
+  }
   const savedToDb = userId ? await persistWorkspaceToDb(userId, parsed.data) : false;
   return Response.json(
     {

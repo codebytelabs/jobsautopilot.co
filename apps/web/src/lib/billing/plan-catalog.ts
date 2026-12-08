@@ -8,8 +8,23 @@ export interface PlanCatalogEntry {
   priceInrPaise: number | null;
   neverAutoRenew: boolean;
   loopLimit: number;
+  roleProfilesLimit: number;
+  downloadsLimit: number;
+  autopilotTrialDays: number | null;
   tailoredCvsPerMonth: number;
   durationDays: number | null;
+}
+
+export interface UpgradeOptionView {
+  sku: string;
+  planId: PlanId;
+  label: string;
+  priceUsdCents: number;
+  priceInrPaise: number | null;
+  neverAutoRenew: boolean;
+  downloadsLimit: number;
+  roleProfilesLimit: number;
+  activeLoopsLimit: number;
 }
 
 const SKU_ALIASES: Record<string, PlanId> = {
@@ -35,6 +50,9 @@ function makeEntry(
     priceInrPaise,
     neverAutoRenew: plan.neverAutoRenew,
     loopLimit,
+    roleProfilesLimit: plan.roleProfilesLimit,
+    downloadsLimit: plan.downloadsLimit,
+    autopilotTrialDays: plan.autopilotTrialDays,
     tailoredCvsPerMonth: plan.tailoredCvsPerMonth,
     durationDays: plan.durationDays,
   };
@@ -60,4 +78,19 @@ export function getCatalogEntry(skuOrPlanId: string): PlanCatalogEntry | null {
   const planId = resolvePlanId(skuOrPlanId);
   if (!planId) return null;
   return SCENARIO_C_CATALOG.find((entry) => entry.planId === planId) ?? null;
+}
+
+/** Returns purchasable upgrade options for structured 402 quota payloads. */
+export function listUpgradeOptions(): UpgradeOptionView[] {
+  return SCENARIO_C_CATALOG.filter((e) => e.planId !== 'aim_free').map((e) => ({
+    sku: e.sku,
+    planId: e.planId,
+    label: e.label,
+    priceUsdCents: e.priceUsdCents,
+    priceInrPaise: e.priceInrPaise,
+    neverAutoRenew: e.neverAutoRenew,
+    downloadsLimit: e.downloadsLimit,
+    roleProfilesLimit: e.roleProfilesLimit,
+    activeLoopsLimit: e.loopLimit,
+  }));
 }

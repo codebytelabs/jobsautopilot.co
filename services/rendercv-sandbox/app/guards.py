@@ -1,7 +1,9 @@
-"""Reject Typst escapes and low ATS recall before a compile is trusted."""
+"""Reject Typst escapes, unauthorized requests, and low ATS recall before a compile is trusted."""
 
 from __future__ import annotations
 
+import hmac
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -31,6 +33,25 @@ Compiler = Callable[[str, str], CompileResult]
 def reject_typst_injection(source: str) -> None:
     if any(token in source for token in BANNED_DIRECTIVES):
         raise CompileRejected("typst_injection")
+
+
+def verify_bearer_token(authorization: str | None, expected_token: str | None = None) -> None:
+    """Require Bearer token when RENDERCV_SANDBOX_TOKEN is configured."""
+    expected = (
+        expected_token
+        if expected_token is not None
+        else os.getenv("RENDERCV_SANDBOX_TOKEN", "")
+    ).strip()
+    if not expected:
+        return
+    if not authorization:
+        raise CompileRejected("unauthorized", 401)
+    parts = authorization.strip().split(None, 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer":
+        raise CompileRejected("unauthorized", 401)
+    provided = parts[1].strip()
+    if not hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8")):
+        raise CompileRejected("unauthorized", 401)
 
 
 def ats_parse_score(yaml_tokens: list[str], pdf_tokens: list[str]) -> float:

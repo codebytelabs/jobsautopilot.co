@@ -8,7 +8,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     HOME=/home/sandbox
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc \
+    && apt-get install -y --no-install-recommends \
+        gcc \
+        fonts-noto-core \
+        fonts-ebgaramond \
+        fonts-liberation \
     && pip install --no-cache-dir \
         "fastapi>=0.115.6" \
         "uvicorn[standard]>=0.34.0" \
@@ -17,6 +21,7 @@ RUN apt-get update \
         "rendercv[full]>=2.8" \
         "typst>=0.13" \
         "pytest>=8.3.0" \
+        "httpx>=0.28.0" \
     && apt-get purge -y gcc \
     && apt-get autoremove -y \
     && rm -rf /var/lib/apt/lists/* \
@@ -26,10 +31,12 @@ RUN apt-get update \
 WORKDIR /opt/sandbox
 COPY app ./app
 
-RUN mkdir -p /tmp/cv-warm \
+RUN mkdir -p /opt/typst-cache /tmp/cv-warm \
     && cd /tmp/cv-warm \
     && rendercv new "Ada Lovelace" \
     && rendercv render Ada_Lovelace_CV.yaml \
+    && cd /opt/sandbox \
+    && python3 -c "from app.compiler import warm_compiler; warm_compiler()" \
     && chmod -R a+rX /opt/typst-cache \
     && rm -rf /tmp/cv-warm
 

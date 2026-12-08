@@ -17,10 +17,12 @@ function readMigration(filename: string): string {
 function extractSqlColumnsByTable(coreSql: string): Map<string, Set<string>> {
   const result = new Map<string, Set<string>>();
   const skipKeywords = new Set(['UNIQUE', 'PRIMARY', 'CHECK', 'FOREIGN', 'CONSTRAINT']);
-  for (const match of coreSql.matchAll(/CREATE TABLE ([a-z_]+) \(\n([\s\S]*?)\n\);/g)) {
+  for (const match of coreSql.matchAll(
+    /CREATE TABLE (?:IF NOT EXISTS )?([a-z_]+) \(\n([\s\S]*?)\n\);/g,
+  )) {
     const tableName = match[1] ?? '';
     const body = match[2] ?? '';
-    const cols = new Set<string>();
+    const cols = result.get(tableName) ?? new Set<string>();
     for (const rawLine of body.split('\n')) {
       const firstToken = rawLine.trim().split(/\s+/)[0] ?? '';
       if (
@@ -36,6 +38,14 @@ function extractSqlColumnsByTable(coreSql: string): Map<string, Set<string>> {
     }
     result.set(tableName, cols);
   }
+  for (const match of coreSql.matchAll(/ALTER TABLE ([a-z_]+)\n([\s\S]*?);/g)) {
+    const tableName = match[1] ?? '';
+    const cols = result.get(tableName);
+    if (!cols) continue;
+    for (const addMatch of (match[2] ?? '').matchAll(/ADD COLUMN (?:IF NOT EXISTS )?([a-z_]+)/g)) {
+      if (addMatch[1]) cols.add(addMatch[1]);
+    }
+  }
   return result;
 }
 
@@ -50,10 +60,13 @@ describe('Schema Parity, Extensions & Migration Tooling', () => {
     expect(extSql).not.toMatch(/\b(paradedb|pg_search)\b/i);
   });
 
-  it('verifies 0002_core_tables.sql + 0005_profile_loops.sql & Drizzle schema parity across all 39 tables and columns', () => {
-    const coreSql = `${readMigration('0002_core_tables.sql')}\n${readMigration('0005_profile_loops.sql')}`;
-    const sqlTables = Array.from(coreSql.matchAll(/CREATE TABLE ([a-z_]+) \(/g), (m) => m[1] ?? '');
-    expect(sqlTables).toHaveLength(39);
+  it('verifies 0002_core_tables.sql + 0005_profile_loops.sql + 0006_entitlement_usage.sql & Drizzle schema parity across all 40 tables and columns', () => {
+    const coreSql = `${readMigration('0002_core_tables.sql')}\n${readMigration('0005_profile_loops.sql')}\n${readMigration('0006_entitlement_usage.sql')}`;
+    const sqlTables = Array.from(
+      coreSql.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?([a-z_]+) \(/g),
+      (m) => m[1] ?? '',
+    );
+    expect(sqlTables).toHaveLength(40);
 
     const drizzleTables = Object.values(schema).filter(
       (v): v is typeof users =>

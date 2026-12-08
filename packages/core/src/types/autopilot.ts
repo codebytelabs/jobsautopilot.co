@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CvProfileV2Schema } from './cv-canonical';
 import {
   AnswerVaultSchema,
   CvArchetypeIdSchema,
@@ -60,6 +61,7 @@ export const BaseCvProfileSchema = z.object({
   experiences: z.array(BaseCvExperienceSchema),
   sourceFileName: z.string(),
   updatedAt: z.string(),
+  v2: CvProfileV2Schema.optional(),
 });
 export type BaseCvProfile = z.infer<typeof BaseCvProfileSchema>;
 
@@ -166,6 +168,22 @@ export const AutopilotActivityEventSchema = z.object({
 });
 export type AutopilotActivityEvent = z.infer<typeof AutopilotActivityEventSchema>;
 
+export const PageDensitySchema = z.enum(['auto', '1_page_compact', '2_page_balanced', 'full_unabridged']);
+export type PageDensityMode = z.infer<typeof PageDensitySchema>;
+
+export const StudioJobSnapshotSchema = z.object({
+  jobId: z.string().min(1),
+  summaryOverride: z.string().optional(),
+  bulletOverrides: z.record(z.string(), z.string()),
+  hiddenBulletIds: z.array(z.string()),
+  pageDensity: PageDensitySchema.optional(),
+  visualTheme: CvVisualThemeSchema.optional(),
+  archetype: CvArchetypeIdSchema.optional(),
+  aiPacket: RestitchedCvPacketSchema.optional(),
+  updatedAt: z.string(),
+});
+export type StudioJobSnapshot = z.infer<typeof StudioJobSnapshotSchema>;
+
 export const AppliedApplicationSchema = z.object({
   id: z.string().min(1),
   jobId: z.string().min(1),
@@ -184,6 +202,7 @@ export const AppliedApplicationSchema = z.object({
   latestNote: z.string().min(1),
   restitchedPacket: RestitchedCvPacketSchema,
   interviewPrepPoints: z.array(z.string().min(1)),
+  frozenSnapshot: StudioJobSnapshotSchema.optional(),
 });
 export type AppliedApplication = z.infer<typeof AppliedApplicationSchema>;
 
@@ -212,5 +231,6 @@ export const AutopilotWorkspaceStateSchema = z.object({
   activityFeed: z.array(AutopilotActivityEventSchema),
   settings: AutopilotGlobalSettingsSchema,
   answerVault: AnswerVaultSchema.optional(),
+  studioSnapshotsByJob: z.record(z.string(), StudioJobSnapshotSchema).optional(),
 });
 export type AutopilotWorkspaceState = z.infer<typeof AutopilotWorkspaceStateSchema>;

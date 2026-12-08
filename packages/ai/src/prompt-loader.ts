@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export class PromptLoadError extends Error {
@@ -9,7 +9,7 @@ export class PromptLoadError extends Error {
   }
 }
 
-export const PROMPT_IDS = [
+const CORE_PROMPT_IDS = [
   'jd-extract',
   'onboarding-interview',
   'resume-drafter',
@@ -18,6 +18,12 @@ export const PROMPT_IDS = [
   'ats-custom-qa',
   'ghost-specificity',
   'interview-dossier',
+] as const;
+
+export const PROMPT_IDS = [
+  ...CORE_PROMPT_IDS,
+  'cv-normalize',
+  'cv-bullet-polish',
 ] as const;
 
 export type PromptId = (typeof PROMPT_IDS)[number];
@@ -34,7 +40,24 @@ export interface PromptDocument {
   readonly body: string;
 }
 
-const PROMPT_DIR = fileURLToPath(new URL('../prompts/v1/', import.meta.url));
+function resolvePromptDir(): string {
+  const candidates = [dirname(fileURLToPath(import.meta.url)), process.cwd()];
+  for (const base of candidates) {
+    let cur = base;
+    for (let depth = 0; depth < 6; depth += 1) {
+      for (const rel of ['prompts/v1', 'packages/ai/prompts/v1']) {
+        const probe = resolve(cur, rel);
+        if (existsSync(probe)) return probe;
+      }
+      const parent = resolve(cur, '..');
+      if (parent === cur) break;
+      cur = parent;
+    }
+  }
+  return resolve(process.cwd(), 'packages/ai/prompts/v1');
+}
+
+const PROMPT_DIR = resolvePromptDir();
 const cache = new Map<string, PromptDocument>();
 const REQUIRED = [
   'id',
@@ -55,8 +78,9 @@ export function loadPrompt(id: PromptId): PromptDocument {
   return doc;
 }
 
-export function loadAllPrompts(): readonly PromptDocument[] {
-  return PROMPT_IDS.map((id) => loadPrompt(id));
+export function loadAllPrompts(includeExtended = false): readonly PromptDocument[] {
+  const ids = includeExtended ? PROMPT_IDS : CORE_PROMPT_IDS;
+  return ids.map((id) => loadPrompt(id));
 }
 
 function parsePrompt(expectedId: PromptId, raw: string): PromptDocument {

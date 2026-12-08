@@ -13,15 +13,28 @@ export * from './outreach-drafter';
 export * from './cv-compiler';
 export * from './skill-categorizer';
 export * from './cv-document';
+export * from './rendercv-yaml';
 export * from './ats-verifier';
 export {
+  OPENROUTER_FALLBACK_MODEL,
+  OPENROUTER_PRIMARY_MODEL,
+  clearBulletPolishCache,
+  polishOverlayWithFactLock,
   rewriteBulletsWithFactLock,
+  sha256Hex,
   verifyRestitchedBullet,
 } from './llm-restitcher';
 export type {
+  BatchedPolishFn,
   LlmRewriteFn,
   LlmTailorInput,
   LlmTailorOutput,
+  LlmTailorV2Input,
+  LlmTailorV2Options,
+  LlmTailorV2Output,
+  PolishBatchItem,
+  PolishBatchItemResult,
+  PolishProviderUsed,
   TailorMode,
 } from './llm-restitcher';
 export { buildInterviewPrepDossier } from './interview-prep';

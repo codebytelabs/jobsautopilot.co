@@ -7,10 +7,20 @@ export type { PiiKind, PiiRedaction, PiiReplacement, RedactOptions } from './pii
 export type { GeneratePort } from './ports';
 export { loadAllPrompts, loadPrompt, PromptLoadError, PROMPT_IDS } from './prompt-loader';
 export type { PromptDocument, PromptId, TaskTier } from './prompt-loader';
-export { ROUTE_TABLE, selectRoute, TASK_NAMES, TIER_MODEL_IDS } from './route-table';
+export { MODEL_FAMILIES, ROUTE_TABLE, selectRoute, TASK_NAMES, TIER_MODEL_IDS } from './route-table';
 export type { ModelFamily, RouteDecision, TaskName } from './route-table';
 export { renderPrompt, runRoutedCall, SchemaRepairError } from './router';
 export type { RouterCallInput, RouterCallResult } from './router';
+export {
+  callOpenRouterJsonWithFallback,
+  createOpenRouterGenerate,
+  OPENROUTER_API_URL,
+  OPENROUTER_DEFAULT_TIMEOUT_MS,
+  OPENROUTER_FALLBACK_MODEL,
+  OPENROUTER_PRIMARY_MODEL,
+  OpenRouterError,
+} from './openrouter';
+export type { OpenRouterCallOptions, OpenRouterJsonResult, OpenRouterMessage } from './openrouter';
 export { createSdkGenerate, languageModelFor } from './sdk-generate';
 export { buildLlmTelemetry, estimateTokens, sha256Hex } from './telemetry';
 export type { LlmCallStatus, LlmTelemetryInput, LlmTelemetryRecord } from './telemetry';

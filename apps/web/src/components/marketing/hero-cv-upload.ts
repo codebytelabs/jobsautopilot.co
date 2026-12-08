@@ -3,6 +3,8 @@ import {
   AutopilotWorkspaceStateSchema,
   type AutopilotWorkspaceState,
   type BaseCvProfile,
+  type CvExtractionTier,
+  type CvProfileV2,
   type CvVisualTheme,
   type ProfileLoop,
 } from '@ja/core/types';
@@ -10,6 +12,9 @@ import { createCleanWorkspaceState } from '../../lib/autopilot/seed-state';
 import { tryParseResumeLocally } from '../../lib/cv/extract-client-cv';
 
 const STORAGE_KEY = 'ja_autopilot_v2_state';
+const MAX_UPLOAD_BYTES = Math.floor(4.4 * 1024 * 1024);
+
+export type CvParseMode = 'auto' | 'tier1' | 'deep';
 
 export interface HeroController {
   archetypeId: CanonicalArchetypeId;
@@ -80,40 +85,66 @@ export function persistUpload(baseCv: BaseCvProfile, loops: ProfileLoop[]): void
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
 }
 
-const MAX_UPLOAD_BYTES = Math.floor(4.4 * 1024 * 1024);
-
 export type ParseCvFileResult =
-  | { ok: true; baseCv: BaseCvProfile; loops: ProfileLoop[]; charCount: number }
+  | { ok: true; baseCv: BaseCvProfile; loops: ProfileLoop[]; charCount: number; v2?: CvProfileV2; tierUsed?: CvExtractionTier }
   | { ok: false; message: string };
 
-export async function parseCvFile(file: File): Promise<ParseCvFileResult> {
-  if (file.size === 0) return { ok: false, message: 'That file is empty (0 bytes).' };
-  const local = await tryParseResumeLocally(file);
-  if (local.handled) {
-    return local.ok
-      ? { ok: true, baseCv: local.baseCv, loops: local.loops, charCount: local.charCount }
-      : { ok: false, message: local.message };
-  }
+interface ApiParseResponse {
+  ok?: boolean;
+  baseCv?: BaseCvProfile;
+  v2?: CvProfileV2;
+  tierUsed?: CvExtractionTier;
+  suggestedLoops?: ProfileLoop[];
+  charCount?: number;
+  message?: string;
+}
+
+async function parseViaServerApi(file: File, mode?: CvParseMode): Promise<ParseCvFileResult> {
   if (file.size > MAX_UPLOAD_BYTES) {
     return { ok: false, message: 'PDF exceeds 4.4 MB upload limit — export a lighter text-based PDF or .docx.' };
   }
   const form = new FormData();
   form.append('file', file);
+  if (mode) form.append('mode', mode);
   try {
     const res = await fetch('/api/public/cv/parse', { method: 'POST', body: form });
     if (res.status === 413) {
       return { ok: false, message: 'File exceeds 4.4 MB upload limit — remove embedded images or export a lighter PDF/DOCX.' };
     }
-    const json = (await res.json()) as {
-      ok?: boolean; baseCv?: BaseCvProfile; suggestedLoops?: ProfileLoop[]; charCount?: number; message?: string;
-    };
+    const json = (await res.json()) as ApiParseResponse;
     if (!res.ok || !json.ok || !json.baseCv) {
       return { ok: false, message: json.message ?? 'Could not parse that file. Try a text-based PDF or DOCX.' };
     }
-    return { ok: true, baseCv: json.baseCv, loops: json.suggestedLoops ?? [], charCount: json.charCount ?? 0 };
+    return {
+      ok: true,
+      baseCv: json.baseCv,
+      loops: json.suggestedLoops ?? [],
+      charCount: json.charCount ?? 0,
+      ...(json.v2 ? { v2: json.v2 } : {}),
+      ...(json.tierUsed ? { tierUsed: json.tierUsed } : {}),
+    };
   } catch {
     return { ok: false, message: 'Could not read that file. Try a text-based PDF, DOCX, or TXT resume.' };
   }
+}
+
+export async function parseCvFile(file: File, options?: { mode?: CvParseMode }): Promise<ParseCvFileResult> {
+  if (file.size === 0) return { ok: false, message: 'That file is empty (0 bytes).' };
+  const mode = options?.mode ?? 'auto';
+  if (mode === 'deep') {
+    const server = await parseViaServerApi(file, 'deep');
+    if (server.ok) return server;
+  }
+  const local = await tryParseResumeLocally(file);
+  if (local.handled) {
+    if (!local.ok) return { ok: false, message: local.message };
+    if (mode !== 'tier1' && local.baseCv.experiences.length === 0 && file.size <= MAX_UPLOAD_BYTES) {
+      const escalated = await parseViaServerApi(file, mode);
+      if (escalated.ok) return escalated;
+    }
+    return { ok: true, baseCv: local.baseCv, loops: local.loops, charCount: local.charCount, tierUsed: 'tier1' };
+  }
+  return parseViaServerApi(file, mode);
 }
 
 export function openStudioAfterUpload(): void {

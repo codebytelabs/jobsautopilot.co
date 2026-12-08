@@ -10,6 +10,7 @@ import {
   type CvVisualTheme,
 } from '@ja/core/types';
 import { z } from 'zod';
+import { gateExport } from '../../../../lib/billing/export-gate';
 import {
   buildTailoredCvDocument,
   type TailoredDocxOptions,
@@ -121,9 +122,12 @@ export async function POST(request: Request): Promise<Response> {
     }
     const buf = await generateDocxBuffer(resolved.input, resolved.theme ? { theme: resolved.theme } : undefined);
     const slug = resolved.slugSource.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const gate = await gateExport(request, 'docx', new Uint8Array(buf));
+    if (!gate.ok) return gate.response;
     return new Response(new Uint8Array(buf), {
       status: 200,
       headers: {
+        ...gate.headers,
         'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         'Content-Disposition': `attachment; filename="${slug || 'tailored'}-cv.docx"`,
         'Cache-Control': 'no-store',

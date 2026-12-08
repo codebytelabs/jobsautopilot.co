@@ -1,6 +1,6 @@
 import { resolveCvArchetype, type CanonicalArchetypeId } from '@ja/core/country';
 import type { DocxResumePayload } from '@ja/core/server/docx';
-import { generateCvPdfBuffer } from '@ja/core/server/pdf';
+import { renderPdfExportResult, type PdfExportResult } from '@ja/core/server/pdf';
 import type { CanonicalCvDocument } from '@ja/core/tailoring';
 import {
   AnswerVaultSchema,
@@ -12,6 +12,7 @@ import {
   type CountryPackId,
 } from '@ja/core/types';
 import { z } from 'zod';
+import { gateExport } from '../../../../lib/billing/export-gate';
 import { buildTailoredCvDocument, type TailoredDocxOptions } from '../../../../lib/cv/build-docx-payload';
 
 export const runtime = 'nodejs';
@@ -91,22 +92,22 @@ function resolveArchetype(
 
 type ParsedExportRequest = z.infer<typeof ExportPdfRequestSchema>;
 
-async function renderPdfFromRequest(data: ParsedExportRequest): Promise<{ readonly bytes: Uint8Array; readonly slug: string }> {
+async function renderPdfFromRequest(data: ParsedExportRequest): Promise<{ readonly bytes: Uint8Array; readonly slug: string; readonly meta: PdfExportResult }> {
   if ('document' in data) {
     const doc = data.document as unknown as CanonicalCvDocument;
-    const bytes = await generateCvPdfBuffer(doc, {
+    const meta = await renderPdfExportResult(doc, {
       ...(data.theme ? { theme: data.theme } : {}),
       ...(data.paperSize ? { paperSize: data.paperSize } : {}),
     });
-    return { bytes, slug: doc.contact.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
+    return { bytes: meta.buffer, meta, slug: doc.contact.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
   }
   if ('payload' in data) {
     const payload = data.payload as DocxResumePayload;
-    const bytes = await generateCvPdfBuffer(payload, {
+    const meta = await renderPdfExportResult(payload, {
       ...(data.theme ? { theme: data.theme } : {}),
       ...(data.paperSize ? { paperSize: data.paperSize } : {}),
     });
-    return { bytes, slug: payload.contact.full_name.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
+    return { bytes: meta.buffer, meta, slug: payload.contact.full_name.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
   }
   const archetype = resolveArchetype(data.archetype, data.baseCv.location, data.countryPack);
   const options: TailoredDocxOptions = {
@@ -116,8 +117,8 @@ async function renderPdfFromRequest(data: ParsedExportRequest): Promise<{ readon
     ...(data.answerVault ? { vault: data.answerVault } : {}),
   };
   const doc = buildTailoredCvDocument(data.application, data.baseCv, options);
-  const bytes = await generateCvPdfBuffer(doc, { theme: doc.theme, paperSize: doc.paperSize });
-  return { bytes, slug: data.application.company.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
+  const meta = await renderPdfExportResult(doc, { theme: doc.theme, paperSize: doc.paperSize });
+  return { bytes: meta.buffer, meta, slug: data.application.company.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -127,10 +128,15 @@ export async function POST(request: Request): Promise<Response> {
     if (!parsed.success) {
       return Response.json({ ok: false, error: 'VALIDATION_FAILED' }, { status: 400 });
     }
-    const { bytes, slug } = await renderPdfFromRequest(parsed.data);
+    const { bytes, slug, meta } = await renderPdfFromRequest(parsed.data);
+    const gate = await gateExport(request, 'pdf', bytes);
+    if (!gate.ok) return gate.response;
     return new Response(new Uint8Array(bytes), {
       status: 200,
       headers: {
+        ...gate.headers,
+        'X-CV-Renderer': meta.renderer,
+        'X-CV-Page-Count': String(meta.pageCount),
         'Content-Type': 'application/pdf',
         'Content-Disposition': `attachment; filename="${slug || 'tailored'}-cv.pdf"`,
         'Cache-Control': 'no-store',

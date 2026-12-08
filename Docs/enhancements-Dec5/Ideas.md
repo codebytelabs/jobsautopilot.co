@@ -481,7 +481,7 @@ Right as processing finishes—**before** requiring full signup or subscription�
 |                      |                                       |                                    |
 | YOUR PRIMARY ROLE    | [Filter: All | Visa Sponsor | 90%+] | [US ATS] [UK] [EU/DACH] [UAE] [IN] |
 | > AI Platform Eng    |                                       | +--------------------------------+ |
-|   (18 matches)   ●   | +-----------------------------------+ | | VISHNU MEDARA                  | |
+|   (18 matches)   ●   | +-----------------------------------+ | | ALEX RIVERA                    | |
 |                      | | 96% FIT  Staff AI Platform Eng    | | | Senior AI Platform Engineer    | |
 | AI-SUGGESTED ROLES   | | Stripe • Dublin / Remote • Sponsor| | | ------------------------------ | |
 |   MLOps Architect    | | Missing: Ray (1-click bridge)     | | | EXPERIENCE                     | |

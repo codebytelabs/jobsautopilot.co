@@ -3,13 +3,16 @@
 import { restitchCvForJob } from '@ja/core/tailoring';
 import {
   DEFAULT_ANSWER_VAULT,
+  projectV2ToLegacyBaseCv,
   type AnswerVault,
   type ApplicationStage,
   type AutopilotGlobalSettings,
   type AutopilotWorkspaceState,
   type BaseCvProfile,
+  type CvProfileV2,
   type PortalJob,
   type ProfileLoop,
+  type StudioJobSnapshot,
 } from '@ja/core/types';
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
@@ -46,6 +49,7 @@ export interface AutopilotContextValue {
   updateLoop: (loopId: string, patch: Partial<ProfileLoop>) => void;
   createLoop: (input: Omit<ProfileLoop, 'id' | 'stats'>) => ProfileLoop;
   updateBaseCv: (patch: Partial<BaseCvProfile>) => void;
+  updateBaseCvV2: (v2: CvProfileV2) => void;
   updateSettings: (patch: Partial<AutopilotGlobalSettings>) => void;
   runAutopilotCycle: () => { autoApplied: number; heldFor1Click: number };
   applyOrApproveJob: (jobId: string, mode?: '1click_approved' | 'browser_companion') => void;
@@ -56,12 +60,25 @@ export interface AutopilotContextValue {
   updateAnswerVault: (patch: Partial<AnswerVault>) => void;
   activateSuggestedLoop: (loop: ProfileLoop) => void;
   confirmSkillIntoBaseCv: (skill: string) => void;
+  saveStudioSnapshot: (jobId: string, snapshot: StudioJobSnapshot) => void;
+  clearStudioSnapshot: (jobId: string) => void;
   stagePacketForExtension: (jobId: string) => void;
 }
 
 const AutopilotContext = createContext<AutopilotContextValue | null>(null);
 type StateUpdater = (prev: AutopilotWorkspaceState) => AutopilotWorkspaceState;
 type Commit = (updater: StateUpdater) => void;
+
+function mergeBaseCvUpdate(p: AutopilotWorkspaceState, patch: Partial<BaseCvProfile>): AutopilotWorkspaceState {
+  const replacingSample =
+    p.baseCv.fullName === 'Alex Rivera' && typeof patch.fullName === 'string' &&
+    patch.fullName.trim().length > 0 && patch.fullName.trim() !== 'Alex Rivera';
+  return {
+    ...p,
+    baseCv: { ...p.baseCv, ...patch, updatedAt: new Date().toISOString() },
+    ...(replacingSample ? { applications: [], activityFeed: [], settings: { ...p.settings, onboardingCompleted: true } } : {}),
+  };
+}
 
 function useProfileActions(commit: Commit) {
   const toggleMasterAutopilot = useCallback(() => {
@@ -78,26 +95,14 @@ function useProfileActions(commit: Commit) {
     commit((p) => ({ ...p, loops: [...p.loops, created] }));
     return created;
   }, [commit]);
-  const updateBaseCv = useCallback((patch: Partial<BaseCvProfile>) => {
-    commit((p) => {
-      const replacingSample =
-        p.baseCv.fullName === 'Alex Rivera' &&
-        typeof patch.fullName === 'string' &&
-        patch.fullName.trim().length > 0 &&
-        patch.fullName.trim() !== 'Alex Rivera';
-      return {
-        ...p,
-        baseCv: { ...p.baseCv, ...patch, updatedAt: new Date().toISOString() },
-        ...(replacingSample
-          ? { applications: [], activityFeed: [], settings: { ...p.settings, onboardingCompleted: true } }
-          : {}),
-      };
-    });
+  const updateBaseCv = useCallback((patch: Partial<BaseCvProfile>) => { commit((p) => mergeBaseCvUpdate(p, patch)); }, [commit]);
+  const updateBaseCvV2 = useCallback((v2: CvProfileV2) => {
+    commit((p) => mergeBaseCvUpdate(p, projectV2ToLegacyBaseCv(v2)));
   }, [commit]);
   const updateSettings = useCallback((patch: Partial<AutopilotGlobalSettings>) => {
     commit((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
   }, [commit]);
-  return { toggleMasterAutopilot, toggleLoopActive, updateLoop, createLoop, updateBaseCv, updateSettings };
+  return { toggleMasterAutopilot, toggleLoopActive, updateLoop, createLoop, updateBaseCv, updateBaseCvV2, updateSettings };
 }
 
 function useCycleAndApplyActions(ref: MutableRefObject<AutopilotWorkspaceState>, commit: Commit, setBanner: (msg: string | null) => void) {
@@ -112,7 +117,12 @@ function useCycleAndApplyActions(ref: MutableRefObject<AutopilotWorkspaceState>,
   }, [ref, commit, setBanner]);
   const applyOrApproveJob = useCallback((jobId: string, mode?: '1click_approved' | 'browser_companion') => {
     const live = ref.current.jobs.find((j) => j.id === jobId);
-    commit((p) => applySingleJob(p, jobId, mode));
+    commit((p) => {
+      const next = applySingleJob(p, jobId, mode);
+      const frozenSnapshot = p.studioSnapshotsByJob?.[jobId];
+      if (!frozenSnapshot) return next;
+      return { ...next, applications: next.applications.map((a) => (a.jobId === jobId ? { ...a, frozenSnapshot } : a)) };
+    });
     setBanner(live && isLiveJob(live)
       ? `Marked as submitted. Your tailored packet for ${live.company} is saved in Applied.`
       : 'Tailored CV & screening answers marked submitted after your confirmation.');
@@ -123,28 +133,43 @@ function useCycleAndApplyActions(ref: MutableRefObject<AutopilotWorkspaceState>,
   return { runAutopilotCycle, applyOrApproveJob, moveApplicationStage };
 }
 
+function appendSkillToBaseCv(baseCv: BaseCvProfile, skill: string): BaseCvProfile {
+  const has = baseCv.skills.some((s) => s.toLowerCase() === skill.toLowerCase());
+  const skills = has ? baseCv.skills : [...baseCv.skills, skill];
+  if (!baseCv.v2) return { ...baseCv, skills, updatedAt: new Date().toISOString() };
+  const cats = baseCv.v2.skillCategories;
+  const hasV2 = cats.some((c) => c.items.some((i) => i.toLowerCase() === skill.toLowerCase()));
+  const nextCats = hasV2 ? cats : cats.length > 0
+    ? cats.map((c, idx) => (idx === 0 ? { ...c, items: [...c.items, skill] } : c))
+    : [{ id: 'skills_core', category: 'Core Skills', items: [skill] }];
+  return { ...baseCv, skills, updatedAt: new Date().toISOString(), v2: { ...baseCv.v2, skillCategories: nextCats } };
+}
+
 function useStudioMutationActions(commit: Commit) {
   const updateAnswerVault = useCallback((patch: Partial<AnswerVault>) => {
     commit((p) => ({ ...p, answerVault: { ...(p.answerVault ?? DEFAULT_ANSWER_VAULT), ...patch } }));
   }, [commit]);
   const activateSuggestedLoop = useCallback((loop: ProfileLoop) => {
-    commit((p) => {
-      if (p.loops.some((item) => item.id === loop.id)) {
-        return { ...p, loops: p.loops.map((item) => (item.id === loop.id ? { ...item, ...loop, isActive: true } : item)) };
-      }
-      return { ...p, loops: [...p.loops, { ...loop, isActive: true }] };
-    });
+    commit((p) => (p.loops.some((item) => item.id === loop.id)
+      ? { ...p, loops: p.loops.map((item) => (item.id === loop.id ? { ...item, ...loop, isActive: true } : item)) }
+      : { ...p, loops: [...p.loops, { ...loop, isActive: true }] }));
   }, [commit]);
   const confirmSkillIntoBaseCv = useCallback((skill: string) => {
     const trimmed = skill.trim();
     if (!trimmed) return;
+    commit((p) => ({ ...p, baseCv: appendSkillToBaseCv(p.baseCv, trimmed) }));
+  }, [commit]);
+  const saveStudioSnapshot = useCallback((jobId: string, snapshot: StudioJobSnapshot) => {
+    commit((p) => ({ ...p, studioSnapshotsByJob: { ...(p.studioSnapshotsByJob ?? {}), [jobId]: snapshot } }));
+  }, [commit]);
+  const clearStudioSnapshot = useCallback((jobId: string) => {
     commit((p) => {
-      const has = p.baseCv.skills.some((s) => s.toLowerCase() === trimmed.toLowerCase());
-      const skills = has ? p.baseCv.skills : [...p.baseCv.skills, trimmed];
-      return { ...p, baseCv: { ...p.baseCv, skills, updatedAt: new Date().toISOString() } };
+      const next = { ...(p.studioSnapshotsByJob ?? {}) };
+      delete next[jobId];
+      return { ...p, studioSnapshotsByJob: next };
     });
   }, [commit]);
-  return { updateAnswerVault, activateSuggestedLoop, confirmSkillIntoBaseCv };
+  return { updateAnswerVault, activateSuggestedLoop, confirmSkillIntoBaseCv, saveStudioSnapshot, clearStudioSnapshot };
 }
 
 function useExtensionAndWorkspaceActions(ref: MutableRefObject<AutopilotWorkspaceState>, commit: Commit, setBanner: (msg: string | null) => void) {
@@ -208,7 +233,12 @@ function hydrateLegacyState(parsed: AutopilotWorkspaceState): AutopilotWorkspace
         githubUrl: parsed.baseCv.githubUrl ?? seedCv.githubUrl,
       }
     : parsed.baseCv;
-  return { ...parsed, baseCv, answerVault: parsed.answerVault ?? DEFAULT_ANSWER_VAULT };
+  return {
+    ...parsed,
+    baseCv,
+    answerVault: parsed.answerVault ?? DEFAULT_ANSWER_VAULT,
+    studioSnapshotsByJob: parsed.studioSnapshotsByJob ?? {},
+  };
 }
 
 function isLegacySampleWorkspace(state: AutopilotWorkspaceState): boolean {

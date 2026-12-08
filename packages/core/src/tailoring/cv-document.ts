@@ -1,8 +1,30 @@
 import { CV_ARCHETYPES, resolveCvArchetype, type CanonicalArchetypeId, type CvArchetypePolicy } from '../country/archetype-resolver';
 import type { BaseCvProfile, RestitchedCvPacket } from '../types/autopilot';
 import type { CountryPackId } from '../types/common';
-import { DEFAULT_ANSWER_VAULT, type AnswerVault, type CvArchetypeId, type CvVisualTheme } from '../types/studio-v3';
+import type { CvProfileV2 } from '../types/cv-canonical';
+import { CvVisualThemeSchema, DEFAULT_ANSWER_VAULT, type AnswerVault, type CvArchetypeId, type CvVisualTheme } from '../types/studio-v3';
 import { categorizeSkills, type SkillCategoryGroup } from './skill-categorizer';
+
+export type PageDensity = 'auto' | '1_page_compact' | '2_page_balanced' | 'full_unabridged';
+
+const VISUAL_THEME_ALIASES: Record<string, CvVisualTheme> = {
+  harvard_classic: 'harvard_finance',
+  minimalist_clean: 'modern_minimal',
+  sb2nov: 'classic_engineering',
+  engineeringresumes: 'engineering_ats',
+  classic: 'executive_international',
+  ats_single: 'harvard_finance',
+};
+
+/** Resolves canonical CvVisualTheme IDs and V8 template aliases (e.g. harvard_classic, minimalist_clean). */
+export function resolveVisualTheme(input?: string): CvVisualTheme {
+  const clean = input?.trim().toLowerCase();
+  if (!clean) return 'classic_engineering';
+  const alias = VISUAL_THEME_ALIASES[clean];
+  if (alias) return alias;
+  const parsed = CvVisualThemeSchema.safeParse(clean);
+  return parsed.success ? parsed.data : 'classic_engineering';
+}
 
 export interface CanonicalCvContact {
   readonly fullName: string;
@@ -21,7 +43,71 @@ export interface CanonicalCvExperience {
   readonly company: string;
   readonly location: string;
   readonly period: string;
+  readonly startDate?: string;
+  readonly endDate?: string;
   readonly bullets: readonly string[];
+}
+
+export interface CanonicalCvEducation {
+  readonly id: string;
+  readonly institution: string;
+  readonly degree: string;
+  readonly fieldOfStudy?: string | undefined;
+  readonly location?: string | undefined;
+  readonly startDate?: string | undefined;
+  readonly endDate?: string | undefined;
+  readonly period?: string | undefined;
+  readonly gpa?: string | undefined;
+  readonly highlights?: readonly string[] | undefined;
+}
+
+export interface CanonicalCvCertification {
+  readonly id: string;
+  readonly name: string;
+  readonly issuer?: string | undefined;
+  readonly date?: string | undefined;
+  readonly credentialId?: string | undefined;
+  readonly url?: string | undefined;
+}
+
+export interface CanonicalCvProject {
+  readonly id: string;
+  readonly name: string;
+  readonly role?: string | undefined;
+  readonly date?: string | undefined;
+  readonly url?: string | undefined;
+  readonly highlights: readonly string[];
+}
+
+export interface CanonicalCvAward {
+  readonly id: string;
+  readonly title: string;
+  readonly issuer?: string | undefined;
+  readonly date?: string | undefined;
+  readonly summary?: string | undefined;
+}
+
+export interface CanonicalCvPublication {
+  readonly id: string;
+  readonly title: string;
+  readonly venue?: string | undefined;
+  readonly date?: string | undefined;
+  readonly authors?: string | undefined;
+  readonly url?: string | undefined;
+}
+
+export interface CanonicalCvCustomSectionItem {
+  readonly id: string;
+  readonly heading?: string | undefined;
+  readonly subheading?: string | undefined;
+  readonly date?: string | undefined;
+  readonly text: string;
+}
+
+export interface CanonicalCvCustomSection {
+  readonly id: string;
+  readonly title: string;
+  readonly items: readonly CanonicalCvCustomSectionItem[];
 }
 
 export interface CanonicalCvDocument {
@@ -29,27 +115,35 @@ export interface CanonicalCvDocument {
   readonly policy: CvArchetypePolicy;
   readonly theme: CvVisualTheme;
   readonly paperSize: 'letter' | 'A4';
+  readonly pageDensity?: PageDensity | undefined;
   readonly countryPack: CountryPackId;
   readonly rtl: boolean;
   readonly contact: CanonicalCvContact;
   readonly complianceItems: readonly string[];
   readonly showPhotoSlot: boolean;
   readonly summaryHeading: string;
-  readonly summary?: string;
+  readonly summary?: string | undefined;
   readonly skillsPosition: 'top' | 'bottom';
   readonly skills: readonly string[];
   readonly skillGroups: readonly SkillCategoryGroup[];
   readonly experiences: readonly CanonicalCvExperience[];
   readonly education: string;
+  readonly educationEntries?: readonly CanonicalCvEducation[] | undefined;
+  readonly certifications?: readonly CanonicalCvCertification[] | undefined;
+  readonly projects?: readonly CanonicalCvProject[] | undefined;
+  readonly awards?: readonly CanonicalCvAward[] | undefined;
+  readonly publications?: readonly CanonicalCvPublication[] | undefined;
+  readonly customSections?: readonly CanonicalCvCustomSection[] | undefined;
   readonly languages: readonly string[];
-  readonly refereesText?: string;
+  readonly refereesText?: string | undefined;
 }
 
 export interface BuildCanonicalCvInput {
   readonly baseCv: BaseCvProfile;
   readonly packet?: RestitchedCvPacket;
   readonly archetype?: CvArchetypeId;
-  readonly theme?: CvVisualTheme;
+  readonly theme?: CvVisualTheme | string;
+  readonly pageDensity?: PageDensity;
   readonly vault?: AnswerVault;
   readonly countryPack?: CountryPackId;
 }
@@ -106,26 +200,82 @@ function resolvePolicy(baseCv: BaseCvProfile, archetype?: CvArchetypeId): CvArch
   return archetype === 'auto' ? resolveCvArchetype(baseCv.location) : CV_ARCHETYPES[archetype];
 }
 
+function mapV2Education(v2?: CvProfileV2): CanonicalCvEducation[] | undefined {
+  if (!v2 || v2.education.length === 0) return undefined;
+  return v2.education.map((edu) => {
+    const period = [edu.startDate.trim(), edu.endDate.trim()].filter(Boolean).join(' – ');
+    return {
+      id: edu.id,
+      institution: edu.institution.trim(),
+      degree: edu.degree.trim(),
+      ...(optTrim(edu.fieldOfStudy) ? { fieldOfStudy: edu.fieldOfStudy.trim() } : {}),
+      ...(optTrim(edu.location) ? { location: edu.location.trim() } : {}),
+      ...(optTrim(edu.startDate) ? { startDate: edu.startDate.trim() } : {}),
+      ...(optTrim(edu.endDate) ? { endDate: edu.endDate.trim() } : {}),
+      ...(period ? { period } : {}),
+      ...(optTrim(edu.gpa) ? { gpa: edu.gpa?.trim() } : {}),
+      ...(edu.highlights.length > 0 ? { highlights: edu.highlights.map((h) => h.trim()).filter(Boolean) } : {}),
+    };
+  });
+}
+
+function mapV2OptionalSections(v2?: CvProfileV2): Pick<
+  CanonicalCvDocument,
+  'educationEntries' | 'certifications' | 'projects' | 'awards' | 'publications' | 'customSections'
+> {
+  if (!v2) return {};
+  const educationEntries = mapV2Education(v2);
+  return {
+    ...(educationEntries ? { educationEntries } : {}),
+    ...(v2.certifications.length > 0 ? { certifications: v2.certifications.map((c) => ({ ...c })) } : {}),
+    ...(v2.projects.length > 0 ? { projects: v2.projects.map((p) => ({ ...p, highlights: [...p.highlights] })) } : {}),
+    ...(v2.awards.length > 0 ? { awards: v2.awards.map((a) => ({ ...a })) } : {}),
+    ...(v2.publications.length > 0 ? { publications: v2.publications.map((p) => ({ ...p })) } : {}),
+    ...(v2.customSections.length > 0
+      ? { customSections: v2.customSections.map((s) => ({ id: s.id, title: s.title, items: s.items.map((i) => ({ ...i })) })) }
+      : {}),
+  };
+}
+
+function resolveSkillGroups(baseCv: BaseCvProfile, skills: readonly string[], hasReordered: boolean): SkillCategoryGroup[] {
+  if (!hasReordered && baseCv.v2 && baseCv.v2.skillCategories.length > 0) {
+    return baseCv.v2.skillCategories
+      .map((c) => ({ category: c.category.trim(), skills: c.items.map((s) => s.trim()).filter(Boolean) }))
+      .filter((g) => g.skills.length > 0);
+  }
+  return categorizeSkills(skills);
+}
+
 /** Builds the single canonical CV document IR honoring all regional archetype policies. */
 export function buildCanonicalCvDocument(input: BuildCanonicalCvInput): CanonicalCvDocument {
   const policy = resolvePolicy(input.baseCv, input.archetype);
   const vault = input.vault ?? DEFAULT_ANSWER_VAULT;
   const rewrites = new Map((input.packet?.bulletDiffs ?? []).map((d) => [d.originalBullet, d.restitchedBullet]));
-  const skills = input.packet?.reorderedSkills.length ? input.packet.reorderedSkills : input.baseCv.skills;
+  const hasReordered = Boolean(input.packet?.reorderedSkills.length);
+  const skills = hasReordered ? input.packet!.reorderedSkills : input.baseCv.skills;
   const headline = optTrim(input.packet?.tailoredHeadline) ?? input.baseCv.headline;
   const summary = policy.showSummary ? optTrim(input.packet?.tailoredSummary) ?? optTrim(input.baseCv.summary) : undefined;
+  const v2ExpById = new Map((input.baseCv.v2?.experiences ?? []).map((e) => [e.id, e]));
   return {
-    archetype: policy.id, policy, theme: input.theme ?? 'classic_engineering', paperSize: policy.paperSize,
+    archetype: policy.id, policy, theme: resolveVisualTheme(input.theme), paperSize: policy.paperSize,
+    ...(input.pageDensity ? { pageDensity: input.pageDensity } : {}),
     countryPack: input.countryPack ?? ARCHETYPE_COUNTRY_PACK[policy.id], rtl: policy.id === 'mena_gcc_a4',
     contact: buildContact(input.baseCv, headline, vault), complianceItems: buildComplianceItems(policy, vault),
     showPhotoSlot: policy.allowPhoto && vault.showPhotoPlaceholder, summaryHeading: policy.summaryHeading,
     ...(summary ? { summary } : {}), skillsPosition: policy.skillsPosition,
-    skills: [...skills], skillGroups: categorizeSkills(skills),
-    experiences: input.baseCv.experiences.map((e) => ({
-      id: e.id, roleTitle: e.roleTitle.trim(), company: e.company.trim(),
-      location: e.location.trim(), period: e.period.trim(), bullets: e.bullets.map((b) => rewrites.get(b) ?? b),
-    })),
+    skills: [...skills], skillGroups: resolveSkillGroups(input.baseCv, skills, hasReordered),
+    experiences: input.baseCv.experiences.map((e, idx) => {
+      const v2Exp = v2ExpById.get(e.id) ?? input.baseCv.v2?.experiences[idx];
+      return {
+        id: e.id, roleTitle: e.roleTitle.trim(), company: e.company.trim(),
+        location: e.location.trim(), period: e.period.trim(),
+        ...(optTrim(v2Exp?.startDate) ? { startDate: v2Exp!.startDate.trim() } : {}),
+        ...(optTrim(v2Exp?.endDate) ? { endDate: v2Exp!.endDate.trim() } : {}),
+        bullets: e.bullets.map((b) => rewrites.get(b) ?? b),
+      };
+    }),
     education: input.baseCv.education.trim(), languages: [...input.baseCv.languages],
+    ...mapV2OptionalSections(input.baseCv.v2),
     ...(policy.showReferees ? { refereesText: 'Available upon request.' } : {}),
   };
 }

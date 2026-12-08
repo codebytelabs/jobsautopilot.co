@@ -1,5 +1,5 @@
 import type { CvVisualTheme } from '../types/studio-v3';
-import type { CanonicalCvDocument, CanonicalCvExperience } from './cv-document';
+import { resolveVisualTheme, type CanonicalCvDocument, type CanonicalCvExperience } from './cv-document';
 
 const LATEX_SPECIAL = /[%&$#_{}~^\\]/g;
 const LATEX_ESCAPE_MAP: Record<string, string> = {
@@ -36,8 +36,8 @@ const LATEX_THEMES: Record<CvVisualTheme, LatexThemeSpec> = {
     headerAlign: 'center', sectionCenter: false, ruleThickness: '0.5pt', companyFirst: false,
   },
   harvard_finance: {
-    fontSetup: '\\usepackage{mathptmx}', accentRgb: '17,24,39', marginX: '-0.5in', textWidthAdd: '1.0in',
-    headerAlign: 'center', sectionCenter: true, ruleThickness: '0.5pt', companyFirst: true,
+    fontSetup: '\\usepackage{ebgaramond}', accentRgb: '64,64,64', marginX: '-0.55in', textWidthAdd: '1.1in',
+    headerAlign: 'center', sectionCenter: false, ruleThickness: '0.75pt', companyFirst: true,
   },
   modern_minimal: {
     fontSetup: '\\renewcommand{\\familydefault}{\\sfdefault}', accentRgb: '37,99,235', marginX: '-0.48in',
@@ -54,6 +54,19 @@ export function escapeLatex(text: string): string {
   return text.replace(LATEX_SPECIAL, (ch) => LATEX_ESCAPE_MAP[ch] ?? ch);
 }
 
+function formatRichLatex(text: string): string {
+  const parts: string[] = [];
+  let idx = 0;
+  const boldRe = /\*\*([^*]+)\*\*/g;
+  for (let m = boldRe.exec(text); m !== null; m = boldRe.exec(text)) {
+    if (m.index > idx) parts.push(escapeLatex(text.slice(idx, m.index)));
+    parts.push(`\\textbf{${escapeLatex(m[1] ?? '')}}`);
+    idx = m.index + m[0].length;
+  }
+  if (idx < text.length) parts.push(escapeLatex(text.slice(idx)));
+  return parts.join('');
+}
+
 function normalizeUrl(raw: string): string {
   const trimmed = raw.trim();
   const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
@@ -63,7 +76,8 @@ function normalizeUrl(raw: string): string {
 function buildPreamble(doc: CanonicalCvDocument, spec: LatexThemeSpec): string {
   const paper = doc.paperSize === 'letter' ? 'letterpaper' : 'a4paper';
   const bulletTotal = doc.experiences.reduce((sum, exp) => sum + exp.bullets.length, 0);
-  const pt = doc.paperSize === 'letter' && bulletTotal > 16 ? '10pt' : '11pt';
+  const compact = doc.pageDensity === '1_page_compact' || (doc.pageDensity !== 'full_unabridged' && doc.paperSize === 'letter' && bulletTotal > 16);
+  const pt = compact ? '10pt' : '11pt';
   const align = spec.sectionCenter ? '\\filcenter' : '\\raggedright';
   return [
     `\\documentclass[${paper},${pt}]{article}`,
@@ -143,17 +157,20 @@ function buildSkillsSection(doc: CanonicalCvDocument): string {
   ].join('\n');
 }
 
-function renderExperienceEntry(exp: CanonicalCvExperience, companyFirst: boolean): string {
-  const primary = companyFirst ? exp.company : exp.roleTitle;
+function renderExperienceEntry(exp: CanonicalCvExperience, companyFirst: boolean, uppercaseCompany: boolean): string {
+  const rawPrimary = companyFirst ? exp.company : exp.roleTitle;
+  const primary = uppercaseCompany && companyFirst ? rawPrimary.toUpperCase() : rawPrimary;
   const secondary = companyFirst ? exp.roleTitle : exp.company;
-  const heading = `    \\resumeSubheading\n      {${escapeLatex(primary)}}{${escapeLatex(exp.period)}}\n      {${escapeLatex(secondary)}}{${escapeLatex(exp.location)}}`;
+  const rightTop = companyFirst ? exp.location : exp.period;
+  const rightSub = companyFirst ? exp.period : exp.location;
+  const heading = `    \\resumeSubheading\n      {${escapeLatex(primary)}}{${escapeLatex(rightTop)}}\n      {${escapeLatex(secondary)}}{${escapeLatex(rightSub)}}`;
   if (exp.bullets.length === 0) return heading;
-  const items = exp.bullets.map((b) => `        \\resumeItem{${escapeLatex(b)}}`).join('\n');
+  const items = exp.bullets.map((b) => `        \\resumeItem{${formatRichLatex(b)}}`).join('\n');
   return `${heading}\n      \\resumeItemListStart\n${items}\n      \\resumeItemListEnd`;
 }
 
-function buildExperienceSection(doc: CanonicalCvDocument, companyFirst: boolean): string {
-  const entries = doc.experiences.map((exp) => renderExperienceEntry(exp, companyFirst)).join('\n');
+function buildExperienceSection(doc: CanonicalCvDocument, companyFirst: boolean, uppercaseCompany: boolean): string {
+  const entries = doc.experiences.map((exp) => renderExperienceEntry(exp, companyFirst, uppercaseCompany)).join('\n');
   return [
     '\\section{Experience}',
     '  \\resumeSubHeadingListStart',
@@ -162,12 +179,55 @@ function buildExperienceSection(doc: CanonicalCvDocument, companyFirst: boolean)
   ].join('\n');
 }
 
+function buildEducationSection(doc: CanonicalCvDocument): string {
+  if (doc.educationEntries?.length) {
+    const entries = doc.educationEntries.map((edu) => {
+      const deg = [edu.degree, edu.fieldOfStudy].filter(Boolean).join(' in ');
+      const dates = edu.period || [edu.startDate, edu.endDate].filter(Boolean).join(' -- ');
+      return `    \\resumeSubheading\n      {${escapeLatex(edu.institution || deg)}}{${escapeLatex(edu.location ?? '')}}\n      {${escapeLatex(deg)}}{${escapeLatex(dates)}}`;
+    }).join('\n');
+    return `\\section{Education}\n  \\resumeSubHeadingListStart\n${entries}\n  \\resumeSubHeadingListEnd`;
+  }
+  return `\\section{Education}\n\\small{${escapeLatex(doc.education)}}`;
+}
+
+function buildOptionalSections(doc: CanonicalCvDocument): string[] {
+  const out: string[] = [];
+  if (doc.certifications?.length) {
+    const items = doc.certifications.map((c) => `  \\resumeItem{\\textbf{${escapeLatex(c.name)}}${c.issuer ? ` -- ${escapeLatex(c.issuer)}` : ''}${c.date ? ` (${escapeLatex(c.date)})` : ''}}`).join('\n');
+    out.push(`\\section{Certifications}\n\\resumeItemListStart\n${items}\n\\resumeItemListEnd`);
+  }
+  if (doc.projects?.length) {
+    const entries = doc.projects.map((p) => {
+      const items = p.highlights.map((h) => `        \\resumeItem{${formatRichLatex(h)}}`).join('\n');
+      const head = `    \\resumeSubheading{${escapeLatex(p.name)}}{${escapeLatex(p.date ?? '')}}{${escapeLatex(p.role ?? '')}}{}`;
+      return items ? `${head}\n      \\resumeItemListStart\n${items}\n      \\resumeItemListEnd` : head;
+    }).join('\n');
+    out.push(`\\section{Projects}\n  \\resumeSubHeadingListStart\n${entries}\n  \\resumeSubHeadingListEnd`);
+  }
+  if (doc.awards?.length) {
+    const items = doc.awards.map((a) => `  \\resumeItem{\\textbf{${escapeLatex(a.title)}}${a.issuer ? ` -- ${escapeLatex(a.issuer)}` : ''}}`).join('\n');
+    out.push(`\\section{Awards}\n\\resumeItemListStart\n${items}\n\\resumeItemListEnd`);
+  }
+  if (doc.publications?.length) {
+    const items = doc.publications.map((p) => `  \\resumeItem{\\textbf{${escapeLatex(p.title)}}${p.venue ? `, ${escapeLatex(p.venue)}` : ''}${p.date ? ` (${escapeLatex(p.date)})` : ''}}`).join('\n');
+    out.push(`\\section{Publications}\n\\resumeItemListStart\n${items}\n\\resumeItemListEnd`);
+  }
+  for (const custom of doc.customSections ?? []) {
+    if (!custom.items.length) continue;
+    const items = custom.items.map((i) => `  \\resumeItem{${formatRichLatex(i.heading ? `**${i.heading}**: ${i.text}` : i.text)}}`).join('\n');
+    out.push(`\\section{${escapeLatex(custom.title)}}\n\\resumeItemListStart\n${items}\n\\resumeItemListEnd`);
+  }
+  return out;
+}
+
 /** Compiles a CanonicalCvDocument into a publication-grade Jake's/ATS LaTeX document. */
 export function compileLatexCvFromDoc(doc: CanonicalCvDocument): string {
-  const spec = LATEX_THEMES[doc.theme];
+  const theme = resolveVisualTheme(doc.theme);
+  const spec = LATEX_THEMES[theme];
   const skills = buildSkillsSection(doc);
   const summary = doc.summary
-    ? `\\section{${escapeLatex(doc.summaryHeading)}}\n\\small{${escapeLatex(doc.summary)}}`
+    ? `\\section{${escapeLatex(doc.summaryHeading)}}\n\\small{${formatRichLatex(doc.summary)}}`
     : '';
   const languages = doc.languages.length > 0
     ? `\\section{Languages}\n\\small{${escapeLatex(doc.languages.join(' · '))}}`
@@ -179,9 +239,10 @@ export function compileLatexCvFromDoc(doc: CanonicalCvDocument): string {
     buildHeader(doc, spec),
     summary,
     doc.skillsPosition === 'top' ? skills : '',
-    buildExperienceSection(doc, spec.companyFirst),
+    buildExperienceSection(doc, spec.companyFirst, theme === 'harvard_finance'),
     doc.skillsPosition === 'bottom' ? skills : '',
-    `\\section{Education}\n\\small{${escapeLatex(doc.education)}}`,
+    buildEducationSection(doc),
+    ...buildOptionalSections(doc),
     languages,
     referees,
   ].filter(Boolean);

@@ -2,7 +2,9 @@
 
 import type { ReactElement } from 'react';
 import { useCallback, useEffect, useState } from 'react';
+import { useOptionalEntitlement } from '../../lib/billing/entitlement-provider';
 import type { EntitlementState } from '../../lib/billing/entitlements';
+import { getCatalogEntry } from '../../lib/billing/plan-catalog';
 import { PLANS, planShowsExpiryBadge, type PlanId } from '../../lib/billing/plans';
 import { PauseCancelPanel } from './pause-cancel-panel';
 import { RefundRequestDialog } from './refund-request-dialog';
@@ -32,7 +34,7 @@ const DEFAULT_ENTITLEMENT: EntitlementState = {
   paused: false,
 };
 
-const PURCHASABLE_PLANS: readonly PlanId[] = ['sprint_30d', 'pass_90d', 'pro_monthly', 'career_radar'];
+const PURCHASABLE_PLANS: readonly PlanId[] = ['starter_monthly', 'sprint_30d', 'pass_90d', 'pro_monthly'];
 
 function formatExpiry(iso: string | null): string | null {
   return iso ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(iso)) : null;
@@ -40,6 +42,12 @@ function formatExpiry(iso: string | null): string | null {
 
 function formatUsd(cents: number): string {
   return cents === 0 ? '$0' : `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
+}
+
+function formatInr(paise: number | null | undefined, isMonthly: boolean): string | null {
+  if (!paise) return null;
+  const rupees = Math.round(paise / 100).toLocaleString('en-IN');
+  return isMonthly ? `\u20b9${rupees}/mo` : `\u20b9${rupees}`;
 }
 
 async function postRefundRequest(): Promise<{ outcome: 'refund' | 'ticket'; message?: string; entitlement?: EntitlementState }> {
@@ -82,6 +90,9 @@ function PreviewModeBanner({ stripeLive, razorpayLive }: { stripeLive: boolean; 
 
 function BillingPlanCard({ id, isCurrent, onSelect }: { id: PlanId; isCurrent: boolean; onSelect: (planId: PlanId) => void }): ReactElement {
   const plan = PLANS[id];
+  const entry = getCatalogEntry(id);
+  const isSub = plan.stripeMode === 'subscription';
+  const inrLabel = formatInr(entry?.priceInrPaise, isSub);
   const highlighted = id === 'sprint_30d';
   const btnClass = isCurrent
     ? 'border border-border bg-surface-subtle text-ink-tertiary cursor-default'
@@ -100,12 +111,12 @@ function BillingPlanCard({ id, isCurrent, onSelect }: { id: PlanId; isCurrent: b
         </div>
         <p className="flex items-baseline gap-1">
           <strong className="tabular-telemetry text-2xl font-semibold text-ink"><bdi dir="ltr">{formatUsd(plan.priceUsdCents)}</bdi></strong>
-          <span className="text-xs text-ink-tertiary">{plan.stripeMode === 'subscription' ? '/ month' : 'one-time'}</span>
+          <span className="text-xs text-ink-tertiary">{isSub ? '/ month' : 'one-time'}</span>
         </p>
         <p className="text-xs text-ink-secondary">{plan.description}</p>
-        {id === 'sprint_30d' ? <p className="text-xs font-medium text-cobalt">India PPP: <bdi dir="ltr">₹1,299</bdi> one-time via Razorpay</p> : null}
+        {inrLabel ? <p className="text-xs font-medium text-cobalt">India PPP: <bdi dir="ltr">{inrLabel}</bdi> via Razorpay</p> : null}
       </div>
-      <button type="button" disabled={isCurrent} onClick={() => onSelect(id)} className={`mt-5 inline-flex w-full items-center justify-center rounded-lg px-3 py-2 text-sm font-medium transition-colors ${btnClass}`}>
+      <button type="button" disabled={isCurrent} onClick={() => onSelect(id)} className={`mt-5 inline-flex w-full items-center justify-center rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${btnClass}`}>
         {isCurrent ? 'Current plan' : 'Choose plan'}
       </button>
     </article>
@@ -143,6 +154,7 @@ function GuaranteesGrid({
 }
 
 function useBillingEntitlement() {
+  const ctx = useOptionalEntitlement();
   const [entitlement, setEntitlement] = useState<EntitlementState | null>(null);
   const load = useCallback(async () => {
     const res = await fetch('/api/v1/billing/entitlement');
@@ -158,14 +170,17 @@ function useBillingEntitlement() {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ action }),
     });
-    if (res.ok) setEntitlement(((await res.json()) as { entitlement: EntitlementState }).entitlement);
+    if (res.ok) {
+      setEntitlement(((await res.json()) as { entitlement: EntitlementState }).entitlement);
+      void ctx?.refreshEntitlement();
+    }
   }
 
-  return { entitlement, setEntitlement, portalAction };
+  return { entitlement, snapshot: ctx?.entitlement ?? null, setEntitlement, portalAction, refreshCtx: ctx?.refreshEntitlement };
 }
 
 export function BillingShell({ stripeLive = false, razorpayLive = false }: BillingShellProps): ReactElement {
-  const { entitlement, setEntitlement, portalAction } = useBillingEntitlement();
+  const { entitlement, snapshot, setEntitlement, portalAction, refreshCtx } = useBillingEntitlement();
   const [checkoutNotice, setCheckoutNotice] = useState<CheckoutNotice | null>(null);
   const activeEnt = entitlement ?? DEFAULT_ENTITLEMENT;
   const expiry = entitlement && planShowsExpiryBadge(entitlement.planId) ? formatExpiry(entitlement.expiresAt) : null;
@@ -174,7 +189,7 @@ export function BillingShell({ stripeLive = false, razorpayLive = false }: Billi
     <div className="space-y-6">
       <PreviewModeBanner stripeLive={stripeLive} razorpayLive={razorpayLive} />
       <div className="rounded-xl border border-border bg-surface p-5">
-        <UsageMeter entitlement={activeEnt} />
+        <UsageMeter entitlement={activeEnt} snapshot={snapshot} />
         {expiry ? <p className="mt-3 inline-flex items-center rounded-lg border border-emerald-border bg-emerald-tint/60 px-3 py-1.5 text-xs font-medium text-emerald">Expires on {expiry} — Zero Auto-Renew</p> : null}
       </div>
       {checkoutNotice ? (
@@ -195,6 +210,7 @@ export function BillingShell({ stripeLive = false, razorpayLive = false }: Billi
         onRequestRefund={async () => {
           const data = await postRefundRequest();
           if (data.entitlement) setEntitlement(data.entitlement);
+          void refreshCtx?.();
           return data.message !== undefined ? { outcome: data.outcome, message: data.message } : { outcome: data.outcome };
         }}
       />

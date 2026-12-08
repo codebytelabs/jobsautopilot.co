@@ -85,8 +85,10 @@ describe('docx generator', () => {
     expect(new Set(xmlByTheme.values()).size).toBe(5);
     expect(xmlByTheme.get('executive_international')).toContain('1B365D');
     expect(xmlByTheme.get('executive_international')).toContain('w:top="936"');
-    expect(xmlByTheme.get('modern_minimal')).toContain('2563EB');
-    expect(xmlByTheme.get('harvard_finance')).toContain('w:top="864"');
+    expect(xmlByTheme.get('modern_minimal')).toContain('w:top="765"');
+    expect(xmlByTheme.get('modern_minimal')).toContain('w:line="360"');
+    expect(xmlByTheme.get('harvard_finance')).toContain('w:top="765"');
+    expect(xmlByTheme.get('harvard_finance')).toContain('404040');
   });
 
   it('resolves global_universal_a4 CanonicalCvDocument to exact A4 dimensions (11906x16838)', async () => {

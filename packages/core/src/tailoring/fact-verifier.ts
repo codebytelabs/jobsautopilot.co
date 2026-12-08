@@ -1,5 +1,7 @@
 const NUMBER_RE =
   /(?<![A-Za-z0-9])\d+(?:[.,]\d+)?(?:\+|%|x|k|m|b|ms|s|hrs?|yrs?)?(?![A-Za-z0-9])/gi;
+const TIMELINE_RE =
+  /\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\b|\b(?:[Qq][1-4]|FY\d{2,4}|(?:19|20)\d{2})\b|\b\d+\+?\s*(?:years?|yrs?|months?|mos?|weeks?|wks?|days?|hours?|hrs?)\b/g;
 const TOKEN_RE =
   /(?<![A-Za-z0-9+#.])(?:[A-Za-z][A-Za-z0-9+#.-]*|\.[A-Za-z][A-Za-z0-9+#.-]*)(?![A-Za-z0-9+#.])/g;
 const BRACKET_TAG_RE = /\[.*?:.*?\]/g;
@@ -50,6 +52,9 @@ function checkHyperboleAndBrackets(bullet: string, failures: string[]): void {
   }
   for (const match of bullet.matchAll(BRACKET_TAG_RE)) {
     failures.push(`bracket_tag:${match[0]}`);
+  }
+  if (bullet.includes('[...]')) {
+    failures.push('bracket_tag:[...]');
   }
 }
 
@@ -126,12 +131,23 @@ function checkVerbScope(
   if (maxBulletRung > maxFactRung) failures.push(`scope_inflation:${worstVerb}`);
 }
 
-function checkTokensAndScope(
-  bullet: string,
-  citedFacts: readonly string[],
-  failures: string[],
-): void {
-  const factTokens = citedFacts.flatMap((fact) => tokenizeWithPosition(fact));
+function checkTimelines(bullet: string, originalBullet: string, failures: string[]): void {
+  const origTimelines = new Set<string>();
+  for (const m of originalBullet.matchAll(TIMELINE_RE)) {
+    origTimelines.add(m[0].toLowerCase().replace(/\s+/g, ' '));
+  }
+  for (const m of bullet.matchAll(TIMELINE_RE)) {
+    const norm = m[0].toLowerCase().replace(/\s+/g, ' ');
+    if (!origTimelines.has(norm)) failures.push(`timeline:${m[0]}`);
+  }
+}
+
+function buildFactVocab(facts: readonly string[]): {
+  factTokens: TokenInfo[];
+  factExact: Set<string>;
+  factStems: Set<string>;
+} {
+  const factTokens = facts.flatMap((fact) => tokenizeWithPosition(fact));
   const factExact = new Set(factTokens.map((t) => t.norm));
   const factStems = new Set<string>();
   for (const tok of factTokens) {
@@ -139,7 +155,15 @@ function checkTokensAndScope(
       for (const stem of stemVariants(tok.norm)) factStems.add(stem);
     }
   }
-  const bulletTokens = tokenizeWithPosition(bullet);
+  return { factTokens, factExact, factStems };
+}
+
+function checkTokensAgainstVocab(
+  bulletTokens: readonly TokenInfo[],
+  factExact: ReadonlySet<string>,
+  factStems: ReadonlySet<string>,
+  failures: string[],
+): void {
   for (const tok of bulletTokens) {
     if (STOP_WORDS.has(tok.norm) || (tok.norm.length < 3 && !SHORT_TECH_TOKENS.has(tok.norm))) {
       continue;
@@ -150,7 +174,6 @@ function checkTokensAndScope(
       stemVariants(tok.norm).some((s) => factStems.has(s));
     if (!stemMatch) failures.push(tok.raw);
   }
-  checkVerbScope(bulletTokens, factTokens, failures);
 }
 
 export function verifyBulletFacts(
@@ -161,6 +184,29 @@ export function verifyBulletFacts(
   const failures: string[] = [];
   checkHyperboleAndBrackets(bullet, failures);
   checkNumbers(bullet, citedFacts, failures);
-  checkTokensAndScope(bullet, citedFacts, failures);
+  const { factTokens, factExact, factStems } = buildFactVocab(citedFacts);
+  const bulletTokens = tokenizeWithPosition(bullet);
+  checkTokensAgainstVocab(bulletTokens, factExact, factStems, failures);
+  checkVerbScope(bulletTokens, factTokens, failures);
+  return { passed: failures.length === 0, failures };
+}
+
+/** V2 verifier grounding numbers/timelines/scope in originalBullet and tools/keywords in allowedSkills + rawSourceText. */
+export function verifyBulletFactsV2(
+  originalBullet: string,
+  candidateBullet: string,
+  allowedSkills: readonly string[] = [],
+  rawSourceText = '',
+): FactVerificationResult {
+  if (!candidateBullet.trim()) return { passed: false, failures: ['empty_bullet'] };
+  const failures: string[] = [];
+  checkHyperboleAndBrackets(candidateBullet, failures);
+  checkNumbers(candidateBullet, [originalBullet], failures);
+  checkTimelines(candidateBullet, originalBullet, failures);
+  const vocab = buildFactVocab([originalBullet, rawSourceText, ...allowedSkills]);
+  const origTokens = tokenizeWithPosition(originalBullet);
+  const bulletTokens = tokenizeWithPosition(candidateBullet);
+  checkTokensAgainstVocab(bulletTokens, vocab.factExact, vocab.factStems, failures);
+  checkVerbScope(bulletTokens, origTokens, failures);
   return { passed: failures.length === 0, failures };
 }

@@ -1,6 +1,6 @@
 import type { PromptId, TaskTier } from './prompt-loader';
 
-export const MODEL_FAMILIES = ['google', 'anthropic', 'openai'] as const;
+export const MODEL_FAMILIES = ['google', 'anthropic', 'openai', 'openrouter'] as const;
 export type ModelFamily = (typeof MODEL_FAMILIES)[number];
 
 export const TASK_NAMES = [
@@ -12,6 +12,8 @@ export const TASK_NAMES = [
   'resume_drafter',
   'interview_dossier',
   'fact_check_reviewer',
+  'cv_normalize',
+  'cv_bullet_polish',
 ] as const;
 
 export type TaskName = (typeof TASK_NAMES)[number];
@@ -38,7 +40,7 @@ interface RouteRow {
 }
 
 export const TIER_MODEL_IDS: Readonly<Record<TaskTier, readonly string[]>> = {
-  budget: ['gemini-2.5-flash', 'claude-3-5-haiku-latest', 'gpt-4o-mini'],
+  budget: ['gemini-2.5-flash', 'claude-3-5-haiku-latest', 'gpt-4o-mini', 'deepseek/deepseek-v4.1-flash-1017'],
   frontier: ['claude-sonnet-4-5-20250929', 'gpt-5'],
   verifier: ['gemini-2.5-pro', 'gpt-4.1'],
 };
@@ -52,6 +54,8 @@ export const ROUTE_TABLE: Readonly<Record<TaskName, RouteRow>> = {
   resume_drafter: route('frontier', 'resume-drafter', 'anthropic', 'claude-sonnet-4-5-20250929', 0.15, 3200, true),
   interview_dossier: route('frontier', 'interview-dossier', 'anthropic', 'claude-sonnet-4-5-20250929', 0.25, 2800, true),
   fact_check_reviewer: route('verifier', 'fact-check-reviewer', 'google', 'gemini-2.5-pro', 0, 1800, false),
+  cv_normalize: route('budget', 'cv-normalize', 'openrouter', 'deepseek/deepseek-v4.1-flash-1017', 0, 4000, false),
+  cv_bullet_polish: route('budget', 'cv-bullet-polish', 'openrouter', 'deepseek/deepseek-v4.1-flash-1017', 0.15, 2400, true),
 };
 
 function route(

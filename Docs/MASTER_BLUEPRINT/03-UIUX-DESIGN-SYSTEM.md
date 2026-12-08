@@ -881,7 +881,7 @@ Before mapping any input, the extension runs a strict **CSS-Honeypot Visibility 
 
 #### C. 4-Item Pre-Flight Checklist & Mandatory Human Submit Gate
 Inside the `344px` HUD panel:
-1. **`[✓] Tailored CV Attached`** — Shows exact file name injected via `DataTransfer` (`Vishnu_Medara_Stripe_DE_A4.pdf · 98.6% ATS parse`).
+1. **`[✓] Tailored CV Attached`** — Shows exact file name injected via `DataTransfer` (`Alex_Rivera_Stripe_DE_A4.pdf · 98.6% ATS parse`).
 2. **`[✓] Standard Profile Mapped`** — Count (`11 of 11 verified fields filled`). Clickable to highlight fields.
 3. **`[⚠] AI-Drafted Answers Reviewed`** — Count (`0 of 2 reviewed`). Clicking cycles scroll smoothly (`scroll-margin-block: 88px`) to each Amber-ringed `<textarea>` until user clicks `[Looks Good ✓]` or edits it.
 4. **`[●] Sensitive / Legal Questions`** — Count (`1 remaining`). Clicking scrolls directly to the Cobalt-ringed field.
@@ -972,7 +972,7 @@ Inside the `344px` HUD panel:
 │Rail│ JD PILLS (22%/304px) │ VISUAL DIFF & PROVENANCE (42%/580px)      │ LIVE TYPST PDF PREVIEW (36%/500) │
 │Icon│                      │ [●Visual Diff] [Clean Edit] [YAML] [Cover]│ [●PDF] [ATS X-Ray: 98.6%✓] [100%]│
 │Only│ MUST-HAVE COVERAGE   │ ───────────────────────────────────────── │ ┌──────────────────────────────┐ │
-│    │ ┌──────────────────┐ │ EXPERIENCE · Grab Holdings (2021–2024)    │ │  VISHNU MEDARA               │ │
+│    │ ┌──────────────────┐ │ EXPERIENCE · Grab Holdings (2021–2024)    │ │  ALEX RIVERA                 │ │
 │ ◎  │ │▌Kafka Pipelines  │◄┼─┐ ┌─────────────────────────────────────┐ │ │  Singapore PR · Notice: 30d  │ │
 │ ▤  │ │  Matched [F-042] │ │ └─┤▌Engineered Kafka event bus cutting  │ │ │  ──────────────────────────  │ │
 │ ✦  │ └──────────────────┘ │   │ p99 order latency 40% (140ms→84ms)  │ │ │  EXPERIENCE                  │ │
@@ -1040,12 +1040,12 @@ Inside the `344px` HUD panel:
 │                                                                      │ │ Stripe · GH T1 Adapter · 1/5  │ │
 │  First Name *                                                        │ ├───────────────────────────────┤ │
 │  ┌───────────────────────────────────────┐ [✓ Verified · F-001]      │ │ PRE-FLIGHT CHECKLIST   (2/4)  │ │
-│  │ Vishnu                                │ (1.5px Emerald Ring)      │ │ ✓ CV Attached (Stripe_SG.pdf) │ │
+│  │ Alex                                  │ (1.5px Emerald Ring)      │ │ ✓ CV Attached (Stripe_SG.pdf) │ │
 │  └───────────────────────────────────────┘                           │ │ ✓ Standard Fields (11/11)     │ │
 │                                                                      │ │ ⚠ AI Drafts to Review (1)   → │ │
 │  Resume/CV *                                                         │ │ ● Sensitive Questions (1)   → │ │
 │  ┌───────────────────────────────────────┐ [✓ Attached · 98.6% ATS]  │ ├───────────────────────────────┤ │
-│  │ Vishnu_Medara_Stripe_SG_A4.pdf (142KB)│ (DataTransfer API)        │ │ ACTIVE REVIEW ITEM            │ │
+│  │ Alex_Rivera_Stripe_SG_A4.pdf (142KB)  │ (DataTransfer API)        │ │ ACTIVE REVIEW ITEM            │ │
 │  └───────────────────────────────────────┘                           │ │ Custom Q: "Why Stripe?"       │ │
 │                                                                      │ │ Grounded in: [F-042] [F-019]  │ │
 │  Why do you want to work at Stripe? *                                │ │ [Confirm Draft ✓]  [Shorter]  │ │

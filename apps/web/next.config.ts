@@ -3,11 +3,25 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@ja/core', '@ja/ui', '@ja/country-packs'],
+  transpilePackages: ['@ja/core', '@ja/ui', '@ja/country-packs', '@ja/ai'],
   outputFileTracingRoot: path.join(__dirname, '../../'),
   outputFileTracingIncludes: {
+    '/api/public/cv/parse': ['../../packages/ai/prompts/v1/*.md'],
     '/api/public/export-docx': ['../../packages/country-packs/templates/docx/*.json'],
-    '/api/public/export-pdf': ['../../packages/country-packs/templates/docx/*.json'],
+    '/api/public/export-cover-docx': ['../../packages/country-packs/templates/docx/*.json'],
+    '/api/public/cv/templates': ['../../packages/country-packs/templates/docx/*.json'],
+    '/api/public/export-pdf': [
+      '../../packages/country-packs/templates/docx/*.json',
+      '../../packages/core/assets/fonts/*.ttf',
+    ],
+    '/api/public/export-cover-pdf': [
+      '../../packages/country-packs/templates/docx/*.json',
+      '../../packages/core/assets/fonts/*.ttf',
+    ],
+    '/api/v1/documents/[id]/export': [
+      '../../packages/country-packs/templates/docx/*.json',
+      '../../packages/core/assets/fonts/*.ttf',
+    ],
   },
   images: {
     formats: ['image/avif', 'image/webp'],
