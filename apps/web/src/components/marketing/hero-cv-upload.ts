@@ -79,19 +79,33 @@ export function persistUpload(baseCv: BaseCvProfile, loops: ProfileLoop[]): void
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
 }
 
-export async function parseCvFile(
-  file: File,
-): Promise<{ ok: true; baseCv: BaseCvProfile; loops: ProfileLoop[] } | { ok: false }> {
+const MAX_UPLOAD_BYTES = Math.floor(4.4 * 1024 * 1024);
+
+export type ParseCvFileResult =
+  | { ok: true; baseCv: BaseCvProfile; loops: ProfileLoop[]; charCount: number }
+  | { ok: false; message: string };
+
+export async function parseCvFile(file: File): Promise<ParseCvFileResult> {
+  if (file.size === 0) return { ok: false, message: 'That file is empty (0 bytes).' };
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return { ok: false, message: 'File exceeds 4.4 MB upload limit — compress images or export a lighter PDF/DOCX.' };
+  }
   const form = new FormData();
   form.append('file', file);
   try {
     const res = await fetch('/api/public/cv/parse', { method: 'POST', body: form });
-    if (!res.ok) return { ok: false };
-    const json = (await res.json()) as { ok?: boolean; baseCv?: BaseCvProfile; suggestedLoops?: ProfileLoop[] };
-    if (!json.ok || !json.baseCv) return { ok: false };
-    return { ok: true, baseCv: json.baseCv, loops: json.suggestedLoops ?? [] };
+    if (res.status === 413) {
+      return { ok: false, message: 'File exceeds 4.4 MB upload limit — remove embedded images or export a lighter PDF/DOCX.' };
+    }
+    const json = (await res.json()) as {
+      ok?: boolean; baseCv?: BaseCvProfile; suggestedLoops?: ProfileLoop[]; charCount?: number; message?: string;
+    };
+    if (!res.ok || !json.ok || !json.baseCv) {
+      return { ok: false, message: json.message ?? 'Could not parse that file. Try a text-based PDF or DOCX.' };
+    }
+    return { ok: true, baseCv: json.baseCv, loops: json.suggestedLoops ?? [], charCount: json.charCount ?? 0 };
   } catch {
-    return { ok: false };
+    return { ok: false, message: 'Could not read that file. Try a text-based PDF, DOCX, or TXT resume.' };
   }
 }
 
@@ -103,7 +117,7 @@ export async function uploadHeroCv(file: File, onStatus: (message: string) => vo
   onStatus(`Reading ${file.name}…`);
   const result = await parseCvFile(file);
   if (!result.ok) {
-    onStatus('Could not parse that file. Try a text-based PDF or DOCX.');
+    onStatus(result.message);
     return;
   }
   persistUpload(result.baseCv, result.loops);

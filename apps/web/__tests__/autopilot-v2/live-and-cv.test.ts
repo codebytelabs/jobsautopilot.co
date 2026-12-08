@@ -1,6 +1,8 @@
+import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { generateDocxBuffer } from '@ja/core/server/docx';
 import { buildTailoredDocxPayload } from '../../src/lib/cv/build-docx-payload';
+import { extractResumeFromBytes } from '../../src/lib/cv/extract-resume-text';
 import { parseResumeTextToBaseCv, suggestLoopsFromBaseCv } from '../../src/lib/cv/parse-cv';
 import { mergeLiveJobs } from '../../src/lib/autopilot/live-jobs';
 import { INITIAL_AUTOPILOT_STATE } from '../../src/lib/autopilot/seed-state';
@@ -81,4 +83,76 @@ describe('resume parser & real docx export', () => {
     expect(buf[0]).toBe(0x50);
     expect(buf[1]).toBe(0x4b);
   });
+
+  it('extracts text from DOCX archives containing headers, textboxes, and data-descriptor flags', async () => {
+    const zipBuf = buildTestZip([
+      {
+        name: 'word/header1.xml',
+        content: '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>Priya Nair · Staff Systems Engineer</w:t></w:r></w:p></w:hdr>',
+      },
+      {
+        name: 'word/document.xml',
+        content: '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><w:body><mc:AlternateContent><mc:Choice><w:txbxContent><w:p><w:r><w:t>• Built Go, TypeScript, Kafka, and PostgreSQL pipelines at 99.99% uptime.</w:t></w:r></w:p></w:txbxContent></mc:Choice><mc:Fallback><w:p><w:r><w:t>Duplicate fallback</w:t></w:r></w:p></mc:Fallback></mc:AlternateContent></w:body></w:document>',
+      },
+    ]);
+    const extracted = await extractResumeFromBytes(zipBuf, 'priya_cv.docx');
+    expect(extracted.ok).toBe(true);
+    if (extracted.ok) {
+      expect(extracted.text).toContain('Priya Nair');
+      expect(extracted.text).toContain('Kafka');
+      expect(extracted.text).not.toContain('Duplicate fallback');
+    }
+  });
+
+  it('handles RTF resumes and returns explicit guidance on legacy .doc binaries', async () => {
+    const rtf = Buffer.from('{\\rtf1\\ansi Vish Medara\\par Senior Backend Engineer with Python, PostgreSQL, Kubernetes.\\par}', 'utf8');
+    const rtfRes = await extractResumeFromBytes(rtf, 'resume.docx');
+    expect(rtfRes.ok).toBe(true);
+
+    const oleDoc = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0]);
+    const docRes = await extractResumeFromBytes(oleDoc, 'legacy.doc');
+    expect(docRes.ok).toBe(false);
+    if (!docRes.ok) expect(docRes.code).toBe('LEGACY_DOC');
+  });
 });
+
+function buildTestZip(entries: Array<{ name: string; content: string }>): Buffer {
+  const locals: Buffer[] = [];
+  const centrals: Buffer[] = [];
+  let offset = 0;
+  for (const entry of entries) {
+    const nameBuf = Buffer.from(entry.name, 'utf8');
+    const raw = Buffer.from(entry.content, 'utf8');
+    const comp = deflateRawSync(raw);
+    const local = Buffer.alloc(30 + nameBuf.length);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(0x08, 6);
+    local.writeUInt16LE(8, 8);
+    local.writeUInt32LE(0, 18); // Data-descriptor: 0 in local header!
+    local.writeUInt16LE(nameBuf.length, 26);
+    nameBuf.copy(local, 30);
+    const central = Buffer.alloc(46 + nameBuf.length);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(0x08, 8);
+    central.writeUInt16LE(8, 10);
+    central.writeUInt32LE(comp.length, 20);
+    central.writeUInt32LE(raw.length, 24);
+    central.writeUInt16LE(nameBuf.length, 28);
+    central.writeUInt32LE(offset, 42);
+    nameBuf.copy(central, 46);
+    locals.push(local, comp);
+    centrals.push(central);
+    offset += local.length + comp.length;
+  }
+  const cdBuf = Buffer.concat(centrals);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(entries.length, 8);
+  eocd.writeUInt16LE(entries.length, 10);
+  eocd.writeUInt32LE(cdBuf.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, cdBuf, eocd]);
+}

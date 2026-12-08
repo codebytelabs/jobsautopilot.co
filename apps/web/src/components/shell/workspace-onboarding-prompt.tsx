@@ -1,19 +1,10 @@
 'use client';
 
-import type { BaseCvProfile, ProfileLoop } from '@ja/core/types';
 import { ArrowRight, FileUp, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useRef, useState, type ChangeEvent, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
-
-async function parseUploadedCv(file: File): Promise<{ baseCv: BaseCvProfile; loops: ProfileLoop[] } | null> {
-  const form = new FormData();
-  form.append('file', file);
-  const res = await fetch('/api/public/cv/parse', { method: 'POST', body: form });
-  if (!res.ok) return null;
-  const data = (await res.json()) as { ok?: boolean; baseCv?: BaseCvProfile; suggestedLoops?: ProfileLoop[] };
-  return data.ok && data.baseCv ? { baseCv: data.baseCv, loops: data.suggestedLoops ?? [] } : null;
-}
+import { parseCvFile } from '../marketing/hero-cv-upload';
 
 function useInlineCvUpload() {
   const { completeOnboarding } = useAutopilot();
@@ -27,10 +18,10 @@ function useInlineCvUpload() {
     if (!file) return;
     setBusy(true);
     setStatus(`Parsing ${file.name}…`);
-    const parsed = await parseUploadedCv(file);
+    const parsed = await parseCvFile(file);
     setBusy(false);
-    if (!parsed) {
-      setStatus('Could not parse file — use .pdf, .docx, or .txt, or run Guided Setup.');
+    if (!parsed.ok) {
+      setStatus(parsed.message);
       return;
     }
     completeOnboarding({ baseCv: parsed.baseCv, loops: parsed.loops, settings: { onboardingCompleted: true } });

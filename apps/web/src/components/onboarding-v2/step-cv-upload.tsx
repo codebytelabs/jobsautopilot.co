@@ -5,6 +5,7 @@ import { CheckCircle2, FileText, Upload } from 'lucide-react';
 import { useMemo, useState, type DragEvent, type ReactElement } from 'react';
 import { parseOpenEndedIntent } from '../../../../../packages/core/src/tailoring/role-expander';
 import { OpenIntentBox } from '../global-inputs/open-intent-box';
+import { parseCvFile } from '../marketing/hero-cv-upload';
 
 export interface StepCvUploadProps {
   baseCv: BaseCvProfile;
@@ -14,19 +15,17 @@ export interface StepCvUploadProps {
 }
 
 type InputMode = 'upload' | 'manual';
-const ACCEPTED_CV_TYPES = '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain';
+const ACCEPTED_CV_TYPES = '.pdf,.docx,.rtf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/rtf,text/plain';
 
 async function uploadAndParseCv(file: File): Promise<{ ok: true; baseCv: BaseCvProfile; suggestedLoops: ProfileLoop[]; summary: string } | { ok: false; message: string }> {
-  try {
-    const form = new FormData();
-    form.append('file', file);
-    const res = await fetch('/api/public/cv/parse', { method: 'POST', body: form });
-    const json = (await res.json()) as { ok?: boolean; baseCv?: BaseCvProfile; suggestedLoops?: ProfileLoop[]; charCount?: number; message?: string };
-    if (!res.ok || !json.ok || !json.baseCv) return { ok: false, message: json.message ?? 'Could not parse CV file.' };
-    return { ok: true, baseCv: json.baseCv, suggestedLoops: json.suggestedLoops ?? [], summary: `Parsed ${file.name} (${json.charCount ?? 0} chars · ${json.baseCv.skills.length} skills)` };
-  } catch {
-    return { ok: false, message: 'Network error while reading file.' };
-  }
+  const parsed = await parseCvFile(file);
+  if (!parsed.ok) return { ok: false, message: parsed.message };
+  return {
+    ok: true,
+    baseCv: parsed.baseCv,
+    suggestedLoops: parsed.loops,
+    summary: `Parsed ${file.name} (${parsed.charCount} chars · ${parsed.baseCv.skills.length} skills)`,
+  };
 }
 
 function InputModeToggle({ mode, onChange }: { mode: InputMode; onChange: (next: InputMode) => void }): ReactElement {
