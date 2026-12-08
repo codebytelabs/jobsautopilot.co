@@ -109,7 +109,8 @@ function buildCoverParagraphs(
   topSkills: readonly string[],
 ): string {
   const skillsText = topSkills.join(', ') || baseCv.headline;
-  const p1 = `Hello ${job.company} hiring team — I am applying for the ${job.title} role. As a ${baseCv.headline} (${baseCv.location}), my recent work aligns directly with your stack across ${skillsText}.`;
+  const locSuffix = baseCv.location.trim() ? ` in ${baseCv.location.trim()}` : '';
+  const p1 = `Hello ${job.company} hiring team — I am applying for the ${job.title} role. As a ${baseCv.headline}${locSuffix}, my recent work aligns directly with your stack across ${skillsText}.`;
   const bullets = packet.bulletDiffs.slice(0, 2);
   const evidence = bullets.length > 0
     ? bullets.map((b) => `At ${b.experienceLabel.split(' · ')[1] ?? b.experienceLabel}: ${b.restitchedBullet}`).join(' ')

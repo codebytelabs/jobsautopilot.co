@@ -55,7 +55,7 @@ function QuotaUsagePills(props: {
 
 function TopbarActions(props: { onRunCycle: () => void; onOpenNewLoop: () => void }): ReactElement {
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-1.5 lg:flex-nowrap">
+    <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 xl:flex-nowrap">
       <CommandPalette onRunCycle={props.onRunCycle} />
       <ExtensionStatusPill />
       <DensityToggle />
@@ -112,9 +112,9 @@ export function AppTopbar(): ReactElement {
   const ctrl = useTopbarActions(state.loops.length, activeLoopsCount);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur-sm">
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 px-4 py-2 md:px-6 lg:h-14 lg:flex-nowrap lg:py-0">
-        <div className="flex min-w-0 items-center gap-2.5">
+    <header className="sticky top-0 z-20 max-w-full overflow-x-clip border-b border-border bg-surface/95 backdrop-blur-sm">
+      <div className="flex min-h-14 max-w-full flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4 md:px-6 xl:h-14 xl:flex-nowrap xl:py-0">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:flex-nowrap">
           <MasterAutopilotButton enabled={state.settings.masterAutopilotEnabled} activeLoopsCount={activeLoopsCount} dailyCap={state.settings.dailyApplicationCap} onToggle={toggleMasterAutopilot} />
           <QuotaUsagePills
             exportsRemaining={ctrl.snap?.downloadsRemaining ?? 3}

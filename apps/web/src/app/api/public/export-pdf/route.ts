@@ -19,9 +19,14 @@ import { buildTailoredCvDocument, type TailoredDocxOptions } from '../../../../l
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const AnyThemeSchema = z.union([
+  CvVisualThemeSchema,
+  z.enum(['harvard_classic', 'minimalist_clean', 'sb2nov', 'engineeringresumes', 'classic', 'harvard', 'ink']),
+]);
+
 const CanonicalDocumentInputSchema = z.object({
   paperSize: z.enum(['letter', 'A4']).optional(),
-  theme: CvVisualThemeSchema.optional(),
+  theme: AnyThemeSchema.optional(),
   contact: z.object({ fullName: z.string().min(1) }).passthrough(),
   experiences: z.array(z.unknown()),
   skillGroups: z.array(z.unknown()),
@@ -48,11 +53,6 @@ const LegacyPayloadInputSchema = z.object({
     })).default([]),
   })).min(1),
 });
-
-const AnyThemeSchema = z.union([
-  CvVisualThemeSchema,
-  z.enum(['harvard_classic', 'minimalist_clean', 'sb2nov', 'engineeringresumes', 'classic', 'harvard', 'ink']),
-]);
 
 const THEME_ALIAS_MAP: Record<string, CvVisualTheme> = {
   harvard_classic: 'harvard_finance',
