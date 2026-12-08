@@ -45,21 +45,21 @@ export const BaseCvExperienceSchema = z.object({
 export type BaseCvExperience = z.infer<typeof BaseCvExperienceSchema>;
 
 export const BaseCvProfileSchema = z.object({
-  fullName: z.string().min(1),
-  headline: z.string().min(1),
-  location: z.string().min(1),
+  fullName: z.string(),
+  headline: z.string(),
+  location: z.string(),
   email: z.string().optional(),
   phone: z.string().optional(),
   linkedinUrl: z.string().optional(),
   githubUrl: z.string().optional(),
   portfolioUrl: z.string().optional(),
-  summary: z.string().min(1),
+  summary: z.string(),
   skills: z.array(z.string().min(1)),
-  education: z.string().min(1),
+  education: z.string(),
   languages: z.array(z.string().min(1)),
   experiences: z.array(BaseCvExperienceSchema),
-  sourceFileName: z.string().min(1),
-  updatedAt: z.string().min(1),
+  sourceFileName: z.string(),
+  updatedAt: z.string(),
 });
 export type BaseCvProfile = z.infer<typeof BaseCvProfileSchema>;
 
@@ -195,7 +195,7 @@ export const AutopilotGlobalSettingsSchema = z.object({
   pauseOnCaptchaOrLogin: z.boolean(),
   preferVisaSponsors: z.boolean(),
   blockedCompanies: z.array(z.string()),
-  inboundTrackingEmail: z.string().email(),
+  inboundTrackingEmail: z.string().email().or(z.literal('')),
   onboardingCompleted: z.boolean(),
   lastCycleAtLabel: z.string().min(1),
   openEndedPrompt: z.string().optional(),

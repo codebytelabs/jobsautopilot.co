@@ -1,11 +1,12 @@
 import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { generateDocxBuffer } from '@ja/core/server/docx';
+import { AutopilotWorkspaceStateSchema } from '@ja/core/types';
 import { buildTailoredDocxPayload } from '../../src/lib/cv/build-docx-payload';
 import { extractResumeFromBytes } from '../../src/lib/cv/extract-resume-text';
 import { parseResumeTextToBaseCv, suggestLoopsFromBaseCv } from '../../src/lib/cv/parse-cv';
 import { mergeLiveJobs } from '../../src/lib/autopilot/live-jobs';
-import { INITIAL_AUTOPILOT_STATE } from '../../src/lib/autopilot/seed-state';
+import { createCleanWorkspaceState, INITIAL_AUTOPILOT_STATE } from '../../src/lib/autopilot/seed-state';
 import { buildDto, inferCountry, inferVisaFriendly, isRelevantRole, stripHtml } from '../../src/lib/jobs/live-normalize';
 import { parseAllowedAtsUrl } from '../../src/lib/jobs/import-url';
 
@@ -113,6 +114,17 @@ describe('resume parser & real docx export', () => {
     const docRes = await extractResumeFromBytes(oleDoc, 'legacy.doc');
     expect(docRes.ok).toBe(false);
     if (!docRes.ok) expect(docRes.code).toBe('LEGACY_DOC');
+  });
+
+  it('persists clean blank and uploaded workspaces through AutopilotWorkspaceStateSchema', async () => {
+    expect(AutopilotWorkspaceStateSchema.safeParse(createCleanWorkspaceState()).success).toBe(true);
+    const cv = parseResumeTextToBaseCv(
+      'Priya Nair\nSenior Systems Engineer\n• Built distributed Go and TypeScript services.',
+      'priya_cv.docx',
+    );
+    const loops = suggestLoopsFromBaseCv(cv);
+    const populated = createCleanWorkspaceState(cv, loops);
+    expect(AutopilotWorkspaceStateSchema.safeParse(populated).success).toBe(true);
   });
 });
 
