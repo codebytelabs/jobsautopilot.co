@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import MarketingHomePage from '../../src/app/(marketing)/page';
@@ -43,6 +43,41 @@ describe('marketing landing page (/)', () => {
     expect(
       screen.getByText(/Built production Python \+ pgvector RAG orchestration over 14M records/i),
     ).toBeInTheDocument();
+  });
+
+  it('switches hero visual themes and toggles Original CV / Fact-Locked Tailored bullet proof', () => {
+    render(<MarketingHomePage />);
+
+    for (const label of ['Harvard Classic', 'Minimalist', "Jake's Classic", 'Tech Dense', 'Executive']) {
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
+    }
+
+    const minimalistBtn = screen.getByRole('button', { name: 'Minimalist' });
+    fireEvent.click(minimalistBtn);
+    expect(minimalistBtn).toHaveAttribute('aria-pressed', 'true');
+
+    const originalBtn = screen.getByRole('button', { name: 'Original CV' });
+    const tailoredBtn = screen.getByRole('button', { name: 'Fact-Locked Tailored' });
+
+    fireEvent.click(originalBtn);
+    expect(originalBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByText(/Managed AlwaysOn Availability Groups and Azure SQL backups across regional banking clusters/i),
+    ).toBeInTheDocument();
+
+    fireEvent.click(tailoredBtn);
+    expect(tailoredBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/0 invented skills/i)).toBeInTheDocument();
+    expect(screen.getByText(/14 regulated banking clusters \(99\.99% uptime\)/i)).toBeInTheDocument();
+  });
+
+  it('renders the TrustProofStrip core guarantees', () => {
+    render(<MarketingHomePage />);
+    const trustStrip = screen.getByRole('region', { name: 'Core product guarantees' });
+
+    for (const guarantee of ['3 Free Exports', 'Zero Fake Skills', 'Local-First Parsing', 'Zero Auto-Renew']) {
+      expect(within(trustStrip).getByText(guarantee)).toBeInTheDocument();
+    }
   });
 
   it('passes WCAG 2.2 AA accessibility audit in LTR and RTL layouts', async () => {

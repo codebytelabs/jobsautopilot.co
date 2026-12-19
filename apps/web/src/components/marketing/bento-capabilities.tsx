@@ -8,21 +8,23 @@ interface CapabilityCard {
   description: string;
   tone: 'cobalt' | 'emerald' | 'amber';
   icon: 'layers' | 'check' | 'shield' | 'globe';
+  proofPills?: readonly string[];
 }
 
 const CAPABILITIES: readonly CapabilityCard[] = [
   {
     code: '01',
     badge: 'Tailoring Studio',
-    title: 'Profiles, jobs, and live paper CV in one view',
+    title: 'Fact-Locked Tailoring Engine',
     description:
-      'Switch job tracks, suitability scores, and regional CV exports in under 50ms with zero page reloads — built for borderless hiring across 249 countries.',
+      'Profiles, matched jobs, and your live paper CV stay synced in one view. Switch job tracks, suitability scores, and regional CV exports in under 50ms with zero page reloads — built for borderless hiring across 249 countries.',
     tone: 'cobalt',
     icon: 'layers',
+    proofPills: ['100% Grounded', 'Zero Fake Skills', 'Reversible Diffs'],
   },
   {
     code: '02',
-    badge: 'Grounded re-stitching',
+    badge: 'Lossless Multi-Format Parsing',
     title: 'Dynamic per-job CV re-stitching',
     description:
       'Every packet re-orders skills, adapts your summary angle, and tunes achievement bullets using only verified facts, whole-token checks, and real metrics.',
@@ -31,19 +33,19 @@ const CAPABILITIES: readonly CapabilityCard[] = [
   },
   {
     code: '03',
-    badge: 'Honest HITL lifecycle',
-    title: '1-Click Human-in-the-Loop Quick-Fill (You click Submit)',
+    badge: 'Honest HITL Lifecycle',
+    title: 'Human-Confirmed Quick-Fill (You click Submit)',
     description:
-      '24/7 Discovery & Fact-Locked Tailoring + 1-Click Human-in-the-Loop Extension Quick-Fill (You always click Submit). No unattended cloud auto-submit — plus a Guided Apply Kit fallback anytime.',
+      '24/7 discovery & fact-locked tailoring + 1-Click Extension Quick-Fill (You always click Submit). No unattended cloud auto-submit — plus a Guided Apply Kit fallback anytime.',
     tone: 'amber',
     icon: 'shield',
   },
   {
     code: '04',
-    badge: 'Global standards',
-    title: 'Regional CV formats & live boards',
+    badge: 'Global Standards',
+    title: '5 Verified Themes & Regional Formats',
     description:
-      'Eight canonical archetypes (Letter vs A4, compliance strips, spelling) pair with live global boards, visa-friendly tags, and Guided Apply .PDF + Answer Vault packets.',
+      'Five verified CV themes and eight regional layouts (Letter vs A4, compliance strips, spelling) pair with live global boards and Guided Apply .PDF + Answer Vault packets.',
     tone: 'emerald',
     icon: 'globe',
   },
@@ -62,21 +64,49 @@ function badgeToneClass(tone: CapabilityCard['tone']): string {
   return 'bg-emerald-tint text-emerald';
 }
 
-function BentoCard({ card }: { card: CapabilityCard }): ReactElement {
+function ProofPillsRow({ pills }: { pills: readonly string[] }): ReactElement {
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-border bg-surface p-6 transition-colors hover:border-border-strong">
-      <div>
-        <div className="flex items-center justify-between gap-3">
-          <span className="tabular-telemetry text-xs font-medium text-ink-tertiary">
-            <bdi dir="ltr">{card.code}</bdi>
-          </span>
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${badgeToneClass(card.tone)}`}>
-            <CapabilityIcon icon={card.icon} />
-            <span>{card.badge}</span>
-          </span>
+    <ul className="mt-4 flex flex-wrap gap-2 md:mt-0 md:shrink-0" aria-label="Tailoring engine guarantees">
+      {pills.map((pill) => (
+        <li
+          key={pill}
+          className="inline-flex items-center gap-1.5 rounded-full border border-emerald/25 bg-emerald-tint px-3 py-1 text-xs font-medium text-emerald"
+        >
+          <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{pill}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CardHeader({ card }: { card: CapabilityCard }): ReactElement {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="tabular-telemetry text-xs font-medium text-ink-tertiary">
+        <bdi dir="ltr">{card.code}</bdi>
+      </span>
+      <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${badgeToneClass(card.tone)}`}>
+        <CapabilityIcon icon={card.icon} />
+        <span>{card.badge}</span>
+      </span>
+    </div>
+  );
+}
+
+function BentoCard({ card, featured = false }: { card: CapabilityCard; featured?: boolean }): ReactElement {
+  const surfaceClass = featured
+    ? 'md:col-span-3 border-cobalt/30 bg-surface-subtle/40'
+    : 'border-border bg-surface hover:border-border-strong';
+  return (
+    <article className={`flex flex-col justify-between rounded-xl border p-6 text-start transition-colors ${surfaceClass}`}>
+      <CardHeader card={card} />
+      <div className={featured ? 'mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-end' : 'mt-4'}>
+        <div className={featured ? 'max-w-2xl' : undefined}>
+          <h3 className="font-sans text-lg font-semibold tracking-tight text-ink">{card.title}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{card.description}</p>
         </div>
-        <h3 className="mt-4 font-sans text-lg font-semibold tracking-tight text-ink">{card.title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{card.description}</p>
+        {card.proofPills ? <ProofPillsRow pills={card.proofPills} /> : null}
       </div>
     </article>
   );
@@ -84,7 +114,7 @@ function BentoCard({ card }: { card: CapabilityCard }): ReactElement {
 
 export function BentoCapabilities(): ReactElement {
   return (
-    <section id="how-it-works" aria-labelledby="capabilities-heading" className="border-b border-border py-16 sm:py-20">
+    <section aria-labelledby="capabilities-heading" className="border-b border-border bg-canvas py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl text-start">
           <h2 id="capabilities-heading" className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
@@ -94,9 +124,9 @@ export function BentoCapabilities(): ReactElement {
             Built for senior candidates who want 24/7 discovery and tailored packets without spam bots or invented resume claims.
           </p>
         </div>
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
-          {CAPABILITIES.map((card) => (
-            <BentoCard key={card.code} card={card} />
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {CAPABILITIES.map((card, index) => (
+            <BentoCard key={card.code} card={card} featured={index === 0} />
           ))}
         </div>
       </div>

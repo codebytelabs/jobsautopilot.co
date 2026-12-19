@@ -50,9 +50,10 @@ describe('v4 Navigation IA, Brand Chrome, Density & Theme Persistence', () => {
     expect(header.querySelector('svg[viewBox="0 0 100 100"]')).not.toBeNull();
     expect(within(header).queryByRole('link', { name: /Free Tools/i })).toBeNull();
 
-    const startCta = within(header).getByRole('link', { name: 'Start' });
+    const startCta = within(header).getByRole('link', { name: 'Start Free' });
     expect(startCta).toHaveAttribute('href', '/onboarding');
     expect(startCta).toHaveClass('bg-cobalt-btn', 'text-ink-on-cobalt');
+    expect(within(header).getByRole('link', { name: 'Compare' })).toHaveAttribute('href', '/compare/aiapply');
 
     const footer = screen.getByRole('contentinfo');
     expect(footer.querySelector('svg[viewBox="0 0 100 100"]')).not.toBeNull();

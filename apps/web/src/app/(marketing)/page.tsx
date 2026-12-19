@@ -5,6 +5,7 @@ import { FaqSection, LANDING_FAQS } from '../../components/marketing/faq-section
 import { HeroAutopilot } from '../../components/marketing/hero-autopilot';
 import { LivePipelineDemo } from '../../components/marketing/live-pipeline-demo';
 import { PricingSection } from '../../components/marketing/pricing-section';
+import { TrustProofStrip } from '../../components/marketing/trust-proof-strip';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jobsautopilot-iota.vercel.app';
 
@@ -52,8 +53,9 @@ export default function MarketingHomePage(): ReactElement {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildHomeStructuredData()) }}
       />
       <HeroAutopilot />
-      <CvStandardsExplorer />
+      <TrustProofStrip />
       <LivePipelineDemo />
+      <CvStandardsExplorer />
       <BentoCapabilities />
       <PricingSection />
       <FaqSection />

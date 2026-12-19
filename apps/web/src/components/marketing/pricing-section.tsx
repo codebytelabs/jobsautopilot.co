@@ -132,9 +132,38 @@ function PricingCard({ tier }: { tier: PricingTier }): ReactElement {
   );
 }
 
+function PricingComparisonBar(): ReactElement {
+  const links = [
+    { href: '/compare/aiapply', label: 'JobsAutopilot vs AIApply →' },
+    { href: '/compare/jobright', label: 'JobsAutopilot vs Jobright →' },
+    { href: '/terms', label: '7-Day Fair Refund Policy →' },
+  ] as const;
+
+  return (
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-5 py-3.5 text-sm">
+      <span className="font-medium text-ink">Comparing options?</span>
+      <nav aria-label="Comparison and refund policy links" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {links.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="rounded font-medium text-cobalt transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
 export function PricingSection(): ReactElement {
   return (
-    <section id="pricing" aria-labelledby="pricing-heading" className="border-b border-border py-16 sm:py-20">
+    <section
+      id="pricing"
+      aria-labelledby="pricing-heading"
+      className="border-b border-border bg-surface-subtle/50 py-16 sm:py-20"
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="max-w-2xl text-start">
           <h2 id="pricing-heading" className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
@@ -149,6 +178,7 @@ export function PricingSection(): ReactElement {
             <PricingCard key={tier.id} tier={tier} />
           ))}
         </div>
+        <PricingComparisonBar />
       </div>
     </section>
   );

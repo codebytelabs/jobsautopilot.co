@@ -1,7 +1,7 @@
 'use client';
 
-import { CV_ARCHETYPES, type CanonicalArchetypeId } from '@ja/core/country';
-import { Download } from 'lucide-react';
+import { CV_ARCHETYPES, type CanonicalArchetypeId, type CvArchetypePolicy } from '@ja/core/country';
+import { Check, Download } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 
 const EXPLORER_ORDER: readonly CanonicalArchetypeId[] = [
@@ -25,7 +25,7 @@ function DownloadButton({ href, label }: { href: string; label: string }): React
   return (
     <a
       href={href}
-      className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-subtle"
+      className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
     >
       <Download className="h-4 w-4 text-ink-tertiary" aria-hidden="true" />
       <span>{label}</span>
@@ -43,20 +43,60 @@ function PolicyDetailList({ archetypeId }: { archetypeId: CanonicalArchetypeId }
     `Dates: ${policy.dateFormat} · Spelling: ${policy.spellingLocale}`,
   ];
   return (
-    <ul className="mt-4 space-y-2 text-sm text-ink-secondary">
+    <ul className="space-y-2 text-sm text-ink-secondary">
       {rows.map((row) => (
-        <li key={row} className="flex gap-2 text-start">
-          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-cobalt" aria-hidden="true" />
+        <li key={row} className="flex items-start gap-2 text-start">
+          <Check className="mt-0.5 size-3.5 shrink-0 text-cobalt" aria-hidden="true" />
           <span>{row}</span>
         </li>
       ))}
       {policy.complianceStripFields.length > 0 ? (
-        <li className="flex gap-2 text-start">
-          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-cobalt" aria-hidden="true" />
+        <li className="flex items-start gap-2 text-start">
+          <Check className="mt-0.5 size-3.5 shrink-0 text-cobalt" aria-hidden="true" />
           <span>Compliance strip: {policy.complianceStripFields.join(', ')}</span>
         </li>
       ) : null}
     </ul>
+  );
+}
+
+function WireframeSkillsBlock(): ReactElement {
+  return (
+    <div className="flex gap-1">
+      <span className="h-1.5 w-6 rounded-[1px] bg-[#1B365D]/30" />
+      <span className="h-1.5 w-7 rounded-[1px] bg-[#1B365D]/20" />
+      <span className="h-1.5 w-5 rounded-[1px] bg-[#1B365D]/25" />
+    </div>
+  );
+}
+
+function WireframeThumb({ policy }: { policy: CvArchetypePolicy }): ReactElement {
+  const aspectClass = policy.paperSize === 'letter' ? 'aspect-[8.5/11]' : 'aspect-[210/297]';
+  const paperLabel = policy.paperSize === 'letter' ? 'US Letter' : 'A4';
+  return (
+    <div className="flex w-28 shrink-0 flex-col items-center gap-1.5 sm:w-32" aria-hidden="true">
+      <div className={`paper-sheet-shadow flex w-full flex-col gap-1.5 rounded-md border border-border-strong bg-[#FFFFFF] p-2.5 text-[#111827] ${aspectClass}`}>
+        <div className="flex items-start justify-between gap-1.5">
+          <div className="flex-1 space-y-1">
+            <div className="h-2 w-12 rounded-[1px] bg-[#111827]" />
+            <div className="h-1 w-16 rounded-[1px] bg-[#404040]/45" />
+          </div>
+          {policy.allowPhoto ? <div className="h-4 w-4 shrink-0 rounded-[2px] border border-[#1B365D]/40 bg-[#1B365D]/15" /> : null}
+        </div>
+        {policy.showSummary ? <div className="h-2 w-full rounded-[1px] bg-[#1B365D]/15" /> : null}
+        {policy.skillsPosition === 'top' ? <WireframeSkillsBlock /> : null}
+        <div className="space-y-1 pt-0.5">
+          <div className="h-1 w-8 rounded-[1px] bg-[#1B365D]/60" />
+          <div className="h-1 w-full rounded-[1px] bg-[#404040]/25" />
+          <div className="h-1 w-11/12 rounded-[1px] bg-[#404040]/20" />
+          <div className="h-1 w-4/5 rounded-[1px] bg-[#404040]/20" />
+        </div>
+        {policy.skillsPosition === 'bottom' ? <div className="mt-auto pt-1"><WireframeSkillsBlock /></div> : null}
+      </div>
+      <span className="tabular-telemetry text-[11px] font-medium text-ink-tertiary">
+        <bdi dir="ltr">{paperLabel}</bdi>
+      </span>
+    </div>
   );
 }
 
@@ -76,7 +116,7 @@ function ArchetypeTab({
       type="button"
       onClick={() => onSelect(id)}
       aria-pressed={isActive}
-      className={`rounded-lg border px-3 py-2 text-start text-xs font-medium transition-colors sm:text-sm ${
+      className={`rounded-lg border px-3 py-2 text-start text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:text-sm ${
         isActive
           ? 'border-cobalt bg-cobalt-tint text-cobalt'
           : 'border-border bg-surface text-ink-secondary hover:border-border-strong hover:text-ink'
@@ -118,9 +158,12 @@ function CvStandardsIntro(): ReactElement {
 function ExplorerDetailPanel({ activeId }: { activeId: CanonicalArchetypeId }): ReactElement {
   const policy = CV_ARCHETYPES[activeId];
   return (
-    <article className="rounded-xl border border-border bg-surface p-6">
+    <article className="rounded-xl border border-border bg-surface p-6 text-start">
       <h3 className="font-sans text-lg font-semibold tracking-tight text-ink">{policy.label}</h3>
-      <PolicyDetailList archetypeId={activeId} />
+      <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+        <PolicyDetailList archetypeId={activeId} />
+        <WireframeThumb policy={policy} />
+      </div>
       <div className="mt-6 flex flex-wrap gap-2">
         <DownloadButton href={templateHref(activeId, 'docx')} label="Download .docx template" />
         <DownloadButton href={templateHref(activeId, 'tex')} label="Download LaTeX (.tex)" />
@@ -134,7 +177,11 @@ export function CvStandardsExplorer(): ReactElement {
   const [activeId, setActiveId] = useState<CanonicalArchetypeId>('americas_letter');
 
   return (
-    <section id="cv-standards" aria-labelledby="cv-standards-heading" className="border-b border-border py-16 sm:py-20">
+    <section
+      id="cv-standards"
+      aria-labelledby="cv-standards-heading"
+      className="border-b border-border bg-surface-subtle/50 py-16 sm:py-20"
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <CvStandardsIntro />
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">

@@ -8,9 +8,9 @@ import { ThemeToggle } from '../shell/theme-toggle';
 
 const NAV_ANCHORS: readonly { href: string; label: string }[] = [
   { href: '/#how-it-works', label: 'How It Works' },
-  { href: '/#cv-standards', label: 'CV Standards' },
-  { href: '/studio', label: 'Studio' },
-  { href: '/#pricing', label: 'Pricing' },
+  { href: '/#cv-standards', label: 'Templates' },
+  { href: '/compare/aiapply', label: 'Compare' },
+  { href: '/pricing', label: 'Pricing' },
 ];
 
 function NavbarActions({
@@ -25,15 +25,15 @@ function NavbarActions({
       <ThemeToggle />
       <Link
         href="/studio"
-        className="hidden rounded-md border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-border-strong sm:inline-flex"
+        className="hidden rounded-sm text-sm font-medium text-ink-secondary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:inline-flex"
       >
         Open Studio
       </Link>
       <Link
         href="/onboarding"
-        className="inline-flex items-center rounded-md bg-cobalt-btn px-3.5 py-1.5 text-sm font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover"
+        className="inline-flex items-center rounded-md bg-cobalt-btn px-3.5 py-1.5 text-sm font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
       >
-        Start
+        Start Free
       </Link>
       <button
         type="button"
@@ -41,7 +41,7 @@ function NavbarActions({
         aria-controls="mobile-marketing-menu"
         aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
         onClick={onToggleMenu}
-        className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-surface text-ink lg:hidden"
+        className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-surface text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt lg:hidden"
       >
         {menuOpen ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}
       </button>
@@ -55,12 +55,28 @@ function MobileNavDrawer({ open, onClose }: { open: boolean; onClose: () => void
     <nav id="mobile-marketing-menu" aria-label="Mobile navigation" className="border-t border-border bg-surface px-4 py-3 lg:hidden">
       <div className="flex flex-col gap-1">
         {NAV_ANCHORS.map((item) => (
-          <Link key={item.href} href={item.href} onClick={onClose} className="rounded-md px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink">
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onClose}
+            className="rounded-md px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+          >
             {item.label}
           </Link>
         ))}
-        <Link href="/studio" onClick={onClose} className="mt-1 rounded-md border border-border bg-canvas px-3 py-2 text-center text-sm font-medium text-ink sm:hidden">
+        <Link
+          href="/studio"
+          onClick={onClose}
+          className="rounded-md px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+        >
           Open Studio
+        </Link>
+        <Link
+          href="/onboarding"
+          onClick={onClose}
+          className="mt-1 inline-flex items-center justify-center rounded-md bg-cobalt-btn px-3.5 py-2 text-sm font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+        >
+          Start Free
         </Link>
       </div>
     </nav>
@@ -82,12 +98,16 @@ export function MarketingNavbar(): ReactElement {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center text-ink">
+        <Link href="/" className="flex items-center rounded-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
           <BrandLogo variant="lockup" size="md" showDomain />
         </Link>
         <nav aria-label="Primary navigation" className="hidden items-center gap-5 text-sm text-ink-secondary lg:flex">
           {NAV_ANCHORS.map((item) => (
-            <Link key={item.href} href={item.href} className="transition-colors hover:text-ink">
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+            >
               {item.label}
             </Link>
           ))}

@@ -33,19 +33,19 @@ export const HERO_DEFAULTS: {
   theme: CvVisualTheme;
   regionLabel: string;
 } = {
-  archetypeId: 'eu_dach_a4',
-  theme: 'classic_engineering',
-  regionLabel: 'Worldwide Remote',
+  archetypeId: 'apac_metrics_a4',
+  theme: 'harvard_finance',
+  regionLabel: 'APAC',
 };
 
 export const HERO_COPY = {
-  badge: 'Borderless Career Studio · Human-in-the-Loop',
+  badge: 'Fact-Locked CV Studio · Human-Confirmed Submissions',
   headlineLead: 'One Base CV.',
   headlineAccent: 'Put your entire job hunt on Autopilot.',
   description:
-    'Tailor your real experience to any country format in seconds, track active boards, and quick-fill applications — you always click Submit.',
+    'Upload once and keep 100% of your real history. Switch Harvard, Minimalist, or ATS-ready PDFs in seconds — you always click Submit.',
   dropTitle: 'Drop your CV (.pdf, .docx, .txt) or click to browse',
-  dropHint: 'Parsed locally on-device — opens straight into your Studio',
+  dropHint: 'Parsed locally on-device · Opens straight into Studio · Any file size',
   regionsLabel: 'Target regions',
   primaryCta: 'Start with Your CV',
   secondaryCta: 'Open Studio',

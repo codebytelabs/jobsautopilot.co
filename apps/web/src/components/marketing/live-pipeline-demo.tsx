@@ -93,11 +93,11 @@ function BaseCvColumn(): ReactElement {
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 text-start">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-ink-secondary">1. Your Base CV</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">01 · Base CV</span>
         <FileText className="h-4 w-4 text-cobalt" aria-hidden="true" />
       </div>
       <div>
-        <p className="font-sans text-sm font-semibold text-ink">Alex_Rivera_Principal_2026.pdf</p>
+        <p className="font-sans text-sm font-semibold text-ink">Maya_Chen_Principal_2026.pdf</p>
         <p className="mt-1 text-xs text-ink-secondary">7+ yrs · Principal Backend &amp; AI Platform · UC Berkeley CS</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {coreSkills.map((skill) => (
@@ -144,7 +144,7 @@ function LoopSelectorColumn({ activeId, onSelect, activeLoop }: {
 }): ReactElement {
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 text-start">
-      <span className="text-xs font-semibold text-ink-secondary">2. Choose a Role Loop</span>
+      <span className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">02 · Role Loop</span>
       <div className="space-y-2" role="group" aria-label="Role Loop presets">
         {DEMO_SCENARIOS.map((loop) => (
           <LoopPillButton key={loop.id} loop={loop} isSelected={loop.id === activeId} onSelect={onSelect} />
@@ -180,9 +180,9 @@ function DemoStatusRow({ item }: { item: DemoStatusItem }): ReactElement {
 function RestitchedOutputColumn({ activeLoop }: { activeLoop: DemoLoopScenario }): ReactElement {
   const modeClass = activeLoop.modeTone === 'emerald' ? 'bg-emerald-tint text-emerald' : 'bg-amber-tint text-amber';
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border-strong bg-surface p-5 text-start">
+    <div className="flex flex-col gap-3 rounded-xl border border-cobalt/40 bg-surface p-5 text-start shadow-md">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-cobalt">3. Tailored Output &amp; Feed</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-cobalt">03 · Tailored Output &amp; Feed</span>
         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${modeClass}`}>{activeLoop.modeLabel}</span>
       </div>
       <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
@@ -211,7 +211,7 @@ export function LivePipelineDemo(): ReactElement {
   const activeLoop = DEMO_SCENARIOS.find((item) => item.id === activeId) ?? DEMO_SCENARIOS[0]!;
 
   return (
-    <section id="demo" aria-labelledby="demo-heading" className="border-b border-border bg-surface-subtle/35 py-16 sm:py-20">
+    <section id="how-it-works" aria-labelledby="demo-heading" className="border-b border-border bg-canvas py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div className="text-start">
@@ -221,7 +221,7 @@ export function LivePipelineDemo(): ReactElement {
           </div>
           <p className="text-xs text-ink-secondary">Click any Role Loop in Column 2 to inspect live CV re-stitching.</p>
         </div>
-        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+        <div className="mt-8 grid gap-4 lg:grid-cols-[1fr_1fr_1.22fr]">
           <BaseCvColumn />
           <LoopSelectorColumn activeId={activeLoop.id} onSelect={setActiveId} activeLoop={activeLoop} />
           <RestitchedOutputColumn activeLoop={activeLoop} />
