@@ -156,18 +156,18 @@ export const THEME_STYLE_MAP: Record<CvVisualTheme, HeroPaperThemeStyle> = {
   },
 };
 
-export const ARJUN_SAMPLE: CandidatePaperSample = {
-  fileName: 'arjun_mehta_cv.pdf',
-  name: 'Arjun Mehta',
+export const HERO_CV_SAMPLE: CandidatePaperSample = {
+  fileName: 'john_doe_cv.pdf',
+  name: 'John Doe',
   title: 'Senior Database Infrastructure Engineer',
-  contactParts: ['Singapore', '+65-9000-1122', 'arjun.mehta@example.com', 'linkedin.com/in/arjun-mehta'],
+  contactParts: ['Berlin, Germany', '+49-30-9000-1122', 'john.doe@example.com', 'linkedin.com/in/john-doe'],
   summary:
     'Principal-track database reliability engineer with 8+ years architecting multi-region PostgreSQL, AlwaysOn SQL, and zero-downtime disaster recovery across regulated banking platforms.',
   roles: [
     {
       id: 'helios-financial',
       company: 'Helios Financial',
-      location: 'Singapore',
+      location: 'Berlin',
       role: 'Lead Database Administrator',
       dates: '2021-04 – Present',
       originalBullet: 'Managed AlwaysOn Availability Groups and Azure SQL backups across regional banking clusters.',
@@ -182,7 +182,7 @@ export const ARJUN_SAMPLE: CandidatePaperSample = {
     {
       id: 'northstar-systems',
       company: 'Northstar Systems',
-      location: 'Bengaluru',
+      location: 'Amsterdam',
       role: 'Senior Database Engineer',
       dates: '2018-10 – 2021-03',
       originalBullet: 'Maintained PostgreSQL replication and cutover scripts for high-volume payment ledgers.',

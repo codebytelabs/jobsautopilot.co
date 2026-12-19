@@ -52,9 +52,14 @@ describe('marketing landing page (/)', () => {
       expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
     }
 
-    const minimalistBtn = screen.getByRole('button', { name: 'Minimalist' });
-    fireEvent.click(minimalistBtn);
-    expect(minimalistBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('John Doe')).toBeInTheDocument();
+    expect(screen.getByText('john_doe_cv.pdf')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Minimalist' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('combobox', { name: 'Regional CV format' })).toHaveValue('eu_dach_a4');
+
+    const harvardBtn = screen.getByRole('button', { name: 'Harvard Classic' });
+    fireEvent.click(harvardBtn);
+    expect(harvardBtn).toHaveAttribute('aria-pressed', 'true');
 
     const originalBtn = screen.getByRole('button', { name: 'Original CV' });
     const tailoredBtn = screen.getByRole('button', { name: 'Fact-Locked Tailored' });

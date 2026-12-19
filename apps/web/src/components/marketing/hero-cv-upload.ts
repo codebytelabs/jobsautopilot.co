@@ -33,9 +33,9 @@ export const HERO_DEFAULTS: {
   theme: CvVisualTheme;
   regionLabel: string;
 } = {
-  archetypeId: 'apac_metrics_a4',
-  theme: 'harvard_finance',
-  regionLabel: 'APAC',
+  archetypeId: 'eu_dach_a4',
+  theme: 'modern_minimal',
+  regionLabel: 'Europe',
 };
 
 export const HERO_COPY = {

@@ -5,7 +5,7 @@ import type { CvVisualTheme } from '@ja/core/types';
 import { FileText } from 'lucide-react';
 import { useState, type ChangeEvent, type ReactElement } from 'react';
 import {
-  ARJUN_SAMPLE,
+  HERO_CV_SAMPLE,
   HERO_ARCHETYPES,
   THEME_OPTIONS,
   THEME_STYLE_MAP,
@@ -128,7 +128,7 @@ function DeskHeaderStrip({ policy }: { policy: CvArchetypePolicy }): ReactElemen
     <div className="mb-2.5 flex items-center justify-between px-1 text-[11px] font-medium text-ink-secondary">
       <span className="inline-flex items-center gap-1.5">
         <FileText className="size-3.5 text-cobalt" aria-hidden="true" />
-        <span>{ARJUN_SAMPLE.fileName}</span>
+        <span>{HERO_CV_SAMPLE.fileName}</span>
       </span>
       <span className="tabular-telemetry">
         <bdi dir="ltr">{paperLabel} · {pageTarget} pg</bdi>
@@ -150,10 +150,10 @@ function PaperSectionHeading({ title, style }: { title: string; style: HeroPaper
 function PaperHeader({ style }: { style: HeroPaperThemeStyle }): ReactElement {
   return (
     <header className={`${style.headerBorderClass} ${style.headerAlignClass}`}>
-      <p className={style.nameClass}>{ARJUN_SAMPLE.name}</p>
-      <p className={style.titleClass}>{ARJUN_SAMPLE.title}</p>
+      <p className={style.nameClass}>{HERO_CV_SAMPLE.name}</p>
+      <p className={style.titleClass}>{HERO_CV_SAMPLE.title}</p>
       <p className="mt-0.5 text-[8.5px] text-[#4B5563]">
-        {ARJUN_SAMPLE.contactParts.map((part, idx) => (
+        {HERO_CV_SAMPLE.contactParts.map((part, idx) => (
           <span key={part}>
             {idx > 0 ? style.contactSep : null}
             <bdi dir="ltr">{part}</bdi>
@@ -213,7 +213,7 @@ function ExperienceSection({ style, viewMode }: { style: HeroPaperThemeStyle; vi
   return (
     <section className={`${style.sectionGapClass} text-start`}>
       <PaperSectionHeading title="Experience" style={style} />
-      {ARJUN_SAMPLE.roles.map((item) => (
+      {HERO_CV_SAMPLE.roles.map((item) => (
         <div key={item.id} className="mt-1.5">
           <ExperienceMeta item={item} style={style} />
           <ul className={`list-disc ps-3.5 text-[#374151] ${style.bulletGapClass}`}>
@@ -229,7 +229,7 @@ function SkillsSection({ style }: { style: HeroPaperThemeStyle }): ReactElement 
   return (
     <section className={`${style.sectionGapClass} text-start`}>
       <PaperSectionHeading title="Technical Skills" style={style} />
-      <p className="mt-0.5 text-[#374151]">{ARJUN_SAMPLE.skills}</p>
+      <p className="mt-0.5 text-[#374151]">{HERO_CV_SAMPLE.skills}</p>
     </section>
   );
 }
@@ -264,7 +264,7 @@ function PaperBody({
       {policy.showSummary ? (
         <section className={`${style.sectionGapClass} text-start`}>
           <PaperSectionHeading title={policy.summaryHeading} style={style} />
-          <p className="mt-1 text-[#374151]">{ARJUN_SAMPLE.summary}</p>
+          <p className="mt-1 text-[#374151]">{HERO_CV_SAMPLE.summary}</p>
         </section>
       ) : null}
       {policy.skillsPosition === 'top' ? <SkillsSection style={style} /> : null}
@@ -272,7 +272,7 @@ function PaperBody({
       {policy.skillsPosition === 'bottom' ? <SkillsSection style={style} /> : null}
       <section className={`${style.sectionGapClass} text-start`}>
         <PaperSectionHeading title="Education" style={style} />
-        <p className="mt-0.5 text-[#374151]">{ARJUN_SAMPLE.education}</p>
+        <p className="mt-0.5 text-[#374151]">{HERO_CV_SAMPLE.education}</p>
       </section>
       {policy.showReferees ? <p className="mt-1.5 text-start text-[8.5px] text-[#4B5563]">Referees: Available upon request</p> : null}
       <PaperFooterBar viewMode={viewMode} themeLabel={activeThemeLabel} />
