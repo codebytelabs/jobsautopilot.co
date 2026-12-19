@@ -90,6 +90,33 @@ async function startUpgradeCheckout(planId: 'starter_monthly' | 'sprint_30d'): P
   window.location.assign(`/billing?plan=${planId}`);
 }
 
+function SignInUnlockBlock({ onClose }: { onClose: () => void }): ReactElement {
+  return (
+    <div className="space-y-1.5">
+      <Link
+        href="/login?next=/studio&reason=unlock-exports"
+        onClick={onClose}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cobalt-btn px-4 py-2.5 text-sm font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+      >
+        <span>Sign in free (unlock 2 more exports)</span>
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
+      <div className="flex flex-col items-center gap-1 pt-0.5 text-center">
+        <Link
+          href="/signup?next=/studio&reason=unlock-exports"
+          onClick={onClose}
+          className="text-xs font-semibold text-cobalt hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+        >
+          New here? Create free account
+        </Link>
+        <p className="text-[11px] text-ink-secondary">
+          Your uploaded CV &amp; Studio edits stay saved locally while you sign in.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function UpgradeOffers({ showSignIn, onClose }: { showSignIn: boolean; onClose: () => void }): ReactElement {
   const [busyPlan, setBusyPlan] = useState<string | null>(null);
   const pick = (planId: 'starter_monthly' | 'sprint_30d'): void => {
@@ -98,12 +125,7 @@ function UpgradeOffers({ showSignIn, onClose }: { showSignIn: boolean; onClose: 
   };
   return (
     <div className="space-y-2.5">
-      {showSignIn ? (
-        <Link href="/auth" onClick={onClose} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cobalt-btn px-4 py-2.5 text-sm font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
-          <span>Sign in free (unlock 2 more exports)</span>
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
-      ) : null}
+      {showSignIn ? <SignInUnlockBlock onClose={onClose} /> : null}
       <div className="grid gap-2.5 sm:grid-cols-2">
         <button type="button" disabled={busyPlan !== null} onClick={() => pick('starter_monthly')} className="flex flex-col items-start rounded-lg border border-border-strong bg-canvas p-3 text-start transition-colors hover:border-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt disabled:opacity-50">
           <span className="text-xs font-semibold text-ink">Starter · $12/mo</span>

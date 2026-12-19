@@ -97,15 +97,71 @@ function normalizeQuotaEvent(detail: unknown): PaywallContext {
   };
 }
 
-async function fetchEntitlementSnapshot(): Promise<{ snapshot: EntitlementSnapshot | null; authenticated: boolean }> {
+const GUEST_RECONCILE_KEY = 'ja_guest_reconciled';
+
+interface GuestQuotaJson {
+  readonly authenticated?: boolean;
+  readonly hasGuestCookie?: boolean;
+  readonly entitlement?: EntitlementSnapshot;
+  readonly guest?: {
+    readonly downloadsUsed: number;
+    readonly downloadsLimit: number;
+    readonly downloadsRemaining: number;
+  };
+  readonly downloadsUsed?: number;
+  readonly downloadsLimit?: number;
+  readonly downloadsRemaining?: number;
+}
+
+function createGuestSnapshot(data: GuestQuotaJson): EntitlementSnapshot {
+  const base = createFallbackSnapshot();
+  const used = data.guest?.downloadsUsed ?? data.downloadsUsed ?? 0;
+  const limit = data.guest?.downloadsLimit ?? data.downloadsLimit ?? base.downloadsLimit;
+  const remaining = data.guest?.downloadsRemaining ?? data.downloadsRemaining ?? Math.max(0, limit - used);
+  return {
+    ...base,
+    downloadsUsed: used,
+    downloadsLimit: limit,
+    downloadsRemaining: remaining,
+  };
+}
+
+async function readGuestQuotaJson(): Promise<GuestQuotaJson | null> {
   try {
-    const res = await fetch('/api/v1/billing/entitlement', { cache: 'no-store' });
-    if (!res.ok) return { snapshot: null, authenticated: false };
-    const json = (await res.json()) as { entitlement?: EntitlementSnapshot };
-    return json.entitlement ? { snapshot: json.entitlement, authenticated: true } : { snapshot: null, authenticated: false };
+    const res = await fetch('/api/public/guest-quota', { cache: 'no-store' });
+    if (!res.ok) return null;
+    return (await res.json()) as GuestQuotaJson;
   } catch {
-    return { snapshot: null, authenticated: false };
+    return null;
   }
+}
+
+async function reconcileGuestOnce(): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (window.sessionStorage.getItem(GUEST_RECONCILE_KEY) === '1') return false;
+    const res = await fetch('/api/v1/billing/reconcile-guest', { method: 'POST', cache: 'no-store' });
+    if (!res.ok) return false;
+    window.sessionStorage.setItem(GUEST_RECONCILE_KEY, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function fetchEntitlementSnapshot(): Promise<{ snapshot: EntitlementSnapshot | null; authenticated: boolean }> {
+  const first = await readGuestQuotaJson();
+  if (!first) return { snapshot: null, authenticated: false };
+  if (!first.authenticated) return { snapshot: createGuestSnapshot(first), authenticated: false };
+  if (first.hasGuestCookie && (await reconcileGuestOnce())) {
+    const refreshed = await readGuestQuotaJson();
+    if (refreshed?.authenticated && refreshed.entitlement) {
+      return { snapshot: refreshed.entitlement, authenticated: true };
+    }
+  }
+  return first.entitlement
+    ? { snapshot: first.entitlement, authenticated: true }
+    : { snapshot: null, authenticated: false };
 }
 
 function useEntitlementEvents(setPaywall: (ctx: PaywallContext) => void, refreshEntitlement: () => Promise<void>): void {

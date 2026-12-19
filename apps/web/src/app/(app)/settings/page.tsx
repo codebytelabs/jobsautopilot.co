@@ -1,6 +1,16 @@
+import type { Metadata } from 'next';
 import type { ReactElement } from 'react';
 import { AccountErasureCard } from '../../../components/settings/account-erasure-card';
 import { AutopilotGuardrailsCard } from '../../../components/settings/autopilot-guardrails-card';
+import { buildPageMetadata } from '../../../lib/seo/site-metadata';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Settings & Safety Guardrails',
+  description:
+    'Configure daily Autopilot limits, dream-role score thresholds, blocked employers, and one-click privacy account erasure controls.',
+  path: '/settings',
+  noIndex: true,
+});
 
 export default function SettingsPage(): ReactElement {
   return (

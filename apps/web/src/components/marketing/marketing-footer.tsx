@@ -19,9 +19,16 @@ const PRODUCT_LINKS: readonly FooterLink[] = [
 const STANDARD_LINKS: readonly FooterLink[] = [
   { href: '/#cv-standards', label: 'Global CV Standards' },
   { href: '/#how-it-works', label: 'How Autopilot Works' },
-  { href: '/#pricing', label: 'Starter & Pricing' },
-  { href: '/studio', label: 'Open Studio' },
-  { href: '/onboarding', label: 'Start Setup Wizard' },
+  { href: '/pricing', label: 'Starter & Pricing' },
+  { href: '/compare/aiapply', label: 'JobsAutopilot vs AIApply' },
+  { href: '/compare/jobright', label: 'JobsAutopilot vs Jobright' },
+];
+
+const TRUST_LINKS: readonly FooterLink[] = [
+  { href: '/privacy', label: 'Privacy Policy' },
+  { href: '/terms', label: 'Terms & 7-Day Refund' },
+  { href: '/settings', label: 'Privacy & Data Controls' },
+  { href: '/#faq', label: 'FAQ' },
 ];
 
 function FooterLinkColumn({
@@ -50,7 +57,7 @@ function FooterLinkColumn({
 export function MarketingFooter(): ReactElement {
   return (
     <footer className="border-t border-border bg-surface/60 py-12">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 md:grid-cols-4">
         <div className="text-start">
           <Link href="/" className="inline-flex items-center text-ink">
             <BrandLogo variant="lockup" size="sm" showDomain />
@@ -60,13 +67,22 @@ export function MarketingFooter(): ReactElement {
           </p>
         </div>
         <FooterLinkColumn heading="Autopilot Workspace" links={PRODUCT_LINKS} />
-        <FooterLinkColumn heading="Platform & Standards" links={STANDARD_LINKS} />
+        <FooterLinkColumn heading="Standards & Compare" links={STANDARD_LINKS} />
+        <FooterLinkColumn heading="Trust & Legal" links={TRUST_LINKS} />
       </div>
       <div className="mx-auto mt-10 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-border px-4 pt-6 text-xs text-ink-tertiary sm:px-6">
         <span>© 2026 JobsAutopilot. Multi-Profile Global Job Hunting on Autopilot.</span>
-        <Link href="/settings" className="transition-colors hover:text-ink">
-          Privacy &amp; Workspace Settings
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href="/privacy" className="transition-colors hover:text-ink">
+            Privacy
+          </Link>
+          <Link href="/terms" className="transition-colors hover:text-ink">
+            Terms &amp; Refunds
+          </Link>
+          <Link href="/settings" className="transition-colors hover:text-ink">
+            Workspace Settings
+          </Link>
+        </div>
       </div>
     </footer>
   );

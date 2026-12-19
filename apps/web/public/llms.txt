@@ -1,0 +1,47 @@
+# JobsAutopilot
+
+> Fact-locked AI CV Studio & Global Job Autopilot. Upload your CV once, maintain a verified Fact Ledger, run parallel Role Loops across global regions, and export tailored, ATS-ready resumes without hallucinated skills or fabricated claims.
+
+## Core Capabilities
+
+- **Lossless CV Parsing**: Local on-device parsing for DOCX and RTF files, plus optional server-assisted PDF and AI normalization with zero model training on candidate resumes.
+- **Fact-Locked Tailoring**: Every tailored resume bullet, skill, metric, and role title is strictly grounded in the candidate's verified Base CV Fact Ledger. ATS X-Ray highlights matched and missing keywords so users confirm real experience rather than inventing claims.
+- **Multi-Archetype & Multi-Region Support**: Regional CV conventions including US/Canada Letter, UK/Europe A4, and international formats, with right-to-left (`ar`) and multi-script font support.
+- **3-Pane Spatial Studio**: Switch Role Profiles, rank matched jobs by suitability, inspect live paper previews with page-density controls (`Auto`, `1 Page`, `2 Pages`, `Full`), and customize per-job exports.
+- **Human-in-the-Loop (HITL) Job Autopilot**: Parallel Role Loops discover roles and prepare tailored packets while keeping final submission reviewable via 1-Click Extension Quick-Fill and Guided Apply Kit.
+
+## CV Themes & Export Formats
+
+- **5 RenderCV-Inspired Themes**:
+  - `Harvard Classic` — Garamond serif, charcoal palette, company-first layout
+  - `Minimalist Monochrome` — Pure black editorial serif with airy 1.5x rhythm
+  - `Jake's Classic` — LaTeX-style crisp full horizontal rules
+  - `Tech Dense` — Compact ATS serif engineered for maximum information density
+  - `Executive Global` — Oxford navy sans-serif layout with partial rules
+- **Export Formats**: `.pdf`, `.docx`, LaTeX (`.tex`), RenderCV YAML (`.yaml`), and JSON Resume.
+- **Always-Free Craft Tools**: Unlimited Base CV editing, live Paper Preview, browser Print, ATS X-Ray inspection, and JSON Resume copy remain open on the free tier.
+
+## Transparent Pricing & Fair Policies
+
+- **Free Explorer (`$0`)**: 3 watermark-free combined CV + Cover Letter exports (with 15-minute hash deduplication), 2 Role Profiles, and a 7-day trial on 1 active Autopilot loop.
+- **Starter / Grad & PPP (`$12/mo` · India PPP `₹399/mo`)**: 50 exports/month, 3 Role Profiles, 2 continuous parallel Autopilot loops, 1-click cancel.
+- **30-Day Sprint Pass (`$39` one-time · India PPP `₹1,299`)**: 120 exports across all 5 themes, 5 Role Profiles, 5 continuous parallel Autopilot loops, **Zero Auto-Renew**.
+- **90-Day Pass (`$79` one-time)**: 360 exports, 5 Role Profiles, 5 continuous parallel Autopilot loops, Interview Prep Studio, Warm Referral Hub, **Zero Auto-Renew**.
+- **Pro Monthly (`$29/mo`)**: 150 exports/month, 5 Role Profiles, 5 continuous parallel Autopilot loops, Interview Prep Studio, Warm Referral Hub, 1-click cancel.
+- **7-Day Fair Refund Policy**: Automatic refund eligibility within 7 days of purchase when fewer than 10 tailored CVs have been exported.
+- **1-Click Cancel Guarantee**: Monthly subscriptions cancel in a single click directly inside `/billing`; one-time Sprint Passes never auto-renew.
+
+## Canonical URLs
+
+- Home: https://jobsautopilot-iota.vercel.app/
+- CV Studio: https://jobsautopilot-iota.vercel.app/studio
+- Jobs Portal: https://jobsautopilot-iota.vercel.app/jobs
+- Role Profiles & Base CV: https://jobsautopilot-iota.vercel.app/profiles
+- Pricing: https://jobsautopilot-iota.vercel.app/pricing
+- Billing & Sprint Passes: https://jobsautopilot-iota.vercel.app/billing
+- Compare vs AIApply: https://jobsautopilot-iota.vercel.app/compare/aiapply
+- Compare vs Jobright: https://jobsautopilot-iota.vercel.app/compare/jobright
+- Privacy Policy: https://jobsautopilot-iota.vercel.app/privacy
+- Terms & Refund Policy: https://jobsautopilot-iota.vercel.app/terms
+- Sign In: https://jobsautopilot-iota.vercel.app/login
+- Sign Up: https://jobsautopilot-iota.vercel.app/signup

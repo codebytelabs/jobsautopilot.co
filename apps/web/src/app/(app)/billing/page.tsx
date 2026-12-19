@@ -1,5 +1,14 @@
+import type { Metadata } from 'next';
 import type { ReactElement } from 'react';
 import { BillingShell } from '../../../components/billing/billing-shell';
+import { buildPageMetadata } from '../../../lib/seo/site-metadata';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Billing & Sprint Passes',
+  description:
+    'Transparent pricing with 1-click cancel monthly plans, zero auto-renew Sprint Passes, India PPP support, and a 7-day fair refund guarantee.',
+  path: '/billing',
+});
 
 export default function BillingPage(): ReactElement {
   const stripeLive = Boolean(process.env.STRIPE_SECRET_KEY);

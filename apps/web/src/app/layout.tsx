@@ -2,6 +2,11 @@ import { DensityProvider } from '@ja/ui';
 import type { Metadata } from 'next';
 import { Hanken_Grotesk, IBM_Plex_Sans_Arabic, JetBrains_Mono, Source_Serif_4 } from 'next/font/google';
 import type { ReactElement, ReactNode } from 'react';
+import {
+  DEFAULT_SITE_DESCRIPTION,
+  DEFAULT_SITE_TITLE,
+  SITE_URL,
+} from '../lib/seo/site-metadata';
 import { ThemeDensitySync } from '../lib/theme/theme-density-script';
 import './globals.css';
 
@@ -29,9 +34,25 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
 const RTL_LOCALES = new Set(['ar', 'ar-AE', 'ar-SA']);
 
 export const metadata: Metadata = {
-  title: 'JobsAutopilot — Put Your Global Job Hunt on Autopilot',
-  description:
-    'Upload your CV once, spin up parallel Role Loops across global regions, dynamically re-stitch your real experience for every role, and auto-apply 24/7 with full transparency.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: DEFAULT_SITE_TITLE,
+    template: '%s | JobsAutopilot',
+  },
+  description: DEFAULT_SITE_DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: {
+    title: DEFAULT_SITE_TITLE,
+    description: DEFAULT_SITE_DESCRIPTION,
+    url: '/',
+    siteName: 'JobsAutopilot',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: DEFAULT_SITE_TITLE,
+    description: DEFAULT_SITE_DESCRIPTION,
+  },
 };
 
 function resolveDocumentDirection(locale: string): 'rtl' | 'ltr' {
