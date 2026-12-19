@@ -114,24 +114,26 @@ export function AppTopbar(): ReactElement {
   const ctrl = useTopbarActions(state.loops.length, activeLoopsCount);
 
   return (
-    <header className="sticky top-0 z-20 max-w-full overflow-x-clip border-b border-border bg-surface/95 backdrop-blur-sm">
-      <div className="flex min-h-14 max-w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2 sm:px-4 2xl:h-14 2xl:flex-nowrap 2xl:py-0">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
-          <MasterAutopilotButton enabled={state.settings.masterAutopilotEnabled} activeLoopsCount={activeLoopsCount} dailyCap={state.settings.dailyApplicationCap} onToggle={toggleMasterAutopilot} />
-          <QuotaUsagePills
-            exportsRemaining={ctrl.snap?.downloadsRemaining ?? 3}
-            exportsLimit={ctrl.snap?.downloadsLimit ?? 3}
-            isFreePlan={(ctrl.snap?.planId ?? 'aim_free') === 'aim_free'}
-            profilesCount={state.loops.length}
-            profilesLimit={ctrl.profilesLimit}
-            trialDaysRemaining={ctrl.trialDays}
-          />
+    <>
+      <header className="sticky top-0 z-20 max-w-full overflow-x-clip border-b border-border bg-surface/95 backdrop-blur-sm">
+        <div className="flex min-h-14 max-w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2 sm:px-4 2xl:h-14 2xl:flex-nowrap 2xl:py-0">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+            <MasterAutopilotButton enabled={state.settings.masterAutopilotEnabled} activeLoopsCount={activeLoopsCount} dailyCap={state.settings.dailyApplicationCap} onToggle={toggleMasterAutopilot} />
+            <QuotaUsagePills
+              exportsRemaining={ctrl.snap?.downloadsRemaining ?? 3}
+              exportsLimit={ctrl.snap?.downloadsLimit ?? 3}
+              isFreePlan={(ctrl.snap?.planId ?? 'aim_free') === 'aim_free'}
+              profilesCount={state.loops.length}
+              profilesLimit={ctrl.profilesLimit}
+              trialDaysRemaining={ctrl.trialDays}
+            />
+          </div>
+          <TopbarActions onRunCycle={ctrl.onRunCycle} onOpenNewLoop={ctrl.onOpenNewLoop} />
         </div>
-        <TopbarActions onRunCycle={ctrl.onRunCycle} onOpenNewLoop={ctrl.onOpenNewLoop} />
-      </div>
-      {cycleBannerMessage ? <CycleFeedbackBanner message={cycleBannerMessage} onDismiss={clearCycleBanner} /> : null}
+        {cycleBannerMessage ? <CycleFeedbackBanner message={cycleBannerMessage} onDismiss={clearCycleBanner} /> : null}
+      </header>
       <NewLoopModal open={ctrl.isLoopModalOpen} onClose={() => ctrl.setIsLoopModalOpen(false)} />
       <GuidedApplyDrawerHost />
-    </header>
+    </>
   );
 }

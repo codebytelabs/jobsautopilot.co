@@ -1,6 +1,7 @@
 'use client';
 
 import { Bell, CheckCircle2, Mail, Send } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
 
 type DigestCadence = 'Daily' | 'Weekly' | 'Off';
@@ -11,6 +12,7 @@ interface TestEmailResult {
   readonly recipient?: string;
   readonly subject?: string;
   readonly error?: string;
+  readonly authRequired?: boolean;
 }
 
 const CADENCE_STORAGE_KEY = 'ja_email_digest_cadence_v1';
@@ -69,13 +71,28 @@ function CadenceSelector({
   );
 }
 
+function extractErrorMessage(raw: unknown, status: number): string {
+  if (status === 401) return 'Sign in to send a test job-match digest to your inbox.';
+  if (typeof raw === 'string' && raw.trim()) return raw;
+  if (raw && typeof raw === 'object' && 'message' in raw) {
+    const msg = (raw as { message?: unknown }).message;
+    if (typeof msg === 'string' && msg.trim()) return msg;
+  }
+  return 'Could not send test digest.';
+}
+
 function DeliveryStatusNotice({ result }: { result: TestEmailResult | null }): ReactElement | null {
   if (!result) return null;
   if (!result.ok) {
     return (
-      <p role="alert" className="rounded-lg border border-crimson/40 bg-canvas px-3 py-2 text-xs text-crimson">
-        {result.error ?? 'Could not send test digest.'}
-      </p>
+      <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-crimson/40 bg-canvas px-3 py-2 text-xs text-crimson">
+        <span>{result.error ?? 'Could not send test digest.'}</span>
+        {result.authRequired ? (
+          <Link href="/login?next=/settings" className="font-semibold text-cobalt underline underline-offset-2 hover:opacity-80">
+            Sign in →
+          </Link>
+        ) : null}
+      </div>
     );
   }
   const message =
@@ -100,8 +117,13 @@ async function postTestDigest(email: string): Promise<TestEmailResult> {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ email }),
     });
-    const data = (await response.json()) as TestEmailResult;
-    return response.ok ? data : { ok: false, error: data.error ?? 'Request failed.' };
+    const data = (await response.json()) as Record<string, unknown>;
+    if (response.ok) return data as unknown as TestEmailResult;
+    return {
+      ok: false,
+      authRequired: response.status === 401,
+      error: extractErrorMessage(data.error, response.status),
+    };
   } catch {
     return { ok: false, error: 'Network error while sending test digest.' };
   }
