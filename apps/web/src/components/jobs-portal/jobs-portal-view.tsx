@@ -96,7 +96,7 @@ function buildHeaderStatusText(
   const boardPhrase = boardCount > 0 ? ` across ${boardCount} boards` : '';
   const stamp = fetchedAt ? ` · ${new Date(fetchedAt).toLocaleTimeString()}` : '';
   const summary = totalOpen === 0 && appliedShown > 0
-    ? `${appliedShown} applied, 0 open, ${liveCount} live${boardPhrase}`
+    ? `${appliedShown} applied · ${liveCount} live-synced${boardPhrase}`
     : `${totalOpen} open, ${liveCount} live${boardPhrase}`;
   return `${filteredJobs.length} shown (${summary})${stamp}`;
 }

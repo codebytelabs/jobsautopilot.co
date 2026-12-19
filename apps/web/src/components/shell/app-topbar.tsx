@@ -58,7 +58,9 @@ function TopbarActions(props: { onRunCycle: () => void; onOpenNewLoop: () => voi
     <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1 xl:gap-1.5 2xl:flex-nowrap">
       <CommandPalette onRunCycle={props.onRunCycle} className="h-8 px-2 2xl:h-9 2xl:px-2.5" />
       <ExtensionStatusPill />
-      <DensityToggle />
+      <div className="hidden 2xl:block">
+        <DensityToggle />
+      </div>
       <button type="button" onClick={props.onRunCycle} className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-cobalt-btn px-2.5 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt 2xl:h-9 2xl:px-3">
         <Play className="size-3.5 shrink-0" aria-hidden="true" />
         <span>Run <span className="sr-only 2xl:not-sr-only">Autopilot </span>Cycle</span>
