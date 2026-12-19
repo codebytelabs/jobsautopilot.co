@@ -1,4 +1,5 @@
-import { extractSkills, stripHtml } from './live-normalize';
+import { sanitizeAndGuardPosting } from '@ja/core/jobs';
+import { decodeEntities, extractSkills } from './live-normalize';
 
 export interface ImportedJobFields {
   title: string;
@@ -50,6 +51,11 @@ async function fetchJson(endpoint: string): Promise<Record<string, unknown> | nu
   return (await res.json()) as Record<string, unknown>;
 }
 
+function cleanCareerText(raw: string, mode?: 'html' | 'text'): string {
+  const input = mode === 'html' ? decodeEntities(raw) : raw;
+  return sanitizeAndGuardPosting(input, mode).cleanedText.replace(/\s+/g, ' ').trim();
+}
+
 export async function resolvePublicJobFromUrl(rawUrl: string): Promise<ImportedJobFields | null> {
   const target = parseAllowedAtsUrl(rawUrl);
   if (!target) return null;
@@ -59,20 +65,22 @@ export async function resolvePublicJobFromUrl(rawUrl: string): Promise<ImportedJ
     const data = await fetchJson(`https://boards-api.greenhouse.io/v1/boards/${target.slug}/jobs/${target.jobId}?content=true`);
     if (!data) return null;
     const loc = (data.location as Record<string, unknown> | undefined)?.name;
-    const text = stripHtml(str(data.content));
-    const skills = extractSkills(`${str(data.title)} ${text}`);
-    return { title: str(data.title) || 'Engineer', company, location: str(loc) || 'Remote', description: `${skills.join(', ')} — ${text.slice(0, 420)}`, atsProvider: 'Greenhouse' };
+    const title = cleanCareerText(str(data.title), 'text') || 'Engineer';
+    const text = cleanCareerText(str(data.content), 'html');
+    const skills = extractSkills(`${title} ${text}`);
+    return { title, company, location: cleanCareerText(str(loc), 'text') || 'Remote', description: `${skills.join(', ')} — ${text.slice(0, 420)}`, atsProvider: 'Greenhouse' };
   }
   if (target.provider === 'Lever') {
     const data = await fetchJson(`https://api.lever.co/v0/postings/${target.slug}/${target.jobId}`);
     if (!data) return null;
     const cats = (data.categories as Record<string, unknown> | undefined) ?? {};
-    const text = str(data.descriptionPlain) || stripHtml(str(data.description));
-    return { title: str(data.text) || 'Engineer', company, location: str(cats.location) || 'Remote', description: text.slice(0, 460), atsProvider: 'Lever' };
+    const plain = str(data.descriptionPlain);
+    const text = plain ? cleanCareerText(plain, 'text') : cleanCareerText(str(data.description), 'html');
+    return { title: cleanCareerText(str(data.text), 'text') || 'Engineer', company, location: cleanCareerText(str(cats.location), 'text') || 'Remote', description: text.slice(0, 460), atsProvider: 'Lever' };
   }
   const board = await fetchJson(`https://api.ashbyhq.com/posting-api/job-board/${target.slug}`);
   const jobs = Array.isArray(board?.jobs) ? (board.jobs as Record<string, unknown>[]) : [];
   const match = jobs.find((j) => str(j.id) === target.jobId || str(j.jobUrl).includes(target.jobId));
   if (!match) return null;
-  return { title: str(match.title) || 'Engineer', company, location: str(match.location) || 'Remote', description: str(match.descriptionPlain).slice(0, 460), atsProvider: 'Ashby' };
+  return { title: cleanCareerText(str(match.title), 'text') || 'Engineer', company, location: cleanCareerText(str(match.location), 'text') || 'Remote', description: cleanCareerText(str(match.descriptionPlain), 'text').slice(0, 460), atsProvider: 'Ashby' };
 }

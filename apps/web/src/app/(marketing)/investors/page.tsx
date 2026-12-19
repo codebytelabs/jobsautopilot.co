@@ -38,24 +38,9 @@ const ARCHETYPE_COUNT = Object.keys(CV_ARCHETYPES).length;
 const RENDERCV_THEME_COUNT = 5;
 
 const WEDGE_CARDS = [
-  {
-    competitor: 'AIApply',
-    gap: 'Publicly reported inbox-lockout and recurring-charge complaints around proxy-routed application threads.',
-    response: 'Candidates apply via their own browser and email with zero auto-renew Sprint Passes.',
-    href: '/compare/aiapply',
-  },
-  {
-    competitor: 'Kickresume',
-    gap: 'Reported mid-cycle AI caps on "unlimited" tiers and two-column layouts that scramble legacy ATS parsers.',
-    response: 'Explicit published export caps and 5 single-column RenderCV-inspired ATS layouts.',
-    href: '/compare/kickresume',
-  },
-  {
-    competitor: 'Jobright',
-    gap: 'US-centric discovery bias and gated post-login pricing obscure true cost for global candidates.',
-    response: 'Upfront public pricing, Letter/A4 global archetypes, and India PPP checkout support.',
-    href: '/compare/jobright',
-  },
+  { competitor: 'AIApply', gap: 'Publicly reported inbox-lockout and recurring-charge complaints around proxy-routed application threads.', response: 'Candidates apply via their own browser and email with zero auto-renew Sprint Passes.', href: '/compare/aiapply' },
+  { competitor: 'Kickresume', gap: 'Reported mid-cycle AI caps on "unlimited" tiers and two-column layouts that scramble legacy ATS parsers.', response: 'Explicit published export caps and 5 single-column RenderCV-inspired ATS layouts.', href: '/compare/kickresume' },
+  { competitor: 'Jobright', gap: 'US-centric discovery bias and gated post-login pricing obscure true cost for global candidates.', response: 'Upfront public pricing, Letter/A4 global archetypes, and India PPP checkout support.', href: '/compare/jobright' },
 ] as const;
 
 const MARKET_COMPS = [
@@ -71,6 +56,13 @@ const PRE_SEED_MILESTONES = [
   { gate: '5–10 Callbacks', title: 'Interview Signal', detail: 'Candidate-reported interview callbacks tied to fact-locked tailored CV packets.' },
 ] as const;
 
+const ENGINE_MOATS = [
+  { tag: 'Input Integrity', title: 'Posting Prompt-Injection Guard', detail: 'Strips hidden HTML/CSS blocks, zero-width and bidi controls, and Unicode Tag characters (U+E0000–U+E007F), while flagging mixed-script homoglyphs and agent-targeted instructions before text enters matching.' },
+  { tag: 'Eligibility', title: 'Verbatim Work-Auth Eligibility Gate', detail: 'Extracts exact citizenship, permanent-residency, security-clearance, and no-sponsorship clauses verbatim from postings, and warns on high-risk sectors when silence cannot be treated as permission.' },
+  { tag: 'Human Voice', title: 'Echo-Trap & AI-Cliché Detector', detail: 'Flags 5+ word job-description phrase lifts, echoed informal posting buzzwords, and common AI cover-letter clichés to keep drafts specific, forward-looking, and interview-defensible.' },
+  { tag: 'Export Safety', title: 'Post-Export PDF ATS Verifier', detail: 'Runs deterministic pdf-lib inspection on every exported PDF for valid structure, readable text layer/fonts, page budget, and upload size limits, emitting X-ATS-Verified, X-ATS-Parse-Score, and X-ATS-Page-Count headers.' },
+] as const;
+
 const PROOF_LINKS = [
   { href: '/api/public/status', label: 'Live Status API' },
   { href: '/api/public/digest-preview', label: 'Digest Preview API' },
@@ -81,27 +73,9 @@ const PROOF_LINKS = [
 async function loadLiveSnapshot(): Promise<LiveSnapshot> {
   try {
     const res = await getLiveJobs({ maxAgeDays: 45 });
-    return {
-      ok: true,
-      freshRoles: res.freshCount,
-      totalActiveRoles: res.jobs.length,
-      activeBoards: res.boards.filter((b) => b.ok).length,
-      catalogBoards: res.totalCatalogBoards ?? null,
-      stalePurged: res.staleFilteredCount,
-      maxAgeDays: res.maxAgeDays,
-      fetchedAt: res.fetchedAt,
-    };
+    return { ok: true, freshRoles: res.freshCount, totalActiveRoles: res.jobs.length, activeBoards: res.boards.filter((b) => b.ok).length, catalogBoards: res.totalCatalogBoards ?? null, stalePurged: res.staleFilteredCount, maxAgeDays: res.maxAgeDays, fetchedAt: res.fetchedAt };
   } catch {
-    return {
-      ok: false,
-      freshRoles: null,
-      totalActiveRoles: null,
-      activeBoards: null,
-      catalogBoards: null,
-      stalePurged: null,
-      maxAgeDays: 45,
-      fetchedAt: null,
-    };
+    return { ok: false, freshRoles: null, totalActiveRoles: null, activeBoards: null, catalogBoards: null, stalePurged: null, maxAgeDays: 45, fetchedAt: null };
   }
 }
 
@@ -206,6 +180,30 @@ function LiveMetricsSection({ snapshot }: { snapshot: LiveSnapshot }): ReactElem
   );
 }
 
+function EngineMoatsSection(): ReactElement {
+  return (
+    <section aria-labelledby="engine-moats-heading" className="border-t border-border py-12 sm:py-14">
+      <div className="mx-auto max-w-6xl px-4 text-start sm:px-6">
+        <h2 id="engine-moats-heading" className="font-serif text-2xl font-semibold text-ink">
+          Deterministic Engine Moats (V14)
+        </h2>
+        <p className="mt-1 max-w-2xl text-sm text-ink-secondary">
+          Four pure TypeScript verification layers protect candidates from adversarial postings, wasted visa-ineligible applications, generic AI prose, and broken ATS exports.
+        </p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          {ENGINE_MOATS.map((moat) => (
+            <article key={moat.title} className="rounded-xl border border-border bg-surface p-5">
+              <p className="tabular-telemetry text-xs font-semibold uppercase tracking-wider text-cobalt">{moat.tag}</p>
+              <h3 className="mt-1.5 font-sans text-base font-semibold text-ink">{moat.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{moat.detail}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function WhyNowSection(): ReactElement {
   return (
     <section aria-labelledby="why-now-heading" className="border-t border-border bg-surface-subtle/50 py-12 sm:py-14">
@@ -299,6 +297,7 @@ export default async function InvestorsPage(): Promise<ReactElement> {
       <JsonLdScript data={breadcrumbJsonLd} />
       <InvestorsHero />
       <LiveMetricsSection snapshot={snapshot} />
+      <EngineMoatsSection />
       <WhyNowSection />
       <CompsTableSection />
       <MilestonesSection />

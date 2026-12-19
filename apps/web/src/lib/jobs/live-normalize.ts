@@ -1,3 +1,4 @@
+import { sanitizeAndGuardPosting } from '@ja/core/jobs';
 import type { LiveAtsProvider, LiveJobDto } from './live-types';
 
 const SKILL_VOCAB: ReadonlyArray<readonly [string, RegExp]> = [
@@ -163,7 +164,8 @@ export function decodeEntities(html: string): string {
 }
 
 export function stripHtml(html: string): string {
-  return decodeEntities(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const decoded = decodeEntities(html);
+  return sanitizeAndGuardPosting(decoded, 'html').cleanedText.replace(/\s+/g, ' ').trim();
 }
 
 export function buildDto(input: {
@@ -181,20 +183,23 @@ export function buildDto(input: {
 }): LiveJobDto | null {
   if (!input.url.startsWith('https://') || !input.title.trim()) return null;
   if (!input.allowAnyRole && !isRelevantRole(input.title)) return null;
-  const searchable = `${input.title} ${input.text}`;
+  const safeTitle = sanitizeAndGuardPosting(input.title, 'text').cleanedText;
+  const safeLocation = sanitizeAndGuardPosting(input.location, 'text').cleanedText;
+  const safeText = sanitizeAndGuardPosting(input.text).cleanedText.replace(/\s+/g, ' ').trim();
+  const searchable = `${safeTitle} ${safeText}`;
   const postedDaysAgo = parsePostedDaysAgo(input.postedAt, input.now);
   return {
     id: `live-${input.provider.toLowerCase()}-${input.company.toLowerCase().replace(/[^a-z0-9]+/g, '')}-${input.externalId}`,
-    title: input.title.trim(),
+    title: safeTitle,
     company: input.company,
-    location: input.location.trim() || 'Not specified',
-    countryCode: inferCountry(input.location),
-    workMode: inferWorkMode(input.location, input.workplaceHint),
+    location: safeLocation || 'Not specified',
+    countryCode: inferCountry(safeLocation),
+    workMode: inferWorkMode(safeLocation, input.workplaceHint),
     atsProvider: input.provider,
     sourceUrl: input.url,
-    summary: input.text.slice(0, 520),
+    summary: safeText.slice(0, 520),
     skills: extractSkills(searchable),
-    visaFriendly: inferVisaFriendly(input.text),
+    visaFriendly: inferVisaFriendly(safeText),
     postedAgo: postedAgoLabel(input.postedAt, input.now),
     ...(postedDaysAgo !== undefined ? { postedDaysAgo, isFresh: postedDaysAgo <= 7 } : {}),
   };

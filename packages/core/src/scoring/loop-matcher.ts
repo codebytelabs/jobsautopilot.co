@@ -1,8 +1,10 @@
 import type { BaseCvProfile, PortalJob, ProfileLoop } from '../types/autopilot';
+import { evaluateEligibilityGate, type EligibilityGateResult } from './eligibility-gate';
 
 export interface LoopMatchResult {
   score: number;
   reasons: string[];
+  eligibility?: EligibilityGateResult;
 }
 
 function toLowerSet(items: readonly string[]): Set<string> {
@@ -107,5 +109,12 @@ export function scoreJobAgainstLoop(
   const countryAligned = hasCountryAlignment(loop, job);
   const score = computeScore(loop, job, verifiedSkills, titleAligned, countryAligned);
   const reasons = buildReasons(loop, job, verifiedSkills, titleAligned);
-  return { score, reasons };
+  const eligibility = evaluateEligibilityGate({
+    jobText: `${job.title}. ${job.descriptionSummary}`,
+    jobCountryCode: job.countryCode,
+    visaFriendlyFlag: job.visaFriendly,
+    candidateNeedsSponsorship: loop.visaSponsorshipNeeded,
+    ...(loop.visaSponsorshipNeeded ? {} : { authorizedCountries: loop.targetCountries }),
+  });
+  return { score, reasons, eligibility };
 }

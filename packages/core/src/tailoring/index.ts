@@ -15,6 +15,8 @@ export * from './skill-categorizer';
 export * from './cv-document';
 export * from './rendercv-yaml';
 export * from './ats-verifier';
+export { detectEchoTraps } from './echo-trap-detector';
+export type { EchoTrapHit, EchoTrapInput, EchoTrapKind, EchoTrapReport } from './echo-trap-detector';
 export {
   OPENROUTER_FALLBACK_MODEL,
   OPENROUTER_PRIMARY_MODEL,

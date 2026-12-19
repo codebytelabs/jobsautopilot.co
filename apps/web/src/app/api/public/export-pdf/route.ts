@@ -1,6 +1,6 @@
 import { resolveCvArchetype, type CanonicalArchetypeId } from '@ja/core/country';
 import type { DocxResumePayload } from '@ja/core/server/docx';
-import { renderPdfExportResult, type PdfExportResult } from '@ja/core/server/pdf';
+import { renderPdfExportResult, verifyExportedPdfAts, type PdfExportResult } from '@ja/core/server/pdf';
 import type { CanonicalCvDocument } from '@ja/core/tailoring';
 import {
   AnswerVaultSchema,
@@ -153,12 +153,16 @@ export async function POST(request: Request): Promise<Response> {
     const { bytes, slug, meta } = await renderPdfFromRequest(parsed.data);
     const gate = await gateExport(request, 'pdf', bytes);
     if (!gate.ok) return gate.response;
+    const ats = await verifyExportedPdfAts(bytes);
     return new Response(new Uint8Array(bytes), {
       status: 200,
       headers: {
         ...gate.headers,
         'X-CV-Renderer': meta.renderer,
         'X-CV-Page-Count': String(meta.pageCount),
+        'X-ATS-Verified': ats.status,
+        'X-ATS-Parse-Score': String(ats.atsScore),
+        'X-ATS-Page-Count': String(ats.pageCount),
         'Content-Type': 'application/pdf',
         'Content-Disposition': `attachment; filename="${slug || 'tailored'}-cv.pdf"`,
         'Cache-Control': 'no-store',

@@ -313,3 +313,9 @@ export {
   type CoverLetterPdfInput,
   type CoverLetterPdfResult,
 } from './cover-letter-pdf';
+
+export {
+  verifyExportedPdfAts,
+  type PdfAtsVerificationResult,
+  type PdfAtsVerifyOptions,
+} from './pdf-ats-verifier';

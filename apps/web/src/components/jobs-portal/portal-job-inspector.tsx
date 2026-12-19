@@ -1,5 +1,6 @@
 'use client';
 
+import { evaluateEligibilityGate, type EligibilityGateResult } from '@ja/core/scoring';
 import { restitchCvForJob } from '@ja/core/tailoring';
 import type {
   BaseCvProfile,
@@ -10,7 +11,7 @@ import type {
   ScreeningQaItem,
 } from '@ja/core/types';
 import { getMatchTone } from '@ja/ui';
-import { ArrowRight, CheckCircle2, ExternalLink, Sparkles } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, ShieldAlert, ShieldCheck, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { isLiveJob } from '../../lib/autopilot/live-jobs';
 import { useMemo, type ReactElement } from 'react';
@@ -53,6 +54,62 @@ function InspectorHeader({ job, loop }: { job: PortalJob; loop: ProfileLoop }): 
         </a>
       </div>
     </header>
+  );
+}
+
+function getEligibilityTone(result: EligibilityGateResult): {
+  containerClass: string;
+  badgeClass: string;
+  Icon: typeof ShieldCheck;
+} {
+  if (result.status === 'fail') {
+    return {
+      containerClass: 'border-crimson-border bg-crimson-tint',
+      badgeClass: 'text-crimson',
+      Icon: ShieldAlert,
+    };
+  }
+  if (result.status === 'pass') {
+    return {
+      containerClass: 'border-emerald-border bg-emerald-tint',
+      badgeClass: 'text-emerald',
+      Icon: ShieldCheck,
+    };
+  }
+  if (result.status === 'unverified') {
+    return {
+      containerClass: result.highRiskSector
+        ? 'border-amber-border bg-amber-tint'
+        : 'border-border bg-surface-subtle',
+      badgeClass: result.highRiskSector ? 'text-amber' : 'text-ink-secondary',
+      Icon: AlertTriangle,
+    };
+  }
+  return {
+    containerClass: 'border-border bg-surface-subtle',
+    badgeClass: 'text-ink-secondary',
+    Icon: ShieldCheck,
+  };
+}
+
+function EligibilityGateBanner({ result }: { result: EligibilityGateResult }): ReactElement {
+  const { containerClass, badgeClass, Icon } = getEligibilityTone(result);
+  return (
+    <section
+      aria-label="Work-Auth and Eligibility Gate"
+      className={`rounded-lg border p-3 ${containerClass}`}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <Icon className={`size-4 shrink-0 ${badgeClass}`} aria-hidden="true" />
+        <span className={`font-sans text-xs font-semibold ${badgeClass}`}>{result.label}</span>
+        <span className="text-xs text-ink-secondary">{result.reason}</span>
+      </div>
+      {result.quotedClause ? (
+        <blockquote className="mt-2 border-s-2 border-current ps-2.5 text-xs italic text-ink">
+          &ldquo;{result.quotedClause}&rdquo;
+        </blockquote>
+      ) : null}
+    </section>
   );
 }
 
@@ -206,11 +263,23 @@ export function PortalJobInspector({
   onApply,
 }: PortalJobInspectorProps): ReactElement {
   const packet = useMemo(() => restitchCvForJob(baseCv, loop, job), [baseCv, loop, job]);
+  const eligibility = useMemo(
+    () =>
+      evaluateEligibilityGate({
+        jobText: `${job.title}. ${job.descriptionSummary}`,
+        jobCountryCode: job.countryCode,
+        visaFriendlyFlag: job.visaFriendly,
+        candidateNeedsSponsorship: loop.visaSponsorshipNeeded,
+        ...(loop.visaSponsorshipNeeded ? {} : { authorizedCountries: loop.targetCountries }),
+      }),
+    [job, loop],
+  );
 
   return (
     <article aria-label={`Job inspector for ${job.title} at ${job.company}`} className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
       <InspectorHeader job={job} loop={loop} />
       <div className="space-y-4 p-4">
+        <EligibilityGateBanner result={eligibility} />
         <MatchBreakdownSection job={job} atsScore={packet.atsCompatibilityScore} />
         <RestitchPreviewSection packet={packet} />
         <ScreeningQaSection items={packet.screeningQa} />

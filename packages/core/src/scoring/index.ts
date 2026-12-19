@@ -6,3 +6,9 @@ export { gradeFor } from './grades';
 export { scoreJob, usableSkills } from './rubric';
 export type { RubricInput, ScoreCard, ScoreFact } from './rubric';
 export * from './loop-matcher';
+export { evaluateEligibilityGate } from './eligibility-gate';
+export type {
+  EligibilityGateInput,
+  EligibilityGateResult,
+  EligibilityStatus,
+} from './eligibility-gate';

@@ -101,6 +101,17 @@ function formatVerifiedSkills(baseCv: BaseCvProfile, job: PortalJob, packet: Res
   return matched.length > 0 ? matched.slice(0, 4) : packet.reorderedSkills.slice(0, 4);
 }
 
+function formatBulletEvidence(packet: RestitchedCvPacket, fallbackSummary: string): string {
+  const bullets = packet.bulletDiffs.slice(0, 2);
+  if (bullets.length === 0) return fallbackSummary;
+  return bullets
+    .map((b) => {
+      const org = b.experienceLabel.split(' · ')[1] ?? b.experienceLabel;
+      return `At ${org}, I delivered this outcome: ${b.restitchedBullet}`;
+    })
+    .join(' ');
+}
+
 function buildCoverParagraphs(
   baseCv: BaseCvProfile,
   loop: ProfileLoop,
@@ -109,14 +120,10 @@ function buildCoverParagraphs(
   topSkills: readonly string[],
 ): string {
   const skillsText = topSkills.join(', ') || baseCv.headline;
-  const locSuffix = baseCv.location.trim() ? ` in ${baseCv.location.trim()}` : '';
-  const p1 = `Hello ${job.company} hiring team — I am applying for the ${job.title} role. As a ${baseCv.headline}${locSuffix}, my recent work aligns directly with your stack across ${skillsText}.`;
-  const bullets = packet.bulletDiffs.slice(0, 2);
-  const evidence = bullets.length > 0
-    ? bullets.map((b) => `At ${b.experienceLabel.split(' · ')[1] ?? b.experienceLabel}: ${b.restitchedBullet}`).join(' ')
-    : baseCv.summary;
-  const p2 = `Selected verified results from my background include: ${evidence}`;
-  const p3 = `For this role, I would bring a focus on ${loop.accentAngle}, ready for ${job.workMode} collaboration in ${job.location}. Thank you for reviewing my application.\n\n${baseCv.fullName}`;
+  const p1 = `Hello ${job.company} hiring team — I am applying for the ${job.title} role to contribute directly across ${skillsText}.`;
+  const evidence = formatBulletEvidence(packet, baseCv.summary);
+  const p2 = `${evidence} That background maps directly to day-one work advancing ${loop.accentAngle} for ${job.company}.`;
+  const p3 = `I am ready to step in for ${job.workMode} work in ${job.location} and share technical context on any of these deliverables.\n\n${baseCv.fullName}`;
   return [p1, p2, p3].join('\n\n');
 }
 

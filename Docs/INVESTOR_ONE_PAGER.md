@@ -42,6 +42,11 @@ JobsAutopilot is a **fact-locked AI CV Studio and Human-in-the-Loop (HITL) Globa
 - **Fact-Locked Trust Graph:** Structurally constrains tailoring to a verified Base CV Fact Ledger instead of unconstrained generation.
 - **Borderless Format Coverage:** Native Letter/A4, multi-script/RTL support, and PPP pricing designed from day one for global candidates rather than bolted onto a US-only feed.
 - **Candidate-Owned Workflows:** Candidates apply via their own browser and personal email with HITL review — eliminating platform-inbox lock-in and building durable word-of-mouth against recurring-billing backlash.
+- **Four Deterministic Engine Moats (V14):**
+  1. **Posting Prompt-Injection Guard:** Strips hidden HTML/CSS blocks, zero-width/bidi controls, and Unicode Tag characters (`U+E0000–U+E007F`), decodes concealed instructions, and flags mixed-script homoglyphs and agent-targeted traps before ingestion.
+  2. **Verbatim Work-Auth Eligibility Gate:** Scans postings for exact citizenship, permanent-residency, security-clearance, and no-sponsorship clauses, extracts the verbatim disqualifying sentence, and flags high-risk sectors when silence cannot be treated as permission.
+  3. **Echo-Trap & AI-Cliché Detector:** Flags 5+ word job-description phrase lifts, echoed informal posting buzzwords, and common AI cover-letter clichés while promoting forward-looking, fact-grounded task-solving drafts.
+  4. **Post-Export PDF ATS Parseability Verifier:** Runs deterministic `pdf-lib` inspection on every exported PDF (valid structure, readable text layer/fonts, page budget, upload size limits) and emits `X-ATS-Verified`, `X-ATS-Parse-Score`, and `X-ATS-Page-Count` headers.
 
 ## 5. Verified Private Market Comps
 

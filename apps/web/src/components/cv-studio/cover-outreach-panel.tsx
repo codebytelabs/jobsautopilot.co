@@ -1,8 +1,8 @@
 'use client';
 
-import { cleanLocationField, dedupeContactParts, resolveVisualTheme } from '@ja/core/tailoring';
+import { cleanLocationField, dedupeContactParts, detectEchoTraps, resolveVisualTheme, type EchoTrapReport } from '@ja/core/tailoring';
 import type { BaseCvProfile, CoverNoteDraft, CvVisualTheme } from '@ja/core/types';
-import { Copy, Download, FileText, Printer } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, Copy, Download, FileText, Printer } from 'lucide-react';
 import { useCallback, useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot, type AutopilotContextValue } from '../../lib/autopilot/autopilot-provider';
 import { useOptionalEntitlement } from '../../lib/billing/entitlement-provider';
@@ -21,6 +21,8 @@ export interface CoverOutreachPanelProps {
   theme?: CvVisualTheme | string | undefined;
   paperSize?: 'letter' | 'A4' | undefined;
   roleTitle?: string | undefined;
+  postingText?: string | undefined;
+  hardKeywords?: readonly string[] | undefined;
 }
 
 interface ResolvedCoverMeta {
@@ -183,12 +185,73 @@ async function exportCoverDocument(
   }
 }
 
+function resolvePostingContext(
+  props: CoverOutreachPanelProps,
+  autopilot: AutopilotContextValue | null,
+): { postingText: string; hardKeywords: readonly string[] } {
+  if (props.postingText !== undefined) {
+    return { postingText: props.postingText, hardKeywords: props.hardKeywords ?? [] };
+  }
+  const job = autopilot?.state.jobs.find(
+    (j) => j.company.toLowerCase() === props.company.toLowerCase() && (!props.roleTitle || j.title.toLowerCase() === props.roleTitle.toLowerCase()),
+  );
+  if (!job) return { postingText: '', hardKeywords: props.hardKeywords ?? [] };
+  return {
+    postingText: `${job.title} ${job.descriptionSummary}`,
+    hardKeywords: props.hardKeywords ?? [job.title, ...job.requiredSkills],
+  };
+}
+
+function EchoTrapHitList({ report }: { report: EchoTrapReport }): ReactElement {
+  const allHits = [...report.phraseLifts, ...report.voiceAndAiTells];
+  return (
+    <ul className="mt-2 space-y-1.5 border-t border-amber-500/20 pt-2 text-[11px] text-ink-secondary">
+      {allHits.map((hit, idx) => (
+        <li key={`${hit.kind}-${hit.phrase}-${idx}`} className="leading-snug">
+          <span className="font-semibold text-amber-800 dark:text-amber-200">&ldquo;{hit.phrase}&rdquo;</span>
+          {' \u2014 '}{hit.suggestion}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function EchoTrapPanel({ report }: { report: EchoTrapReport }): ReactElement {
+  const [open, setOpen] = useState(false);
+  if (report.clean) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-border bg-emerald-tint/60 px-3 py-2" aria-label="Echo-Trap & Human Voice Check">
+        <span className="text-[11px] font-semibold text-ink">Echo-Trap &amp; Human Voice Check</span>
+        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-border bg-surface px-2 py-0.5 text-[11px] font-semibold text-emerald">
+          <CheckCircle2 className="size-3" aria-hidden="true" />
+          <span>{report.summaryLabel}</span>
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2" aria-label="Echo-Trap & Human Voice Check">
+      <button type="button" onClick={() => setOpen((prev) => !prev)} aria-expanded={open} className="flex w-full flex-wrap items-center justify-between gap-2 text-start">
+        <span className="text-[11px] font-semibold text-ink">Echo-Trap &amp; Human Voice Check</span>
+        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-surface px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+          <AlertTriangle className="size-3" aria-hidden="true" />
+          <span>{report.summaryLabel}</span>
+          {open ? <ChevronUp className="size-3" aria-hidden="true" /> : <ChevronDown className="size-3" aria-hidden="true" />}
+        </span>
+      </button>
+      {open ? <EchoTrapHitList report={report} /> : null}
+    </div>
+  );
+}
+
 export function CoverOutreachPanel(props: CoverOutreachPanelProps): ReactElement {
   const autopilot = useOptionalAutopilot();
   const entitlement = useOptionalEntitlement();
   const [copied, setCopied] = useState<'cover' | 'note' | null>(null);
   const [busy, setBusy] = useState<'pdf' | 'docx' | null>(null);
   const meta = useMemo(() => resolveCoverMeta(props, autopilot), [props, autopilot]);
+  const postingCtx = useMemo(() => resolvePostingContext(props, autopilot), [props, autopilot]);
+  const echoReport = useMemo(() => detectEchoTraps({ draftText: props.draft.coverLetterBody, postingText: postingCtx.postingText, hardKeywords: postingCtx.hardKeywords }), [props.draft.coverLetterBody, postingCtx]);
   const slug = props.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cover-letter';
   const copyText = useCallback(async (text: string, kind: 'cover' | 'note'): Promise<void> => {
     try { await navigator.clipboard.writeText(text); setCopied(kind); window.setTimeout(() => setCopied(null), 2000); } catch { setCopied(null); }
@@ -202,6 +265,7 @@ export function CoverOutreachPanel(props: CoverOutreachPanelProps): ReactElement
   return (
     <div className="space-y-4">
       <h3 className="font-sans text-sm font-semibold text-ink">Cover Letter</h3>
+      <EchoTrapPanel report={echoReport} />
       <CoverToolbar company={props.company} copied={copied !== null} busy={busy} onPdf={() => onExport('pdf')} onDocx={() => onExport('docx')} onPrint={() => printMatchedCoverHtml(props.draft, props.company, meta, props.roleTitle)} onCopy={() => void copyText(props.draft.coverLetterBody, 'cover')} />
       <MatchedCoverPaperPreview draft={props.draft} company={props.company} roleTitle={props.roleTitle} meta={meta} />
       <ColdNoteCard body={props.draft.recruiterColdNote} onCopy={() => void copyText(props.draft.recruiterColdNote, 'note')} />
