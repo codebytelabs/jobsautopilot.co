@@ -4,6 +4,7 @@ import {
   recordTelemetryEvent,
   TelemetryEventInputSchema,
 } from '../../../../lib/telemetry/funnel-store';
+import { persistTelemetryEvent } from '../../../../lib/telemetry/pg-persistence';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,5 +21,6 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const record = recordTelemetryEvent(parsed.data.event, parsed.data.meta);
+  await persistTelemetryEvent(record).catch(() => false);
   return jsonOk({ ok: true, event: record.event }, requestId, 200);
 }

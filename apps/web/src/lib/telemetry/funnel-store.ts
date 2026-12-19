@@ -35,7 +35,7 @@ interface FunnelStoreState {
   feedback: BetaFeedbackEntry[];
 }
 
-function emptyCounts(): Record<TelemetryEventName, number> {
+export function createEmptyTelemetryCounts(): Record<TelemetryEventName, number> {
   return {
     cv_uploaded: 0,
     cv_parsed_ok: 0,
@@ -54,7 +54,7 @@ function getStore(): FunnelStoreState {
   const g = globalThis as Record<string, unknown>;
   const existing = g[STORE_KEY] as FunnelStoreState | undefined;
   if (existing) return existing;
-  const fresh: FunnelStoreState = { counts: emptyCounts(), events: [], feedback: [] };
+  const fresh: FunnelStoreState = { counts: createEmptyTelemetryCounts(), events: [], feedback: [] };
   g[STORE_KEY] = fresh;
   return fresh;
 }
@@ -138,9 +138,15 @@ export function recordBetaFeedback(input: BetaFeedbackInput): BetaFeedbackEntry 
   return entry;
 }
 
-export function getTractionSnapshot(): TractionSnapshot {
-  const store = getStore();
-  const counts = { ...store.counts };
+export function buildTractionSnapshot(input: {
+  counts: Record<TelemetryEventName, number>;
+  feedbackCount: number;
+  yesCount: number;
+  ratingSum: number;
+  recentFeedback: BetaFeedbackEntry[];
+  bufferedEventCount: number;
+}): TractionSnapshot {
+  const { counts, feedbackCount, yesCount, ratingSum, recentFeedback, bufferedEventCount } = input;
   const totalExports = counts.export_pdf + counts.export_docx + counts.export_cover_letter;
   const cvUploadToExportPct =
     counts.cv_uploaded > 0 ? Math.min(100, round2((totalExports / counts.cv_uploaded) * 100)) : 0;
@@ -148,9 +154,6 @@ export function getTractionSnapshot(): TractionSnapshot {
     counts.guided_apply_opened > 0
       ? Math.min(100, round2((counts.application_submitted / counts.guided_apply_opened) * 100))
       : 0;
-  const feedbackCount = store.feedback.length;
-  const yesCount = store.feedback.filter((item) => item.betterThanOriginal === 'yes').length;
-  const ratingSum = store.feedback.reduce((sum, item) => sum + item.rating, 0);
   return {
     counts,
     totalExports,
@@ -159,9 +162,25 @@ export function getTractionSnapshot(): TractionSnapshot {
     pmfBetterThanOriginalPct: feedbackCount > 0 ? round2((yesCount / feedbackCount) * 100) : 0,
     avgBetaRating: feedbackCount > 0 ? round2(ratingSum / feedbackCount) : 0,
     feedbackCount,
+    recentFeedback,
+    bufferedEventCount,
+  };
+}
+
+export function getTractionSnapshot(): TractionSnapshot {
+  const store = getStore();
+  const counts = { ...store.counts };
+  const feedbackCount = store.feedback.length;
+  const yesCount = store.feedback.filter((item) => item.betterThanOriginal === 'yes').length;
+  const ratingSum = store.feedback.reduce((sum, item) => sum + item.rating, 0);
+  return buildTractionSnapshot({
+    counts,
+    feedbackCount,
+    yesCount,
+    ratingSum,
     recentFeedback: store.feedback.slice(-RECENT_FEEDBACK_LIMIT).reverse(),
     bufferedEventCount: store.events.length,
-  };
+  });
 }
 
 export function getSystemReadiness(): SystemReadiness {
@@ -185,7 +204,7 @@ export function getSystemReadiness(): SystemReadiness {
 
 export function resetTelemetryStoreForTests(): void {
   const store = getStore();
-  store.counts = emptyCounts();
+  store.counts = createEmptyTelemetryCounts();
   store.events = [];
   store.feedback = [];
 }

@@ -29,6 +29,7 @@ const TRUST_LINKS: readonly FooterLink[] = [
   { href: '/privacy', label: 'Privacy Policy' },
   { href: '/terms', label: 'Terms & 7-Day Refund' },
   { href: '/settings', label: 'Privacy & Data Controls' },
+  { href: '/investors', label: 'Investors' },
   { href: '/#faq', label: 'FAQ' },
 ];
 

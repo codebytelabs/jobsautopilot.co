@@ -146,9 +146,9 @@ export function NewLoopModal(props: { open: boolean; onClose: () => void }): Rea
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-4 py-8">
       <button type="button" aria-label="Dismiss modal" tabIndex={-1} onClick={props.onClose} className="fixed inset-0 bg-canvas/75 backdrop-blur-sm" />
-      <dialog open role="dialog" aria-modal="true" aria-labelledby="new-loop-modal-title" className="relative z-10 m-0 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-surface p-6 text-ink shadow-2xl">
+      <dialog open role="dialog" aria-modal="true" aria-labelledby="new-loop-modal-title" className="relative z-10 mx-auto my-auto max-h-[calc(100dvh-4rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-surface p-6 text-ink shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
           <div>
             <h2 id="new-loop-modal-title" className="font-sans text-base font-semibold tracking-tight text-ink">Create New Role Loop</h2>

@@ -177,7 +177,7 @@ function GuidedActions(props: { app: AppliedApplication; baseCv: BaseCvProfile; 
 
 function GuidedDrawerHeader({ app, onClose }: { app: AppliedApplication; onClose: () => void }): ReactElement {
   return (
-    <header className="flex items-start justify-between gap-3 border-b border-border p-5">
+    <header className="shrink-0 flex items-start justify-between gap-3 border-b border-border bg-surface px-5 py-3.5">
       <div className="min-w-0">
         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald"><ShieldCheck className="size-3.5" aria-hidden="true" />Human-Confirmed Guided Apply · You Always Click Submit</span>
         <h2 id="guided-apply-title" className="mt-1 truncate font-sans text-base font-semibold text-ink">{app.roleTitle}</h2>
@@ -211,10 +211,12 @@ export function GuidedApplyDrawer(props: GuidedApplyDrawerProps): ReactElement |
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
       <button type="button" aria-label="Dismiss Guided Apply drawer" onClick={props.onClose} className="flex-1 cursor-default" />
-      <div role="dialog" aria-modal="true" aria-labelledby="guided-apply-title" className="fixed inset-y-0 end-0 z-50 flex w-full max-w-lg flex-col border-s border-border bg-surface text-start shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-labelledby="guided-apply-title" className="fixed inset-y-0 end-0 z-50 flex max-h-dvh w-full max-w-lg flex-col overflow-y-auto border-s border-border bg-surface text-start shadow-2xl">
         <GuidedDrawerHeader app={props.application} onClose={props.onClose} />
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+        <div className="shrink-0 border-b border-border bg-surface px-5 py-3.5">
           <GuidedActions app={props.application} baseCv={props.baseCv} vault={props.vault} coverText={coverText} sourceUrl={sourceUrl} onMarkSubmitted={props.onMarkSubmitted} />
+        </div>
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
           <div className="rounded-xl border border-border bg-canvas p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">Tailored Cover Letter Preview</p>
             <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-ink-secondary">{coverText}</p>
