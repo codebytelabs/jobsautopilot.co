@@ -1,9 +1,11 @@
+import type { ReactElement } from 'react';
+
 export interface SubmitGateBannerProps {
   standardFilled: number;
   draftsNeedReview: number;
 }
 
-export function SubmitGateBanner({ standardFilled, draftsNeedReview }: SubmitGateBannerProps) {
+export function SubmitGateBanner({ standardFilled, draftsNeedReview }: SubmitGateBannerProps): ReactElement {
   return (
     <div className="ja-hud-banner" role="status" aria-live="polite">
       <span>

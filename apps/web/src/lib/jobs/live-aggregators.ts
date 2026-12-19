@@ -3,13 +3,14 @@ import {
   inferCountry,
   inferVisaFriendly,
   inferWorkMode,
+  parsePostedDaysAgo,
   postedAgoLabel,
   stripHtml,
 } from './live-normalize';
 import type { IndustryVertical, LiveJobDto, NonAllVertical } from './live-types';
 
 type Row = Record<string, unknown>;
-const AGG_TIMEOUT_MS = 4000;
+const AGG_TIMEOUT_MS = 4500;
 const USER_AGENT = 'JobsAutopilotBot/1.0 (+https://jobsautopilot.co/bot)';
 
 function str(value: unknown): string {
@@ -23,12 +24,16 @@ function rows(value: unknown): Row[] {
 function inferVertical(text: string): NonAllVertical {
   const lower = text.toLowerCase();
   if (/fintech|finance|bank|payment|accounting|crypto|trading/.test(lower)) return 'finance_fintech';
-  if (/design|ux|ui|product manager|figma|creative/.test(lower)) return 'product_design';
+  if (/design|ux|ui|product (manager|owner|lead|designer|analyst)|figma|creative/.test(lower)) return 'product_design';
   if (/marketing|seo|content|growth|media|social|brand/.test(lower)) return 'marketing_media';
-  if (/operations|supply|logistics|procurement|fulfillment/.test(lower)) return 'operations_logistics';
+  if (/operations|supply|logistics|procurement|fulfillment|revops|business ops|program manager/.test(lower)) {
+    return 'operations_logistics';
+  }
   if (/health|bio|clinical|medical|pharma|patient/.test(lower)) return 'healthcare_biotech';
   if (/climate|energy|solar|carbon|sustainability|ev\b/.test(lower)) return 'climate_energy';
-  if (/engineer|developer|software|data|devops|\bai\b|\bml\b|cloud|security/.test(lower)) return 'software_ai';
+  if (/engineer|developer|software|data|devops|\bdba\b|database|infrastructure|\bsre\b|sysadmin|\bai\b|\bml\b|cloud|security/.test(lower)) {
+    return 'software_ai';
+  }
   return 'global_remote';
 }
 
@@ -48,6 +53,7 @@ function toAggregatorDto(input: {
   if (!input.url.startsWith('https://') || !input.title.trim() || !input.company.trim()) return null;
   const cleanSummary = stripHtml(input.summary).slice(0, 520);
   const loc = input.location.trim() || 'Remote';
+  const postedDaysAgo = parsePostedDaysAgo(input.postedAt, input.now);
   return {
     id: `live-direct-${input.source}-${input.id}`,
     title: input.title.trim(),
@@ -61,6 +67,7 @@ function toAggregatorDto(input: {
     skills: extractSkills(`${input.title} ${cleanSummary}`),
     visaFriendly: inferVisaFriendly(cleanSummary),
     postedAgo: postedAgoLabel(input.postedAt, input.now),
+    ...(postedDaysAgo !== undefined ? { postedDaysAgo, isFresh: postedDaysAgo <= 7 } : {}),
     industryVertical: inferVertical(`${input.category} ${input.title}`),
   };
 }
@@ -81,7 +88,7 @@ async function fetchJsonSafe(url: string): Promise<unknown | null> {
 
 async function fetchRemotive(query: string, now: number): Promise<LiveJobDto[]> {
   const qs = query ? `&search=${encodeURIComponent(query)}` : '';
-  const body = (await fetchJsonSafe(`https://remotive.com/api/remote-jobs?limit=20${qs}`)) as Row | null;
+  const body = (await fetchJsonSafe(`https://remotive.com/api/remote-jobs?limit=40${qs}`)) as Row | null;
   if (!body) return [];
   return rows(body.jobs).flatMap((j) => {
     const dto = toAggregatorDto({
@@ -96,12 +103,12 @@ async function fetchRemotive(query: string, now: number): Promise<LiveJobDto[]> 
 async function fetchArbeitnow(now: number): Promise<LiveJobDto[]> {
   const body = (await fetchJsonSafe('https://www.arbeitnow.com/api/job-board-api')) as Row | null;
   if (!body) return [];
-  return rows(body.data).slice(0, 20).flatMap((j) => {
+  return rows(body.data).slice(0, 40).flatMap((j) => {
     const tags = Array.isArray(j.tags) ? j.tags.map(str).join(' ') : '';
     const dto = toAggregatorDto({
       source: 'arbeitnow', id: str(j.slug), title: str(j.title), company: str(j.company_name),
       location: str(j.location), url: str(j.url), summary: str(j.description),
-      category: tags, postedAt: typeof j.created_at === 'number' ? j.created_at * 1000 : null,
+      category: tags, postedAt: typeof j.created_at === 'number' ? j.created_at * 1000 : str(j.created_at) || null,
       remoteHint: j.remote === true ? 'remote' : '', now,
     });
     return dto ? [dto] : [];
@@ -110,7 +117,7 @@ async function fetchArbeitnow(now: number): Promise<LiveJobDto[]> {
 
 async function fetchJobicy(query: string, now: number): Promise<LiveJobDto[]> {
   const qs = query ? `&tag=${encodeURIComponent(query)}` : '';
-  const body = (await fetchJsonSafe(`https://jobicy.com/api/v2/remote-jobs?count=20${qs}`)) as Row | null;
+  const body = (await fetchJsonSafe(`https://jobicy.com/api/v2/remote-jobs?count=40${qs}`)) as Row | null;
   if (!body) return [];
   return rows(body.jobs).flatMap((j) => {
     const industry = Array.isArray(j.jobIndustry) ? j.jobIndustry.map(str).join(' ') : str(j.jobIndustry);
@@ -123,6 +130,18 @@ async function fetchJobicy(query: string, now: number): Promise<LiveJobDto[]> {
   });
 }
 
+function interleaveFeeds(groups: readonly (readonly LiveJobDto[])[]): LiveJobDto[] {
+  const out: LiveJobDto[] = [];
+  const maxLen = groups.reduce((max, g) => Math.max(max, g.length), 0);
+  for (let i = 0; i < maxLen; i += 1) {
+    for (const group of groups) {
+      const item = group[i];
+      if (item) out.push(item);
+    }
+  }
+  return out;
+}
+
 export async function fetchPublicAggregators(query = '', vertical: IndustryVertical = 'all'): Promise<LiveJobDto[]> {
   const now = Date.now();
   const q = query.trim();
@@ -131,6 +150,6 @@ export async function fetchPublicAggregators(query = '', vertical: IndustryVerti
     fetchArbeitnow(now),
     fetchJobicy(q, now),
   ]);
-  const combined = [...remotive, ...arbeitnow, ...jobicy];
-  return combined.filter((job) => vertical === 'all' || job.industryVertical === vertical).slice(0, 24);
+  const combined = interleaveFeeds([remotive, arbeitnow, jobicy]);
+  return combined.filter((job) => vertical === 'all' || job.industryVertical === vertical).slice(0, 36);
 }

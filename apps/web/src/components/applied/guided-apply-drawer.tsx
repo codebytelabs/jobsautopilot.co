@@ -22,6 +22,24 @@ export interface GuidedApplyDrawerProps {
   onMarkSubmitted?: ((jobId: string) => void) | undefined;
 }
 
+type TelemetryEvent = 'guided_apply_opened' | 'application_submitted';
+type CopyState = 'cover' | 'vault' | 'vault_open' | null;
+
+function emitTelemetry(event: TelemetryEvent, meta?: Record<string, string | number | boolean>): void {
+  if (typeof fetch !== 'function') return;
+  void fetch('/api/public/telemetry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(meta ? { event, meta } : { event }),
+  }).catch(() => undefined);
+}
+
+async function copyText(text: string): Promise<void> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+  }
+}
+
 function vaultRows(vault: AnswerVault): readonly (readonly [string, string])[] {
   return [
     ['Work Auth', vault.workAuthorizationSummary || 'Not set'],
@@ -75,51 +93,111 @@ function VaultPreview({ vault, app }: { vault: AnswerVault; app: AppliedApplicat
   );
 }
 
-function GuidedActions(props: { app: AppliedApplication; baseCv: BaseCvProfile; vault: AnswerVault; coverText: string; sourceUrl: string | null; onMarkSubmitted?: ((jobId: string) => void) | undefined }): ReactElement {
-  const [busyPdf, setBusyPdf] = useState(false);
-  const [copied, setCopied] = useState<'cover' | 'vault' | null>(null);
-  const [submitted, setSubmitted] = useState(false);
-  const copy = async (key: 'cover' | 'vault', text: string): Promise<void> => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
-    setCopied(key);
-    window.setTimeout(() => setCopied(null), 1800);
-  };
+function PrimaryGuidedActions(props: {
+  busyPdf: boolean;
+  copied: CopyState;
+  submitted: boolean;
+  sourceUrl: string | null;
+  onCopyAndOpen: () => void;
+  onDownloadPdf: () => void;
+  onConfirmSubmit: () => void;
+}): ReactElement {
   return (
     <div className="grid gap-2">
-      <button type="button" disabled={busyPdf} onClick={async () => { setBusyPdf(true); try { await exportTailoredPdf(props.app, props.baseCv, props.vault); } finally { setBusyPdf(false); } }} className="inline-flex items-center justify-center gap-2 rounded-lg bg-cobalt-btn px-4 py-2.5 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover disabled:opacity-50">
-        <Download className="size-4" aria-hidden="true" /><span>{busyPdf ? 'Preparing Tailored .PDF…' : 'Download Tailored .PDF'}</span>
+      <button type="button" disabled={!props.sourceUrl} onClick={props.onCopyAndOpen} title={!props.sourceUrl ? 'No external employer URL for this role' : undefined} className="inline-flex items-center justify-center gap-2 rounded-lg bg-cobalt-btn px-4 py-2.5 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover disabled:cursor-not-allowed disabled:opacity-50">
+        {props.copied === 'vault_open' ? <Check className="size-4" aria-hidden="true" /> : <ExternalLink className="size-4" aria-hidden="true" />}
+        <span>{props.copied === 'vault_open' ? 'Vault Copied · Opening Role ↗' : 'Copy Vault & Open Role'}</span>
       </button>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <button type="button" onClick={() => void copy('cover', props.coverText)} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-border-strong">
-          {copied === 'cover' ? <Check className="size-3.5 text-emerald" aria-hidden="true" /> : <ClipboardCopy className="size-3.5" aria-hidden="true" />}
-          <span>{copied === 'cover' ? 'Cover Letter Copied' : 'Copy Cover Letter'}</span>
+        <button type="button" disabled={props.busyPdf} onClick={props.onDownloadPdf} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-cobalt-border bg-cobalt-tint px-3 py-2 text-xs font-semibold text-cobalt hover:bg-cobalt/10 disabled:opacity-50">
+          <Download className="size-3.5" aria-hidden="true" /><span>{props.busyPdf ? 'Preparing Tailored PDF…' : 'Download Tailored PDF'}</span>
         </button>
-        <button type="button" onClick={() => void copy('vault', formatVaultBlock(props.vault, props.app))} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-border-strong">
-          {copied === 'vault' ? <Check className="size-3.5 text-emerald" aria-hidden="true" /> : <ClipboardCopy className="size-3.5" aria-hidden="true" />}
-          <span>{copied === 'vault' ? 'Vault Fields Copied' : 'Copy Answer Vault Fields'}</span>
-        </button>
-      </div>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {props.sourceUrl ? (
-          <a href={props.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-cobalt-border bg-cobalt-tint px-3 py-2 text-xs font-semibold text-cobalt hover:bg-cobalt/10">
-            <span>Open Employer Application ↗</span><ExternalLink className="size-3.5" aria-hidden="true" />
-          </a>
-        ) : <span className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-ink-tertiary">No External URL</span>}
-        <button type="button" onClick={() => { props.onMarkSubmitted?.(props.app.jobId); setSubmitted(true); }} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald/30 bg-emerald-tint px-3 py-2 text-xs font-semibold text-emerald hover:opacity-90">
-          <Check className="size-3.5" aria-hidden="true" /><span>{submitted ? 'Marked as Submitted' : 'Mark as Submitted'}</span>
+        <button type="button" onClick={props.onConfirmSubmit} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald/30 bg-emerald-tint px-3 py-2 text-xs font-semibold text-emerald hover:opacity-90">
+          <Check className="size-3.5" aria-hidden="true" /><span>{props.submitted ? 'Submitted — Logged to Applied' : 'I Submitted — Log to Applied'}</span>
         </button>
       </div>
     </div>
   );
 }
 
+function SecondaryGuidedActions(props: {
+  copied: CopyState;
+  sourceUrl: string | null;
+  onCopyCover: () => void;
+  onCopyVault: () => void;
+}): ReactElement {
+  return (
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <button type="button" onClick={props.onCopyCover} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-border-strong">
+        {props.copied === 'cover' ? <Check className="size-3.5 text-emerald" aria-hidden="true" /> : <ClipboardCopy className="size-3.5" aria-hidden="true" />}
+        <span>{props.copied === 'cover' ? 'Cover Copied' : 'Copy Cover Letter'}</span>
+      </button>
+      <button type="button" onClick={props.onCopyVault} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-border-strong">
+        {props.copied === 'vault' ? <Check className="size-3.5 text-emerald" aria-hidden="true" /> : <ClipboardCopy className="size-3.5" aria-hidden="true" />}
+        <span>{props.copied === 'vault' ? 'Vault Copied' : 'Copy Answer Vault'}</span>
+      </button>
+      {props.sourceUrl ? (
+        <a href={props.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-border-strong">
+          <span>Open Role ↗</span><ExternalLink className="size-3.5" aria-hidden="true" />
+        </a>
+      ) : <span className="inline-flex items-center justify-center rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-ink-tertiary">No External URL</span>}
+    </div>
+  );
+}
+
+function GuidedActions(props: { app: AppliedApplication; baseCv: BaseCvProfile; vault: AnswerVault; coverText: string; sourceUrl: string | null; onMarkSubmitted?: ((jobId: string) => void) | undefined }): ReactElement {
+  const [busyPdf, setBusyPdf] = useState(false);
+  const [copied, setCopied] = useState<CopyState>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const copy = async (key: Exclude<CopyState, null>, text: string): Promise<void> => {
+    await copyText(text);
+    setCopied(key);
+    window.setTimeout(() => setCopied(null), 1800);
+  };
+  const onCopyAndOpen = (): void => {
+    if (props.sourceUrl && typeof window !== 'undefined') window.open(props.sourceUrl, '_blank', 'noopener,noreferrer');
+    void copy('vault_open', formatVaultBlock(props.vault, props.app));
+  };
+  const onDownloadPdf = async (): Promise<void> => {
+    setBusyPdf(true);
+    try { await exportTailoredPdf(props.app, props.baseCv, props.vault); } finally { setBusyPdf(false); }
+  };
+  const onConfirmSubmit = (): void => {
+    props.onMarkSubmitted?.(props.app.jobId);
+    setSubmitted(true);
+    emitTelemetry('application_submitted', { atsProvider: props.app.atsProvider });
+  };
+  return (
+    <div className="grid gap-2">
+      <PrimaryGuidedActions busyPdf={busyPdf} copied={copied} submitted={submitted} sourceUrl={props.sourceUrl} onCopyAndOpen={onCopyAndOpen} onDownloadPdf={() => void onDownloadPdf()} onConfirmSubmit={onConfirmSubmit} />
+      <SecondaryGuidedActions copied={copied} sourceUrl={props.sourceUrl} onCopyCover={() => void copy('cover', props.coverText)} onCopyVault={() => void copy('vault', formatVaultBlock(props.vault, props.app))} />
+    </div>
+  );
+}
+
+function GuidedDrawerHeader({ app, onClose }: { app: AppliedApplication; onClose: () => void }): ReactElement {
+  return (
+    <header className="flex items-start justify-between gap-3 border-b border-border p-5">
+      <div className="min-w-0">
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald"><ShieldCheck className="size-3.5" aria-hidden="true" />Human-Confirmed Guided Apply · You Always Click Submit</span>
+        <h2 id="guided-apply-title" className="mt-1 truncate font-sans text-base font-semibold text-ink">{app.roleTitle}</h2>
+        <p className="text-xs text-ink-secondary">{app.company} · {app.location}</p>
+      </div>
+      <button type="button" onClick={onClose} aria-label="Close Guided Apply drawer" className="rounded-lg border border-border p-1.5 text-ink-secondary hover:bg-surface-subtle"><X className="size-4" aria-hidden="true" /></button>
+    </header>
+  );
+}
+
 export function GuidedApplyDrawer(props: GuidedApplyDrawerProps): ReactElement | null {
+  const appId = props.application?.id;
+  const atsProvider = props.application?.atsProvider;
   useEffect(() => {
     if (!props.open) return undefined;
+    if (appId) emitTelemetry('guided_apply_opened', atsProvider ? { atsProvider } : undefined);
     const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') props.onClose(); };
     window.addEventListener('keydown', onKey);
     return (): void => window.removeEventListener('keydown', onKey);
-  }, [props.open, props.onClose]);
+  }, [props.open, props.onClose, appId, atsProvider]);
 
   const coverText = useMemo(() => {
     if (!props.application) return '';
@@ -133,15 +211,8 @@ export function GuidedApplyDrawer(props: GuidedApplyDrawerProps): ReactElement |
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
       <button type="button" aria-label="Dismiss Guided Apply drawer" onClick={props.onClose} className="flex-1 cursor-default" />
-      <aside role="dialog" aria-modal="true" aria-labelledby="guided-apply-title" className="fixed inset-y-0 end-0 z-50 flex w-full max-w-lg flex-col border-s border-border bg-surface text-start shadow-2xl">
-        <header className="flex items-start justify-between gap-3 border-b border-border p-5">
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald"><ShieldCheck className="size-3.5" aria-hidden="true" />Guided Apply Kit · You Always Click Submit</span>
-            <h2 id="guided-apply-title" className="mt-1 truncate font-sans text-base font-semibold text-ink">{props.application.roleTitle}</h2>
-            <p className="text-xs text-ink-secondary">{props.application.company} · {props.application.location}</p>
-          </div>
-          <button type="button" onClick={props.onClose} aria-label="Close Guided Apply drawer" className="rounded-lg border border-border p-1.5 text-ink-secondary hover:bg-surface-subtle"><X className="size-4" aria-hidden="true" /></button>
-        </header>
+      <div role="dialog" aria-modal="true" aria-labelledby="guided-apply-title" className="fixed inset-y-0 end-0 z-50 flex w-full max-w-lg flex-col border-s border-border bg-surface text-start shadow-2xl">
+        <GuidedDrawerHeader app={props.application} onClose={props.onClose} />
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           <GuidedActions app={props.application} baseCv={props.baseCv} vault={props.vault} coverText={coverText} sourceUrl={sourceUrl} onMarkSubmitted={props.onMarkSubmitted} />
           <div className="rounded-xl border border-border bg-canvas p-4">
@@ -150,7 +221,7 @@ export function GuidedApplyDrawer(props: GuidedApplyDrawerProps): ReactElement |
           </div>
           <VaultPreview vault={props.vault} app={props.application} />
         </div>
-      </aside>
+      </div>
     </div>
   );
 }

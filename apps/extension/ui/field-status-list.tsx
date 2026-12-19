@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react';
+
 export type FieldFillStatus = 'filled' | 'draft' | 'pending' | 'skipped';
 
 export interface FieldStatusItem {
@@ -17,7 +19,7 @@ const STATUS_LABEL: Record<FieldFillStatus, string> = {
   skipped: 'Skipped',
 };
 
-export function FieldStatusList({ items }: FieldStatusListProps) {
+export function FieldStatusList({ items }: FieldStatusListProps): ReactElement | null {
   if (items.length === 0) return null;
   return (
     <ul className="ja-hud-fields">

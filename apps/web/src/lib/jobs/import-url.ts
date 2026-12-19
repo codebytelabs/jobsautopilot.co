@@ -45,7 +45,7 @@ function str(v: unknown): string {
 }
 
 async function fetchJson(endpoint: string): Promise<Record<string, unknown> | null> {
-  const res = await fetch(endpoint, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000), redirect: 'error' });
+  const res = await fetch(endpoint, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(4500), redirect: 'error' });
   if (!res.ok) return null;
   return (await res.json()) as Record<string, unknown>;
 }

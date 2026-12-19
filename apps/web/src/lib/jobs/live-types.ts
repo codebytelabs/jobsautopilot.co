@@ -44,6 +44,8 @@ export interface LiveJobDto {
   skills: string[];
   visaFriendly: boolean;
   postedAgo: string;
+  postedDaysAgo?: number;
+  isFresh?: boolean;
   industryVertical?: NonAllVertical;
 }
 
@@ -60,7 +62,13 @@ export interface LiveJobsResponse {
   jobs: LiveJobDto[];
   vertical?: IndustryVertical;
   totalCatalogBoards?: number;
+  freshCount: number;
+  staleFilteredCount: number;
+  maxAgeDays: number;
+  verticalCounts?: Record<string, number>;
 }
+
+export type LiveJobsPayload = LiveJobsResponse;
 
 function isString(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0;
