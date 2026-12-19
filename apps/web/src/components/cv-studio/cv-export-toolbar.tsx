@@ -99,7 +99,7 @@ function JsonResumeModal({ jsonText, slug, onClose }: { jsonText: string; slug: 
   );
 }
 
-interface ExportActionItem { label: string; icon: ReactElement; primary?: boolean; ariaLabel?: string; run: () => void; }
+interface ExportActionItem { label: string; icon: ReactElement; primary?: boolean; badge?: string; ariaLabel?: string; run: () => void; }
 
 function buildExportActions(p: {
   compilerInput: CvCompilerInput; previewApplication: AppliedApplication; baseCv: BaseCvProfile;
@@ -112,11 +112,11 @@ function buildExportActions(p: {
   const onTex = (): void => void runGatedExport('/api/v1/export/source', { format: 'tex', document: p.canonicalDoc }, `${p.slug}-cv.tex`, 'tex', p.setBusy, p.onQuotaError);
   return [
     { label: 'Download .PDF', primary: true, icon: <Download className="size-3.5" aria-hidden="true" />, run: onPdf },
-    { label: 'Print View', ariaLabel: 'Print View', icon: <Printer className="size-3.5" aria-hidden="true" />, run: () => printHtmlCv(compilePrintHtmlCv(p.compilerInput)) },
+    { label: 'Print View', badge: 'Free', ariaLabel: 'Print View', icon: <Printer className="size-3.5" aria-hidden="true" />, run: () => printHtmlCv(compilePrintHtmlCv(p.compilerInput)) },
     { label: 'Download .DOCX', icon: <Download className="size-3.5" aria-hidden="true" />, run: onDocx },
     { label: 'RenderCV (.yaml)', icon: <FileCode2 className="size-3.5" aria-hidden="true" />, run: onYaml },
     { label: 'LaTeX (.tex)', icon: <FileText className="size-3.5" aria-hidden="true" />, run: onTex },
-    { label: 'JSON Resume (Free)', icon: <Braces className="size-3.5" aria-hidden="true" />, run: p.onOpenJson },
+    { label: 'JSON Resume', badge: 'Free', ariaLabel: 'JSON Resume (Free)', icon: <Braces className="size-3.5" aria-hidden="true" />, run: p.onOpenJson },
     { label: 'Download .MD', icon: <FileText className="size-3.5" aria-hidden="true" />, run: () => saveBlob(new Blob([compileMarkdownCv(p.compilerInput)], { type: 'text/markdown;charset=utf-8' }), `${p.slug}-cv.md`) },
     { label: 'Guided Apply ↗', icon: <ExternalLink className="size-3.5" aria-hidden="true" />, run: () => window.dispatchEvent(new CustomEvent('ja:open-guided-apply', { detail: { application: p.previewApplication, baseCv: p.baseCv, packet: p.previewApplication.restitchedPacket } })) },
   ];
@@ -126,7 +126,9 @@ function QuotaAlertBanner({ msg, onPrint, onDismiss }: { msg: string; onPrint: (
   return (
     <div role="alert" className="flex items-center gap-2 rounded-md border border-amber/40 bg-amber-tint px-2.5 py-1 text-[11px] text-ink">
       <span>{msg}</span>
-      <button type="button" onClick={onPrint} className="font-semibold text-cobalt underline">Print Free</button>
+      <button type="button" onClick={onPrint} className="inline-flex items-center gap-1 font-semibold text-cobalt underline">
+        <span>Print</span>{' '}<span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 no-underline dark:text-emerald-300">Free</span>
+      </button>
       <button type="button" aria-label="Dismiss quota notice" onClick={onDismiss} className="text-ink-tertiary hover:text-ink"><X className="size-3" aria-hidden="true" /></button>
     </div>
   );
@@ -157,7 +159,8 @@ export function CvExportToolbar({ compilerInput, previewApplication, baseCv, sel
           <div role="menu" aria-label="Additional export formats" className="absolute end-0 top-full z-30 mt-1.5 min-w-[190px] rounded-lg border border-border-strong bg-surface p-1 shadow-lg">
             {actions.slice(1).map((item) => (
               <button key={item.label} type="button" role="menuitem" disabled={locked} aria-label={item.ariaLabel} onClick={() => { closeMenu(); item.run(); }} className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-xs font-medium text-ink transition-colors hover:bg-surface-subtle disabled:opacity-45">
-                {item.icon}<span>{item.label}</span>
+                {item.icon}<span className="flex-1">{item.label}</span>
+                {item.badge ? <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">{item.badge}</span> : null}
               </button>
             ))}
           </div>
@@ -225,7 +228,7 @@ export function CvFormatExportBar({ archetype, theme, onThemeChange, selectedArc
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1.5">
           <label className="shrink-0 text-xs font-medium text-ink-secondary" htmlFor="cv-archetype-select">Format</label>
-          <select id="cv-archetype-select" value={selectedArchetype} onChange={(e) => onArchetypeChange(e.target.value as CvArchetypeId)} className="min-w-[148px] rounded-md border border-border bg-surface px-2 py-1 text-xs text-ink">
+          <select id="cv-archetype-select" value={selectedArchetype} onChange={(e) => onArchetypeChange(e.target.value as CvArchetypeId)} className="min-w-[148px] max-w-[240px] truncate rounded-md border border-border bg-surface py-1 pl-2 pr-7 text-xs text-ink">
             <option value="auto">Auto ({archetype.label})</option>
             {ARCHETYPE_IDS.map((id) => (<option key={id} value={id}>{CV_ARCHETYPES[id].label}</option>))}
           </select>

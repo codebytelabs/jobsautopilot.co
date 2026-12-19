@@ -1,6 +1,6 @@
-import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
+import { FaqAccordionItem } from './faq-accordion-item';
 
 export interface FaqItem {
   readonly question: string;
@@ -40,21 +40,6 @@ export const LANDING_FAQS: ReadonlyArray<FaqItem> = [
   },
 ];
 
-function FaqAccordionItem({ item }: { item: FaqItem }): ReactElement {
-  return (
-    <details className="group rounded-xl border border-border bg-surface p-5 text-start transition-colors open:border-cobalt/50">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-sans text-base font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt [&::-webkit-details-marker]:hidden">
-        <span>{item.question}</span>
-        <ChevronDown
-          className="h-4 w-4 shrink-0 text-ink-tertiary transition-transform duration-200 group-open:rotate-180"
-          aria-hidden="true"
-        />
-      </summary>
-      <p className="mt-3 text-sm leading-relaxed text-ink-secondary">{item.answer}</p>
-    </details>
-  );
-}
-
 function FaqFooterLinks(): ReactElement {
   return (
     <p className="mt-6 text-sm text-ink-secondary">
@@ -92,8 +77,8 @@ export function FaqSection(): ReactElement {
           </p>
         </div>
         <div className="mt-10 space-y-3">
-          {LANDING_FAQS.map((item) => (
-            <FaqAccordionItem key={item.question} item={item} />
+          {LANDING_FAQS.map((item, index) => (
+            <FaqAccordionItem key={item.question} item={item} index={index} />
           ))}
         </div>
         <FaqFooterLinks />

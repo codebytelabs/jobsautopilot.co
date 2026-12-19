@@ -1,6 +1,6 @@
 'use client';
 
-import { resolveVisualTheme } from '@ja/core/tailoring';
+import { cleanLocationField, dedupeContactParts, resolveVisualTheme } from '@ja/core/tailoring';
 import type { BaseCvProfile, CoverNoteDraft, CvVisualTheme } from '@ja/core/types';
 import { Copy, Download, FileText, Printer } from 'lucide-react';
 import { useCallback, useMemo, useState, type ReactElement } from 'react';
@@ -40,10 +40,15 @@ function useOptionalAutopilot(): AutopilotContextValue | null {
 }
 
 function buildContactLine(props: CoverOutreachPanelProps, baseCv?: BaseCvProfile): string {
-  if (props.contactLine?.trim()) return props.contactLine.trim();
-  return [props.location ?? baseCv?.location, props.phone ?? baseCv?.phone, props.email ?? baseCv?.email, props.linkedinUrl ?? baseCv?.linkedinUrl]
-    .filter((v): v is string => Boolean(v && v.trim()))
-    .join(' | ');
+  if (props.contactLine?.trim()) return dedupeContactParts([props.contactLine]).join(' | ');
+  const [email, phone, linkedinUrl] = [
+    props.email ?? baseCv?.email,
+    props.phone ?? baseCv?.phone,
+    props.linkedinUrl ?? baseCv?.linkedinUrl,
+  ];
+  const rawLocation = props.location ?? baseCv?.location;
+  const cleanLoc = rawLocation ? cleanLocationField(rawLocation, [email, phone, linkedinUrl]) : undefined;
+  return dedupeContactParts([cleanLoc, phone, email, linkedinUrl]).join(' | ');
 }
 
 function resolveCoverMeta(props: CoverOutreachPanelProps, autopilot: AutopilotContextValue | null): ResolvedCoverMeta {
@@ -126,15 +131,16 @@ function CoverToolbar({ company, copied, busy, onPdf, onDocx, onPrint, onCopy }:
   onPdf: () => void; onDocx: () => void; onPrint: () => void; onCopy: () => void;
 }): ReactElement {
   const pri = 'inline-flex items-center gap-1.5 rounded-md bg-cobalt-btn px-2.5 py-1.5 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt disabled:opacity-50';
-  const sec = 'inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt disabled:opacity-50';
+  const sec = 'inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt disabled:opacity-50';
+  const freePill = 'rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300';
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <p className="text-xs text-ink-tertiary">Matched cover sheet for <span className="font-medium text-ink">{company}</span>{copied ? <span className="ms-2 text-emerald">Copied to clipboard.</span> : null}</p>
       <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" disabled={busy !== null} onClick={onPdf} className={pri}><Download className="size-3.5" aria-hidden="true" /><span>{busy === 'pdf' ? 'Exporting\u2026' : 'Download Cover .PDF'}</span></button>
         <button type="button" disabled={busy !== null} onClick={onDocx} className={sec}><FileText className="size-3.5" aria-hidden="true" /><span>{busy === 'docx' ? 'Exporting\u2026' : 'Download Cover .DOCX'}</span></button>
-        <button type="button" onClick={onPrint} className={sec}><Printer className="size-3.5" aria-hidden="true" /><span>Print Free</span></button>
-        <button type="button" onClick={onCopy} className={sec}><Copy className="size-3.5" aria-hidden="true" /><span>Copy Text Free</span></button>
+        <button type="button" onClick={onPrint} className={sec}><Printer className="size-3.5" aria-hidden="true" /><span>Print</span>{' '}<span className={freePill}>Free</span></button>
+        <button type="button" onClick={onCopy} className={sec}><Copy className="size-3.5" aria-hidden="true" /><span>Copy Text</span>{' '}<span className={freePill}>Free</span></button>
       </div>
     </div>
   );
@@ -145,8 +151,8 @@ function ColdNoteCard({ body, onCopy }: { body: string; onCopy: () => void }): R
     <section className="rounded-lg border border-border bg-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-sans text-sm font-semibold text-ink">Hiring Manager Cold Note</h3>
-        <button type="button" onClick={onCopy} className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-medium text-ink-secondary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
-          <Copy className="size-3.5" aria-hidden="true" /><span>Copy Free</span>
+        <button type="button" onClick={onCopy} className="inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs font-medium text-ink-secondary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
+          <Copy className="size-3.5" aria-hidden="true" /><span>Copy</span>{' '}<span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Free</span>
         </button>
       </div>
       <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-ink-secondary">{body}</p>

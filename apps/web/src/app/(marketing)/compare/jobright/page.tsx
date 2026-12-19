@@ -4,20 +4,16 @@ import {
   ComparisonPageView,
   type ComparisonPageData,
 } from '../../../../components/marketing/comparison-page-view';
+import { JsonLdScript, buildComparisonJsonLd } from '../../../../lib/seo/json-ld';
+import { buildPageMetadata, type FaqEntry } from '../../../../lib/seo/site-metadata';
+import { CompareFaqSection } from '../compare-faq-section';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'JobsAutopilot vs Jobright',
   description:
-    'Honest comparison of JobsAutopilot vs Jobright: public pricing without login gates, fact-locked CV bullets, HITL review, and full JSON/Section editing.',
-  alternates: { canonical: '/compare/jobright' },
-  openGraph: {
-    title: 'JobsAutopilot vs Jobright | JobsAutopilot',
-    description:
-      'Compare transparent public pricing, zero fabricated skills, HITL review before submission, and full CV editing against Jobright.',
-    url: '/compare/jobright',
-    type: 'website',
-  },
-};
+    'Compare JobsAutopilot vs Jobright: upfront public pricing, fact-locked CV tailoring, HITL review, and full JSON and LaTeX export control.',
+  path: '/compare/jobright',
+});
 
 const JOBRIGHT_COMPARISON: ComparisonPageData = {
   competitorName: 'Jobright',
@@ -97,6 +93,41 @@ const JOBRIGHT_COMPARISON: ComparisonPageData = {
   ],
 };
 
+const JOBRIGHT_FAQS: readonly FaqEntry[] = [
+  {
+    question: 'Can I see all JobsAutopilot prices and quotas without creating an account?',
+    answer:
+      'Yes. All five tiers — Free Explorer ($0), Starter ($12/mo), 30-Day Sprint ($39), 90-Day Pass ($79), and Pro ($29/mo) — plus the 7-day refund policy are public on /pricing and /terms.',
+  },
+  {
+    question: 'How does JobsAutopilot handle multi-track job searches?',
+    answer:
+      'You can configure up to 5 distinct Role Profiles from a single verified Base CV, each with its own regional CV standard (Letter or A4), salary floor, and parallel Autopilot loop.',
+  },
+  {
+    question: 'What export formats are included compared to web-only resume builders?',
+    answer:
+      'JobsAutopilot exports RenderCV-style single-column PDF, editable Word DOCX, LaTeX (.tex), RenderCV YAML, and structured JSON Resume directly from Studio.',
+  },
+  {
+    question: 'Does JobsAutopilot auto-submit applications without my review?',
+    answer:
+      'No. JobsAutopilot uses Human-in-the-Loop (HITL) Extension Quick-Fill and Guided Apply Kits so you review every tailored CV and screening answer before submission.',
+  },
+];
+
 export default function CompareJobrightPage(): ReactElement {
-  return <ComparisonPageView data={JOBRIGHT_COMPARISON} />;
+  const jsonLd = buildComparisonJsonLd({
+    path: '/compare/jobright',
+    title: 'JobsAutopilot vs Jobright',
+    faqs: JOBRIGHT_FAQS,
+  });
+
+  return (
+    <>
+      <JsonLdScript data={jsonLd} />
+      <ComparisonPageView data={JOBRIGHT_COMPARISON} />
+      <CompareFaqSection competitorName="Jobright" faqs={JOBRIGHT_FAQS} />
+    </>
+  );
 }

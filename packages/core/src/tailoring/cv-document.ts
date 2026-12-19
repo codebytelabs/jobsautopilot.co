@@ -163,6 +163,41 @@ function optTrim(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
   return trimmed && trimmed.length > 0 ? trimmed : undefined;
 }
+
+const escRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const normalizeContactKey = (token: string): string => token.trim().replace(/^mailto:/i, '').replace(/\/+$/, '').toLowerCase();
+
+export function dedupeContactParts(parts: readonly (string | undefined)[]): string[] {
+  const seen = new Set<string>();
+  return parts.flatMap((p) => (p ? p.split(/\s*[|·•]\s*/) : [])).map((s) => s.trim()).filter((clean) => {
+    const key = normalizeContactKey(clean);
+    if (!clean || !key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function stripEmbeddedToken(text: string, token?: string | undefined): string {
+  const cleanToken = token?.trim();
+  if (!cleanToken) return text.trim();
+  return text.replace(new RegExp(`(?:mailto:)?${escRe(cleanToken)}`, 'gi'), '')
+    .replace(/\s*,\s*,+\s*/g, ', ').replace(/^[\s,|·•]+|[\s,|·•]+$/g, '').trim();
+}
+
+function pickUniqueUrl(raw: string | undefined, seen: Set<string>): string | undefined {
+  for (const seg of raw?.split(/\s*[|·•]\s*/) ?? []) {
+    const clean = seg.trim();
+    const key = normalizeContactKey(clean);
+    if (clean && key && !seen.has(key)) { seen.add(key); return clean; }
+  }
+  return undefined;
+}
+
+export function cleanLocationField(raw: string, tokensToStrip: ReadonlyArray<string | undefined>): string {
+  const segments = raw.split(/\s*[|·•]\s*/).map((seg) => tokensToStrip.reduce<string>((cur, tok) => stripEmbeddedToken(cur, tok), seg.trim()));
+  return dedupeContactParts(segments).join(' | ');
+}
+
 const COMPLIANCE_FORMATTERS: Record<string, (vault: AnswerVault) => string | undefined> = {
   workRights: (v) => optTrim(v.workAuthorizationSummary) && `Work rights: ${v.workAuthorizationSummary.trim()}`,
   noticePeriod: (v) => optTrim(v.noticePeriodLabel) && `Notice period: ${v.noticePeriodLabel.trim()}`,
@@ -172,26 +207,21 @@ const COMPLIANCE_FORMATTERS: Record<string, (vault: AnswerVault) => string | und
 };
 
 function buildComplianceItems(policy: CvArchetypePolicy, vault: AnswerVault): string[] {
-  return policy.complianceStripFields
-    .map((field) => COMPLIANCE_FORMATTERS[field]?.(vault))
-    .filter((item): item is string => Boolean(item));
+  return policy.complianceStripFields.map((field) => COMPLIANCE_FORMATTERS[field]?.(vault)).filter((item): item is string => Boolean(item));
 }
 
 function buildContact(baseCv: BaseCvProfile, headline: string, vault: AnswerVault): CanonicalCvContact {
-  const email = optTrim(baseCv.email);
+  const email = optTrim(baseCv.email)?.replace(/^mailto:/i, '');
   const phone = optTrim(baseCv.phone);
-  const linkedinUrl = optTrim(baseCv.linkedinUrl) ?? optTrim(vault.linkedinUrl);
-  const githubUrl = optTrim(baseCv.githubUrl) ?? optTrim(vault.githubUrl);
-  const portfolioUrl = optTrim(baseCv.portfolioUrl) ?? optTrim(vault.portfolioUrl);
+  const seen = new Set<string>([email, phone].filter((v): v is string => Boolean(v)).map(normalizeContactKey));
+  const linkedinUrl = pickUniqueUrl(optTrim(baseCv.linkedinUrl) ?? optTrim(vault.linkedinUrl), seen);
+  const githubUrl = pickUniqueUrl(optTrim(baseCv.githubUrl) ?? optTrim(vault.githubUrl), seen);
+  const portfolioUrl = pickUniqueUrl(optTrim(baseCv.portfolioUrl) ?? optTrim(vault.portfolioUrl), seen);
+  const location = cleanLocationField(baseCv.location, [email, phone, linkedinUrl, githubUrl, portfolioUrl]);
   return {
-    fullName: baseCv.fullName.trim(),
-    headline: headline.trim(),
-    location: baseCv.location.trim(),
-    ...(email ? { email } : {}),
-    ...(phone ? { phone } : {}),
-    ...(linkedinUrl ? { linkedinUrl } : {}),
-    ...(githubUrl ? { githubUrl } : {}),
-    ...(portfolioUrl ? { portfolioUrl } : {}),
+    fullName: baseCv.fullName.trim(), headline: headline.trim(), location,
+    ...(email ? { email } : {}), ...(phone ? { phone } : {}),
+    ...(linkedinUrl ? { linkedinUrl } : {}), ...(githubUrl ? { githubUrl } : {}), ...(portfolioUrl ? { portfolioUrl } : {}),
   };
 }
 
@@ -200,14 +230,34 @@ function resolvePolicy(baseCv: BaseCvProfile, archetype?: CvArchetypeId): CvArch
   return archetype === 'auto' ? resolveCvArchetype(baseCv.location) : CV_ARCHETYPES[archetype];
 }
 
+function buildEduDateCandidates(startDate: string, endDate: string): string[] {
+  const [s, e] = [startDate.trim(), endDate.trim()];
+  if (!s && !e) return [];
+  if (!s || !e) return [escRe(s || e)];
+  const out = [`${escRe(s)}\\s*(?:[-–—]|to)\\s*${escRe(e)}`];
+  const [sy, ey] = [s.match(/\b(19|20)\d{2}\b/)?.[0], e.match(/\b(19|20)\d{2}\b/)?.[0]];
+  if (sy && ey && (sy !== s || ey !== e)) out.push(`${sy}\\s*(?:[-–—]|to)\\s*${ey}`);
+  return out;
+}
+
+function stripEmbeddedEduDates(value: string, startDate: string, endDate: string): string {
+  const clean = value.trim();
+  const candidates = buildEduDateCandidates(startDate, endDate);
+  if (!clean || candidates.length === 0) return clean;
+  const dateGroup = `(?:${candidates.join('|')})`;
+  const segRe = new RegExp(`^\\(?${dateGroup}\\)?$`, 'i');
+  const pipeClean = clean.split(/\s*\|\s*/).filter((seg) => !segRe.test(seg.trim())).join(' | ');
+  return pipeClean.replace(new RegExp(`(?:\\s*[|·•,;—–-]\\s*|\\s+)\\(?${dateGroup}\\)?\\s*$`, 'i'), '').trim();
+}
+
 function mapV2Education(v2?: CvProfileV2): CanonicalCvEducation[] | undefined {
   if (!v2 || v2.education.length === 0) return undefined;
   return v2.education.map((edu) => {
     const period = [edu.startDate.trim(), edu.endDate.trim()].filter(Boolean).join(' – ');
     return {
       id: edu.id,
-      institution: edu.institution.trim(),
-      degree: edu.degree.trim(),
+      institution: stripEmbeddedEduDates(edu.institution, edu.startDate, edu.endDate),
+      degree: stripEmbeddedEduDates(edu.degree, edu.startDate, edu.endDate),
       ...(optTrim(edu.fieldOfStudy) ? { fieldOfStudy: edu.fieldOfStudy.trim() } : {}),
       ...(optTrim(edu.location) ? { location: edu.location.trim() } : {}),
       ...(optTrim(edu.startDate) ? { startDate: edu.startDate.trim() } : {}),

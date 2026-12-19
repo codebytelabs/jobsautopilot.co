@@ -1,7 +1,7 @@
 'use client';
 
 import type { CvArchetypePolicy } from '@ja/core/country';
-import { buildCanonicalCvDocument, verifyRestitchedBullet, type CanonicalCvDocument, type CanonicalCvExperience, type PageDensity, type SkillCategoryGroup } from '@ja/core/tailoring';
+import { buildCanonicalCvDocument, dedupeContactParts, normalizeContactKey, verifyRestitchedBullet, type CanonicalCvDocument, type CanonicalCvExperience, type PageDensity, type SkillCategoryGroup } from '@ja/core/tailoring';
 import type { AnswerVault, BaseCvProfile, CvVisualTheme, PortalJob, RestitchedCvPacket } from '@ja/core/types';
 import { Eye, EyeOff } from 'lucide-react';
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
@@ -41,7 +41,9 @@ function SectionHeading({ title, spec }: { title: string; spec: PaperThemeStyleS
 
 function SheetHeader({ doc, baseCv, spec }: { doc: CanonicalCvDocument; baseCv: BaseCvProfile; spec: PaperThemeStyleSpec }): ReactElement {
   const { contact, complianceItems, showPhotoSlot } = doc;
-  const extraLinks = (baseCv.v2?.contact.links ?? []).filter((l) => l.url.trim() && l.url !== contact.linkedinUrl && l.url !== contact.githubUrl && l.url !== contact.portfolioUrl);
+  const plainBits = dedupeContactParts([contact.location, contact.phone]);
+  const seen = new Set([contact.email, contact.phone, contact.location, contact.linkedinUrl, contact.githubUrl, contact.portfolioUrl].filter((v): v is string => Boolean(v)).map(normalizeContactKey));
+  const extraLinks = (baseCv.v2?.contact.links ?? []).filter((l) => { const k = normalizeContactKey(l.url); return Boolean(l.url.trim()) && !/^mailto:/i.test(l.url.trim()) && !seen.has(k) && Boolean(seen.add(k)); });
   const links: Array<{ label: string; href: string }> = [
     ...(contact.email ? [{ label: contact.email, href: `mailto:${contact.email}` }] : []),
     ...(contact.linkedinUrl ? [{ label: contact.linkedinUrl, href: toHref(contact.linkedinUrl) }] : []),
@@ -49,7 +51,6 @@ function SheetHeader({ doc, baseCv, spec }: { doc: CanonicalCvDocument; baseCv: 
     ...(contact.portfolioUrl ? [{ label: contact.portfolioUrl, href: toHref(contact.portfolioUrl) }] : []),
     ...extraLinks.map((l) => ({ label: l.label || l.url, href: toHref(l.url) })),
   ];
-  const plainBits = [contact.location, contact.phone].filter(Boolean);
   return (
     <header className={`${spec.headerBorderClass} pb-2.5 ${spec.headerAlignClass}`}>
       <div className="flex items-start justify-between gap-3">
@@ -246,26 +247,10 @@ function EducationSection({ doc, spec, spacing }: { doc: CanonicalCvDocument; sp
 function AdditionalSections({ doc, spec, spacing }: { doc: CanonicalCvDocument; spec: PaperThemeStyleSpec; spacing: string }): ReactElement {
   return (
     <>
-      {doc.certifications?.length ? (
-        <section className={spacing}><SectionHeading title="Certifications" spec={spec} />
-          <ul className="mt-1 list-none space-y-0.5 ps-0 text-[11px] text-zinc-800">{doc.certifications.map((c) => <li key={c.id}><span className="font-semibold text-zinc-900">{c.name}</span>{c.issuer || c.date ? ` — ${[c.issuer, c.date].filter(Boolean).join(' · ')}` : ''}</li>)}</ul>
-        </section>
-      ) : null}
-      {doc.projects?.length ? (
-        <section className={spacing}><SectionHeading title="Projects" spec={spec} />
-          <ul className="mt-1 list-none space-y-1 ps-0 text-[11px] text-zinc-800">{doc.projects.map((p) => <li key={p.id}><span className="font-semibold text-zinc-900">{p.name}</span>{p.role || p.date ? ` (${[p.role, p.date].filter(Boolean).join(' · ')})` : ''}{p.highlights.length > 0 ? `: ${p.highlights.join(' · ')}` : ''}</li>)}</ul>
-        </section>
-      ) : null}
-      {doc.awards?.length ? (
-        <section className={spacing}><SectionHeading title="Awards" spec={spec} />
-          <ul className="mt-1 list-none space-y-0.5 ps-0 text-[11px] text-zinc-800">{doc.awards.map((a) => <li key={a.id}><span className="font-semibold text-zinc-900">{a.title}</span>{[a.issuer, a.date].filter(Boolean).length ? ` — ${[a.issuer, a.date].filter(Boolean).join(' · ')}` : ''}</li>)}</ul>
-        </section>
-      ) : null}
-      {doc.publications?.length ? (
-        <section className={spacing}><SectionHeading title="Publications" spec={spec} />
-          <ul className="mt-1 list-none space-y-0.5 ps-0 text-[11px] text-zinc-800">{doc.publications.map((pub) => <li key={pub.id}><span className="font-semibold text-zinc-900">{pub.title}</span>{[pub.venue, pub.date].filter(Boolean).length ? ` — ${[pub.venue, pub.date].filter(Boolean).join(' · ')}` : ''}</li>)}</ul>
-        </section>
-      ) : null}
+      {doc.certifications?.length ? <section className={spacing}><SectionHeading title="Certifications" spec={spec} /><ul className="mt-1 list-none space-y-0.5 ps-0 text-[11px] text-zinc-800">{doc.certifications.map((c) => <li key={c.id}><span className="font-semibold text-zinc-900">{c.name}</span>{c.issuer || c.date ? ` — ${[c.issuer, c.date].filter(Boolean).join(' · ')}` : ''}</li>)}</ul></section> : null}
+      {doc.projects?.length ? <section className={spacing}><SectionHeading title="Projects" spec={spec} /><ul className="mt-1 list-none space-y-1 ps-0 text-[11px] text-zinc-800">{doc.projects.map((p) => <li key={p.id}><span className="font-semibold text-zinc-900">{p.name}</span>{p.role || p.date ? ` (${[p.role, p.date].filter(Boolean).join(' · ')})` : ''}{p.highlights.length > 0 ? `: ${p.highlights.join(' · ')}` : ''}</li>)}</ul></section> : null}
+      {doc.awards?.length ? <section className={spacing}><SectionHeading title="Awards" spec={spec} /><ul className="mt-1 list-none space-y-0.5 ps-0 text-[11px] text-zinc-800">{doc.awards.map((a) => <li key={a.id}><span className="font-semibold text-zinc-900">{a.title}</span>{[a.issuer, a.date].filter(Boolean).length ? ` — ${[a.issuer, a.date].filter(Boolean).join(' · ')}` : ''}</li>)}</ul></section> : null}
+      {doc.publications?.length ? <section className={spacing}><SectionHeading title="Publications" spec={spec} /><ul className="mt-1 list-none space-y-0.5 ps-0 text-[11px] text-zinc-800">{doc.publications.map((pub) => <li key={pub.id}><span className="font-semibold text-zinc-900">{pub.title}</span>{[pub.venue, pub.date].filter(Boolean).length ? ` — ${[pub.venue, pub.date].filter(Boolean).join(' · ')}` : ''}</li>)}</ul></section> : null}
       {doc.languages.length > 0 ? <section className={spacing}><SectionHeading title="Languages" spec={spec} /><p className="mt-1 text-[11px] text-zinc-800">{doc.languages.join(' · ')}</p></section> : null}
       {(doc.customSections ?? []).filter((s) => s.items.length > 0).map((sec) => (
         <section key={sec.id} className={spacing}><SectionHeading title={sec.title} spec={spec} />

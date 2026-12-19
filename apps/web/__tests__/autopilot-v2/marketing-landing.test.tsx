@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import MarketingHomePage from '../../src/app/(marketing)/page';
+import { MarketingNavbar } from '../../src/components/marketing/marketing-navbar';
+import { PricingSection } from '../../src/components/marketing/pricing-section';
+import { StepCvUpload } from '../../src/components/onboarding-v2/step-cv-upload';
+import { SEED_BASE_CV } from '../../src/lib/autopilot/seed-profile';
 
 const BANNED_JARGON = [
   'Truth Ledger',
@@ -96,5 +100,71 @@ describe('marketing landing page (/)', () => {
       </div>,
     );
     expect(await axe(rtlView.container)).toHaveNoViolations();
+  });
+
+  it('toggles FAQ accordion aria-expanded and links aria-controls to answer panels', () => {
+    render(<MarketingHomePage />);
+
+    const faqHeading = screen.getByRole('heading', { name: /Frequently asked questions/i });
+    const faqSection = faqHeading.closest('section');
+    expect(faqSection).not.toBeNull();
+
+    const faqButtons = within(faqSection as HTMLElement).getAllByRole('button');
+    expect(faqButtons.length).toBeGreaterThanOrEqual(6);
+
+    const firstBtn = faqButtons[0]!;
+    const controlsId = firstBtn.getAttribute('aria-controls');
+    expect(controlsId).toBeTruthy();
+    expect(firstBtn).toHaveAttribute('aria-expanded', 'false');
+
+    const panel = document.getElementById(controlsId!);
+    expect(panel).not.toBeNull();
+    expect(panel).toHaveAttribute('hidden');
+
+    fireEvent.click(firstBtn);
+    expect(firstBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(panel).not.toHaveAttribute('hidden');
+
+    fireEvent.click(firstBtn);
+    expect(firstBtn).toHaveAttribute('aria-expanded', 'false');
+    expect(panel).toHaveAttribute('hidden');
+  });
+
+  it('uses cohesive John Doe persona, honest HTML download label, and single-line Explore 90d & Pro CTA', () => {
+    render(<MarketingHomePage />);
+
+    expect(screen.getByText('John_Doe_Infrastructure_2026.pdf')).toBeInTheDocument();
+    expect(screen.queryByText('Maya_Chen_Principal_2026.pdf')).toBeNull();
+
+    expect(screen.getByRole('link', { name: 'Download HTML (.html)' })).toBeInTheDocument();
+    expect(screen.queryByText('Print-ready HTML')).toBeNull();
+
+    const exploreCta = screen.getByRole('link', { name: 'Explore 90d & Pro' });
+    expect(exploreCta).toHaveClass('whitespace-nowrap');
+  });
+
+  it('supports PricingSection hideHeader prop to avoid duplicate H1/header blocks', () => {
+    const { rerender } = render(<PricingSection />);
+    expect(screen.getByRole('heading', { name: /Start free\. Sprint when you are ready\./i })).toBeInTheDocument();
+
+    rerender(<PricingSection hideHeader />);
+    expect(screen.queryByRole('heading', { name: /Start free\. Sprint when you are ready\./i })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Explore 90d & Pro' })).toBeInTheDocument();
+  });
+
+  it('renders mobile navbar Start Free with nowrap/shrink-0 and 40x40 mobile icon buttons', () => {
+    render(<MarketingNavbar />);
+    const startFree = screen.getByRole('link', { name: 'Start Free' });
+    expect(startFree).toHaveClass('whitespace-nowrap', 'shrink-0');
+
+    const menuBtn = screen.getByRole('button', { name: 'Open navigation menu' });
+    expect(menuBtn).toHaveClass('h-10', 'w-10');
+  });
+
+  it('renders helpful placeholder text on the onboarding Core summary textarea', () => {
+    render(<StepCvUpload baseCv={{ ...SEED_BASE_CV, summary: '' }} onChangeCv={vi.fn()} />);
+    const textarea = screen.getByLabelText('Core summary');
+    expect(textarea).toHaveAttribute('placeholder');
+    expect(textarea.getAttribute('placeholder')).toMatch(/PostgreSQL/i);
   });
 });

@@ -14,6 +14,7 @@ const SITEMAP_ROUTES: readonly SitemapRouteSpec[] = [
   { path: '/pricing', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/compare/aiapply', changeFrequency: 'weekly', priority: 0.85 },
   { path: '/compare/jobright', changeFrequency: 'weekly', priority: 0.85 },
+  { path: '/compare/kickresume', changeFrequency: 'weekly', priority: 0.85 },
   { path: '/studio', changeFrequency: 'daily', priority: 0.8 },
   { path: '/jobs', changeFrequency: 'daily', priority: 0.8 },
   { path: '/profiles', changeFrequency: 'daily', priority: 0.75 },

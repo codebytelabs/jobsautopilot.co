@@ -32,7 +32,7 @@ async function handleCheckout(
     return jsonError(400, 'VALIDATION_FAILED', 'Invalid checkout request.', ctx.requestId);
   }
   if (planId === 'aim_free') {
-    return jsonError(400, 'NOT_CHECKOUTABLE', 'Aim Free does not require checkout.', ctx.requestId);
+    return jsonError(400, 'NOT_CHECKOUTABLE', 'Free Explorer does not require checkout.', ctx.requestId);
   }
   try {
     return await executeProviderCheckout(planId, body.data.provider, body.data.career_radar_yearly, ctx);

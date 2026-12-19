@@ -31,6 +31,11 @@ export function PricingCards({ currentPlanId, onSelect }: PricingCardsProps): Re
   );
 }
 
+function formatExportQuota(planId: PlanId): string {
+  const plan = PLANS[planId];
+  return plan.stripeMode === 'subscription' ? `${plan.downloadsLimit} exports/mo` : `${plan.downloadsLimit} exports`;
+}
+
 function PlanCard({
   id,
   isCurrent,
@@ -42,6 +47,7 @@ function PlanCard({
 }): ReactElement {
   const plan = PLANS[id];
   const indiaNote = id === 'sprint_30d' ? 'India: ₹1,299 one-time via Razorpay.' : null;
+  const cadence = plan.stripeMode === 'subscription' ? ' / month' : plan.durationDays ? ' one-time' : '';
   return (
     <article
       style={{
@@ -54,17 +60,15 @@ function PlanCard({
       <h2 style={{ marginBlockEnd: 'var(--space-2, 0.5rem)', fontSize: '1.125rem' }}>{plan.label}</h2>
       <p style={{ marginBlockEnd: 'var(--space-2, 0.5rem)' }}>
         <strong>{formatUsd(plan.priceUsdCents)}</strong>
-        {plan.stripeMode === 'subscription' ? ' / month' : plan.durationDays ? ' one-time' : ''}
+        {cadence}
+      </p>
+      <p style={{ marginBlockEnd: 'var(--space-2, 0.5rem)', fontSize: '0.8125rem', fontWeight: 600 }}>
+        {formatExportQuota(id)}
       </p>
       <p style={{ marginBlockEnd: 'var(--space-3, 0.75rem)', fontSize: '0.875rem' }}>{plan.description}</p>
       {indiaNote ? <p style={{ fontSize: '0.8125rem', marginBlockEnd: 'var(--space-3, 0.75rem)' }}>{indiaNote}</p> : null}
       {plan.neverAutoRenew ? <p style={{ fontSize: '0.8125rem', marginBlockEnd: 'var(--space-3, 0.75rem)' }}>No auto-renewal.</p> : null}
-      <button
-        type="button"
-        disabled={isCurrent}
-        onClick={() => onSelect?.(id)}
-        style={{ inlineSize: '100%', paddingBlock: '0.5rem', paddingInline: '0.75rem', cursor: isCurrent ? 'default' : 'pointer' }}
-      >
+      <button type="button" disabled={isCurrent} onClick={() => onSelect?.(id)} style={{ inlineSize: '100%', paddingBlock: '0.5rem', paddingInline: '0.75rem', cursor: isCurrent ? 'default' : 'pointer' }}>
         {isCurrent ? 'Current plan' : 'Choose plan'}
       </button>
     </article>

@@ -1,20 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
+import { buildPageMetadata } from '../../../lib/seo/site-metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Privacy Policy',
   description:
     'How JobsAutopilot parses CVs on-device, protects optional AI normalization with zero model training, and gives you 1-click data export and erasure.',
-  alternates: { canonical: '/privacy' },
-  openGraph: {
-    title: 'Privacy Policy | JobsAutopilot',
-    description:
-      'On-device DOCX/RTF parsing, zero AI training on CVs, zero data selling, and 1-click account erasure in Settings.',
-    url: '/privacy',
-    type: 'website',
-  },
-};
+  path: '/privacy',
+});
 
 interface PolicyBlock {
   readonly id: string;

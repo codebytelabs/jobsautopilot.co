@@ -18,7 +18,7 @@ function MasterAutopilotButton(props: { enabled: boolean; activeLoopsCount: numb
     : 'border-border bg-surface-subtle text-ink-secondary hover:text-ink';
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <button type="button" onClick={props.onToggle} aria-pressed={props.enabled} className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${pillStyle}`}>
+      <button type="button" onClick={props.onToggle} aria-pressed={props.enabled} className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt 2xl:h-9 2xl:px-3 ${pillStyle}`}>
         <Power className="size-3.5 shrink-0" aria-hidden="true" />
         <span>{props.enabled ? 'Autopilot ON' : 'Autopilot Paused'}</span>
       </button>
@@ -35,7 +35,7 @@ function QuotaUsagePills(props: {
 }): ReactElement {
   const pill = 'tabular-telemetry shrink-0 whitespace-nowrap rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-cobalt-border hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
   return (
-    <Link href="/billing" title="View plan usage and billing" className="hidden min-w-0 items-center gap-1.5 xl:flex">
+    <Link href="/billing" title="View plan usage and billing" className="flex min-w-0 shrink-0 items-center gap-1.5">
       <span className={pill}>
         <bdi dir="ltr">{props.exportsRemaining}/{props.exportsLimit}</bdi>{' '}
         {props.isFreePlan ? 'free' : 'exports'}
@@ -55,15 +55,15 @@ function QuotaUsagePills(props: {
 
 function TopbarActions(props: { onRunCycle: () => void; onOpenNewLoop: () => void }): ReactElement {
   return (
-    <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 xl:flex-nowrap">
-      <CommandPalette onRunCycle={props.onRunCycle} />
+    <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1 xl:gap-1.5 2xl:flex-nowrap">
+      <CommandPalette onRunCycle={props.onRunCycle} className="h-8 px-2 2xl:h-9 2xl:px-2.5" />
       <ExtensionStatusPill />
       <DensityToggle />
-      <button type="button" onClick={props.onRunCycle} className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
+      <button type="button" onClick={props.onRunCycle} className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-cobalt-btn px-2.5 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt 2xl:h-9 2xl:px-3">
         <Play className="size-3.5 shrink-0" aria-hidden="true" />
         <span>Run <span className="sr-only 2xl:not-sr-only">Autopilot </span>Cycle</span>
       </button>
-      <button type="button" onClick={props.onOpenNewLoop} className="inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-strong bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
+      <button type="button" onClick={props.onOpenNewLoop} className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-strong bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt 2xl:h-9">
         <span>+ New Loop</span>
       </button>
       <ThemeToggle />
@@ -113,8 +113,8 @@ export function AppTopbar(): ReactElement {
 
   return (
     <header className="sticky top-0 z-20 max-w-full overflow-x-clip border-b border-border bg-surface/95 backdrop-blur-sm">
-      <div className="flex min-h-14 max-w-full flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-4 md:px-6 xl:h-14 xl:flex-nowrap xl:py-0">
-        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:flex-nowrap">
+      <div className="flex min-h-14 max-w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2 sm:px-4 2xl:h-14 2xl:flex-nowrap 2xl:py-0">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
           <MasterAutopilotButton enabled={state.settings.masterAutopilotEnabled} activeLoopsCount={activeLoopsCount} dailyCap={state.settings.dailyApplicationCap} onToggle={toggleMasterAutopilot} />
           <QuotaUsagePills
             exportsRemaining={ctrl.snap?.downloadsRemaining ?? 3}

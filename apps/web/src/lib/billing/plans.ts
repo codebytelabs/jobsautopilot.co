@@ -32,7 +32,7 @@ export type PlanDefinition = {
 export const PLANS: Record<PlanId, PlanDefinition> = {
   aim_free: {
     id: 'aim_free',
-    label: 'Aim Free',
+    label: 'Free Explorer',
     priceUsdCents: 0,
     priceInrPaise: null,
     tailoredCvsPerMonth: 3,
@@ -45,7 +45,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     durationDays: null,
     stripeMode: null,
     neverAutoRenew: true,
-    description: '3 watermark-free downloads, 2 Role Profiles, 1 active Autopilot loop for 7 days.',
+    description: '3 watermark-free exports, 2 Role Profiles, 1 active Autopilot loop for 7 days.',
   },
   starter_monthly: {
     id: 'starter_monthly',
@@ -62,7 +62,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     durationDays: null,
     stripeMode: 'subscription',
     neverAutoRenew: false,
-    description: '50 downloads, 3 Role Profiles, continuous 24/7 loop. Cancel in one step.',
+    description: '50 exports/mo, 3 Role Profiles, continuous 24/7 loop. Cancel in one step.',
   },
   sprint_30d: {
     id: 'sprint_30d',
@@ -79,7 +79,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     durationDays: 30,
     stripeMode: 'payment',
     neverAutoRenew: true,
-    description: 'One-time access for 30 days. 5 parallel loops, zero auto-renew.',
+    description: '120 exports over 30 days. 5 parallel loops, zero auto-renew.',
   },
   pass_90d: {
     id: 'pass_90d',
@@ -96,7 +96,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     durationDays: 90,
     stripeMode: 'payment',
     neverAutoRenew: true,
-    description: 'One-time access for 90 days. 5 parallel loops, zero auto-renew.',
+    description: '360 exports over 90 days. 5 parallel loops, zero auto-renew.',
   },
   pro_monthly: {
     id: 'pro_monthly',
@@ -113,7 +113,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     durationDays: null,
     stripeMode: 'subscription',
     neverAutoRenew: false,
-    description: '150 downloads, 5 parallel loops. Pause or cancel in one step.',
+    description: '150 exports/mo, 5 parallel loops. Pause or cancel in one step.',
   },
   career_radar: {
     id: 'career_radar',

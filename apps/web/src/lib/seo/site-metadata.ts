@@ -13,6 +13,13 @@ export const DEFAULT_SITE_TITLE =
 export const DEFAULT_SITE_DESCRIPTION =
   'Upload your CV once, spin up parallel Role Loops, tailor strictly from verified career facts, and export ATS-ready PDF, DOCX, LaTeX, and YAML.';
 
+export const DEFAULT_OG_IMAGE = {
+  url: '/opengraph-image',
+  width: 1200,
+  height: 630,
+  alt: 'JobsAutopilot — Fact-Locked AI CV Studio & Global Job Autopilot',
+} as const;
+
 export interface PageMetadataInput {
   readonly title: string;
   readonly description: string;
@@ -47,11 +54,13 @@ export function buildPageMetadata(input: PageMetadataInput): Metadata {
       url: input.path,
       siteName: 'JobsAutopilot',
       type: 'website',
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
       title: input.title,
       description,
+      images: [DEFAULT_OG_IMAGE.url],
     },
     ...(input.noIndex ? { robots: { index: false, follow: false } } : {}),
   };
@@ -77,7 +86,7 @@ function buildSoftwareOffers(): ReadonlyArray<Record<string, unknown>> {
   ];
 }
 
-function buildSoftwareApplicationNode(): Record<string, unknown> {
+export function buildSoftwareApplicationNode(): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -90,7 +99,7 @@ function buildSoftwareApplicationNode(): Record<string, unknown> {
   };
 }
 
-function buildFaqPageNode(faqs: readonly FaqEntry[]): Record<string, unknown> {
+export function buildFaqPageNode(faqs: readonly FaqEntry[]): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

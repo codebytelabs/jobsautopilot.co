@@ -23,7 +23,7 @@ export interface HeroPaperMorphProps {
 }
 
 const VIEW_BTN_BASE =
-  'rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
+  'min-h-[38px] rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:min-h-[34px] sm:py-1';
 
 function ThemeSelectorBar({
   theme,
@@ -45,7 +45,7 @@ function ThemeSelectorBar({
             type="button"
             aria-pressed={active}
             onClick={() => onThemeChange(opt.id)}
-            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${tone}`}
+            className={`min-h-[40px] rounded-lg px-2.5 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:min-h-[36px] sm:py-1.5 ${tone}`}
           >
             {opt.label}
           </button>
@@ -107,7 +107,7 @@ function FormatAndViewBar({
         aria-label="Regional CV format"
         value={archetypeId}
         onChange={onSelect}
-        className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+        className="min-h-[40px] rounded-lg border border-border bg-surface px-2.5 py-2 text-xs font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:min-h-[36px] sm:py-1.5"
       >
         {HERO_ARCHETYPES.map((item) => (
           <option key={item.id} value={item.id}>

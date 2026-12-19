@@ -4,20 +4,16 @@ import {
   ComparisonPageView,
   type ComparisonPageData,
 } from '../../../../components/marketing/comparison-page-view';
+import { JsonLdScript, buildComparisonJsonLd } from '../../../../lib/seo/json-ld';
+import { buildPageMetadata, type FaqEntry } from '../../../../lib/seo/site-metadata';
+import { CompareFaqSection } from '../compare-faq-section';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'JobsAutopilot vs AIApply',
   description:
-    'Honest comparison of JobsAutopilot vs AIApply: fact-locked CV tailoring, 3 free downloads, zero auto-renew Sprint Passes, and Harvard/RenderCV fidelity.',
-  alternates: { canonical: '/compare/aiapply' },
-  openGraph: {
-    title: 'JobsAutopilot vs AIApply | JobsAutopilot',
-    description:
-      'Compare fact-locked CV tailoring, 3 free exports, non-renewing Sprint Passes, and 1-click cancel against AIApply.',
-    url: '/compare/aiapply',
-    type: 'website',
-  },
-};
+    'Compare JobsAutopilot vs AIApply: fact-locked CV tailoring, 3 free downloads, zero auto-renew Sprint Passes, and direct inbox ownership.',
+  path: '/compare/aiapply',
+});
 
 const AIAPPLY_COMPARISON: ComparisonPageData = {
   competitorName: 'AIApply',
@@ -64,6 +60,13 @@ const AIAPPLY_COMPARISON: ComparisonPageData = {
         'Standard USD-anchored pricing tiers without published regional PPP checkout.',
     },
     {
+      criterion: 'Inbox & interview ownership',
+      jobsAutopilot:
+        'Applies through your own browser and personal email — you retain 100% ownership of employer replies and interview invites even if a pass expires.',
+      competitor:
+        'Proxy or platform-routed email workflows can gate or complicate access to employer interview threads once a subscription lapses.',
+    },
+    {
       criterion: 'Refund policy',
       jobsAutopilot:
         'Automatic 7-day fair refund when fewer than 10 tailored CVs have been used; human review otherwise.',
@@ -97,6 +100,41 @@ const AIAPPLY_COMPARISON: ComparisonPageData = {
   ],
 };
 
+const AIAPPLY_FAQS: readonly FaqEntry[] = [
+  {
+    question: 'Does JobsAutopilot invent skills or metrics like some AI resume writers?',
+    answer:
+      'No. Every tailored bullet and keyword in JobsAutopilot is fact-locked to your uploaded Base CV Fact Ledger, so you never have to scrub fabricated claims before an interview.',
+  },
+  {
+    question: 'Who owns employer interview emails if my JobsAutopilot pass expires?',
+    answer:
+      'You do. JobsAutopilot submits applications using your own browser session and personal email address, never proxying or locking employer interview threads.',
+  },
+  {
+    question: 'Can I test exports free before paying for a Sprint Pass?',
+    answer:
+      'Yes. Free Explorer includes 3 watermark-free combined CV and Cover Letter exports plus unlimited Paper Preview, ATS X-Ray, and JSON copy with no credit card required.',
+  },
+  {
+    question: 'Do JobsAutopilot Sprint Passes auto-renew?',
+    answer:
+      'Never. Both the 30-Day Sprint ($39) and 90-Day Pass ($79) are one-time purchases, and monthly Starter ($12/mo) or Pro ($29/mo) plans cancel in one click.',
+  },
+];
+
 export default function CompareAiApplyPage(): ReactElement {
-  return <ComparisonPageView data={AIAPPLY_COMPARISON} />;
+  const jsonLd = buildComparisonJsonLd({
+    path: '/compare/aiapply',
+    title: 'JobsAutopilot vs AIApply',
+    faqs: AIAPPLY_FAQS,
+  });
+
+  return (
+    <>
+      <JsonLdScript data={jsonLd} />
+      <ComparisonPageView data={AIAPPLY_COMPARISON} />
+      <CompareFaqSection competitorName="AIApply" faqs={AIAPPLY_FAQS} />
+    </>
+  );
 }

@@ -25,7 +25,7 @@ function DownloadButton({ href, label }: { href: string; label: string }): React
   return (
     <a
       href={href}
-      className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+      className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
     >
       <Download className="h-4 w-4 text-ink-tertiary" aria-hidden="true" />
       <span>{label}</span>
@@ -116,7 +116,7 @@ function ArchetypeTab({
       type="button"
       onClick={() => onSelect(id)}
       aria-pressed={isActive}
-      className={`rounded-lg border px-3 py-2 text-start text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:text-sm ${
+      className={`min-h-[40px] rounded-lg border px-3 py-2 text-start text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:text-sm ${
         isActive
           ? 'border-cobalt bg-cobalt-tint text-cobalt'
           : 'border-border bg-surface text-ink-secondary hover:border-border-strong hover:text-ink'
@@ -149,7 +149,7 @@ function CvStandardsIntro(): ReactElement {
       </h2>
       <p className="mt-3 text-base text-ink-secondary">
         Inspect hiring-manager consensus for each region, then download blank ATS-safe starters in Word, LaTeX, or
-        print-ready HTML.
+        downloadable HTML.
       </p>
     </div>
   );
@@ -167,7 +167,7 @@ function ExplorerDetailPanel({ activeId }: { activeId: CanonicalArchetypeId }): 
       <div className="mt-6 flex flex-wrap gap-2">
         <DownloadButton href={templateHref(activeId, 'docx')} label="Download .docx template" />
         <DownloadButton href={templateHref(activeId, 'tex')} label="Download LaTeX (.tex)" />
-        <DownloadButton href={templateHref(activeId, 'html')} label="Print-ready HTML" />
+        <DownloadButton href={templateHref(activeId, 'html')} label="Download HTML (.html)" />
       </div>
     </article>
   );

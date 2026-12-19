@@ -77,7 +77,7 @@ const PRICING_TIERS: readonly PricingTier[] = [
     altPricing: 'Or Pro Monthly ($29 / month · 1-click cancel)',
     badge: 'Extended Sprint',
     summary: '90-day one-time pass ($79) or rolling Pro Monthly ($29/mo) for longer searches.',
-    ctaLabel: 'View 90d ($79) & Pro ($29/mo)',
+    ctaLabel: 'Explore 90d & Pro',
     ctaHref: '/billing?plan=pass_90d',
     highlighted: false,
     features: [
@@ -125,7 +125,7 @@ function PricingCard({ tier }: { tier: PricingTier }): ReactElement {
         <p className="mt-2 text-sm text-ink-secondary">{tier.summary}</p>
         <FeatureList features={tier.features} />
       </div>
-      <Link href={tier.ctaHref} className={`mt-6 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${ctaClass}`}>
+      <Link href={tier.ctaHref} className={`mt-6 inline-flex min-h-[42px] w-full items-center justify-center whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${ctaClass}`}>
         {tier.ctaLabel}
       </Link>
     </article>
@@ -157,23 +157,35 @@ function PricingComparisonBar(): ReactElement {
   );
 }
 
-export function PricingSection(): ReactElement {
+export interface PricingSectionProps {
+  hideHeader?: boolean;
+}
+
+function PricingHeader(): ReactElement {
+  return (
+    <div className="max-w-2xl text-start">
+      <h2 id="pricing-heading" className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        Start free. Sprint when you are ready.
+      </h2>
+      <p className="mt-3 text-base text-ink-secondary">
+        Every tier keeps your Base CV 100% grounded in verified facts. Sprint passes never auto-renew, and free editing, preview, print, and text copy stay open forever.
+      </p>
+    </div>
+  );
+}
+
+export function PricingSection({ hideHeader = false }: PricingSectionProps = {}): ReactElement {
+  const gridMargin = hideHeader ? '' : 'mt-10';
   return (
     <section
       id="pricing"
-      aria-labelledby="pricing-heading"
+      aria-label={hideHeader ? 'Pricing tiers' : undefined}
+      aria-labelledby={hideHeader ? undefined : 'pricing-heading'}
       className="border-b border-border bg-surface-subtle/50 py-16 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-2xl text-start">
-          <h2 id="pricing-heading" className="font-serif text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            Start free. Sprint when you are ready.
-          </h2>
-          <p className="mt-3 text-base text-ink-secondary">
-            Every tier keeps your Base CV 100% grounded in verified facts. Sprint passes never auto-renew, and free editing, preview, print, and text copy stay open forever.
-          </p>
-        </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {hideHeader ? null : <PricingHeader />}
+        <div className={`${gridMargin} grid gap-4 sm:grid-cols-2 lg:grid-cols-4`}>
           {PRICING_TIERS.map((tier) => (
             <PricingCard key={tier.id} tier={tier} />
           ))}

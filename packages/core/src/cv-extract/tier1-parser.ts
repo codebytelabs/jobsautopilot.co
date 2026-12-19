@@ -258,11 +258,12 @@ function computeAudit(tier0: Tier0Extraction, profile: Omit<CvProfileV2Dto, 'ext
     const left = mappedCounts.get(tok) ?? 0;
     if (left > 0) { covered += 1; mappedCounts.set(tok, left - 1); }
   }
-  const coverageRatio = rawTokens.length > 0 ? Math.min(1, Math.round((covered / rawTokens.length) * 1000) / 1000) : 0;
+  const mappedWordCount = tier0.rawWordCount > 0 ? Math.min(tier0.rawWordCount, covered) : 0;
+  const coverageRatio = tier0.rawWordCount > 0 ? Math.min(1, Math.round((mappedWordCount / tier0.rawWordCount) * 1000) / 1000) : 0;
   const warnings: string[] = [];
   if (profile.experiences.length === 0) warnings.push('No experience entries detected.');
   if (coverageRatio < 0.7) warnings.push('Low text coverage ratio during deterministic extraction.');
-  return { rawWordCount: tier0.rawWordCount, mappedWordCount: covered, coverageRatio, unmappedBlocks, warnings };
+  return { rawWordCount: tier0.rawWordCount, mappedWordCount, coverageRatio, unmappedBlocks, warnings };
 }
 
 function inferHeadlineAndSummary(

@@ -21,17 +21,19 @@ function NavbarActions({
   onToggleMenu: () => void;
 }): ReactElement {
   return (
-    <div className="flex items-center gap-2 sm:gap-3">
-      <ThemeToggle />
+    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      <div className="inline-flex [&>button]:h-10 [&>button]:w-10 2xl:[&>button]:w-auto">
+        <ThemeToggle />
+      </div>
       <Link
         href="/studio"
-        className="hidden rounded-sm text-sm font-medium text-ink-secondary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:inline-flex"
+        className="hidden shrink-0 whitespace-nowrap rounded-sm text-sm font-medium text-ink-secondary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:inline-flex"
       >
         Open Studio
       </Link>
       <Link
         href="/onboarding"
-        className="inline-flex items-center rounded-md bg-cobalt-btn px-3.5 py-1.5 text-sm font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+        className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-md bg-cobalt-btn px-3.5 py-2 text-sm font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
       >
         Start Free
       </Link>
@@ -41,7 +43,7 @@ function NavbarActions({
         aria-controls="mobile-marketing-menu"
         aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
         onClick={onToggleMenu}
-        className="inline-flex size-9 items-center justify-center rounded-md border border-border bg-surface text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt lg:hidden"
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt lg:hidden"
       >
         {menuOpen ? <X className="size-4" aria-hidden="true" /> : <Menu className="size-4" aria-hidden="true" />}
       </button>
@@ -74,7 +76,7 @@ function MobileNavDrawer({ open, onClose }: { open: boolean; onClose: () => void
         <Link
           href="/onboarding"
           onClick={onClose}
-          className="mt-1 inline-flex items-center justify-center rounded-md bg-cobalt-btn px-3.5 py-2 text-sm font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+          className="mt-1 inline-flex min-h-[40px] shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-cobalt-btn px-3.5 py-2 text-sm font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
         >
           Start Free
         </Link>
@@ -97,8 +99,8 @@ export function MarketingNavbar(): ReactElement {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center rounded-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+        <Link href="/" className="flex min-w-0 shrink items-center rounded-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
           <BrandLogo variant="lockup" size="md" showDomain />
         </Link>
         <nav aria-label="Primary navigation" className="hidden items-center gap-5 text-sm text-ink-secondary lg:flex">

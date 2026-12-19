@@ -45,10 +45,10 @@ function StudioViewTabs(props: {
 }): ReactElement {
   const activeCls = 'bg-cobalt-btn text-ink-on-cobalt hover:bg-cobalt-hover';
   const idleCls = 'text-ink-secondary hover:text-ink';
-  const cls = 'whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
+  const cls = 'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-surface-subtle p-0.5">
-      <div className="inline-flex flex-wrap items-center gap-0.5" role="tablist" aria-label="CV studio views">
+    <div className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-lg border border-border bg-surface-subtle p-0.5">
+      <div className="inline-flex shrink-0 flex-nowrap items-center gap-0.5" role="tablist" aria-label="CV studio views">
         <button type="button" role="tab" aria-selected={props.isPaper} onClick={props.onSelectPaper} className={`${cls} ${props.isPaper ? activeCls : idleCls}`}>Live CV Sheet</button>
         {STUDIO_TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={props.tab === t.id} onClick={() => props.onSelectTab(t.id)} className={`${cls} ${props.tab === t.id ? activeCls : idleCls}`}>{t.label}</button>
@@ -67,7 +67,7 @@ function StudioTopBar(props: {
 }): ReactElement {
   const isPaper = props.tab === 'sheet' && props.sheetView === 'preview';
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
+    <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
       <StudioViewTabs isPaper={isPaper} isDiff={props.tab === 'sheet' && props.sheetView === 'diff'} tab={props.tab} onSelectPaper={props.onSelectPaper} onSelectDiff={props.onSelectDiff} onSelectTab={props.onSelectTab} />
       <div className="flex flex-wrap items-center gap-2">
         {isPaper ? (

@@ -89,7 +89,7 @@ const DEMO_SCENARIOS: readonly DemoLoopScenario[] = [
 ];
 
 function BaseCvColumn(): ReactElement {
-  const coreSkills = ['Go', 'TypeScript', 'Python', 'Kafka', 'Kubernetes', 'RAG', 'Next.js', 'PostgreSQL'];
+  const coreSkills = ['PostgreSQL', 'Azure SQL', 'Go', 'Python', 'Kafka', 'Kubernetes', 'Terraform', 'TypeScript'];
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 text-start">
       <div className="flex items-center justify-between gap-2">
@@ -97,8 +97,8 @@ function BaseCvColumn(): ReactElement {
         <FileText className="h-4 w-4 text-cobalt" aria-hidden="true" />
       </div>
       <div>
-        <p className="font-sans text-sm font-semibold text-ink">Maya_Chen_Principal_2026.pdf</p>
-        <p className="mt-1 text-xs text-ink-secondary">7+ yrs · Principal Backend &amp; AI Platform · UC Berkeley CS</p>
+        <p className="font-sans text-sm font-semibold text-ink">John_Doe_Infrastructure_2026.pdf</p>
+        <p className="mt-1 text-xs text-ink-secondary">8+ yrs · Senior Database &amp; Platform Infrastructure · Berlin / EU</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {coreSkills.map((skill) => (
             <span key={skill} className="rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-xs text-ink-secondary">
@@ -127,7 +127,7 @@ function LoopPillButton({ loop, isSelected, onSelect }: {
       type="button"
       aria-pressed={isSelected}
       onClick={() => onSelect(loop.id)}
-      className={`flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-start text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${tone}`}
+      className={`flex min-h-[40px] w-full items-center justify-between rounded-lg border px-3 py-2.5 text-start text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${tone}`}
     >
       <span className="flex items-center gap-2">
         <span>{loop.code}: {loop.title}</span>

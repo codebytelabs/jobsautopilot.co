@@ -184,7 +184,7 @@ describe('QuotaBanner', () => {
         remainingTailors: 0,
         loopCount: 1,
         loopLimit: 1,
-        planLabel: 'Aim Free',
+        planLabel: 'Free Explorer',
       }),
     );
     expect(html).toContain('bg-surface-subtle');

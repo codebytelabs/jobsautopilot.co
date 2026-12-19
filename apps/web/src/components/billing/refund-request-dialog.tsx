@@ -19,7 +19,7 @@ export function RefundRequestDialog({ onSubmit }: RefundRequestDialogProps): Rea
       const result = await onSubmit();
       setStatus(
         result.outcome === 'refund'
-          ? 'Refund approved. Entitlement reverted to Aim Free.'
+          ? 'Refund approved. Entitlement reverted to Free Explorer.'
           : result.message ?? 'Support ticket created.',
       );
     } finally {

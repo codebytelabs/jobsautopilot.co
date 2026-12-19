@@ -22,6 +22,7 @@ const STANDARD_LINKS: readonly FooterLink[] = [
   { href: '/pricing', label: 'Starter & Pricing' },
   { href: '/compare/aiapply', label: 'JobsAutopilot vs AIApply' },
   { href: '/compare/jobright', label: 'JobsAutopilot vs Jobright' },
+  { href: '/compare/kickresume', label: 'JobsAutopilot vs Kickresume' },
 ];
 
 const TRUST_LINKS: readonly FooterLink[] = [

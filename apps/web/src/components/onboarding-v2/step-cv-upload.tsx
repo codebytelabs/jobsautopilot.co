@@ -109,7 +109,14 @@ function CvSummaryEditor({ summary, onChangeCv }: { summary: string; onChangeCv:
   return (
     <div className="rounded-xl border border-border bg-surface p-3">
       <label htmlFor="cv-summary-input" className="mb-1 block text-xs font-medium text-ink-secondary">Core summary</label>
-      <textarea id="cv-summary-input" rows={1} value={summary} onChange={(e) => onChangeCv({ summary: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-sm text-ink focus:border-cobalt focus:outline-none" />
+      <textarea
+        id="cv-summary-input"
+        rows={1}
+        value={summary}
+        placeholder="e.g. 8+ years scaling distributed PostgreSQL, cloud infrastructure, and zero-downtime systems..."
+        onChange={(e) => onChangeCv({ summary: e.target.value })}
+        className="w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-sm text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none"
+      />
     </div>
   );
 }

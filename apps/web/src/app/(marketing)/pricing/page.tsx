@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { PricingSection } from '../../../components/marketing/pricing-section';
+import { JsonLdScript, buildPricingJsonLd } from '../../../lib/seo/json-ld';
 import { buildPageMetadata } from '../../../lib/seo/site-metadata';
 
 export const metadata: Metadata = buildPageMetadata({
@@ -88,8 +89,9 @@ function FairGuaranteesStrip(): ReactElement {
 export default function PricingPage(): ReactElement {
   return (
     <>
+      <JsonLdScript data={buildPricingJsonLd()} />
       <PricingHeroHeader />
-      <PricingSection />
+      <PricingSection hideHeader />
       <FairGuaranteesStrip />
     </>
   );

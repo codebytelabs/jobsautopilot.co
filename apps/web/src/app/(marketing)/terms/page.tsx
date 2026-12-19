@@ -1,20 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
+import { buildPageMetadata } from '../../../lib/seo/site-metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Terms of Service & Fair Billing',
   description:
     'JobsAutopilot terms: Free Explorer limits, zero auto-renew Sprint Passes, 1-click cancellation, 7-day fair refund policy, and human-in-the-loop review.',
-  alternates: { canonical: '/terms' },
-  openGraph: {
-    title: 'Terms of Service & Fair Billing | JobsAutopilot',
-    description:
-      'Transparent Free Explorer limits, non-renewing Sprint Passes, 1-click cancel, and 7-day automatic refund guarantee.',
-    url: '/terms',
-    type: 'website',
-  },
-};
+  path: '/terms',
+});
 
 interface TermsBlock {
   readonly id: string;
