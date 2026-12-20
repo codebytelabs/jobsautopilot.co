@@ -53,9 +53,9 @@ function QuotaUsagePills(props: {
 
 function TopbarActions(props: { onRunCycle: () => void; onOpenNewLoop: () => void }): ReactElement {
   return (
-    <div className="flex min-w-0 shrink-0 items-center justify-end gap-1.5">
+    <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5 lg:shrink-0 lg:flex-nowrap">
       <CommandPalette onRunCycle={props.onRunCycle} className="h-8 px-2" />
-      <div className="hidden md:block">
+      <div className="hidden lg:block">
         <ExtensionStatusPill />
       </div>
       <div className="hidden min-[1800px]:block">
@@ -66,7 +66,7 @@ function TopbarActions(props: { onRunCycle: () => void; onOpenNewLoop: () => voi
         <span>Run <span className="sr-only">Autopilot </span>Cycle</span>
       </button>
       <button type="button" onClick={props.onOpenNewLoop} className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-strong bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
-        <span>+ New Loop</span>
+        <span>+<span className="hidden sm:inline"> New</span> Loop</span>
       </button>
       <ThemeToggle />
     </div>

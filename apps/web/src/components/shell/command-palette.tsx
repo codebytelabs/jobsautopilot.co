@@ -61,8 +61,8 @@ export function CommandPaletteTrigger({ onClick, open = false, className }: Comm
       className={`inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-border-strong bg-surface ps-2.5 pe-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle ${className ?? ''}`}
     >
       <Search className="size-3.5 shrink-0 text-ink-secondary" aria-hidden="true" />
-      <span>Search / Jump</span>
-      <kbd aria-hidden="true" className="ms-auto rounded border border-border-strong bg-surface px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink-secondary">
+      <span>Search<span className="hidden sm:inline"> / Jump</span></span>
+      <kbd aria-hidden="true" className="ms-auto hidden rounded border border-border-strong bg-surface px-1.5 py-0.5 font-mono text-[10px] leading-none text-ink-secondary sm:inline-block">
         ⌘K
       </kbd>
     </button>

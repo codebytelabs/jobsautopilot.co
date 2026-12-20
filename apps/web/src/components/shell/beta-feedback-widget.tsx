@@ -214,7 +214,7 @@ export function BetaFeedbackWidget(): ReactElement {
   const ctl = useFeedbackController();
   return (
     <>
-      <button type="button" onClick={() => ctl.setOpen(true)} aria-haspopup="dialog" aria-expanded={ctl.open} className="fixed bottom-16 start-3 z-30 inline-flex min-h-7 items-center gap-1.5 rounded-full border border-border bg-surface/95 px-2.5 py-1 text-[11px] font-medium text-ink-secondary shadow-sm backdrop-blur-sm transition-colors hover:border-cobalt-border hover:bg-cobalt-tint hover:text-cobalt md:bottom-2 md:start-4">
+      <button type="button" onClick={() => ctl.setOpen(true)} aria-haspopup="dialog" aria-expanded={ctl.open} className="fixed bottom-16 start-3 z-30 hidden min-h-7 items-center gap-1.5 rounded-full border border-border bg-surface/95 px-2.5 py-1 text-[11px] font-medium text-ink-secondary shadow-sm backdrop-blur-sm transition-colors hover:border-cobalt-border hover:bg-cobalt-tint hover:text-cobalt md:bottom-2 md:start-4 md:inline-flex">
         <MessageSquarePlus className="size-3.5 text-cobalt" aria-hidden="true" />
         <span>Beta Feedback</span>
       </button>

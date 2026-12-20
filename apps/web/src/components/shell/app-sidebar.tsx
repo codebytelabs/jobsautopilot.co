@@ -122,7 +122,7 @@ export function AppSidebar(): ReactElement {
   const counts = sidebarNavCounts(state);
 
   return (
-    <aside aria-label="Primary workspace navigation" className="hidden w-64 shrink-0 flex-col justify-between overflow-y-auto border-e border-border bg-surface p-4 md:sticky md:top-0 md:flex md:h-dvh md:pb-12 lg:sticky lg:top-0 lg:h-dvh">
+    <aside aria-label="Primary workspace navigation" className="hidden w-64 shrink-0 flex-col justify-between overflow-y-auto border-e border-border bg-surface p-4 md:sticky md:top-0 md:flex md:h-dvh md:pb-14 lg:sticky lg:top-0 lg:h-dvh">
       <SidebarTopBlock pathname={pathname} counts={counts} />
       <div className="border-t border-border pt-3">
         <Link href="/onboarding" className="flex min-h-9 items-center gap-2 rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink">

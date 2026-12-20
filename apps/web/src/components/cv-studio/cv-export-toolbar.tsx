@@ -242,7 +242,7 @@ export interface CvFormatExportBarProps extends CvExportToolbarProps {
 }
 
 export function CvFormatExportBar({ archetype, theme, onThemeChange, selectedArchetype, onArchetypeChange, pageDensity = 'auto', onPageDensityChange, ...toolbarProps }: CvFormatExportBarProps): ReactElement {
-  const shortArchetype = archetype.label.split('(')[0]?.trim() || archetype.label;
+  const shortArchetype = (archetype.label.split('(')[0] ?? archetype.label).replace(/\s+ATS Standard$/i, '').replace(/\s+Standard$/i, '').trim();
   return (
     <div className="flex flex-wrap items-center justify-between gap-2.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
