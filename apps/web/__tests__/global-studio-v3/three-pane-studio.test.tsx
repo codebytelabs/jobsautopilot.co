@@ -24,9 +24,9 @@ function stubWorkspaceFetch(): void {
 }
 
 function seedSingleActiveProfile(): void {
-  const loops = INITIAL_AUTOPILOT_STATE.loops.map((loop, index) => ({
+  const loops = INITIAL_AUTOPILOT_STATE.loops.slice(0, 1).map((loop) => ({
     ...loop,
-    isActive: index === 0,
+    isActive: true,
   }));
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...INITIAL_AUTOPILOT_STATE, loops }));
 }

@@ -31,7 +31,7 @@ export const MARKET_COMPS = [
   { company: 'AIApply', capital: '$546K', source: 'Haatch SH01 filing', wedge: 'Proxy email & subscription lock-in vs user-owned inbox + Sprint Passes.' },
   { company: 'Simplify', capital: '$4.2M', source: 'YC / Seed reported', wedge: 'Autofill extension vs fact-locked multi-region CV compiler + Role Loops.' },
   { company: 'Jobright', capital: "$7.7M · $10M ARR (Oct '26)", source: 'Public press reports', wedge: 'US-first feed vs borderless Letter/A4 archetypes & PPP pricing.' },
-  { company: 'Teal', capital: '$7.5M', source: 'Series A reported', wedge: 'Resume tracker SaaS vs live ATS freshness gate + HITL Quick-Fill.' },
+  { company: 'Teal', capital: '$7.5M', source: 'Series A reported', wedge: 'Resume tracker SaaS vs live ATS freshness gate + Guided Apply Kit.' },
 ] as const;
 
 export const PRE_SEED_MILESTONES = [

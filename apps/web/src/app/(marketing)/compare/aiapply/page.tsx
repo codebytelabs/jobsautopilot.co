@@ -90,7 +90,7 @@ const AIAPPLY_COMPARISON: ComparisonPageData = {
     {
       title: 'Human-in-the-loop vs hands-off mass blasting',
       detail:
-        'JobsAutopilot favors HITL Extension Quick-Fill and verified accuracy over unreviewed high-volume auto-submits.',
+        'JobsAutopilot favors our Guided Apply Kit (Copy Answer Vault + Open Official Posting — you always review & submit) and verified accuracy over unreviewed high-volume auto-submits.',
     },
     {
       title: 'Interview prep focus',

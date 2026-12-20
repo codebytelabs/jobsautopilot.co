@@ -1,6 +1,7 @@
 import { sanitizeAndGuardPosting } from '@ja/core/jobs';
 import { scoreJobAgainstLoop } from '@ja/core/scoring';
 import type { AutopilotWorkspaceState, PortalJob, PostingEvidence, ProfileLoop } from '@ja/core/types';
+import { extractRequirementAcronyms, SKILL_VOCAB } from '../jobs/live-normalize';
 import {
   computePostingKey,
   extractCountryCodes,
@@ -23,18 +24,11 @@ export interface CustomJobImportInput {
   checkedAt?: string | null;
 }
 
-const KNOWN_JD_SKILLS: readonly string[] = [
-  'Rust', 'Blockchain', 'Solidity', 'Web3', 'Smart Contracts', 'Ethereum',
-  'Go', 'Golang', 'Python', 'TypeScript', 'JavaScript', 'React', 'Next.js', 'Node.js',
-  'Java', 'C++', 'C#', 'Ruby', 'Swift', 'Kotlin', 'Scala',
-  'Kubernetes', 'Docker', 'Terraform', 'Ansible', 'Helm', 'AWS', 'GCP', 'Azure',
-  'PostgreSQL', 'Postgres', 'MySQL', 'MongoDB', 'Redis', 'Kafka', 'RabbitMQ', 'DynamoDB', 'Elasticsearch',
-  'gRPC', 'GraphQL', 'REST', 'Microservices', 'Distributed Systems', 'Linux', 'SQL',
-  'CI/CD', 'GitHub Actions', 'Prometheus', 'Grafana', 'Datadog', 'OpenTelemetry',
-  'Nginx', 'Envoy', 'Istio', 'Networking', 'BGP', 'DNS', 'TCP/IP', 'eBPF',
-  'Security', 'IAM', 'OAuth', 'SSO', 'Snowflake', 'BigQuery', 'Databricks', 'Spark', 'Airflow',
-  'PyTorch', 'TensorFlow', 'LLM', 'RAG',
-];
+const HYBRID_LOC_RE = /\bhybrid\b(?!\s+(?:cloud|infrastructure|architecture|environment|database|system|platform|network|data|ai|ml|storage))/i;
+const REMOTE_LOC_RE = /\bremote\b(?!\s+(?:troubleshooting|support|teams?|access|desktop|management|monitoring|sessions?|diagnostics?|endpoint|office|offices|workforce))/i;
+const HYBRID_JD_RE = /\b(hybrid\s+(?:work|role|schedule|model|position|arrangement|policy)|(?:\d+\s*)?days?\s*(?:a|per|\/)\s*(?:week|wk)\s+in\s+(?:the\s+)?office|days\s+in\s+office|in[- ]office\s+and\s+remote|remote\s+and\s+in[- ]office)\b/i;
+const ONSITE_RE = /\b(on[- ]?site|in[- ]office|in\s+office|in[- ]person|work\s+(?:in|from)\s+(?:our|the)\s+[\w\s,]{0,25}office|full[- ]?time\s+in\s+(?:our|the)\s+office)\b/i;
+const REMOTE_JD_RE = /\b(100%\s*remote|fully\s+remote|remote[- ]first|remote\s*\(|all[- ]remote|work\s+from\s+(?:home|anywhere))\b/i;
 
 function escapeSkillRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -63,7 +57,21 @@ export function extractRequiredSkillsFromJd(
   const haystack = `${title} ${description}`;
   const seen = new Set<string>();
   const out: string[] = [];
-  for (const candidate of [...KNOWN_JD_SKILLS, ...baseSkills]) {
+  for (const [name, re] of SKILL_VOCAB) {
+    const key = name.toLowerCase();
+    if (!seen.has(key) && re.test(haystack)) {
+      seen.add(key);
+      out.push(name);
+    }
+  }
+  for (const acronym of extractRequirementAcronyms(description, seen)) {
+    const key = acronym.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(acronym);
+    }
+  }
+  for (const candidate of baseSkills) {
     const clean = candidate.trim();
     const key = clean.toLowerCase();
     if (!clean || seen.has(key) || !matchesSkillToken(haystack, clean)) continue;
@@ -77,12 +85,15 @@ function sanitizeImportText(raw: string, mode: 'text' | 'html' = 'text'): string
   return sanitizeAndGuardPosting(raw, mode).cleanedText.replace(/\s+/g, ' ').trim();
 }
 
-function detectExplicitWorkMode(location: string, override?: PostingEvidence['workMode']): PostingEvidence['workMode'] {
+function detectExplicitWorkMode(
+  location: string,
+  description: string,
+  override?: PostingEvidence['workMode'],
+): PostingEvidence['workMode'] {
   if (override) return override;
-  const lower = location.toLowerCase();
-  if (lower.includes('hybrid')) return 'hybrid';
-  if (lower.includes('onsite') || lower.includes('on-site')) return 'onsite';
-  if (lower.includes('remote')) return 'remote';
+  if (HYBRID_LOC_RE.test(location) || HYBRID_JD_RE.test(description)) return 'hybrid';
+  if (ONSITE_RE.test(location) || ONSITE_RE.test(description)) return 'onsite';
+  if (REMOTE_LOC_RE.test(location) || REMOTE_JD_RE.test(description)) return 'remote';
   return 'unknown';
 }
 
@@ -155,11 +166,13 @@ export function buildImportedPortalJob(state: AutopilotWorkspaceState, input: Cu
   const safeTitle = sanitizeImportText(input.title);
   const safeCompany = sanitizeImportText(input.company);
   const safeLocation = sanitizeImportText(input.location);
-  const safeDesc = sanitizeImportText(input.description, /<[^>]+>/.test(input.description) ? 'html' : 'text');
-  const extracted = extractRequiredSkillsFromJd(safeTitle, safeDesc, state.baseCv.skills);
+  const descMode = /<[^>]+>/.test(input.description) ? 'html' : 'text';
+  const rawSafeDesc = sanitizeAndGuardPosting(input.description, descMode).cleanedText.trim();
+  const safeDesc = rawSafeDesc.replace(/\s+/g, ' ').trim();
+  const extracted = extractRequiredSkillsFromJd(safeTitle, rawSafeDesc, state.baseCv.skills);
   const safeUrl = input.url.trim();
   const isOfficial = input.sourceKind === 'official_ats' && safeUrl.startsWith('https://');
-  const workMode = detectExplicitWorkMode(safeLocation, input.workMode);
+  const workMode = detectExplicitWorkMode(safeLocation, safeDesc, input.workMode);
   const salary = input.salary ?? null;
   const posting = buildPostingEvidence({ safeUrl, safeCompany, safeTitle, safeLocation, safeDesc, isOfficial, workMode, salary, applyUrl: input.applyUrl, checkedAt: input.checkedAt });
   const draft: PortalJob = {

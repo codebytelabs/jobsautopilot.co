@@ -10,39 +10,23 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { isWorkspaceConfigured } from '../../lib/autopilot/seed-state';
+import { useOptionalEntitlement } from '../../lib/billing/entitlement-provider';
 import { ThemeToggle } from '../shell/theme-toggle';
 import {
-  FREE_LOOP_LIMIT, clearOnboardingDraft, computeWorkspaceSignature, createDraftFromWorkspace,
+  FREE_ACTIVE_LOOP_LIMIT, FREE_LOOP_LIMIT, clearOnboardingDraft, computeWorkspaceSignature, createDraftFromWorkspace,
   createInitialDraft, parseSkillsInput, readOnboardingDraft, syncDefaultLoopFromCv,
   synthesizeManualBaseCv, validateSalaryInput, validateStep1, writeOnboardingDraft,
   type DirtyFieldKey, type OnboardingDraft, type Step1ValidationErrors,
 } from './onboarding-draft';
 import { buildOnboardingCompletionPayload } from './onboarding-finalize';
 import { OnboardingSummary } from './onboarding-summary';
+import { clampActive, createCustomLoop, emitOnboardingQuotaBlocked, mergeDirtyKeys } from './onboarding-wizard-helpers';
 import { StepAutonomyLaunch } from './step-autonomy-launch';
 import { StepCvUpload, type OnboardingInputMode } from './step-cv-upload';
-import { StepRegionsComp } from './step-regions-comp';
+import { StepRegionsComp, type WorkAuthEntryPatch } from './step-regions-comp';
 import { StepRoleLoops } from './step-role-loops';
 
 const WIZARD_STEPS = ['1. Base CV', '2. Role Loops', '3. Regions & Comp', '4. Launch Autopilot'] as const;
-
-function createCustomLoop(name: string, roleTitle: string, stretchMode: StretchMode, d: OnboardingDraft): ProfileLoop {
-  return {
-    id: `loop-custom-${Date.now().toString(36)}`,
-    name, roleTitles: [roleTitle],
-    targetCountries: d.countries.length > 0 ? d.countries : ['WORLDWIDE_REMOTE'],
-    workModes: d.workModes.length > 0 ? d.workModes : ['remote'],
-    minSalaryUsd: d.minSalaryUsd, currency: d.currencyCode, stretchMode, autopilotMode: d.autonomyMode,
-    dreamThreshold: 92, dailyLimit: 10, visaSponsorshipNeeded: d.visaSponsorshipNeeded, isActive: true,
-    highlightedSkills: d.baseCv.skills.slice(0, 5),
-    accentAngle: `Tailored ${name} narrative grounded in verified Base CV facts`,
-    stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 },
-  };
-}
-
-function mergeDirtyKeys(existing: readonly DirtyFieldKey[] | undefined, added: readonly DirtyFieldKey[]): DirtyFieldKey[] {
-  return Array.from(new Set([...(existing ?? []), ...added]));
-}
 
 function WizardHeaderBar({ isEditing, onCancelEdit }: { isEditing: boolean; onCancelEdit: () => void }): ReactElement {
   return (
@@ -175,18 +159,32 @@ function useDraftCvActions(store: ReturnType<typeof usePersistentDraft>) {
   return { updateCv, applyManual, updateSalaryInput };
 }
 
-function useLoopDraftActions(commitDraft: (u: (p: OnboardingDraft) => OnboardingDraft, d?: readonly DirtyFieldKey[]) => void) {
-  const toggleLoop = (id: string): void => { commitDraft((p) => ({ ...p, loops: p.loops.map((l) => (l.id === id ? { ...l, isActive: !l.isActive } : l)) }), ['loops']); };
+function useLoopDraftActions(commitDraft: (u: (p: OnboardingDraft) => OnboardingDraft, d?: readonly DirtyFieldKey[]) => void, maxLoops: number, maxActive: number) {
+  const toggleLoop = (id: string): void => {
+    commitDraft((p) => {
+      const target = p.loops.find((l) => l.id === id);
+      const activeCount = p.loops.filter((l) => l.isActive).length;
+      if (target && !target.isActive && activeCount >= maxActive) { emitOnboardingQuotaBlocked('ACTIVE_LOOP_LIMIT_EXCEEDED', activeCount + 1, maxActive); return p; }
+      return { ...p, loops: p.loops.map((l) => (l.id === id ? { ...l, isActive: !l.isActive } : l)) };
+    }, ['loops']);
+  };
   const updateLoop = (id: string, patch: Partial<ProfileLoop>): void => { commitDraft((p) => ({ ...p, loops: p.loops.map((l) => (l.id === id ? { ...l, ...patch } : l)) }), ['loops']); };
   const addLoop = (name: string, title: string, stretch: StretchMode): void => {
-    commitDraft((p) => (p.loops.length >= FREE_LOOP_LIMIT ? p : { ...p, loops: [...p.loops, createCustomLoop(name, title, stretch, p)] }), ['loops']);
+    commitDraft((p) => {
+      if (p.loops.length >= maxLoops) { emitOnboardingQuotaBlocked('ROLE_PROFILE_LIMIT_EXCEEDED', p.loops.length + 1, maxLoops); return p; }
+      return { ...p, loops: [...p.loops, createCustomLoop(name, title, stretch, p, p.loops.filter((l) => l.isActive).length < maxActive)] };
+    }, ['loops']);
   };
   const includeSuggested = (loop: ProfileLoop): void => {
     commitDraft((p) => {
       const existing = p.loops.find((i) => i.id === loop.id);
-      if (existing) return { ...p, loops: p.loops.map((i) => (i.id === loop.id ? { ...i, isActive: !i.isActive } : i)) };
-      if (p.loops.length >= FREE_LOOP_LIMIT) return p;
-      return { ...p, loops: [...p.loops, { ...loop, isActive: true }] };
+      const activeCount = p.loops.filter((i) => i.isActive).length;
+      if (existing) {
+        if (!existing.isActive && activeCount >= maxActive) { emitOnboardingQuotaBlocked('ACTIVE_LOOP_LIMIT_EXCEEDED', activeCount + 1, maxActive); return p; }
+        return { ...p, loops: p.loops.map((i) => (i.id === loop.id ? { ...i, isActive: !i.isActive } : i)) };
+      }
+      if (p.loops.length >= maxLoops) { emitOnboardingQuotaBlocked('ROLE_PROFILE_LIMIT_EXCEEDED', p.loops.length + 1, maxLoops); return p; }
+      return { ...p, loops: [...p.loops, { ...loop, isActive: activeCount < maxActive }] };
     }, ['loops']);
   };
   const toggleWorkMode = (mode: WorkArrangement): void => {
@@ -195,15 +193,9 @@ function useLoopDraftActions(commitDraft: (u: (p: OnboardingDraft) => Onboarding
   return { toggleLoop, updateLoop, addLoop, includeSuggested, toggleWorkMode };
 }
 
-function WizardStepContent({
-  store, cvActions, loopActions, dailyCap, isConfigured, onLaunch,
-}: {
-  store: ReturnType<typeof usePersistentDraft>;
-  cvActions: ReturnType<typeof useDraftCvActions>;
-  loopActions: ReturnType<typeof useLoopDraftActions>;
-  dailyCap: number;
-  isConfigured: boolean;
-  onLaunch: () => void;
+function WizardStepContent({ store, cvActions, loopActions, maxLoops, maxActiveLoops, dailyCap, isConfigured, onLaunch }: {
+  store: ReturnType<typeof usePersistentDraft>; cvActions: ReturnType<typeof useDraftCvActions>; loopActions: ReturnType<typeof useLoopDraftActions>;
+  maxLoops: number; maxActiveLoops: number; dailyCap: number; isConfigured: boolean; onLaunch: () => void;
 }): ReactElement {
   const { draft } = store;
   const applyIntent = (intent: OpenEndedIntent): void => {
@@ -221,12 +213,20 @@ function WizardStepContent({
   const handleParsedCv = (parsedCv: BaseCvProfile, suggestedLoops: ProfileLoop[]): void => {
     store.setStep1Errors({});
     const replaceLoops = !isConfigured && suggestedLoops.length > 0;
-    store.patchDraft({ baseCv: parsedCv, ...(replaceLoops ? { loops: suggestedLoops.slice(0, FREE_LOOP_LIMIT) } : {}) }, replaceLoops ? ['baseCv', 'loops'] : ['baseCv']);
+    store.patchDraft({ baseCv: parsedCv, ...(replaceLoops ? { loops: clampActive(suggestedLoops.slice(0, maxLoops), maxActiveLoops) } : {}) }, replaceLoops ? ['baseCv', 'loops'] : ['baseCv']);
+  };
+  const updateWorkAuth = (iso2: string, entry: WorkAuthEntryPatch | null): void => {
+    store.commitDraft((prev) => {
+      const next = { ...(prev.workAuthByCountry ?? {}) };
+      if (!entry) delete next[iso2];
+      else next[iso2] = { authorizedNow: entry.authorizedNow, needsSponsorship: entry.needsSponsorship, attestedAt: new Date().toISOString() };
+      return { ...prev, workAuthByCountry: next };
+    }, ['workAuthByCountry']);
   };
   const steps: readonly ReactElement[] = [
     <StepCvUpload key="cv" baseCv={draft.baseCv} inputMode={store.inputMode} skillsDraft={draft.skillsDraft} achievementDraft={draft.achievement} validationErrors={store.step1Errors} onInputModeChange={store.setInputMode} onSkillsDraftChange={(skillsDraft) => { store.patchDraft({ skillsDraft, baseCv: { ...draft.baseCv, skills: parseSkillsInput(skillsDraft) } }, ['skillsDraft', 'baseCv']); }} onAchievementDraftChange={(achievement) => store.patchDraft({ achievement }, ['achievement'])} onChangeCv={cvActions.updateCv} onApplyManual={cvActions.applyManual} onParsedCv={handleParsedCv} onApplyIntent={applyIntent} />,
-    <StepRoleLoops key="loops" baseCv={draft.baseCv} loops={draft.loops} maxLoops={FREE_LOOP_LIMIT} intent={store.intentForLoops} onToggleLoop={loopActions.toggleLoop} onUpdateLoop={loopActions.updateLoop} onAddLoop={loopActions.addLoop} onIncludeSuggested={loopActions.includeSuggested} />,
-    <StepRegionsComp key="regions" selectedCountries={draft.countries} currencyCode={draft.currencyCode} workModes={draft.workModes} salaryInput={draft.salaryInput} salaryError={store.salaryError} visaSponsorshipNeeded={draft.visaSponsorshipNeeded} noticePeriod={draft.noticePeriod} workAuthorizationSummary={draft.workAuthorizationSummary} onChangeLocations={(countries) => store.patchDraft({ countries }, ['countries'])} onChangeCurrency={(currencyCode) => store.patchDraft({ currencyCode }, ['currencyCode'])} onToggleWorkMode={loopActions.toggleWorkMode} onChangeSalaryInput={cvActions.updateSalaryInput} onToggleVisa={() => store.patchDraft({ visaSponsorshipNeeded: !draft.visaSponsorshipNeeded }, ['visaSponsorshipNeeded'])} onChangeNoticePeriod={(noticePeriod) => store.patchDraft({ noticePeriod }, ['noticePeriod'])} onChangeWorkAuthorization={(workAuthorizationSummary) => store.patchDraft({ workAuthorizationSummary }, ['workAuthorizationSummary'])} />,
+    <StepRoleLoops key="loops" baseCv={draft.baseCv} loops={draft.loops} maxLoops={maxLoops} maxActiveLoops={maxActiveLoops} intent={store.intentForLoops} onToggleLoop={loopActions.toggleLoop} onUpdateLoop={loopActions.updateLoop} onAddLoop={loopActions.addLoop} onIncludeSuggested={loopActions.includeSuggested} />,
+    <StepRegionsComp key="regions" selectedCountries={draft.countries} currencyCode={draft.currencyCode} workModes={draft.workModes} salaryInput={draft.salaryInput} salaryError={store.salaryError} visaSponsorshipNeeded={draft.visaSponsorshipNeeded} noticePeriod={draft.noticePeriod} workAuthorizationSummary={draft.workAuthorizationSummary} workAuthByCountry={draft.workAuthByCountry ?? {}} onChangeLocations={(countries) => store.patchDraft({ countries }, ['countries'])} onChangeCurrency={(currencyCode) => store.patchDraft({ currencyCode }, ['currencyCode'])} onToggleWorkMode={loopActions.toggleWorkMode} onChangeSalaryInput={cvActions.updateSalaryInput} onToggleVisa={() => store.patchDraft({ visaSponsorshipNeeded: !draft.visaSponsorshipNeeded }, ['visaSponsorshipNeeded'])} onChangeNoticePeriod={(noticePeriod) => store.patchDraft({ noticePeriod }, ['noticePeriod'])} onChangeWorkAuthorization={(workAuthorizationSummary) => store.patchDraft({ workAuthorizationSummary }, ['workAuthorizationSummary'])} onChangeWorkAuthCountry={updateWorkAuth} />,
     <StepAutonomyLaunch key="launch" selectedMode={draft.autonomyMode} activeLoopsCount={draft.loops.filter((l) => l.isActive).length} countriesSummary={draft.countries.join(', ')} dailyCap={dailyCap} submitLabel={isConfigured ? 'Save Changes' : 'Save & Start My Autopilot'} onSelectMode={(autonomyMode) => store.patchDraft({ autonomyMode }, ['autonomyMode'])} onLaunch={onLaunch} />,
   ];
   return steps[draft.step] ?? steps[0]!;
@@ -255,11 +255,14 @@ function useWizardNavigation(store: ReturnType<typeof usePersistentDraft>, isCon
 export function OnboardingWizard(): ReactElement {
   const router = useRouter();
   const { state, isHydrated, completeOnboarding } = useAutopilot();
+  const entitlement = useOptionalEntitlement();
+  const maxLoops = entitlement?.snapshot.roleProfilesLimit ?? FREE_LOOP_LIMIT;
+  const maxActiveLoops = entitlement?.snapshot.activeLoopsLimit ?? FREE_ACTIVE_LOOP_LIMIT;
   const isConfigured = isHydrated && isWorkspaceConfigured(state);
   const [isEditing, setIsEditing] = useState(false);
   const store = usePersistentDraft(state, isHydrated, isConfigured);
   const cvActions = useDraftCvActions(store);
-  const loopActions = useLoopDraftActions(store.commitDraft);
+  const loopActions = useLoopDraftActions(store.commitDraft, maxLoops, maxActiveLoops);
   const { canLeaveStep, goToStep } = useWizardNavigation(store, isConfigured);
 
   const handleEditSetup = (): void => { store.loadFromWorkspace(); setIsEditing(true); };
@@ -279,7 +282,7 @@ export function OnboardingWizard(): ReactElement {
       <WizardHeaderBar isEditing={isConfigured && isEditing} onCancelEdit={handleCancelEdit} />
       <WizardProgressBar step={store.draft.step} onSelectStep={goToStep} />
       <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-sm sm:p-4">
-        <WizardStepContent store={store} cvActions={cvActions} loopActions={loopActions} dailyCap={state.settings.dailyApplicationCap} isConfigured={isConfigured} onLaunch={handleLaunch} />
+        <WizardStepContent store={store} cvActions={cvActions} loopActions={loopActions} maxLoops={maxLoops} maxActiveLoops={maxActiveLoops} dailyCap={state.settings.dailyApplicationCap} isConfigured={isConfigured} onLaunch={handleLaunch} />
         <WizardFooterNav step={store.draft.step} onBack={() => goToStep(store.draft.step - 1)} onNext={() => goToStep(store.draft.step + 1)} />
       </div>
     </div>

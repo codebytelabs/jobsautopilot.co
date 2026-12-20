@@ -169,17 +169,30 @@ function LoopRestitchPreview({ baseCv, loop, sampleJob }: { baseCv: BaseCvProfil
   );
 }
 
+function LoopStudioHeader({ selectedLoop, onToggle }: { selectedLoop: ProfileLoop | undefined; onToggle: (l: ProfileLoop) => void }): ReactElement {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="font-sans text-base font-semibold text-ink">Role Loop Studio</h2>
+      {selectedLoop ? (
+        <button type="button" onClick={() => onToggle(selectedLoop)} className={`rounded-full px-3 py-1 text-xs font-semibold ${selectedLoop.isActive ? 'bg-emerald-tint text-emerald' : 'bg-surface-subtle text-ink-secondary'}`}>
+          {selectedLoop.isActive ? '● Loop Active' : 'Loop Paused'}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export function LoopStudioPanel({
-  baseCv, loops, jobs, onUpdateLoop, onCreateLoop,
+  baseCv, loops, jobs, profileLimit = 2, activeLimit = 1, onUpdateLoop, onCreateLoop,
 }: {
-  baseCv: BaseCvProfile;
-  loops: readonly ProfileLoop[];
-  jobs: readonly PortalJob[];
+  baseCv: BaseCvProfile; loops: readonly ProfileLoop[]; jobs: readonly PortalJob[];
+  profileLimit?: number; activeLimit?: number;
   onUpdateLoop: (loopId: string, patch: Partial<ProfileLoop>) => void;
   onCreateLoop?: (input: Omit<ProfileLoop, 'id' | 'stats'>) => ProfileLoop | null;
 }): ReactElement {
   const [selectedId, setSelectedId] = useState(loops[0]?.id ?? '');
   const selectedLoop = loops.find((l) => l.id === selectedId) ?? loops[0];
+  const showQuotaNote = loops.length >= profileLimit || loops.filter((l) => l.isActive).length >= activeLimit;
   const handleCreate = (input: Omit<ProfileLoop, 'id' | 'stats'>): ProfileLoop | null => {
     const created = onCreateLoop?.(input) ?? null;
     if (created) setSelectedId(created.id);
@@ -188,14 +201,12 @@ export function LoopStudioPanel({
   const sampleJob = selectedLoop ? (jobs.find((j) => j.matchedLoopId === selectedLoop.id) ?? jobs[0]) : undefined;
   return (
     <section aria-label="Role Loop Studio" className="space-y-4 rounded-2xl border border-border bg-surface p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-sans text-base font-semibold text-ink">Role Loop Studio</h2>
-        {selectedLoop ? (
-          <button type="button" onClick={() => onUpdateLoop(selectedLoop.id, { isActive: !selectedLoop.isActive })} className={`rounded-full px-3 py-1 text-xs font-semibold ${selectedLoop.isActive ? 'bg-emerald-tint text-emerald' : 'bg-surface-subtle text-ink-secondary'}`}>
-            {selectedLoop.isActive ? '● Loop Active' : 'Loop Paused'}
-          </button>
-        ) : null}
-      </div>
+      <LoopStudioHeader selectedLoop={selectedLoop} onToggle={(l) => onUpdateLoop(l.id, { isActive: !l.isActive })} />
+      {showQuotaNote ? (
+        <p role="status" className="rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-ink-secondary">
+          Free pilot includes up to {profileLimit} saved Role Profiles ({activeLimit} active loop at a time).
+        </p>
+      ) : null}
       {loops.length > 0 ? <LoopSelectorBar loops={loops} selectedId={selectedLoop?.id ?? ''} onSelect={setSelectedId} /> : <p className="text-sm text-ink-tertiary">No Role Loops configured yet.</p>}
       {onCreateLoop ? <AddProfileLoopForm baseCv={baseCv} onCreate={handleCreate} /> : null}
       {selectedLoop ? (

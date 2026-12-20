@@ -4,12 +4,13 @@ import type { BaseCvProfile, OpenEndedIntent, ProfileLoop, StretchMode } from '@
 import { Plus, X } from 'lucide-react';
 import { useMemo, useState, type FormEvent, type ReactElement } from 'react';
 import { expandAdjacentJobProfiles } from '../../../../../packages/core/src/tailoring/role-expander';
-import { FREE_LOOP_LIMIT } from './onboarding-draft';
+import { FREE_ACTIVE_LOOP_LIMIT, FREE_LOOP_LIMIT } from './onboarding-draft';
 
 export interface StepRoleLoopsProps {
   baseCv: BaseCvProfile;
   loops: ProfileLoop[];
   maxLoops?: number;
+  maxActiveLoops?: number;
   intent?: OpenEndedIntent | null;
   onToggleLoop: (loopId: string) => void;
   onUpdateLoop: (loopId: string, patch: Partial<ProfileLoop>) => void;
@@ -87,7 +88,7 @@ function SuggestedProfileRow({ loop, isIncluded, disabled, onInclude }: { loop: 
   );
 }
 
-function AddLoopForm({ atLimit, maxLoops, onAddLoop }: { atLimit: boolean; maxLoops: number; onAddLoop: (name: string, roleTitle: string, stretchMode: StretchMode) => void }): ReactElement {
+function AddLoopForm({ atLimit, maxLoops, maxActiveLoops, onAddLoop }: { atLimit: boolean; maxLoops: number; maxActiveLoops: number; onAddLoop: (name: string, roleTitle: string, stretchMode: StretchMode) => void }): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState('');
   const [roleTitle, setRoleTitle] = useState('');
@@ -101,7 +102,7 @@ function AddLoopForm({ atLimit, maxLoops, onAddLoop }: { atLimit: boolean; maxLo
   if (atLimit) {
     return (
       <p role="status" className="rounded-xl border border-border bg-surface-subtle px-3.5 py-2.5 text-xs text-ink-secondary">
-        Free plan includes up to {maxLoops} role loops — edit an existing loop above, or upgrade later for more tracks.
+        Free pilot includes up to {maxLoops} saved Role Profiles ({maxActiveLoops} active loop at a time) — edit an existing loop above, or upgrade later for more tracks.
       </p>
     );
   }
@@ -127,9 +128,11 @@ function AddLoopForm({ atLimit, maxLoops, onAddLoop }: { atLimit: boolean; maxLo
   );
 }
 
-export function StepRoleLoops({ baseCv, loops, maxLoops = FREE_LOOP_LIMIT, intent, onToggleLoop, onUpdateLoop, onAddLoop, onIncludeSuggested }: StepRoleLoopsProps): ReactElement {
+export function StepRoleLoops({ baseCv, loops, maxLoops = FREE_LOOP_LIMIT, maxActiveLoops = FREE_ACTIVE_LOOP_LIMIT, intent, onToggleLoop, onUpdateLoop, onAddLoop, onIncludeSuggested }: StepRoleLoopsProps): ReactElement {
   const suggestions = useMemo(() => expandAdjacentJobProfiles(baseCv, loops, intent ?? undefined), [baseCv, loops, intent]);
+  const activeCount = loops.filter((loop) => loop.isActive).length;
   const atLimit = loops.length >= maxLoops;
+  const atActiveLimit = activeCount >= maxActiveLoops;
   const showSuggestions = !atLimit && suggestions.length > 0;
   return (
     <section aria-labelledby="step-loops-heading" className="space-y-4">
@@ -139,9 +142,14 @@ export function StepRoleLoops({ baseCv, loops, maxLoops = FREE_LOOP_LIMIT, inten
           <p className="text-sm text-ink-secondary">Run parallel tracks from one Base CV — each loop emphasizes its own verified angle.</p>
         </div>
         <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink-secondary">
-          <bdi dir="ltr" className="tabular-telemetry">Loops {loops.length}/{maxLoops}</bdi>
+          <bdi dir="ltr" className="tabular-telemetry">Loops {loops.length}/{maxLoops} · Active {activeCount}/{maxActiveLoops}</bdi>
         </span>
       </div>
+      {atActiveLimit && !atLimit ? (
+        <p role="status" className="rounded-xl border border-border bg-surface-subtle px-3.5 py-2 text-xs text-ink-secondary">
+          Free pilot includes up to {maxLoops} saved Role Profiles ({maxActiveLoops} active loop at a time). Additional profiles start paused.
+        </p>
+      ) : null}
       <div className="space-y-3">
         {loops.map((loop) => (
           <LoopSetupCard key={loop.id} loop={loop} onToggle={() => onToggleLoop(loop.id)} onUpdate={(patch) => onUpdateLoop(loop.id, patch)} />
@@ -155,7 +163,7 @@ export function StepRoleLoops({ baseCv, loops, maxLoops = FREE_LOOP_LIMIT, inten
           ))}
         </div>
       )}
-      <AddLoopForm atLimit={atLimit} maxLoops={maxLoops} onAddLoop={onAddLoop} />
+      <AddLoopForm atLimit={atLimit} maxLoops={maxLoops} maxActiveLoops={maxActiveLoops} onAddLoop={onAddLoop} />
     </section>
   );
 }

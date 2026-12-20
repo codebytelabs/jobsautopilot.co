@@ -41,7 +41,7 @@ const JOBRIGHT_COMPARISON: ComparisonPageData = {
     {
       criterion: 'Application submission control',
       jobsAutopilot:
-        'Human-in-the-loop review before submission via 1-Click HITL Extension Quick-Fill and Guided Apply Kits.',
+        'Human-in-the-loop review before submission via our Guided Apply Kit (Copy Answer Vault + Open Official Posting — you always review & submit).',
       competitor:
         'Copilot job matching with assisted or automated application workflows depending on tier.',
     },
@@ -112,7 +112,7 @@ const JOBRIGHT_FAQS: readonly FaqEntry[] = [
   {
     question: 'Does JobsAutopilot auto-submit applications without my review?',
     answer:
-      'No. JobsAutopilot uses Human-in-the-Loop (HITL) Extension Quick-Fill and Guided Apply Kits so you review every tailored CV and screening answer before submission.',
+      'No. JobsAutopilot uses a Guided Apply Kit (Copy Answer Vault + Open Official Posting) so you always review every tailored CV and screening answer and click Submit yourself.',
   },
 ];
 

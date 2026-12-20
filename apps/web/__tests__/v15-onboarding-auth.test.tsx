@@ -101,7 +101,7 @@ describe('V15-02 onboarding validation, persistence, and synthesis', () => {
     fireEvent.change(screen.getByLabelText(/Custom loop name/i), { target: { value: 'Staff Platform Engineer' } });
     fireEvent.click(screen.getByRole('button', { name: /^Save$/i }));
     expect(screen.getByText(/Loops 2\/2/i)).toBeInTheDocument();
-    expect(screen.getByText(/Free plan includes up to 2 role loops/i)).toBeInTheDocument();
+    expect(screen.getByText(/Free pilot includes up to 2 saved Role Profiles/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     const salaryInput = screen.getByLabelText(/Minimum annual compensation/i);

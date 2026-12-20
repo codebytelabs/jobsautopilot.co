@@ -164,7 +164,7 @@ async function requestImportedJobFields(
 }
 
 function useImportModalForm(defaultLoopId: string, onImport: (input: CustomJobImportInput) => void) {
-  const empty: CustomJobImportInput = { url: '', title: '', company: '', location: 'Remote', loopId: defaultLoopId, description: '' };
+  const empty: CustomJobImportInput = { url: '', title: '', company: '', location: '', loopId: defaultLoopId, description: '' };
   const [mode, setMode] = useState<ImportMode>('url');
   const [form, setForm] = useState<CustomJobImportInput>(empty);
   const [urlNote, setUrlNote] = useState<string | null>(null);

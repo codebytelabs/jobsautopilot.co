@@ -311,7 +311,7 @@ describe('V15-04 Paste-JD tailoring, dedupe & honest labels', () => {
         <ApplicationDrawer app={confirmedApp} onClose={vi.fn()} />
       </AutopilotProvider>,
     );
-    expect(screen.getAllByRole('button', { name: 'Open Form + Copy Answers' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: 'Open Official Form + Copy Vault' }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: /Quick-Fill & Open Form/i })).not.toBeInTheDocument();
     expect(screen.getAllByText('Submitted by you').length).toBeGreaterThanOrEqual(3);
   });

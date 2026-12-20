@@ -20,11 +20,11 @@ function ErasureFormFields({
     <>
       <label className="block space-y-1 text-xs font-medium text-ink-secondary">
         <span>Account email</span>
-        <input type="email" required value={email} onChange={(e) => onEmailChange(e.target.value)} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+        <input type="email" required value={email} onChange={(e) => onEmailChange(e.target.value)} placeholder="you@example.com" className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink" />
       </label>
       <label className="block space-y-1 text-xs font-medium text-ink-secondary">
         <span>Confirmation phrase</span>
-        <input type="text" required autoComplete="off" value={confirm} onChange={(e) => onConfirmChange(e.target.value)} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink" />
+        <input type="text" required autoComplete="off" value={confirm} onChange={(e) => onConfirmChange(e.target.value)} placeholder={PURGE_CONFIRM} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink" />
       </label>
     </>
   );

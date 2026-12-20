@@ -176,16 +176,18 @@ describe('Market-Readiness v5 End-to-End Release Gate (MR-12)', () => {
       ).toBeInTheDocument();
     });
     expect(screen.getAllByText(/1-Click Copy/i)).toHaveLength(3);
+    expect(screen.getByText(/Pre-application outreach/i)).toBeInTheDocument();
+    expect(screen.queryByText(/I applied for /i)).not.toBeInTheDocument();
   });
 
-  it('renders 4-tier PricingSection ($0, $12, $39, $79 / $29) with honest HITL copy', () => {
+  it('renders 4-tier PricingSection ($0, $12, $39, $79 / $29) with honest Guided Apply Kit copy', () => {
     render(<PricingSection />);
     expect(screen.getByText('$0')).toBeInTheDocument();
     expect(screen.getByText('$12')).toBeInTheDocument();
     expect(screen.getByText('$39')).toBeInTheDocument();
     expect(screen.getByText('$79')).toBeInTheDocument();
     expect(screen.getByText(/\$29 \/ month/i)).toBeInTheDocument();
-    // LR-04: Free Explorer uses honest pilot copy; paid tiers list Quick-Fill.
-    expect(screen.getAllByText(/1-Click HITL Extension Quick-Fill/i).length).toBe(3);
+    expect(screen.getAllByText(/Guided Apply Kit/i).length).toBeGreaterThanOrEqual(4);
+    expect(screen.queryByText(/Quick-Fill/i)).not.toBeInTheDocument();
   });
 });

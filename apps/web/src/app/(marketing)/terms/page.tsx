@@ -53,7 +53,7 @@ const TERMS_SECTIONS: readonly TermsBlock[] = [
     id: 'human-in-the-loop',
     heading: '5. Human-in-the-loop responsibility and acceptable use',
     paragraphs: [
-      'JobsAutopilot enforces fact-locking so tailored CVs stay grounded in your uploaded Base CV, and provides 1-click Human-in-the-Loop (HITL) Extension Quick-Fill so you stay in control.',
+      'JobsAutopilot enforces fact-locking so tailored CVs stay grounded in your uploaded Base CV, and provides a Guided Apply Kit (Copy Answer Vault + Open Official Posting) so you always review and submit.',
       'You remain responsible for reviewing every tailored resume, cover letter, and employer form submission for accuracy before applying. Automated scraping abuse, multi-account quota evasion, or unlawful use is prohibited.',
     ],
   },

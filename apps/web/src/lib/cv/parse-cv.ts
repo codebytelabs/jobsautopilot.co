@@ -87,7 +87,7 @@ export function suggestLoopsFromBaseCv(cv: BaseCvProfile): ProfileLoop[] {
     visaSponsorshipNeeded: false,
     isActive: true,
     highlightedSkills: skills.length > 0 ? skills : [primaryTitle],
-    accentAngle: `${primaryTitle} leveraging ${cv.skills.slice(0, 3).join(', ') || 'domain expertise'}`,
+    accentAngle: cv.skills.length > 0 ? cv.skills.slice(0, 3).join(', ') : '',
     stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 },
   };
   const adjacent = expandAdjacentJobProfiles(cv, [primary]).slice(0, 1).map((loop) => ({

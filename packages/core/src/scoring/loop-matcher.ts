@@ -162,11 +162,17 @@ interface ScoreContext {
 function applyScoreCaps(raw: number, ctx: ScoreContext): number {
   let score = raw;
   if (ctx.familyFit === 'mismatch') score = Math.min(score, 45);
-  if (ctx.requiredCount === 0) score = Math.min(score, 79);
-  else if (ctx.requiredCount >= 2 && ctx.verifiedSkills.length === 0) score = Math.min(score, 42);
-  else if (ctx.requiredCount >= 2 && ctx.verifiedSkills.length <= 1) score = Math.min(score, 58);
-  else if (ctx.requiredCount === 1 && ctx.verifiedSkills.length <= 1) score = Math.min(score, 68);
-  else if (ctx.verifiedSkills.length === 2) score = Math.min(score, 79);
+  if (ctx.requiredCount === 0) {
+    score = Math.min(score, 79);
+  } else {
+    const coverage = ctx.verifiedSkills.length / ctx.requiredCount;
+    if (ctx.requiredCount >= 2 && ctx.verifiedSkills.length === 0) score = Math.min(score, 42);
+    else if (ctx.requiredCount >= 2 && ctx.verifiedSkills.length <= 1) score = Math.min(score, 58);
+    else if (coverage < 0.5) score = Math.min(score, 58);
+    else if (coverage < 0.75) score = Math.min(score, 72);
+    else if (ctx.requiredCount === 1 && ctx.verifiedSkills.length <= 1) score = Math.min(score, 68);
+    else if (ctx.verifiedSkills.length === 2) score = Math.min(score, 79);
+  }
   if (!ctx.titleAligned && ctx.verifiedSkills.length < 2) score = Math.min(score, 58);
   return Math.max(0, Math.min(100, score));
 }

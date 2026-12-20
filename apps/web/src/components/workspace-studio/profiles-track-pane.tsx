@@ -6,6 +6,8 @@ import type { BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
 import { Plus } from 'lucide-react';
 import { useMemo, useState, type FormEvent, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { useOptionalEntitlement } from '../../lib/billing/entitlement-provider';
+import { getPlan } from '../../lib/billing/plans';
 
 export interface ProfilesTrackPaneProps {
   selectedLoopId: string;
@@ -53,10 +55,12 @@ function TrackChip({
 
 function SuggestedChip({
   loop,
+  disabled,
   onPreview,
   onAdd,
 }: {
   loop: ProfileLoop;
+  disabled: boolean;
   onPreview: () => void;
   onAdd: () => void;
 }): ReactElement {
@@ -67,8 +71,9 @@ function SuggestedChip({
       </button>
       <button
         type="button"
+        disabled={disabled}
         onClick={onAdd}
-        className="shrink-0 rounded-md border border-cobalt-border bg-cobalt-tint px-2 py-0.5 text-[11px] font-semibold text-cobalt transition-colors hover:bg-cobalt/10"
+        className="shrink-0 rounded-md border border-cobalt-border bg-cobalt-tint px-2 py-0.5 text-[11px] font-semibold text-cobalt transition-colors hover:bg-cobalt/10 disabled:opacity-45"
       >
         + Add
       </button>
@@ -76,7 +81,7 @@ function SuggestedChip({
   );
 }
 
-function customProfileLoopPayload(name: string, template: ProfileLoop): Omit<ProfileLoop, 'id' | 'stats'> {
+function customProfileLoopPayload(name: string, template: ProfileLoop, isActive: boolean): Omit<ProfileLoop, 'id' | 'stats'> {
   return {
     name,
     roleTitles: [name],
@@ -89,20 +94,32 @@ function customProfileLoopPayload(name: string, template: ProfileLoop): Omit<Pro
     dreamThreshold: template.dreamThreshold,
     dailyLimit: template.dailyLimit,
     visaSponsorshipNeeded: template.visaSponsorshipNeeded,
-    isActive: true,
+    isActive,
     highlightedSkills: template.highlightedSkills.slice(0, 5),
     accentAngle: `Verified ${name} track grounded in Base CV facts`,
   };
 }
 
-function CustomProfileInput({ template, onCreated }: { template: ProfileLoop | undefined; onCreated: (loop: ProfileLoop) => void }): ReactElement {
+function CustomProfileInput({
+  template,
+  atProfileCap,
+  atActiveCap,
+  onCreated,
+}: {
+  template: ProfileLoop | undefined;
+  atProfileCap: boolean;
+  atActiveCap: boolean;
+  onCreated: (loop: ProfileLoop) => void;
+}): ReactElement {
   const { createLoop } = useAutopilot();
   const [draft, setDraft] = useState('');
   const submit = (e: FormEvent): void => {
     e.preventDefault();
     const name = draft.trim();
-    if (!name || !template) return;
-    onCreated(createLoop(customProfileLoopPayload(name, template)));
+    if (!name || !template || atProfileCap) return;
+    const created = createLoop(customProfileLoopPayload(name, template, !atActiveCap));
+    if (!created) return;
+    onCreated(created);
     setDraft('');
   };
   return (
@@ -110,12 +127,13 @@ function CustomProfileInput({ template, onCreated }: { template: ProfileLoop | u
       <input
         type="text"
         value={draft}
+        disabled={atProfileCap}
         onChange={(e) => setDraft(e.target.value)}
-        placeholder="Custom profile name"
+        placeholder={atProfileCap ? 'Profile limit reached' : 'Custom profile name'}
         aria-label="Custom profile name"
-        className="min-w-0 flex-1 rounded-lg border border-border bg-canvas px-2.5 py-1.5 text-xs text-ink focus:border-cobalt focus:outline-none"
+        className="min-w-0 flex-1 rounded-lg border border-border bg-canvas px-2.5 py-1.5 text-xs text-ink focus:border-cobalt focus:outline-none disabled:opacity-50"
       />
-      <button type="submit" disabled={!draft.trim()} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-surface-subtle px-2 py-1.5 text-xs font-medium text-ink hover:border-cobalt disabled:opacity-40">
+      <button type="submit" disabled={atProfileCap || !draft.trim()} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-surface-subtle px-2 py-1.5 text-xs font-medium text-ink hover:border-cobalt disabled:opacity-40">
         <Plus className="size-3.5" aria-hidden="true" />
         Add
       </button>
@@ -125,6 +143,7 @@ function CustomProfileInput({ template, onCreated }: { template: ProfileLoop | u
 
 function SuggestedProfilesBlock(props: {
   suggestedLoops: ProfileLoop[];
+  disabled: boolean;
   onSelectLoop: (loop: ProfileLoop) => void;
   activateSuggestedLoop: (loop: ProfileLoop) => void;
 }): ReactElement {
@@ -136,8 +155,10 @@ function SuggestedProfilesBlock(props: {
           <SuggestedChip
             key={loop.id}
             loop={loop}
+            disabled={props.disabled}
             onPreview={() => props.onSelectLoop(loop)}
             onAdd={() => {
+              if (props.disabled) return;
               props.activateSuggestedLoop(loop);
               props.onSelectLoop({ ...loop, isActive: true });
             }}
@@ -148,43 +169,40 @@ function SuggestedProfilesBlock(props: {
   );
 }
 
+function useTrackLimits(): { profilesLimit: number; activeLoopsLimit: number } {
+  const entitlement = useOptionalEntitlement();
+  const free = getPlan('aim_free');
+  return {
+    profilesLimit: entitlement?.snapshot.roleProfilesLimit ?? free.roleProfilesLimit,
+    activeLoopsLimit: entitlement?.snapshot.activeLoopsLimit ?? free.activeLoopsLimit,
+  };
+}
+
 export function ProfilesTrackPane({ selectedLoopId, onSelectLoop }: ProfilesTrackPaneProps): ReactElement {
   const { state, activateSuggestedLoop } = useAutopilot();
+  const { profilesLimit, activeLoopsLimit } = useTrackLimits();
   const activeLoops = useMemo(() => state.loops.filter((loop) => loop.isActive), [state.loops]);
-  const counts = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const loop of state.loops) {
-      map.set(loop.id, loopJobCount(state.baseCv, loop, state.jobs));
-    }
-    return map;
-  }, [state.baseCv, state.jobs, state.loops]);
+  const atProfileCap = state.loops.length >= profilesLimit;
+  const atActiveCap = activeLoops.length >= activeLoopsLimit;
+  const counts = useMemo(() => new Map(state.loops.map((loop) => [loop.id, loopJobCount(state.baseCv, loop, state.jobs)])), [state.baseCv, state.jobs, state.loops]);
   const suggestedLoops = useMemo(() => expandAdjacentJobProfiles(state.baseCv, state.loops), [state.baseCv, state.loops]);
-  const showSuggestions = state.loops.length <= 3 && suggestedLoops.length > 0;
+  const showSuggestions = !atProfileCap && suggestedLoops.length > 0;
   const templateLoop = activeLoops[0] ?? state.loops[0];
 
   return (
     <section aria-labelledby="studio-profiles-heading" className="flex flex-col gap-2.5 border-b border-border p-3">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="studio-profiles-heading" className="text-xs font-semibold text-ink-secondary">
-          Active profiles
-        </h2>
-        <p className="text-[11px] text-ink-tertiary">Counts show roles at {MATCH_MIN}%+ fit.</p>
+        <h2 id="studio-profiles-heading" className="text-xs font-semibold text-ink-secondary">Active profiles</h2>
+        <p className="text-[11px] text-ink-tertiary"><bdi dir="ltr" className="tabular-telemetry">{state.loops.length}/{profilesLimit} profiles · {activeLoops.length}/{activeLoopsLimit} active</bdi> · {MATCH_MIN}%+ fit</p>
       </header>
       <div className="flex flex-wrap gap-1.5">
-        {activeLoops.map((loop) => (
-          <TrackChip
-            key={loop.id}
-            loop={loop}
-            matchedCount={counts.get(loop.id) ?? 0}
-            isSelected={loop.id === selectedLoopId}
-            onSelect={() => onSelectLoop(loop)}
-          />
-        ))}
+        {activeLoops.map((loop) => <TrackChip key={loop.id} loop={loop} matchedCount={counts.get(loop.id) ?? 0} isSelected={loop.id === selectedLoopId} onSelect={() => onSelectLoop(loop)} />)}
       </div>
-      {showSuggestions ? (
-        <SuggestedProfilesBlock suggestedLoops={suggestedLoops} onSelectLoop={onSelectLoop} activateSuggestedLoop={activateSuggestedLoop} />
+      {atProfileCap || atActiveCap ? (
+        <p role="status" className="rounded-lg border border-border bg-surface-subtle px-2.5 py-1.5 text-[11px] text-ink-secondary">Free pilot includes up to {profilesLimit} saved Role Profiles ({activeLoopsLimit} active loop at a time).</p>
       ) : null}
-      <CustomProfileInput template={templateLoop} onCreated={onSelectLoop} />
+      {showSuggestions ? <SuggestedProfilesBlock suggestedLoops={suggestedLoops} disabled={atProfileCap || atActiveCap} onSelectLoop={onSelectLoop} activateSuggestedLoop={activateSuggestedLoop} /> : null}
+      <CustomProfileInput template={templateLoop} atProfileCap={atProfileCap} atActiveCap={atActiveCap} onCreated={onSelectLoop} />
     </section>
   );
 }

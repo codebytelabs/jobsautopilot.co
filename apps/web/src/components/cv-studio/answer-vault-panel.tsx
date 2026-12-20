@@ -1,8 +1,9 @@
 'use client';
 
-import { DEFAULT_ANSWER_VAULT, type AnswerVault } from '@ja/core/types';
+import { ALL_ISO_COUNTRY_CODES, resolveIsoCountryName } from '@ja/core/country';
+import { DEFAULT_ANSWER_VAULT, type AnswerVault, type CountryWorkAuthAttestation } from '@ja/core/types';
 import { Plus, Trash2 } from 'lucide-react';
-import { useCallback, type ChangeEvent, type ReactElement } from 'react';
+import { useCallback, useState, type ChangeEvent, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 
 type VaultPatch = (slice: Partial<AnswerVault>) => void;
@@ -126,7 +127,7 @@ function CustomAnswers({
   return (
     <div className="space-y-2">
       <CustomAnswersHeader onAdd={addRow} />
-      {rows.length === 0 ? <p className="text-xs text-ink-tertiary">Saved answers auto-fill quick-fill on every packet.</p> : null}
+      {rows.length === 0 ? <p className="text-xs text-ink-tertiary">Saved answers are ready to copy in every Guided Apply Kit.</p> : null}
       {rows.map(([question, answer]) => (
         <CustomAnswerRow
           key={question}
@@ -193,18 +194,9 @@ function VaultLinkFields({
   );
 }
 
-function VaultContactHeaderFields({
-  email,
-  phone,
-  portfolioUrl,
-  onPatchCv,
-  patchVault,
-}: {
-  email: string;
-  phone: string;
-  portfolioUrl: string;
-  onPatchCv: (slice: { email?: string; phone?: string }) => void;
-  patchVault: VaultPatch;
+function VaultContactHeaderFields({ email, phone, portfolioUrl, onPatchCv, patchVault }: {
+  email: string; phone: string; portfolioUrl: string;
+  onPatchCv: (slice: { email?: string; phone?: string }) => void; patchVault: VaultPatch;
 }): ReactElement {
   return (
     <div className="grid grid-cols-1 gap-2.5 rounded-lg border border-border bg-surface-subtle p-3 sm:grid-cols-2">
@@ -217,16 +209,64 @@ function VaultContactHeaderFields({
   );
 }
 
+function CountryAuthRows({ entries, onRemove }: { entries: [string, CountryWorkAuthAttestation][]; onRemove: (iso2: string) => void }): ReactElement {
+  return (
+    <>
+      {entries.map(([code, att]) => (
+        <div key={code} className="flex flex-wrap items-center justify-between gap-2 rounded border border-border bg-surface px-2.5 py-1.5 text-xs">
+          <span className="text-ink">
+            <strong>{resolveIsoCountryName(code)} ({code})</strong>: {att.authorizedNow ? 'Authorized' : 'Not authorized'} · {att.needsSponsorship ? 'Needs sponsorship' : 'No sponsorship'}
+          </span>
+          <button type="button" aria-label={`Remove ${code} attestation`} onClick={() => onRemove(code)} className="rounded border border-border p-1 text-ink-tertiary hover:text-ink">
+            <Trash2 className="size-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      ))}
+    </>
+  );
+}
+
+function CountryWorkAuthEditor({ map, onSave, onRemove }: {
+  map: Record<string, CountryWorkAuthAttestation>;
+  onSave: (iso2: string, entry: CountryWorkAuthAttestation) => void;
+  onRemove: (iso2: string) => void;
+}): ReactElement {
+  const [iso2, setIso2] = useState('SG');
+  const [authorizedNow, setAuthorizedNow] = useState<'yes' | 'no'>('yes');
+  const [needsSponsorship, setNeedsSponsorship] = useState<'no' | 'yes'>('no');
+  const entries = Object.entries(map).sort(([a], [b]) => a.localeCompare(b));
+  const handleSave = (): void => {
+    const code = iso2.trim().toUpperCase();
+    if (/^[A-Z]{2}$/.test(code)) onSave(code, { authorizedNow: authorizedNow === 'yes', needsSponsorship: needsSponsorship === 'yes', attestedAt: new Date().toISOString() });
+  };
+  return (
+    <div className="space-y-2.5 rounded-lg border border-border bg-surface-subtle p-3">
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">Work authorization by country</h3>
+      <p className="text-[11px] text-ink-tertiary">Only attested countries are drafted into screening Q&amp;A. Unattested countries ask for your answer.</p>
+      <CountryAuthRows entries={entries} onRemove={onRemove} />
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-4 sm:items-end">
+        <label className="text-[11px] text-ink-secondary"><span className="mb-0.5 block">Country (ISO2)</span><select aria-label="Attestation country" value={iso2} onChange={(e) => setIso2(e.target.value)} className="w-full rounded border border-border bg-surface px-2 py-1.5 text-xs text-ink">{ALL_ISO_COUNTRY_CODES.map((code) => <option key={code} value={code}>{resolveIsoCountryName(code)} ({code})</option>)}</select></label>
+        <label className="text-[11px] text-ink-secondary"><span className="mb-0.5 block">Authorized now</span><select aria-label="Authorized now" value={authorizedNow} onChange={(e) => setAuthorizedNow(e.target.value as 'yes' | 'no')} className="w-full rounded border border-border bg-surface px-2 py-1.5 text-xs text-ink"><option value="yes">Yes</option><option value="no">No</option></select></label>
+        <label className="text-[11px] text-ink-secondary"><span className="mb-0.5 block">Needs sponsorship</span><select aria-label="Needs sponsorship" value={needsSponsorship} onChange={(e) => setNeedsSponsorship(e.target.value as 'no' | 'yes')} className="w-full rounded border border-border bg-surface px-2 py-1.5 text-xs text-ink"><option value="no">No</option><option value="yes">Yes</option></select></label>
+        <button type="button" onClick={handleSave} className="h-8 rounded-md bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt hover:bg-cobalt-hover">Save attestation</button>
+      </div>
+    </div>
+  );
+}
+
 export function AnswerVaultPanel(): ReactElement {
   const { state, updateAnswerVault, updateBaseCv } = useAutopilot();
   const vault = state.answerVault ?? DEFAULT_ANSWER_VAULT;
   const patch = useCallback((slice: Partial<AnswerVault>) => updateAnswerVault(slice), [updateAnswerVault]);
   const patchCv = useCallback((slice: { email?: string; phone?: string }) => updateBaseCv({ ...state.baseCv, ...slice }), [state.baseCv, updateBaseCv]);
   const togglePhoto = useCallback((event: ChangeEvent<HTMLInputElement>) => patch({ showPhotoPlaceholder: event.target.checked }), [patch]);
+  const saveCountry = useCallback((code: string, entry: CountryWorkAuthAttestation) => patch({ workAuthByCountry: { ...(vault.workAuthByCountry ?? {}), [code]: entry } }), [patch, vault.workAuthByCountry]);
+  const removeCountry = useCallback((code: string) => { const next = { ...(vault.workAuthByCountry ?? {}) }; delete next[code]; patch({ workAuthByCountry: next }); }, [patch, vault.workAuthByCountry]);
   return (
     <div className="space-y-4" aria-label="Answer vault">
-      <p className="text-xs text-ink-tertiary">Updates save automatically and apply to every future tailored packet, PDF/DOCX export, and quick-fill.</p>
+      <p className="text-xs text-ink-tertiary">Updates save automatically and apply to every future tailored packet, PDF/DOCX export, and Guided Apply Kit.</p>
       <VaultContactHeaderFields email={state.baseCv.email ?? ''} phone={state.baseCv.phone ?? ''} portfolioUrl={vault.portfolioUrl} onPatchCv={patchCv} patchVault={patch} />
+      <CountryWorkAuthEditor map={vault.workAuthByCountry ?? {}} onSave={saveCountry} onRemove={removeCountry} />
       <VaultEmploymentFields vault={vault} patch={patch} />
       <VaultLinkFields vault={vault} patch={patch} togglePhoto={togglePhoto} />
       <CustomAnswers answers={vault.customAnswers} onPatch={(customAnswers) => patch({ customAnswers })} />

@@ -5,9 +5,10 @@ import { getStageTone } from '@ja/ui';
 import { Check, Copy, ExternalLink, Plus, Search, Users } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { isConfirmedSelfReported } from '../../lib/autopilot/submission-state';
 
 type OutreachStage = 'Drafted' | 'Sent' | 'Replied' | 'Referred';
-type TargetOption = { key: string; company: string; roleTitle: string; badge: string };
+type TargetOption = { key: string; company: string; roleTitle: string; badge: string; hasConfirmedSubmission: boolean };
 type OutreachContact = { id: string; name: string; channel: string; stage: OutreachStage };
 type TrackerMap = Record<string, OutreachContact[]>;
 type OutreachTemplate = { id: string; audience: string; subject: string; body: string };
@@ -16,15 +17,19 @@ const STORAGE_KEY = 'ja_referrals_v5';
 const STAGES: readonly OutreachStage[] = ['Drafted', 'Sent', 'Replied', 'Referred'];
 
 function buildTargetOptions(state: AutopilotWorkspaceState): TargetOption[] {
+  const confirmedKeys = new Set<string>();
+  for (const app of state.applications) {
+    if (isConfirmedSelfReported(app) && app.company) confirmedKeys.add(`${app.company}::${app.roleTitle}`);
+  }
   const seen = new Set<string>();
   const options: TargetOption[] = [];
   const push = (company: string, roleTitle: string, badge: string): void => {
     const key = `${company}::${roleTitle}`;
     if (!company || seen.has(key)) return;
     seen.add(key);
-    options.push({ key, company, roleTitle, badge });
+    options.push({ key, company, roleTitle, badge, hasConfirmedSubmission: confirmedKeys.has(key) });
   };
-  for (const app of state.applications) push(app.company, app.roleTitle, 'Applied');
+  for (const app of state.applications) push(app.company, app.roleTitle, isConfirmedSelfReported(app) ? 'Submitted by you' : 'Packet prepared');
   for (const job of state.jobs) if (job.status !== 'skipped') push(job.company, job.title, 'Portal');
   if (options.length === 0) push('Target Company', state.baseCv.headline || 'Senior Engineer', 'Custom');
   return options;
@@ -39,12 +44,25 @@ function buildDiscoveryLinks(company: string, roleTitle: string): readonly { lab
   ];
 }
 
-function buildTemplates(company: string, roleTitle: string, fullName: string, headline: string, bullet: string): readonly OutreachTemplate[] {
+function buildTemplates(
+  company: string,
+  roleTitle: string,
+  fullName: string,
+  headline: string,
+  bullet: string,
+  isConfirmedSubmitted: boolean,
+): readonly OutreachTemplate[] {
   const lead = `${bullet.charAt(0).toLowerCase()}${bullet.slice(1)}`;
+  const hmOpening = isConfirmedSubmitted
+    ? `I recently submitted my application for ${roleTitle} at ${company}.`
+    : `I'm preparing to apply for the ${roleTitle} role at ${company}.`;
+  const recOpening = isConfirmedSubmitted
+    ? `Following up on my submitted ${roleTitle} application at ${company}.`
+    : `I'm very interested in the ${roleTitle} role at ${company} and preparing my application.`;
   return [
-    { id: 'hiring-manager', audience: 'Hiring Manager', subject: `${roleTitle} at ${company} — ${headline}`, body: `Hi [Name],\n\nI applied for ${roleTitle} at ${company}. As a ${headline}, I recently ${lead}\n\nWould appreciate 10 minutes to discuss how this supports your roadmap.\n\nBest,\n${fullName}` },
+    { id: 'hiring-manager', audience: 'Hiring Manager', subject: `${roleTitle} at ${company} — ${headline}`, body: `Hi [Name],\n\n${hmOpening} As a ${headline}, I recently ${lead}\n\nWould appreciate 10 minutes to discuss how this supports your roadmap.\n\nBest,\n${fullName}` },
     { id: 'team-peer', audience: 'Team Peer / Alumni', subject: `Quick question on ${company}'s ${roleTitle} team`, body: `Hi [Name],\n\nSaw your work at ${company} while researching ${roleTitle}. My background is ${headline}, where I recently ${lead}\n\nIf you have 5 minutes, I'd value your perspective on the team.\n\nThanks,\n${fullName}` },
-    { id: 'technical-recruiter', audience: 'Technical Recruiter', subject: `Candidate note: ${roleTitle} (${fullName})`, body: `Hi [Name],\n\nFollowing up on my ${roleTitle} application at ${company}. I'm a ${headline} and recently ${lead}\n\nHappy to share my tailored CV or schedule an intro screen.\n\nBest,\n${fullName}` },
+    { id: 'technical-recruiter', audience: 'Technical Recruiter', subject: `Candidate note: ${roleTitle} (${fullName})`, body: `Hi [Name],\n\n${recOpening} I'm a ${headline} and recently ${lead}\n\nHappy to share my tailored CV or schedule an intro screen.\n\nBest,\n${fullName}` },
   ];
 }
 
@@ -76,10 +94,15 @@ function DiscoveryCard({ options, selected, onSelect }: { options: TargetOption[
             {options.map((opt) => <option key={opt.key} value={opt.key}>{opt.company} — {opt.roleTitle} ({opt.badge})</option>)}
           </select>
         </label>
-        <span className="inline-flex items-center gap-1.5 rounded border border-emerald-border bg-emerald-tint px-2.5 py-1 text-[11px] font-semibold text-emerald">
-          <Search className="size-3.5" aria-hidden="true" />
-          Public Boolean Search · Zero Scraping
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`inline-flex items-center rounded border px-2.5 py-1 text-[11px] font-semibold ${selected.hasConfirmedSubmission ? 'border-emerald-border bg-emerald-tint text-emerald' : 'border-cobalt-border bg-cobalt-tint text-cobalt'}`}>
+            {selected.hasConfirmedSubmission ? 'Post-submission follow-up' : 'Pre-application outreach'}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded border border-emerald-border bg-emerald-tint px-2.5 py-1 text-[11px] font-semibold text-emerald">
+            <Search className="size-3.5" aria-hidden="true" />
+            Public Boolean Search · Zero Scraping
+          </span>
+        </div>
       </div>
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
         {links.map((link) => (
@@ -187,7 +210,10 @@ export function ReferralOutreachStudio(): ReactElement {
   const selected = options.find((opt) => opt.key === selectedKey) ?? options[0]!;
   const topExp = state.baseCv.experiences[0];
   const bullet = topExp?.bullets[0] ?? state.baseCv.summary;
-  const templates = useMemo(() => buildTemplates(selected.company, selected.roleTitle, state.baseCv.fullName, state.baseCv.headline, bullet), [selected.company, selected.roleTitle, state.baseCv.fullName, state.baseCv.headline, bullet]);
+  const templates = useMemo(
+    () => buildTemplates(selected.company, selected.roleTitle, state.baseCv.fullName, state.baseCv.headline, bullet, selected.hasConfirmedSubmission),
+    [selected.company, selected.roleTitle, selected.hasConfirmedSubmission, state.baseCv.fullName, state.baseCv.headline, bullet],
+  );
   const handleCopy = (tpl: OutreachTemplate): void => {
     void navigator.clipboard?.writeText(`Subject: ${tpl.subject}\n\n${tpl.body}`);
     setCopiedId(tpl.id);

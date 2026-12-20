@@ -127,7 +127,7 @@ export function AutopilotGuardrailsCard(): ReactElement {
       </div>
       <GuardrailSliders settings={settings} onUpdate={updateSettings} />
       <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-canvas p-3.5 text-xs font-medium text-ink">
-        <span>Pause cleanly for 1-click sign-off on CAPTCHA, login walls, or Workday portals</span>
+        <span>Pause for manual review on CAPTCHA, login walls, or external portals</span>
         <input type="checkbox" checked={settings.pauseOnCaptchaOrLogin} onChange={(e) => updateSettings({ pauseOnCaptchaOrLogin: e.target.checked })} className="h-4 w-4 accent-cobalt" />
       </label>
       <BlockedCompaniesEditor blocked={settings.blockedCompanies} onUpdate={(blockedCompanies) => updateSettings({ blockedCompanies })} />

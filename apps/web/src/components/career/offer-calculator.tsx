@@ -11,29 +11,72 @@ import {
   type OfferNetRow,
 } from './offer-math';
 
-const EMPTY: OfferInputs = { currency: 'USD', base: 120_000, bonus: 10_000, signOn: 15_000, rsu4yr: 80_000 };
+const BLANK_OFFER: OfferInputs = { currency: 'USD', base: 0, bonus: 0, signOn: 0, rsu4yr: 0 };
+const SAMPLE_OFFERS: readonly OfferInputs[] = [
+  { currency: 'USD', base: 120_000, bonus: 10_000, signOn: 15_000, rsu4yr: 80_000 },
+  { currency: 'SGD', base: 120_000, bonus: 10_000, signOn: 15_000, rsu4yr: 80_000 },
+];
 
 export function OfferCalculator(): ReactElement {
-  const [slots, setSlots] = useState<OfferInputs[]>([EMPTY, { ...EMPTY, currency: 'SGD' }]);
+  const [slots, setSlots] = useState<OfferInputs[]>(() => SAMPLE_OFFERS.map((o) => ({ ...o })));
+  const [usingSamples, setUsingSamples] = useState(true);
   const rows = useMemo(() => compareOffers(slots), [slots]);
+  const addOffer = (): void => { setSlots((prev) => [...prev, { ...BLANK_OFFER }]); };
+  const clearSamples = (): void => { setSlots([]); setUsingSamples(false); };
+  const loadSamples = (): void => { setSlots(SAMPLE_OFFERS.map((o) => ({ ...o }))); setUsingSamples(true); };
 
   return (
     <section className="space-y-6">
-      <OfferSectionHeader count={slots.length} onAdd={() => setSlots((prev) => [...prev, { ...EMPTY, currency: 'EUR' }])} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {slots.map((slot, index) => (
-          <OfferRow
-            key={`offer-${index}`}
-            index={index}
-            canRemove={slots.length > 1}
-            slot={slot}
-            onChange={(next) => replaceSlot(setSlots, index, next)}
-            onRemove={() => removeSlot(setSlots, index)}
-          />
-        ))}
-      </div>
-      <ComparisonLedger rows={rows} />
+      <OfferSectionHeader count={slots.length} onAdd={addOffer} />
+      {usingSamples && slots.length > 0 ? <SampleOffersBanner onClear={clearSamples} /> : null}
+      {slots.length === 0 ? (
+        <EmptyOffersState onAdd={addOffer} onLoadSamples={loadSamples} />
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {slots.map((slot, index) => (
+              <OfferRow
+                key={`offer-${index}`}
+                index={index}
+                canRemove={slots.length > 0}
+                slot={slot}
+                onChange={(next) => { setUsingSamples(false); replaceSlot(setSlots, index, next); }}
+                onRemove={() => removeSlot(setSlots, index)}
+              />
+            ))}
+          </div>
+          <ComparisonLedger rows={rows} />
+        </>
+      )}
     </section>
+  );
+}
+
+function SampleOffersBanner({ onClear }: { onClear: () => void }): ReactElement {
+  return (
+    <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-border bg-amber-tint px-4 py-3 text-xs text-amber">
+      <p className="font-medium">Sample example offers — replace with your real offers or clear</p>
+      <button type="button" onClick={onClear} className="rounded-lg border border-amber-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink hover:border-border-strong">
+        Clear sample offers
+      </button>
+    </div>
+  );
+}
+
+function EmptyOffersState({ onAdd, onLoadSamples }: { onAdd: () => void; onLoadSamples: () => void }): ReactElement {
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-surface-subtle px-6 py-10 text-center">
+      <p className="text-sm text-ink-secondary">No offers added yet. Enter your real offer numbers or load a sample comparison.</p>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" onClick={onAdd} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cobalt-btn px-3.5 py-1.5 text-xs font-semibold text-ink-on-cobalt hover:bg-cobalt-hover">
+          <Plus className="size-3.5" aria-hidden="true" />
+          <span>Add offer</span>
+        </button>
+        <button type="button" onClick={onLoadSamples} className="inline-flex min-h-9 items-center rounded-lg border border-border bg-canvas px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-border-strong">
+          Load sample comparison
+        </button>
+      </div>
+    </div>
   );
 }
 

@@ -48,7 +48,7 @@ const PRICING_TIERS: readonly PricingTier[] = [
       '50 matched CV & Cover Letter exports (.PDF, .DOCX, .TeX, .YAML)',
       '3 Role Profiles & 2 continuous parallel Autopilot loops',
       'ATS X-Ray Keyword Matrix with Fact-Locked Bullet Weave',
-      '1-Click HITL Extension Quick-Fill & 1-click cancel',
+      'Guided Apply Kit (Copy Vault + Open Posting) & 1-click cancel',
     ],
   },
   {
@@ -65,7 +65,7 @@ const PRICING_TIERS: readonly PricingTier[] = [
     features: [
       '120 CV & Cover Letter exports across all 5 RenderCV themes',
       '5 Role Profiles & 5 continuous parallel Autopilot loops',
-      '1-Click HITL Extension Quick-Fill & Guided Apply Kit',
+      'Guided Apply Kit (Copy Answer Vault + Open Official Posting)',
       'Single payment — Zero Auto-Renew guarantee',
     ],
   },
@@ -84,7 +84,7 @@ const PRICING_TIERS: readonly PricingTier[] = [
       '360 exports (90d Pass) or 150/mo (Pro Monthly)',
       '5 Role Profiles & 5 continuous parallel Autopilot loops',
       'Interview Prep Studio & Warm Referral Hub included',
-      '1-Click HITL Extension Quick-Fill & Zero Auto-Renew',
+      'Guided Apply Kit (You Always Review & Submit) & Zero Auto-Renew',
     ],
   },
 ];

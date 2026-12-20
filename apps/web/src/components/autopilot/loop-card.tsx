@@ -6,6 +6,7 @@ import { Globe, Pause, Play, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { countMatchedJobsForLoop } from '../../lib/autopilot/autopilot-state-helpers';
 import { countConfirmedSubmissionsForLoop } from '../../lib/autopilot/submission-state';
 import { useOptionalEntitlement } from '../../lib/billing/entitlement-provider';
 
@@ -71,9 +72,10 @@ function ModeSwitcher({ loop, onSelect }: { loop: ProfileLoop; onSelect: (mode: 
   );
 }
 
-function LoopTelemetryRow({ loop, confirmedCount }: { loop: ProfileLoop; confirmedCount: number }): ReactElement {
+function LoopTelemetryRow({ loop, matchedCount, confirmedCount }: { loop: ProfileLoop; matchedCount: number; confirmedCount: number }): ReactElement {
   return (
-    <dl className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-center">
+    <dl className="grid grid-cols-4 gap-2 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-center">
+      <div><dt className="text-[11px] text-ink-tertiary">Matched</dt><dd className="tabular-telemetry text-sm font-semibold text-ink"><bdi dir="ltr">{matchedCount}</bdi></dd></div>
       <div><dt className="text-[11px] text-ink-tertiary">Submitted</dt><dd className="tabular-telemetry text-sm font-semibold text-emerald"><bdi dir="ltr">{confirmedCount}</bdi></dd></div>
       <div><dt className="text-[11px] text-ink-tertiary">Prepared</dt><dd className="tabular-telemetry text-sm font-semibold text-amber"><bdi dir="ltr">{loop.stats.needsActionCount}</bdi></dd></div>
       <div><dt className="text-[11px] text-ink-tertiary">Replies</dt><dd className="tabular-telemetry text-sm font-semibold text-cobalt"><bdi dir="ltr">{loop.stats.repliesCount}</bdi></dd></div>
@@ -131,6 +133,7 @@ export function LoopCard({ loop }: { loop: ProfileLoop }): ReactElement {
   const { state } = useAutopilot();
   const ctrl = useLoopControls(loop);
   const salaryFloor = formatSalaryFloor(loop.minSalaryUsd, loop.currency);
+  const matchedCount = countMatchedJobsForLoop(state.jobs, loop.id);
   const confirmedCount = countConfirmedSubmissionsForLoop(state.applications, loop.id);
   return (
     <article className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-4 hover:border-border-strong">
@@ -144,7 +147,7 @@ export function LoopCard({ loop }: { loop: ProfileLoop }): ReactElement {
         <p className="line-clamp-2 text-xs leading-relaxed text-ink-secondary">{loop.accentAngle}</p>
       </div>
       <div className="space-y-2.5">
-        <LoopTelemetryRow loop={loop} confirmedCount={confirmedCount} />
+        <LoopTelemetryRow loop={loop} matchedCount={matchedCount} confirmedCount={confirmedCount} />
         <ModeSwitcher loop={loop} onSelect={(autopilotMode) => ctrl.updateLoop(loop.id, { autopilotMode })} />
         <LoopCardActions onRun={ctrl.onRun} />
       </div>

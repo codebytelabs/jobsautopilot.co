@@ -53,7 +53,7 @@ function makeLoop(): ProfileLoop {
     visaSponsorshipNeeded: false,
     isActive: true,
     highlightedSkills: ['Go', 'Kafka', 'Kubernetes', 'PostgreSQL'],
-    accentAngle: 'High-throughput distributed Go APIs and sub-25ms p99 reliability',
+    accentAngle: 'Distributed Go payment systems and sub-25ms p99 pipelines',
     stats: { matchedCount: 5, restitchedCount: 5, autoAppliedCount: 2, needsActionCount: 0, repliesCount: 0 },
   };
 }
@@ -136,7 +136,7 @@ describe('CV-02 themes, contact fields, and clean restitcher summary', () => {
     expect(packet.tailoredSummary).not.toContain('Tailored for');
     expect(packet.tailoredSummary).not.toContain('Verified strengths');
     expect(packet.tailoredSummary).not.toContain('Stripe');
-    expect(packet.tailoredSummary).toContain('Focused on high-throughput distributed Go APIs');
+    expect(packet.tailoredSummary).toContain('Focused on distributed Go payment systems and sub-25ms p99 pipelines.');
     expect(packet.tailoredHeadline).toBe('Senior Backend Engineer · Go · Kafka · Kubernetes');
   });
 });

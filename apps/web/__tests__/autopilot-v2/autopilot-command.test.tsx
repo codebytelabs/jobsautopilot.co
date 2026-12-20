@@ -48,7 +48,14 @@ function stubWorkspaceFetch(): void {
 
 describe('autopilot command center (/autopilot)', () => {
   beforeEach(() => {
-    window.localStorage.setItem('ja_autopilot_v2_state', JSON.stringify(INITIAL_AUTOPILOT_STATE));
+    const pilotLoops = INITIAL_AUTOPILOT_STATE.loops.slice(0, 2).map((loop, idx) => ({
+      ...loop,
+      isActive: idx === 0,
+    }));
+    window.localStorage.setItem(
+      'ja_autopilot_v2_state',
+      JSON.stringify({ ...INITIAL_AUTOPILOT_STATE, loops: pilotLoops }),
+    );
     stubWorkspaceFetch();
   });
 

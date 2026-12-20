@@ -1,8 +1,16 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildScreeningAnswers } from '@ja/core/tailoring';
+import { DEFAULT_ANSWER_VAULT, type AutopilotWorkspaceState, type PortalJob, type ProfileLoop } from '@ja/core/types';
 import { GET as guestQuotaGet } from '../src/app/api/public/guest-quota/route';
 import { BillingShell } from '../src/components/billing/billing-shell';
+import { AnswerVaultPanel } from '../src/components/cv-studio/answer-vault-panel';
+import { OnboardingWizard } from '../src/components/onboarding-v2/onboarding-wizard';
+import { ProfilesTrackPane } from '../src/components/workspace-studio/profiles-track-pane';
+import { AutopilotProvider, useAutopilot } from '../src/lib/autopilot/autopilot-provider';
+import { STORAGE_KEY } from '../src/lib/autopilot/cloud-sync';
+import { EMPTY_BASE_CV } from '../src/lib/autopilot/seed-state';
 import { signInternalEngineJwt } from '../src/lib/auth/jwt';
 import { getEntitlementStatus } from '../src/lib/billing/entitlement-service';
 import { resetBillingStoreForTests } from '../src/lib/billing/entitlements';
@@ -436,5 +444,136 @@ describe('LR-04 honest Free Explorer copy & BillingShell split', () => {
     expect(screen.getByText(/Guest allowance is tracked per browser/i)).toBeInTheDocument();
     expect(screen.getByText(/Viewing billing never starts a trial or debits quota/i)).toBeInTheDocument();
     expect(container.textContent).not.toContain('Free Forever');
+  });
+});
+
+vi.mock('next/navigation', () => ({
+  usePathname: (): string => '/onboarding',
+  useRouter: (): { push: () => void } => ({ push: vi.fn() }),
+}));
+
+function makeLoop(id: string, name: string, isActive: boolean, countries: string[] = ['SG']): ProfileLoop {
+  return {
+    id, name, roleTitles: [name], targetCountries: countries, workModes: ['remote'], minSalaryUsd: 140000,
+    currency: 'SGD', stretchMode: 'smart_restitch', autopilotMode: 'dream_review', dreamThreshold: 92,
+    dailyLimit: 10, visaSponsorshipNeeded: false, isActive, highlightedSkills: ['TypeScript'],
+    accentAngle: `Focus on ${name}`,
+    stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 },
+  };
+}
+
+function makePortalJob(id: string, countryCode: string, location: string): PortalJob {
+  return {
+    id, title: 'Staff Engineer', company: 'Acme', location, countryCode, workMode: 'onsite',
+    sourcePortal: 'Ashby', sourceUrl: `https://jobs.ashbyhq.com/acme/${id}`,
+    salaryRangeLabel: 'SGD 150k', salaryUsdMax: 150000, postedLabel: 'Today',
+    requiredSkills: ['TypeScript'], descriptionSummary: 'Build distributed systems.',
+    directAutoApplySupported: false, matchScore: 90, matchReasons: ['Skills'], matchedLoopId: 'l-1', status: 'queued',
+  };
+}
+
+function makeSeedWorkspace(loops: ProfileLoop[]): AutopilotWorkspaceState {
+  return {
+    baseCv: { ...EMPTY_BASE_CV, fullName: 'Sora Lim', headline: 'Staff Engineer', email: 'sora@example.com', location: 'Singapore', skills: ['TypeScript'], sourceFileName: 'sora.pdf', updatedAt: '2026-12-01T00:00:00.000Z', experiences: [{ id: 'e1', roleTitle: 'Staff Engineer', company: 'Acme', period: '2022–Present', location: 'Singapore', bullets: ['Built platform.'] }] },
+    loops, jobs: [], applications: [], activityFeed: [],
+    settings: { masterAutopilotEnabled: false, dailyApplicationCap: 10, dreamRoleThreshold: 92, holdDreamRolesForReview: true, pauseOnCaptchaOrLogin: true, preferVisaSponsors: false, blockedCompanies: [], inboundTrackingEmail: '', onboardingCompleted: true, lastCycleAtLabel: 'Now' },
+    answerVault: { ...DEFAULT_ANSWER_VAULT },
+    schemaVersion: 2, workspaceKind: 'pilot',
+  };
+}
+
+function QuotaProbe() {
+  const ctx = useAutopilot();
+  return (
+    <div>
+      <pre data-testid="uat3-state">{JSON.stringify(ctx.state)}</pre>
+      <button type="button" onClick={() => { ctx.createLoop({ ...makeLoop('tmp', 'Extra', true), }); }}>add-active</button>
+      <button type="button" onClick={() => { ctx.createLoop({ ...makeLoop('tmp2', 'Extra Paused', false), }); }}>add-paused</button>
+      <button type="button" onClick={() => { ctx.toggleLoopActive('l-2'); }}>toggle-l2</button>
+      <button type="button" onClick={() => { ctx.updateLoop('l-2', { isActive: true }); }}>activate-l2</button>
+      <button type="button" onClick={() => { ctx.activateSuggestedLoop(makeLoop('sug-3', 'Suggested 3', true)); }}>add-suggested</button>
+      <button type="button" onClick={() => { ctx.completeOnboarding({ baseCv: ctx.state.baseCv, loops: [makeLoop('o-1', 'One', true), makeLoop('o-2', 'Two', true), makeLoop('o-3', 'Three', true)], settings: { onboardingCompleted: true } }); }}>complete-3-active</button>
+    </div>
+  );
+}
+
+describe('UAT-3 strict provider quota enforcement & work-auth vault sync', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ok: true, authenticated: false }), { status: 200 })));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('strictly blocks 3rd profile and 2nd active loop across provider mutations and ProfilesTrackPane', () => {
+    const blocked: unknown[] = [];
+    const onBlocked = (e: Event): void => { blocked.push((e as CustomEvent).detail); };
+    window.addEventListener('ja:quota-blocked', onBlocked);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(makeSeedWorkspace([makeLoop('l-1', 'Loop 1', true), makeLoop('l-2', 'Loop 2', false)])));
+    render(<AutopilotProvider><ProfilesTrackPane selectedLoopId="l-1" onSelectLoop={vi.fn()} /><QuotaProbe /></AutopilotProvider>);
+
+    const read = (): AutopilotWorkspaceState => JSON.parse(screen.getByTestId('uat3-state').textContent ?? '{}') as AutopilotWorkspaceState;
+    expect(screen.getByText(/2\/2 profiles · 1\/1 active/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Add$/i })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'add-active' }));
+    fireEvent.click(screen.getByRole('button', { name: 'add-paused' }));
+    fireEvent.click(screen.getByRole('button', { name: 'toggle-l2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'activate-l2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'add-suggested' }));
+    expect(read().loops).toHaveLength(2);
+    expect(read().loops.filter((l) => l.isActive)).toHaveLength(1);
+    expect(blocked.length).toBeGreaterThanOrEqual(5);
+
+    fireEvent.click(screen.getByRole('button', { name: 'complete-3-active' }));
+    expect(read().loops).toHaveLength(2);
+    expect(read().loops.filter((l) => l.isActive)).toHaveLength(1);
+    window.removeEventListener('ja:quota-blocked', onBlocked);
+  });
+
+  it('saves explicit SG attestation in AnswerVaultPanel and resolves SG Q&A while US stays Needs your answer', () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(makeSeedWorkspace([makeLoop('l-1', 'SG Track', true, ['SG'])])));
+    render(<AutopilotProvider><AnswerVaultPanel /><QuotaProbe /></AutopilotProvider>);
+
+    fireEvent.change(screen.getByLabelText(/Attestation country/i), { target: { value: 'SG' } });
+    fireEvent.change(screen.getByLabelText(/Authorized now/i), { target: { value: 'yes' } });
+    fireEvent.change(screen.getByLabelText(/Needs sponsorship/i), { target: { value: 'no' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save attestation/i }));
+
+    const saved = JSON.parse(screen.getByTestId('uat3-state').textContent ?? '{}') as AutopilotWorkspaceState;
+    expect(saved.answerVault?.workAuthByCountry?.SG).toMatchObject({ authorizedNow: true, needsSponsorship: false });
+    expect(saved.answerVault?.workAuthByCountry?.US).toBeUndefined();
+
+    const sgVisa = buildScreeningAnswers({ baseCv: saved.baseCv, loop: saved.loops[0], job: makePortalJob('j-sg', 'SG', 'Singapore'), vault: saved.answerVault }).find((q) => q.id.startsWith('qa-visa::'));
+    const usVisa = buildScreeningAnswers({ baseCv: saved.baseCv, loop: saved.loops[0], job: makePortalJob('j-us', 'US', 'San Francisco, CA'), vault: saved.answerVault }).find((q) => q.id.startsWith('qa-visa::'));
+    expect(sgVisa?.answer).toMatch(/authorized to work in SG; does not require sponsorship in SG/i);
+    expect(sgVisa?.answer).not.toMatch(/Needs your answer/i);
+    expect(usVisa?.answer).toMatch(/Needs your answer/i);
+  });
+
+  it('saves explicit SG attestation in OnboardingWizard without guessing unattested US', () => {
+    render(<AutopilotProvider><OnboardingWizard /><QuotaProbe /></AutopilotProvider>);
+    fireEvent.click(screen.getByRole('button', { name: /Quick manual form/i }));
+    fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: 'Sora Lim' } });
+    fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'sora@example.com' } });
+    fireEvent.change(screen.getByLabelText(/Current \/ target role/i), { target: { value: 'Staff Engineer' } });
+    fireEvent.click(screen.getByRole('button', { name: /Apply quick profile/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.change(screen.getByLabelText(/Authorized to work in SG/i), { target: { value: 'yes' } });
+    fireEvent.change(screen.getByLabelText(/Requires visa sponsorship in SG/i), { target: { value: 'no' } });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save & Start My Autopilot/i }));
+
+    const saved = JSON.parse(screen.getByTestId('uat3-state').textContent ?? '{}') as AutopilotWorkspaceState;
+    expect(saved.answerVault?.workAuthByCountry?.SG).toMatchObject({ authorizedNow: true, needsSponsorship: false });
+    expect(saved.answerVault?.workAuthByCountry?.US).toBeUndefined();
+    const sgVisa = buildScreeningAnswers({ baseCv: saved.baseCv, loop: saved.loops[0], job: makePortalJob('j-sg', 'SG', 'Singapore'), vault: saved.answerVault }).find((q) => q.id.startsWith('qa-visa::'));
+    const usVisa = buildScreeningAnswers({ baseCv: saved.baseCv, loop: saved.loops[0], job: makePortalJob('j-us', 'US', 'New York, NY'), vault: saved.answerVault }).find((q) => q.id.startsWith('qa-visa::'));
+    expect(sgVisa?.answer).toMatch(/authorized to work in SG; does not require sponsorship in SG/i);
+    expect(usVisa?.answer).toMatch(/Needs your answer/i);
   });
 });

@@ -9,9 +9,11 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
   type MutableRefObject, type ReactElement, type ReactNode,
 } from 'react';
+import type { QuotaCheckSnapshot } from '../billing/quota-guard';
 import { isCloudSyncEnabled, isDemoMode, isQuickFillEnabled } from '../release-mode';
 import {
   appendSkillToBaseCv, applyImportedJobState, applyOnboardingState,
+  checkAndNotifyQuota as checkQuotaWithSnapshot, clampOnboardingLoops, createFreeQuotaSnapshot,
   mergeBaseCvUpdate, mergeImportedJobIntoExisting, type OnboardingCompletionPayload,
 } from './autopilot-state-helpers';
 import {
@@ -41,7 +43,7 @@ export interface AutopilotContextValue {
   toggleMasterAutopilot: () => void;
   toggleLoopActive: (loopId: string) => void;
   updateLoop: (loopId: string, patch: Partial<ProfileLoop>) => void;
-  createLoop: (input: Omit<ProfileLoop, 'id' | 'stats'>) => ProfileLoop;
+  createLoop: (input: Omit<ProfileLoop, 'id' | 'stats'>) => ProfileLoop | null;
   updateBaseCv: (patch: Partial<BaseCvProfile>) => void;
   updateBaseCvV2: (v2: CvProfileV2) => void;
   updateSettings: (patch: Partial<AutopilotGlobalSettings>) => void;
@@ -65,16 +67,60 @@ export interface AutopilotContextValue {
 const AutopilotContext = createContext<AutopilotContextValue | null>(null);
 type StateUpdater = (prev: AutopilotWorkspaceState) => AutopilotWorkspaceState;
 type Commit = (updater: StateUpdater) => boolean;
+type QuotaRef = MutableRefObject<QuotaCheckSnapshot>;
 
-function useProfileActions(commit: Commit) {
-  const toggleMasterAutopilot = useCallback(() => { commit((p) => ({ ...p, settings: { ...p.settings, masterAutopilotEnabled: !p.settings.masterAutopilotEnabled } })); }, [commit]);
-  const toggleLoopActive = useCallback((loopId: string) => { commit((p) => ({ ...p, loops: p.loops.map((l) => (l.id === loopId ? { ...l, isActive: !l.isActive } : l)) })); }, [commit]);
-  const updateLoop = useCallback((loopId: string, patch: Partial<ProfileLoop>) => { commit((p) => ({ ...p, loops: p.loops.map((l) => (l.id === loopId ? { ...l, ...patch } : l)) })); }, [commit]);
-  const createLoop = useCallback((input: Omit<ProfileLoop, 'id' | 'stats'>): ProfileLoop => {
+function checkAndNotifyQuota(before: AutopilotWorkspaceState, after: AutopilotWorkspaceState, quotaRef: QuotaRef, sourceAction: string, setBanner?: (m: string | null) => void): boolean {
+  return checkQuotaWithSnapshot(before, after, quotaRef.current, sourceAction, setBanner);
+}
+
+function useQuotaSnapshot(): QuotaRef {
+  const quotaRef = useRef<QuotaCheckSnapshot>(createFreeQuotaSnapshot());
+  useEffect(() => {
+    let active = true;
+    const load = async (): Promise<void> => {
+      try {
+  const res = await fetch('/api/public/guest-quota', { cache: 'no-store' });
+        if (!res?.ok) return;
+        const data = (await res.json()) as { authenticated?: boolean; entitlement?: Partial<QuotaCheckSnapshot> };
+        const e = data?.authenticated ? data.entitlement : undefined;
+        if (active && e && e.planId && typeof e.roleProfilesLimit === 'number' && typeof e.activeLoopsLimit === 'number') {
+          quotaRef.current = { planId: e.planId, roleProfilesLimit: e.roleProfilesLimit, activeLoopsLimit: e.activeLoopsLimit, trialStartedAt: e.trialStartedAt ?? null, trialEndsAt: e.trialEndsAt ?? null };
+        }
+      } catch { /* stay on free defaults */ }
+    };
+    void load();
+    const onRefresh = (): void => { void load(); };
+    window.addEventListener('ja:entitlement-refresh', onRefresh);
+    return () => { active = false; window.removeEventListener('ja:entitlement-refresh', onRefresh); };
+  }, []);
+  return quotaRef;
+}
+
+function useProfileActions(ref: MutableRefObject<AutopilotWorkspaceState>, quotaRef: QuotaRef, commit: Commit, setBanner: (m: string | null) => void) {
+  const toggleMasterAutopilot = useCallback(() => {
+    const cur = ref.current;
+    const next = { ...cur, settings: { ...cur.settings, masterAutopilotEnabled: !cur.settings.masterAutopilotEnabled } };
+    if (!cur.settings.masterAutopilotEnabled && !checkAndNotifyQuota(cur, next, quotaRef, 'toggle_master_autopilot', setBanner)) return;
+    commit((p) => ({ ...p, settings: { ...p.settings, masterAutopilotEnabled: !p.settings.masterAutopilotEnabled } }));
+  }, [ref, quotaRef, commit, setBanner]);
+  const toggleLoopActive = useCallback((loopId: string) => {
+    const cur = ref.current;
+    const nextLoops = cur.loops.map((l) => (l.id === loopId ? { ...l, isActive: !l.isActive } : l));
+    if (!checkAndNotifyQuota(cur, { ...cur, loops: nextLoops }, quotaRef, 'toggle_loop', setBanner)) return;
+    commit((p) => ({ ...p, loops: p.loops.map((l) => (l.id === loopId ? { ...l, isActive: !l.isActive } : l)) }));
+  }, [ref, quotaRef, commit, setBanner]);
+  const updateLoop = useCallback((loopId: string, patch: Partial<ProfileLoop>) => {
+    const cur = ref.current;
+    if (patch.isActive === true && !checkAndNotifyQuota(cur, { ...cur, loops: cur.loops.map((l) => (l.id === loopId ? { ...l, ...patch } : l)) }, quotaRef, 'update_loop', setBanner)) return;
+    commit((p) => ({ ...p, loops: p.loops.map((l) => (l.id === loopId ? { ...l, ...patch } : l)) }));
+  }, [ref, quotaRef, commit, setBanner]);
+  const createLoop = useCallback((input: Omit<ProfileLoop, 'id' | 'stats'>): ProfileLoop | null => {
+    const cur = ref.current;
     const created: ProfileLoop = { ...input, id: `loop-${Date.now().toString(36)}`, stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 } };
+    if (!checkAndNotifyQuota(cur, { ...cur, loops: [...cur.loops, created] }, quotaRef, 'create_loop', setBanner)) return null;
     commit((p) => ({ ...p, loops: [...p.loops, created] }));
     return created;
-  }, [commit]);
+  }, [ref, quotaRef, commit, setBanner]);
   const updateBaseCv = useCallback((patch: Partial<BaseCvProfile>) => { commit((p) => mergeBaseCvUpdate(p, patch)); }, [commit]);
   const updateBaseCvV2 = useCallback((v2: CvProfileV2) => { commit((p) => mergeBaseCvUpdate(p, projectV2ToLegacyBaseCv(v2))); }, [commit]);
   const updateSettings = useCallback((patch: Partial<AutopilotGlobalSettings>) => { commit((p) => ({ ...p, settings: { ...p.settings, ...patch } })); }, [commit]);
@@ -120,9 +166,14 @@ function useCycleAndApplyActions(ref: MutableRefObject<AutopilotWorkspaceState>,
   return { runAutopilotCycle, prepareApplication, confirmExternalSubmission, undoSubmissionRecord, applyOrApproveJob, moveApplicationStage };
 }
 
-function useStudioMutationActions(commit: Commit) {
+function useStudioMutationActions(ref: MutableRefObject<AutopilotWorkspaceState>, quotaRef: QuotaRef, commit: Commit, setBanner: (msg: string | null) => void) {
   const updateAnswerVault = useCallback((patch: Partial<AnswerVault>) => { commit((p) => ({ ...p, answerVault: { ...(p.answerVault ?? DEFAULT_ANSWER_VAULT), ...patch } })); }, [commit]);
-  const activateSuggestedLoop = useCallback((loop: ProfileLoop) => { commit((p) => (p.loops.some((i) => i.id === loop.id) ? { ...p, loops: p.loops.map((i) => (i.id === loop.id ? { ...i, ...loop, isActive: true } : i)) } : { ...p, loops: [...p.loops, { ...loop, isActive: true }] })); }, [commit]);
+  const activateSuggestedLoop = useCallback((loop: ProfileLoop) => {
+    const cur = ref.current;
+    const nextLoops = cur.loops.some((i) => i.id === loop.id) ? cur.loops.map((i) => (i.id === loop.id ? { ...i, ...loop, isActive: true } : i)) : [...cur.loops, { ...loop, isActive: true }];
+    if (!checkAndNotifyQuota(cur, { ...cur, loops: nextLoops }, quotaRef, 'activate_suggested_loop', setBanner)) return;
+    commit((p) => (p.loops.some((i) => i.id === loop.id) ? { ...p, loops: p.loops.map((i) => (i.id === loop.id ? { ...i, ...loop, isActive: true } : i)) } : { ...p, loops: [...p.loops, { ...loop, isActive: true }] }));
+  }, [ref, quotaRef, commit, setBanner]);
   const confirmSkillIntoBaseCv = useCallback((skill: string) => { const t = skill.trim(); if (t) commit((p) => ({ ...p, baseCv: appendSkillToBaseCv(p.baseCv, t) })); }, [commit]);
   const saveStudioSnapshot = useCallback((jobId: string, snapshot: StudioJobSnapshot) => { commit((p) => ({ ...p, studioSnapshotsByJob: { ...(p.studioSnapshotsByJob ?? {}), [jobId]: snapshot }, settings: snapshot.archetype && snapshot.archetype !== 'auto' ? { ...p.settings, preferredArchetype: snapshot.archetype } : p.settings })); }, [commit]);
   const clearStudioSnapshot = useCallback((jobId: string) => { commit((p) => { const next = { ...(p.studioSnapshotsByJob ?? {}) }; delete next[jobId]; return { ...p, studioSnapshotsByJob: next }; }); }, [commit]);
@@ -147,28 +198,15 @@ function postExtensionStagePacket(snap: AutopilotWorkspaceState, jobId: string):
   const githubUrl = buildMinimalProfileLink(snap.baseCv.githubUrl);
   const portfolioUrl = buildMinimalProfileLink(snap.baseCv.portfolioUrl);
   const correlationId = `qf-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  window.postMessage(
-    {
-      source: 'jobsautopilot-web',
-      type: 'JA_QUICK_FILL_STAGE',
-      version: 1,
-      correlationId,
-      jobId: job.id,
-      targetUrl,
-      basics: {
-        name,
-        email,
-        ...(phone ? { phone } : {}),
-        ...(linkedinUrl ? { linkedinUrl } : {}),
-        ...(githubUrl ? { githubUrl } : {}),
-        ...(portfolioUrl ? { portfolioUrl } : {}),
-      },
-    },
-    window.location.origin,
-  );
+  const basics = {
+    name, email,
+    ...(phone ? { phone } : {}), ...(linkedinUrl ? { linkedinUrl } : {}),
+    ...(githubUrl ? { githubUrl } : {}), ...(portfolioUrl ? { portfolioUrl } : {}),
+  };
+  window.postMessage({ source: 'jobsautopilot-web', type: 'JA_QUICK_FILL_STAGE', version: 1, correlationId, jobId: job.id, targetUrl, basics }, window.location.origin);
 }
 
-function useExtensionAndWorkspaceActions(ref: MutableRefObject<AutopilotWorkspaceState>, commit: Commit, setBanner: (msg: string | null) => void) {
+function useExtensionAndWorkspaceActions(ref: MutableRefObject<AutopilotWorkspaceState>, quotaRef: QuotaRef, commit: Commit, setBanner: (msg: string | null) => void) {
   const stagePacketForExtension = useCallback((jobId: string) => postExtensionStagePacket(ref.current, jobId), [ref]);
   const importCustomJob = useCallback((input: CustomJobImportInput): PortalJob => {
     const built = buildImportedPortalJob(ref.current, input);
@@ -178,13 +216,16 @@ function useExtensionAndWorkspaceActions(ref: MutableRefObject<AutopilotWorkspac
     setBanner(`Tailored for ${resolved.company} — ${resolved.title} ✓`);
     return resolved;
   }, [ref, commit, setBanner]);
-  const completeOnboarding = useCallback((payload: OnboardingCompletionPayload) => { commit((p) => applyOnboardingState(p, payload)); }, [commit]);
+  const completeOnboarding = useCallback((payload: OnboardingCompletionPayload) => {
+    const clampedLoops = payload.loops.length > 0 ? clampOnboardingLoops(payload.loops, quotaRef.current) : payload.loops;
+    commit((p) => applyOnboardingState(p, { ...payload, loops: clampedLoops }));
+  }, [quotaRef, commit]);
   const resetDemoWorkspace = useCallback(() => { commit(() => createCleanWorkspaceState()); setBanner('Local workspace cleared — ready for your Base CV.'); }, [commit, setBanner]);
   return { stagePacketForExtension, importCustomJob, completeOnboarding, resetDemoWorkspace };
 }
 
-function useJobFlowActions(ref: MutableRefObject<AutopilotWorkspaceState>, commit: Commit, setBanner: (msg: string | null) => void) {
-  return { ...useCycleAndApplyActions(ref, commit, setBanner), ...useStudioMutationActions(commit), ...useExtensionAndWorkspaceActions(ref, commit, setBanner) };
+function useJobFlowActions(ref: MutableRefObject<AutopilotWorkspaceState>, quotaRef: QuotaRef, commit: Commit, setBanner: (msg: string | null) => void) {
+  return { ...useCycleAndApplyActions(ref, commit, setBanner), ...useStudioMutationActions(ref, quotaRef, commit, setBanner), ...useExtensionAndWorkspaceActions(ref, quotaRef, commit, setBanner) };
 }
 
 function scheduleCloudPush(timerRef: MutableRefObject<ReturnType<typeof setTimeout> | null>, next: AutopilotWorkspaceState): void {
@@ -223,6 +264,7 @@ export function AutopilotProvider({ children }: { children: ReactNode }): ReactE
   const [isHydrated, setIsHydrated] = useState(false);
   const [cycleBannerMessage, setCycleBannerMessage] = useState<string | null>(null);
   const stateRef = useRef<AutopilotWorkspaceState>(state);
+  const quotaRef = useQuotaSnapshot();
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commitState = useCallback((updater: StateUpdater): boolean => {
     const next = updater(stateRef.current);
@@ -234,8 +276,8 @@ export function AutopilotProvider({ children }: { children: ReactNode }): ReactE
   const clearCycleBanner = useCallback(() => setCycleBannerMessage(null), []);
   const loopKey = useMemo(() => buildLiveJobsRefreshKey(state), [state]);
   const { liveJobs, refreshLiveJobs } = useLiveJobsSync(stateRef, commitState, isHydrated && isWorkspaceConfigured(state), loopKey);
-  const profileActions = useProfileActions(commitState);
-  const flowActions = useJobFlowActions(stateRef, commitState, setCycleBannerMessage);
+  const profileActions = useProfileActions(stateRef, quotaRef, commitState, setCycleBannerMessage);
+  const flowActions = useJobFlowActions(stateRef, quotaRef, commitState, setCycleBannerMessage);
   const value = useMemo<AutopilotContextValue>(
     () => ({ state, isHydrated, cycleBannerMessage, clearCycleBanner, liveJobs, refreshLiveJobs, ...profileActions, ...flowActions }),
     [state, isHydrated, cycleBannerMessage, clearCycleBanner, liveJobs, refreshLiveJobs, profileActions, flowActions],

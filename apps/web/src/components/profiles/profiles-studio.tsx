@@ -138,7 +138,7 @@ export function ProfilesStudio(): ReactElement {
       {denial ? <QuotaDenialBanner denial={denial} onDismiss={() => setDenial(null)} /> : null}
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5"><BaseCvEditor baseCv={state.baseCv} onUpdate={updateBaseCv} /></div>
-        <div className="lg:col-span-7"><LoopStudioPanel baseCv={state.baseCv} loops={state.loops} jobs={state.jobs} onUpdateLoop={handleUpdateLoop} onCreateLoop={handleCreateLoop} /></div>
+        <div className="lg:col-span-7"><LoopStudioPanel baseCv={state.baseCv} loops={state.loops} jobs={state.jobs} profileLimit={snapshot.roleProfilesLimit} activeLimit={snapshot.activeLoopsLimit} onUpdateLoop={handleUpdateLoop} onCreateLoop={handleCreateLoop} /></div>
       </div>
     </div>
   );

@@ -4,10 +4,16 @@ import {
   scoreJobAgainstLoop,
 } from '@ja/core/scoring';
 import type { BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
+import { computeKeywordCoverage } from '@ja/core/tailoring';
+import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { AutopilotKpiStrip } from '../src/components/autopilot/autopilot-kpi-strip';
+import { LoopCard } from '../src/components/autopilot/loop-card';
+import { AutopilotProvider } from '../src/lib/autopilot/autopilot-provider';
 import { buildImportedPortalJob, findDuplicatePortalJob } from '../src/lib/autopilot/job-import';
 import { createCleanWorkspaceState } from '../src/lib/autopilot/seed-state';
 import { buildLiveJobsRefreshKey } from '../src/lib/autopilot/use-live-jobs';
+import { buildDto, inferWorkMode, inferWorkModeEvidence } from '../src/lib/jobs/live-normalize';
 import {
   canonicalizePostingUrl,
   computePostingKey,
@@ -192,5 +198,65 @@ describe('LR-02 Posting evidence, dedup & deterministic ranking', () => {
     const now = Date.parse('2026-12-20T10:10:00.000Z');
     expect(isWithinFreshnessWindow('2026-12-20T10:00:00.000Z', now)).toBe(true);
     expect(isWithinFreshnessWindow('2026-12-20T09:40:00.000Z', now)).toBe(false);
+  });
+});
+
+describe('UAT-4 Honest denominators, workMode parsing & counter sync', () => {
+  it('extracts Juniper/Cisco/DWDM & requirement acronyms and caps 2/5 match at <= 58 with 2 of 5 coverage', () => {
+    const cv = makeCv(['Python', 'Linux']);
+    const loop = makeLoop({ name: 'Network Operations Engineer', roleTitles: ['Network Operations Engineer'], highlightedSkills: ['Python', 'Linux'] });
+    const ws = createCleanWorkspaceState(cv, [loop]);
+    const jd = 'Requirements:\n- Experience with Juniper, Cisco, DWDM, Python, and Linux\n- Certifications: CCNP or JNCIE preferred across APAC/EMEA USD SLA B2B SaaS.';
+    const built = buildImportedPortalJob(ws, { url: '', title: 'Network Operations Engineer', company: 'Cloudflare', location: 'Singapore', loopId: loop.id, description: jd });
+    expect(built.requiredSkills).toEqual(expect.arrayContaining(['Juniper', 'Cisco', 'DWDM', 'Python', 'Linux', 'CCNP', 'JNCIE']));
+    for (const stop of ['APAC', 'EMEA', 'USD', 'SLA', 'B2B', 'SAAS', 'SaaS']) expect(built.requiredSkills).not.toContain(stop);
+
+    const fiveCore = { ...built, requiredSkills: ['Juniper', 'Cisco', 'DWDM', 'Python', 'Linux'] };
+    const cov = computeKeywordCoverage(cv.skills.join(', '), fiveCore.requiredSkills);
+    expect(cov.label).toBe('2 of 5');
+    expect(cov.missingTerms).toEqual(expect.arrayContaining(['Juniper', 'Cisco', 'DWDM']));
+
+    const scored = scoreJobAgainstLoop(cv, loop, fiveCore);
+    expect(scored.score).toBeLessThanOrEqual(58);
+    expect(scored.reasons[1]).toContain('2 of 5 verified skills');
+  });
+
+  it('classifies pasted Singapore onsite JD as onsite and ignores hybrid cloud / remote troubleshooting false positives', () => {
+    const ws = createCleanWorkspaceState(makeCv(), [makeLoop()]);
+    const onsite = buildImportedPortalJob(ws, {
+      url: '', title: 'Network Engineer', company: 'SingTel', location: '', loopId: 'loop-sg',
+      description: 'Singapore (Onsite). Work in our Singapore office alongside remote teams with occasional remote troubleshooting.',
+    });
+    expect(onsite.workMode).toBe('onsite');
+    expect(onsite.posting?.workMode).toBe('onsite');
+
+    const cfDto = buildDto({
+      provider: 'Greenhouse', company: 'Cloudflare', externalId: 'cf-999', title: 'Network Operations Engineer',
+      location: 'Singapore / Sydney', url: 'https://boards.greenhouse.io/cloudflare/jobs/999',
+      text: 'Operate our global hybrid cloud network and fiber backbone.', postedAt: '2026-12-20T09:00:00.000Z',
+      workplaceHint: '', now: Date.parse('2026-12-20T10:00:00.000Z'),
+    });
+    expect(cfDto?.workMode).not.toBe('hybrid');
+    expect(cfDto?.posting?.workMode).toBe('unknown');
+    expect(inferWorkMode('Singapore / Sydney', 'hybrid cloud network')).not.toBe('hybrid');
+    expect(inferWorkModeEvidence('Singapore; Sydney', '')).toBe('unknown');
+  });
+
+  it('keeps KPI Jobs Matched and LoopCard Matched synced strictly to state.jobs', async () => {
+    const loop = makeLoop({ stats: { matchedCount: 10, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 } });
+    const jobs = [1, 2, 3, 4, 5, 6].map((n) => makeJob(`j-${n}`, { matchedLoopId: loop.id }));
+    const ws = { ...createCleanWorkspaceState(makeCv(), [loop]), jobs };
+    window.localStorage.setItem('ja_autopilot_v2_state', JSON.stringify(ws));
+    render(
+      <AutopilotProvider>
+        <AutopilotKpiStrip />
+        <LoopCard loop={loop} />
+      </AutopilotProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByText('Jobs Matched').parentElement).toHaveTextContent('6');
+    });
+    expect(screen.getByText('Matched').parentElement).toHaveTextContent('6');
+    window.localStorage.clear();
   });
 });

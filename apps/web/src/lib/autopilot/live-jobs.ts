@@ -58,7 +58,7 @@ function mergedSkills(state: AutopilotWorkspaceState, dto: LiveJobDto): string[]
       out.push(skill);
     }
   }
-  return out.slice(0, 10);
+  return out.slice(0, 12);
 }
 
 function resolveDtoPosting(dto: LiveJobDto): PostingEvidence {

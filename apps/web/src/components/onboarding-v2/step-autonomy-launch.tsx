@@ -27,7 +27,7 @@ const MODE_OPTIONS: readonly ModeOption[] = [
     mode: 'dream_review',
     title: 'Hybrid Autopilot (Recommended)',
     badge: 'Hold 92%+ Dream Roles',
-    description: 'Prepare tailored packets for strong matches. Hold top-fit dream roles for your review before Quick-Fill.',
+    description: 'Prepare tailored packets for strong matches. Hold top-fit dream roles for your review in the Guided Apply Kit.',
   },
   {
     mode: 'full_autopilot',
@@ -86,7 +86,7 @@ export function StepAutonomyLaunch(props: StepAutonomyLaunchProps): ReactElement
     <section aria-labelledby="step-autonomy-heading" className="space-y-4">
       <div>
         <h2 id="step-autonomy-heading" className="text-lg font-semibold tracking-tight text-ink">4. Hybrid Autopilot Autonomy</h2>
-        <p className="text-sm text-ink-secondary">Choose how hands-off you want packet prep and Quick-Fill across your active Role Loops.</p>
+        <p className="text-sm text-ink-secondary">Choose how hands-off you want packet prep and Guided Apply Kits across your active Role Loops.</p>
       </div>
       <ProcessingTelemetry />
       <div role="radiogroup" aria-label="Autopilot autonomy mode" className="space-y-3">

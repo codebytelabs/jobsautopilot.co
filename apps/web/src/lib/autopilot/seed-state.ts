@@ -105,7 +105,7 @@ const SEED_APPLICATION_SPECS: AppSpecTuple[] = [
   ],
   [
     'app-datadog', 'job-datadog', 'needs_1click', 'browser_companion', '35m ago',
-    'Paused cleanly at Workday login gate — ready for quick-fill.',
+    'Paused cleanly at external login gate — ready for Guided Apply review.',
     ['Share CloudScale 1,200+ node telemetry zero-drop architecture.', 'Discuss multi-region AWS failover and Terraform modules.'],
     'captcha_or_login',
   ],
@@ -115,7 +115,7 @@ const SEED_ACTIVITY_ROWS: EventTuple[] = [
   ['evt-1', '2m ago', 'loop-backend', 'Senior Backend Engineer', 'job-linear', 'Linear', 'Senior Backend Systems Engineer', 'auto_applied', 'Submitted to Linear after your confirmation.'],
   ['evt-2', '11m ago', 'loop-backend', 'Senior Backend Engineer', 'job-stripe', 'Stripe', 'Staff Infrastructure Engineer', 'held_dream_role', 'Held at 96% match (>=92% dream threshold) for your 1-click approval.'],
   ['evt-3', '24m ago', 'loop-founding', 'Founding Full-Stack Engineer', 'job-vercel', 'Vercel', 'Senior AI Platform Engineer', 'reply_received', 'Recruiter invited you to a 45-min technical architecture screen.'],
-  ['evt-4', '35m ago', 'loop-backend', 'Senior Backend Engineer', 'job-datadog', 'Datadog', 'Principal SRE & Telemetry Lead', 'paused_captcha', 'Paused cleanly at Workday login wall — ready for 1-click quick-fill.'],
+  ['evt-4', '35m ago', 'loop-backend', 'Senior Backend Engineer', 'job-datadog', 'Datadog', 'Principal SRE & Telemetry Lead', 'paused_captcha', 'Paused cleanly at external login wall — ready for Guided Apply review.'],
   ['evt-5', '42m ago', 'loop-founding', 'Founding Full-Stack Engineer', 'job-raycast', 'Raycast', 'Founding Product Engineer', 'auto_applied', 'Submitted to Raycast after your confirmation; screening active.'],
   ['evt-6', '58m ago', 'loop-ai', 'AI Platform Engineer', 'job-cohere', 'Cohere', 'AI Evaluation & RAG Engineer', 'restitched', 'Re-stitched Base CV for RAG & LLM Evals (93% Loop match).'],
 ];

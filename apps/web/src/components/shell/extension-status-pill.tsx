@@ -3,6 +3,7 @@
 import { ArrowUpRight, ChevronDown, Puzzle, Settings, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState, type ReactElement } from 'react';
+import { isQuickFillEnabled } from '../../lib/release-mode';
 
 interface HandshakeState {
   connected: boolean;
@@ -16,7 +17,7 @@ function useExtensionHandshake(): HandshakeState {
   const [status, setStatus] = useState<HandshakeState>({ connected: false, version: '0.1.0', supportedAtsCount: 112 });
 
   useEffect(() => {
-    if (typeof window === 'undefined') return undefined;
+    if (!isQuickFillEnabled() || typeof window === 'undefined') return undefined;
     const nonce = `ja-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
     const origin = window.location.origin;
     const onMessage = (event: MessageEvent): void => {
@@ -57,7 +58,20 @@ function BetaInstallSteps(): ReactElement {
   );
 }
 
+function GuidedApplySteps(): ReactElement {
+  return (
+    <div className="mt-2.5 rounded-lg border border-border bg-canvas p-2.5 text-[11px] text-ink-secondary">
+      <p className="font-semibold text-ink">How Guided Apply works</p>
+      <p className="mt-1 leading-relaxed">
+        Copy your Answer Vault, download your tailored PDF, open the official posting, and confirm once you click Submit.
+      </p>
+    </div>
+  );
+}
+
 function StatusPopover({ status, onClose }: { status: HandshakeState; onClose: () => void }): ReactElement {
+  const quickFillEnabled = isQuickFillEnabled();
+  const isConnected = quickFillEnabled && status.connected;
   const openGuidedPreview = (): void => {
     onClose();
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('ja:open-guided-apply'));
@@ -68,18 +82,18 @@ function StatusPopover({ status, onClose }: { status: HandshakeState; onClose: (
       <div className="flex items-start justify-between gap-2">
         <span className="flex items-center gap-2 text-xs font-semibold text-ink">
           <Puzzle className="size-3.5 text-cobalt" aria-hidden="true" />
-          {status.connected ? `Chrome Quick-Fill Extension · v${status.version}` : 'Guided Apply Mode (Human-Confirmed)'}
+          {isConnected ? `Chrome Quick-Fill Extension · v${status.version}` : 'Guided Apply Mode (Human-Confirmed)'}
         </span>
         <button type="button" onClick={onClose} aria-label="Close extension info" className="rounded p-0.5 text-ink-tertiary hover:text-ink">
           <X className="size-3.5" aria-hidden="true" />
         </button>
       </div>
       <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
-        {status.connected
+        {isConnected
           ? `Chrome Quick-Fill Extension is active across ${status.supportedAtsCount} ATS adapters. You always review and click Submit.`
-          : 'Built-in Guided Apply Mode (Human-Confirmed) gives you 1-click PDF download, Answer Vault copy, and employer form launch with zero auto-submit.'}
+          : 'Built-in Guided Apply Kit (Copy Answer Vault + Open Official Posting). You always review and click Submit — zero auto-submit.'}
       </p>
-      {!status.connected ? <BetaInstallSteps /> : null}
+      {!isConnected ? (quickFillEnabled ? <BetaInstallSteps /> : <GuidedApplySteps />) : null}
       <div className="mt-3 grid gap-2">
         <button type="button" onClick={openGuidedPreview} className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-cobalt-btn px-3 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
           <span>Open Guided Apply Kit</span>
@@ -97,7 +111,8 @@ function StatusPopover({ status, onClose }: { status: HandshakeState; onClose: (
 export function ExtensionStatusPill(): ReactElement {
   const status = useExtensionHandshake();
   const [open, setOpen] = useState(false);
-  const pillStyle = status.connected
+  const isConnected = isQuickFillEnabled() && status.connected;
+  const pillStyle = isConnected
     ? 'border-emerald/30 bg-emerald-tint text-emerald'
     : 'border-border-strong bg-surface text-ink hover:bg-surface-subtle';
 
@@ -105,7 +120,7 @@ export function ExtensionStatusPill(): ReactElement {
     <div className="relative">
       <button type="button" onClick={() => setOpen((prev) => !prev)} aria-expanded={open} className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium transition-colors ${pillStyle}`}>
         <Puzzle className="size-3.5 shrink-0" aria-hidden="true" />
-        <span>{status.connected ? 'Companion Connected' : 'Guided Apply Mode'}</span>
+        <span>{isConnected ? 'Companion Connected' : 'Guided Apply Mode'}</span>
         <ChevronDown className="size-3 opacity-70" aria-hidden="true" />
       </button>
       {open ? <StatusPopover status={status} onClose={() => setOpen(false)} /> : null}

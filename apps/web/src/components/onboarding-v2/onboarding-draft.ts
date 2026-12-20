@@ -3,6 +3,7 @@ import {
   type AutopilotMode,
   type AutopilotWorkspaceState,
   type BaseCvProfile,
+  type CountryWorkAuthAttestation,
   type ProfileLoop,
   type WorkArrangement,
 } from '@ja/core/types';
@@ -10,9 +11,21 @@ import { EMPTY_BASE_CV } from '../../lib/autopilot/seed-state';
 
 export const ONBOARDING_DRAFT_KEY = 'ja_onboarding_draft_v1';
 export const FREE_LOOP_LIMIT = 2;
+export const FREE_ACTIVE_LOOP_LIMIT = 1;
 export const DEFAULT_SALARY_AMOUNT = 150000;
 const DEFAULT_LOOP_ID = 'loop-primary-default';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ISO2_RE = /^[A-Z]{2}$/;
+
+export function filterAttestableIso2Countries(selected: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of selected) {
+    const code = raw.trim().toUpperCase();
+    if (ISO2_RE.test(code) && !seen.has(code)) { seen.add(code); out.push(code); }
+  }
+  return out;
+}
 
 export type DirtyFieldKey =
   | 'baseCv'
@@ -27,6 +40,7 @@ export type DirtyFieldKey =
   | 'visaSponsorshipNeeded'
   | 'noticePeriod'
   | 'workAuthorizationSummary'
+  | 'workAuthByCountry'
   | 'autonomyMode';
 
 export interface Step1ValidationErrors {
@@ -48,6 +62,7 @@ export interface OnboardingDraft {
   visaSponsorshipNeeded: boolean;
   noticePeriod: string;
   workAuthorizationSummary: string;
+  workAuthByCountry?: Record<string, CountryWorkAuthAttestation>;
   autonomyMode: AutopilotMode;
   workspaceSignature?: string;
   dirtyFields?: DirtyFieldKey[];
@@ -58,7 +73,8 @@ export function computeWorkspaceSignature(state: AutopilotWorkspaceState): strin
     .map((l) => `${l.id}:${l.isActive ? 1 : 0}:${l.minSalaryUsd}:${l.currency}:${l.targetCountries.join(',')}:${l.workModes.join(',')}`)
     .join(';');
   const vault = state.answerVault;
-  const vaultPart = `${vault?.noticePeriodLabel ?? ''}|${vault?.workAuthorizationSummary ?? ''}|${vault?.compensationExpectation ?? ''}`;
+  const authKeys = Object.keys(vault?.workAuthByCountry ?? {}).sort().join(',');
+  const vaultPart = `${vault?.noticePeriodLabel ?? ''}|${vault?.workAuthorizationSummary ?? ''}|${vault?.compensationExpectation ?? ''}|${authKeys}`;
   return [
     state.workspaceKind ?? 'pilot',
     state.baseCv.updatedAt,
@@ -183,6 +199,7 @@ export function createInitialDraft(): OnboardingDraft {
     visaSponsorshipNeeded: true,
     noticePeriod: '',
     workAuthorizationSummary: '',
+    workAuthByCountry: {},
     autonomyMode: 'dream_review',
   };
 }
@@ -210,6 +227,7 @@ export function createDraftFromWorkspace(state: AutopilotWorkspaceState): Onboar
     visaSponsorshipNeeded: primary?.visaSponsorshipNeeded ?? state.answerVault?.requireSponsorshipDefault ?? state.settings.preferVisaSponsors,
     noticePeriod: state.answerVault?.noticePeriodLabel ?? '',
     workAuthorizationSummary: state.answerVault?.workAuthorizationSummary ?? '',
+    workAuthByCountry: state.answerVault?.workAuthByCountry ? { ...state.answerVault.workAuthByCountry } : {},
     autonomyMode: resolvePrimaryAutonomyMode(state, primary),
     workspaceSignature: computeWorkspaceSignature(state),
     dirtyFields: [],

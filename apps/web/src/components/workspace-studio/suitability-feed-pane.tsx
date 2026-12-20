@@ -145,7 +145,7 @@ function StudioJobCard(props: {
   liveFetchedAt: string | null; onSelect: () => void; onQuickFill: () => void; onMarkSubmitted: () => void;
 }): ReactElement {
   const shell = props.isSelected ? 'border-cobalt bg-cobalt-tint/35' : 'border-border bg-surface hover:border-border-strong';
-  const actionLabel = props.extensionConnected ? 'Quick-Fill & Open Form' : 'Open Form + Copy Answers';
+  const actionLabel = isQuickFillEnabled() && props.extensionConnected ? 'Quick-Fill & Open Form' : 'Open Official Form + Copy Vault';
   return (
     <article className={`rounded-lg border p-3 transition-colors ${shell}`}>
       <StudioJobCardHeader entry={props.entry} liveFetchedAt={props.liveFetchedAt} isSelected={props.isSelected} onSelect={props.onSelect} />

@@ -33,10 +33,10 @@ const CAPABILITIES: readonly CapabilityCard[] = [
   },
   {
     code: '03',
-    badge: 'Honest HITL Lifecycle',
-    title: 'Human-Confirmed Quick-Fill (You click Submit)',
+    badge: 'Human-Confirmed Flow',
+    title: 'Guided Apply Kit (You Always Click Submit)',
     description:
-      '24/7 discovery & fact-locked tailoring + 1-Click Extension Quick-Fill (You always click Submit). No unattended cloud auto-submit — plus a Guided Apply Kit fallback anytime.',
+      '24/7 discovery & fact-locked tailoring + Guided Apply Kit (Copy Answer Vault + Open Official Posting — you always review & submit). No unattended auto-submit.',
     tone: 'amber',
     icon: 'shield',
   },

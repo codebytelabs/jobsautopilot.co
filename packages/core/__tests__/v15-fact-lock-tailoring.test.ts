@@ -162,7 +162,8 @@ describe('V15-01 fact-lock integrity', () => {
     expect(verifyAccentAngle('AWS and Terraform reliability platforms', cv)).toBe(true);
 
     const latencyCv = { ...cv, experiences: [{ ...cv.experiences[0]!, bullets: ['Cut p99 latency to 18ms in Go APIs.'] }] };
-    expect(verifyAccentAngle('High-throughput distributed Go APIs and sub-25ms p99 reliability', latencyCv)).toBe(true);
+    expect(verifyAccentAngle('High-throughput distributed Go APIs and sub-25ms p99 reliability', latencyCv)).toBe(false);
+    expect(verifyAccentAngle('Go APIs and sub-25ms p99 reliability', latencyCv)).toBe(true);
     expect(verifyAccentAngle('sub-10ms p99 reliability', latencyCv)).toBe(false);
   });
 });

@@ -194,8 +194,8 @@ describe('V15-05 Referrals discovery & minor polish fixes', () => {
     fireEvent.click(screen.getByRole('button', { name: /Guided Apply Mode/i }));
     const dialog = screen.getByRole('dialog', { name: /Extension and Guided Apply details/i });
     expect(dialog.textContent).not.toContain('apps/extension/.output');
-    expect(dialog).toHaveTextContent(/Closed Beta/i);
-    expect(dialog).toHaveTextContent(/Request the install bundle from the beta channel/i);
+    expect(dialog).toHaveTextContent(/Guided Apply Mode/i);
+    expect(dialog.textContent).not.toMatch(/Chrome Quick-Fill Extension/i);
 
     const feedbackBtn = screen.getByRole('button', { name: /Beta Feedback/i });
     expect(feedbackBtn.className).toContain('text-[11px]');

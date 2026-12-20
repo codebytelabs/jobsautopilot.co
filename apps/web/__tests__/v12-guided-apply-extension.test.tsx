@@ -24,6 +24,7 @@ describe('V12-04 Honest HITL GuidedApplyDrawer & Telemetry', () => {
   });
 
   afterEach(() => {
+    delete process.env['NEXT_PUBLIC_JA_RELEASE_MODE'];
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -97,7 +98,12 @@ describe('V12-04 Honest HITL GuidedApplyDrawer & Telemetry', () => {
 });
 
 describe('V12-04 ExtensionStatusPill honest mode distinction & install guide', () => {
-  it('shows Guided Apply Mode (Human-Confirmed), 3-step unpacked install, and /settings digest link', async () => {
+  afterEach(() => {
+    delete process.env['NEXT_PUBLIC_JA_RELEASE_MODE'];
+    vi.restoreAllMocks();
+  });
+
+  it('shows Guided Apply Mode (Human-Confirmed) with zero Quick-Fill claim in pilot mode', async () => {
     const { container } = render(<ExtensionStatusPill />);
 
     const pill = screen.getByRole('button', { name: /Guided Apply Mode/i });
@@ -105,7 +111,8 @@ describe('V12-04 ExtensionStatusPill honest mode distinction & install guide', (
 
     const dialog = screen.getByRole('dialog', { name: /Extension and Guided Apply details/i });
     expect(dialog).toHaveTextContent(/Guided Apply Mode \(Human-Confirmed\)/i);
-    expect(dialog).toHaveTextContent(/Chrome Quick-Fill Extension \(Closed Beta\)/i);
+    expect(dialog).toHaveTextContent(/How Guided Apply works/i);
+    expect(dialog).not.toHaveTextContent(/Chrome Quick-Fill Extension/i);
     expect(dialog).not.toHaveTextContent('apps/extension/.output/chrome-mv3');
 
     const settingsLink = screen.getByRole('link', { name: /Email Digest Setup in Settings/i });
@@ -113,7 +120,8 @@ describe('V12-04 ExtensionStatusPill honest mode distinction & install guide', (
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('switches to Companion Connected when JA_EXTENSION_PONG arrives', async () => {
+  it('switches to Companion Connected when JA_EXTENSION_PONG arrives in ashby_opt_in mode', async () => {
+    process.env['NEXT_PUBLIC_JA_RELEASE_MODE'] = 'ashby_opt_in';
     const postSpy = vi.spyOn(window, 'postMessage').mockImplementation((msg: unknown) => {
       const data = msg as { type?: string; nonce?: string };
       if (data?.type === 'JA_EXTENSION_PING' && data.nonce) {

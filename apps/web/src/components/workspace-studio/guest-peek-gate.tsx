@@ -13,7 +13,7 @@ function UnlockBanner(): ReactElement {
     <p className="pointer-events-auto m-4 rounded-xl border border-border-strong bg-surface/95 p-4 text-center shadow-lg backdrop-blur-xs">
       <span className="block text-sm font-semibold text-ink">See every ranked role</span>
       <span className="mt-1 block text-xs text-ink-secondary">
-        Create a free account to unlock the full suitability feed, exports, and Quick-Fill packets.
+        Create a free account to unlock the full suitability feed, exports, and Guided Apply Kits.
       </span>
       <Link
         href="/onboarding"

@@ -7,6 +7,8 @@ import {
   type PortalJob,
   type ProfileLoop,
 } from '@ja/core/types';
+import { getPlan } from '../billing/plans';
+import { checkWorkspaceQuotaTransition, type QuotaCheckSnapshot, type QuotaTransitionResult } from '../billing/quota-guard';
 import { getSourceTrustRank } from '../jobs/posting-evidence';
 import { findDuplicatePortalJob, type CustomJobImportInput } from './engine-runner';
 import { isExactSeedBaseCv } from './workspace-migration';
@@ -120,13 +122,67 @@ export function applyOnboardingState(
   };
 }
 
+export function countMatchedJobsForLoop(jobs: readonly PortalJob[], loopId: string): number {
+  return jobs.filter((job) => job.matchedLoopId === loopId).length;
+}
+
+export function syncLoopMatchedCounts(state: AutopilotWorkspaceState): AutopilotWorkspaceState {
+  return {
+    ...state,
+    loops: state.loops.map((loop) => ({
+      ...loop,
+      stats: { ...loop.stats, matchedCount: countMatchedJobsForLoop(state.jobs, loop.id) },
+    })),
+  };
+}
+
 export function applyImportedJobState(
   p: AutopilotWorkspaceState,
   input: CustomJobImportInput,
   built: PortalJob,
 ): AutopilotWorkspaceState {
   const existing = findDuplicatePortalJob(p.jobs, input);
-  if (!existing) return { ...p, jobs: [built, ...p.jobs] };
-  const merged = mergeImportedJobIntoExisting(existing, built);
-  return { ...p, jobs: p.jobs.map((j) => (j.id === existing.id ? merged : j)) };
+  const jobs = !existing
+    ? [built, ...p.jobs]
+    : p.jobs.map((j) => (j.id === existing.id ? mergeImportedJobIntoExisting(existing, built) : j));
+  return syncLoopMatchedCounts({ ...p, jobs });
+}
+
+type QuotaDenial = Extract<QuotaTransitionResult, { allowed: false }>;
+
+export function createFreeQuotaSnapshot(): QuotaCheckSnapshot {
+  const free = getPlan('aim_free');
+  return { planId: 'aim_free', roleProfilesLimit: free.roleProfilesLimit, activeLoopsLimit: free.activeLoopsLimit, trialStartedAt: null, trialEndsAt: null };
+}
+
+function projectQuota(s: AutopilotWorkspaceState) {
+  return { loops: s.loops.map((l) => ({ id: l.id, isActive: l.isActive })), masterAutopilotEnabled: s.settings.masterAutopilotEnabled };
+}
+
+function dispatchQuotaBlocked(denial: QuotaDenial, sourceAction: string): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('ja:quota-blocked', { detail: { error: denial.code, used: denial.used, limit: denial.limit, sourceAction } }));
+}
+
+export function checkAndNotifyQuota(
+  before: AutopilotWorkspaceState,
+  after: AutopilotWorkspaceState,
+  snapshot: QuotaCheckSnapshot,
+  sourceAction: string,
+  setBanner?: (m: string | null) => void,
+): boolean {
+  const res = checkWorkspaceQuotaTransition({ before: projectQuota(before), after: projectQuota(after), snapshot });
+  if (res.allowed) return true;
+  dispatchQuotaBlocked(res, sourceAction);
+  setBanner?.(res.message);
+  return false;
+}
+
+export function clampOnboardingLoops(loops: ProfileLoop[], snapshot: QuotaCheckSnapshot): ProfileLoop[] {
+  let activeUsed = 0;
+  return loops.slice(0, Math.max(0, snapshot.roleProfilesLimit)).map((loop) => {
+    if (!loop.isActive) return loop;
+    if (activeUsed < snapshot.activeLoopsLimit) { activeUsed += 1; return loop; }
+    return { ...loop, isActive: false };
+  });
 }

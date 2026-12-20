@@ -5,21 +5,9 @@ export const JD_NOISE = new Set([
   'you', 'your', 'role', 'team', 'work', 'experience', 'years', 'senior', 'staff', 'lead',
 ]);
 
-const GENERIC_ACRONYMS = new Set([
-  'APIS', 'SDKS', 'CLIS', 'SLAS', 'SLOS', 'KPIS', 'URLS', 'HTTP', 'JSON',
-  'REST', 'YAML', 'HTML', 'CSS', 'XML', 'CSV', 'PDF', 'SAAS', 'B2B', 'B2C',
-]);
-
-const KNOWN_TECH_TERMS = new Set([
-  'kafka', 'redis', 'grpc', 'rust', 'go', 'golang', 'python', 'typescript', 'javascript',
-  'java', 'kotlin', 'scala', 'elixir', 'ruby', 'php', 'csharp', 'swift', 'react', 'nextjs',
-  'nodejs', 'angular', 'vue', 'django', 'flask', 'fastapi', 'spring', 'kubernetes', 'k8s',
-  'docker', 'terraform', 'ansible', 'helm', 'aws', 'gcp', 'azure', 'cloudflare', 'datadog',
-  'prometheus', 'grafana', 'postgres', 'postgresql', 'mysql', 'mongodb', 'elasticsearch',
-  'clickhouse', 'snowflake', 'bigquery', 'dbt', 'airflow', 'spark', 'flink', 'rabbitmq',
-  'sqs', 'nats', 'graphql', 'rag', 'llm', 'pgvector', 'pinecone', 'pytorch', 'tensorflow',
-  'stripe', 'blockchain', 'solidity', 'web3', 'openai', 'anthropic', 'nginx', 'envoy',
-  'istio', 'cilium', 'ebpf', 'linux',
+const ACCENT_STOPWORDS = new Set([
+  'and', 'for', 'with', 'of', 'the', 'in', 'to', 'on', 'at', 'by', 'as', 'or', 'a', 'an',
+  'role', 'roles', 'systems', 'system', 'leveraging', 'focus', 'focused',
 ]);
 
 export function toLowerSet(items: readonly string[]): Set<string> {
@@ -93,23 +81,24 @@ function hasLatencyWithinBound(corpus: string, maxMs: number): boolean {
   return Array.from(corpus.matchAll(/(\d+(?:\.\d+)?)\s*ms\b/g)).some((m) => Number(m[1]) <= maxMs);
 }
 
-/** Returns true only when accentAngle contains no unverified tech, metric, or ungrammatical role claims. */
+function hasExactToken(haystackLower: string, tokenLower: string): boolean {
+  if (!tokenLower) return false;
+  const escaped = tokenLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`).test(haystackLower);
+}
+
+/** Returns true only when every non-stopword technical/domain token and metric claim in accentAngle exists in baseCv. */
 export function verifyAccentAngle(rawAngle: string, baseCv: BaseCvProfile): boolean {
   const angle = rawAngle.trim().replace(/[.!?]+$/, '').trim();
   if (!angle || /\bleveraging\b/i.test(angle) || /^(?:senior|staff|principal|lead|junior|associate|chief|head of|vp of)\s+/i.test(angle)) return false;
   const corpus = buildVerificationCorpus(baseCv);
   const lower = angle.toLowerCase();
-  if (corpus.includes(lower)) return true;
   if (Array.from(lower.matchAll(/\bsub-(\d+(?:\.\d+)?)\s*ms\b/g)).some((sub) => !hasLatencyWithinBound(corpus, Number(sub[1])))) return false;
   const noSub = lower.replace(/\bsub-\d+(?:\.\d+)?\s*ms\b/g, ' ');
-  if (Array.from(noSub.matchAll(/\b(zero-loss|zero-downtime|p\d\d|\d+(?:\.\d+)?%|\d+(?:\.\d+)?x|\d+(?:\.\d+)?\s*ms)\b/g)).some((c) => !hasWordMatch(corpus, c[1]!))) return false;
-  const tokens = angle.match(/[A-Za-z][A-Za-z0-9+#.-]*/g) ?? [];
-  return tokens.every((tok, i) => {
-    const tl = tok.toLowerCase();
-    if (GENERIC_ACRONYMS.has(tok.toUpperCase()) || /^sub-\d/i.test(tok)) return true;
-    if (KNOWN_TECH_TERMS.has(tl) && !hasWordMatch(corpus, tl)) return false;
-    return !(i > 0 && /^[A-Z]/.test(tok) && !/^[A-Z]{2,}s?$/.test(tok) && !hasWordMatch(corpus, tl));
-  });
+  if (Array.from(noSub.matchAll(/\b(zero-loss|zero-downtime|p\d\d|\d+(?:\.\d+)?%|\d+(?:\.\d+)?x|\d+(?:\.\d+)?\s*ms)\b/g)).some((c) => !hasExactToken(corpus, c[1]!))) return false;
+  const tokens = (angle.match(/\.?[A-Za-z][A-Za-z0-9+#.-]*/g) ?? []).map((t) => t.replace(/[.,;:]+$/, '')).filter(Boolean);
+  const meaningful = tokens.filter((tok) => !/^sub-\d/i.test(tok) && !ACCENT_STOPWORDS.has(tok.toLowerCase()));
+  return meaningful.length > 0 && meaningful.every((tok) => hasExactToken(corpus, tok.toLowerCase()));
 }
 
 export function buildSummary(baseCv: BaseCvProfile, loop: ProfileLoop, verifiedSkills: readonly string[]): string {
@@ -154,8 +143,16 @@ export function computeAtsScore(
   tripleCount: number,
   jobVerifiedCount: number,
 ): number {
-  if (job.requiredSkills.length === 0) return Math.min(100, 82 + Math.min(18, expCount * 4));
-  const raw = Math.round(45 + (jobVerifiedCount / job.requiredSkills.length) * 40 + Math.min(15, tripleCount * 5));
+  const uniqueRequiredCount = toLowerSet(job.requiredSkills).size;
+  if (uniqueRequiredCount === 0) {
+    return Math.min(75, 58 + Math.min(17, Math.max(0, expCount) * 4));
+  }
+  const matched = Math.min(uniqueRequiredCount, Math.max(0, jobVerifiedCount));
+  const coverage = matched / uniqueRequiredCount;
+  const structurePoints = Math.min(28, 20 + Math.max(0, expCount) * 2);
+  const raw = Math.round(structurePoints + coverage * 62 + Math.min(10, Math.max(0, tripleCount) * 3));
+  if (coverage < 0.5) return Math.max(0, Math.min(68, raw));
+  if (coverage < 1) return Math.max(0, Math.min(78, raw));
   return Math.max(0, Math.min(100, raw));
 }
 

@@ -1,10 +1,17 @@
 'use client';
 
-import type { WorkArrangement } from '@ja/core/types';
+import { resolveIsoCountryName } from '@ja/core/country';
+import type { CountryWorkAuthAttestation, WorkArrangement } from '@ja/core/types';
 import { ShieldCheck } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { CurrencySelector } from '../global-inputs/currency-selector';
 import { GlobalLocationPicker } from '../global-inputs/global-location-picker';
+import { filterAttestableIso2Countries } from './onboarding-draft';
+
+export interface WorkAuthEntryPatch {
+  authorizedNow: boolean | null;
+  needsSponsorship: boolean | null;
+}
 
 export interface StepRegionsCompProps {
   selectedCountries: string[];
@@ -15,6 +22,7 @@ export interface StepRegionsCompProps {
   visaSponsorshipNeeded: boolean;
   noticePeriod: string;
   workAuthorizationSummary: string;
+  workAuthByCountry?: Record<string, CountryWorkAuthAttestation>;
   onChangeLocations: (locations: string[]) => void;
   onChangeCurrency: (code: string) => void;
   onToggleWorkMode: (mode: WorkArrangement) => void;
@@ -22,6 +30,7 @@ export interface StepRegionsCompProps {
   onToggleVisa: () => void;
   onChangeNoticePeriod: (value: string) => void;
   onChangeWorkAuthorization: (value: string) => void;
+  onChangeWorkAuthCountry?: (iso2: string, patch: WorkAuthEntryPatch | null) => void;
 }
 
 const WORK_MODE_OPTIONS: ReadonlyArray<{ value: WorkArrangement; label: string }> = [
@@ -106,6 +115,67 @@ function VisaToggleCard({ visaSponsorshipNeeded, onToggleVisa }: { visaSponsorsh
   );
 }
 
+function boolToSelect(value: boolean | null | undefined): string {
+  if (value === true) return 'yes';
+  if (value === false) return 'no';
+  return 'unset';
+}
+
+function selectToBool(value: string): boolean | null {
+  if (value === 'yes') return true;
+  if (value === 'no') return false;
+  return null;
+}
+
+function CountryAuthRow({ iso2, entry, onChange }: { iso2: string; entry?: CountryWorkAuthAttestation | undefined; onChange: (patch: WorkAuthEntryPatch | null) => void }): ReactElement {
+  const name = resolveIsoCountryName(iso2);
+  const label = name !== iso2 ? `${name} (${iso2})` : iso2;
+  const authVal = entry?.authorizedNow ?? null;
+  const sponsorVal = entry?.needsSponsorship ?? null;
+  const update = (nextAuth: boolean | null, nextSponsor: boolean | null): void => {
+    onChange(nextAuth === null && nextSponsor === null ? null : { authorizedNow: nextAuth, needsSponsorship: nextSponsor });
+  };
+  return (
+    <div className="grid gap-2 rounded-lg border border-border bg-surface-subtle p-2.5 sm:grid-cols-3 sm:items-center">
+      <span className="text-xs font-semibold text-ink">{label}</span>
+      <label className="text-[11px] text-ink-secondary">
+        <span className="mb-0.5 block">Authorized in {iso2}?</span>
+        <select aria-label={`Authorized to work in ${iso2}`} value={boolToSelect(authVal)} onChange={(e) => update(selectToBool(e.target.value), sponsorVal)} className="w-full rounded-md border border-border bg-canvas px-2 py-1 text-xs text-ink">
+          <option value="unset">Not set</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </label>
+      <label className="text-[11px] text-ink-secondary">
+        <span className="mb-0.5 block">Needs sponsorship in {iso2}?</span>
+        <select aria-label={`Requires visa sponsorship in ${iso2}`} value={boolToSelect(sponsorVal)} onChange={(e) => update(authVal, selectToBool(e.target.value))} className="w-full rounded-md border border-border bg-canvas px-2 py-1 text-xs text-ink">
+          <option value="unset">Not set</option>
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </label>
+    </div>
+  );
+}
+
+function CountryWorkAuthCard({ selectedCountries, workAuthByCountry, onChangeWorkAuthCountry }: { selectedCountries: string[]; workAuthByCountry: Record<string, CountryWorkAuthAttestation>; onChangeWorkAuthCountry: (iso2: string, patch: WorkAuthEntryPatch | null) => void }): ReactElement | null {
+  const isoCountries = filterAttestableIso2Countries(selectedCountries);
+  if (isoCountries.length === 0) return null;
+  return (
+    <div className="space-y-2.5 rounded-xl border border-border bg-surface p-4">
+      <div>
+        <span className="block text-xs font-medium text-ink">Work authorization by country (explicit attestation)</span>
+        <p className="mt-0.5 text-[11px] text-ink-tertiary">Only countries you explicitly set are saved to your Answer Vault. Unset countries will ask you before applying.</p>
+      </div>
+      <div className="space-y-2">
+        {isoCountries.map((iso2) => (
+          <CountryAuthRow key={iso2} iso2={iso2} entry={workAuthByCountry[iso2]} onChange={(patch) => onChangeWorkAuthCountry(iso2, patch)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function StepRegionsComp(props: StepRegionsCompProps): ReactElement {
   return (
     <section aria-labelledby="step-regions-heading" className="space-y-4">
@@ -120,6 +190,9 @@ export function StepRegionsComp(props: StepRegionsCompProps): ReactElement {
         <CurrencySelector value={props.currencyCode} onChange={props.onChangeCurrency} />
       </div>
       <VisaToggleCard visaSponsorshipNeeded={props.visaSponsorshipNeeded} onToggleVisa={props.onToggleVisa} />
+      {props.onChangeWorkAuthCountry ? (
+        <CountryWorkAuthCard selectedCountries={props.selectedCountries} workAuthByCountry={props.workAuthByCountry ?? {}} onChangeWorkAuthCountry={props.onChangeWorkAuthCountry} />
+      ) : null}
       <AnswerVaultQuickFields noticePeriod={props.noticePeriod} workAuthorizationSummary={props.workAuthorizationSummary} onChangeNoticePeriod={props.onChangeNoticePeriod} onChangeWorkAuthorization={props.onChangeWorkAuthorization} />
     </section>
   );

@@ -41,7 +41,7 @@ const KICKRESUME_COMPARISON: ComparisonPageData = {
     {
       criterion: 'End-to-end workflow vs builder-only',
       jobsAutopilot:
-        'Multi-loop HITL Job Autopilot discovers roles globally, scores fit across 10 dimensions, pairs matched Cover Letters, and prepares 1-Click Quick-Fill packets.',
+        'Multi-loop Job Autopilot discovers roles globally, scores fit across 10 dimensions, pairs matched Cover Letters, and prepares Guided Apply Kits (Copy Answer Vault + Open Official Posting).',
       competitor:
         'Primarily a standalone resume and cover letter builder, leaving job discovery, multi-role targeting, and application tracking manual.',
     },
