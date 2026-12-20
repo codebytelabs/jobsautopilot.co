@@ -45,9 +45,9 @@ function StudioViewTabs(props: {
 }): ReactElement {
   const activeCls = 'bg-cobalt-btn text-ink-on-cobalt hover:bg-cobalt-hover';
   const idleCls = 'text-ink-secondary hover:text-ink';
-  const cls = 'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
+  const cls = 'shrink-0 whitespace-nowrap rounded-md px-2 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
   return (
-    <div className="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-lg border border-border bg-surface-subtle p-0.5">
+    <div className="flex max-w-full flex-nowrap items-center gap-0.5 overflow-x-auto rounded-lg border border-border bg-surface-subtle p-0.5 [scrollbar-width:none]">
       <div className="inline-flex shrink-0 flex-nowrap items-center gap-0.5" role="tablist" aria-label="CV studio views">
         <button type="button" role="tab" aria-selected={props.isPaper} onClick={props.onSelectPaper} className={`${cls} ${props.isPaper ? activeCls : idleCls}`}>Live CV Sheet</button>
         {STUDIO_TABS.map((t) => (

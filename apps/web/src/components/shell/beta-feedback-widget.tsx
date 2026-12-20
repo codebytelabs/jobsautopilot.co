@@ -150,8 +150,9 @@ function FeedbackDialogBody(props: DialogProps): ReactElement {
 
 function FeedbackDialog(props: DialogProps): ReactElement {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-end bg-ink/35 p-4 backdrop-blur-[1px] sm:items-center sm:justify-center" onClick={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="beta-feedback-modal-title" className="w-full max-w-md rounded-xl border border-border-strong bg-surface p-5 shadow-lg">
+    <div className="fixed inset-0 z-50 flex items-end justify-end p-4 sm:items-center sm:justify-center">
+      <button type="button" tabIndex={-1} aria-label="Close feedback backdrop" onClick={props.onClose} className="fixed inset-0 bg-ink/35 backdrop-blur-[1px]" />
+      <div role="dialog" aria-modal="true" aria-labelledby="beta-feedback-modal-title" className="relative z-10 w-full max-w-md rounded-xl border border-border-strong bg-surface p-5 shadow-lg">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 id="beta-feedback-modal-title" className="text-sm font-semibold text-ink">Closed Beta PMF Pulse</h2>
@@ -213,7 +214,7 @@ export function BetaFeedbackWidget(): ReactElement {
   const ctl = useFeedbackController();
   return (
     <>
-      <button type="button" onClick={() => ctl.setOpen(true)} aria-haspopup="dialog" aria-expanded={ctl.open} className="fixed bottom-16 end-2 z-30 inline-flex min-h-7 items-center gap-1 rounded-full border border-border bg-surface/90 px-2.5 py-1 text-[11px] font-medium text-ink-secondary shadow-sm backdrop-blur-sm transition-colors hover:border-cobalt-border hover:bg-cobalt-tint hover:text-cobalt md:bottom-2 md:end-2">
+      <button type="button" onClick={() => ctl.setOpen(true)} aria-haspopup="dialog" aria-expanded={ctl.open} className="fixed bottom-16 start-3 z-30 inline-flex min-h-7 items-center gap-1.5 rounded-full border border-border bg-surface/95 px-2.5 py-1 text-[11px] font-medium text-ink-secondary shadow-sm backdrop-blur-sm transition-colors hover:border-cobalt-border hover:bg-cobalt-tint hover:text-cobalt md:bottom-2 md:start-4">
         <MessageSquarePlus className="size-3.5 text-cobalt" aria-hidden="true" />
         <span>Beta Feedback</span>
       </button>

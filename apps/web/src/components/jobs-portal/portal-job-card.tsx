@@ -83,8 +83,8 @@ export function PortalJobCard({
   onSelect,
 }: PortalJobCardProps): ReactElement {
   const containerClass = isSelected
-    ? 'w-full rounded-lg border border-cobalt bg-cobalt-tint/35 p-3.5 text-start transition-colors'
-    : 'w-full rounded-lg border border-border bg-surface p-3.5 text-start transition-colors hover:border-border-strong hover:bg-surface-subtle';
+    ? 'w-full min-w-0 overflow-hidden rounded-lg border border-cobalt bg-cobalt-tint/35 p-3.5 text-start transition-colors'
+    : 'w-full min-w-0 overflow-hidden rounded-lg border border-border bg-surface p-3.5 text-start transition-colors hover:border-border-strong hover:bg-surface-subtle';
 
   return (
     <button

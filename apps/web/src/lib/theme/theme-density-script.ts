@@ -1,6 +1,7 @@
 'use client';
 
 import { useDensity, type DensityMode } from '@ja/ui';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 
 export type { DensityMode };
@@ -101,9 +102,14 @@ export function useSyncedDensity(): { density: DensityMode; setDensity: (next: D
 }
 
 export function ThemeDensitySync(): null {
+  const pathname = usePathname();
   const { setDensity } = useDensity();
   useSyncedTheme();
   useSyncedDensity();
+  useIsoLayoutEffect(() => {
+    setDataset(THEME_SPEC, readStored(THEME_SPEC));
+    setDataset(DENSITY_SPEC, readStored(DENSITY_SPEC));
+  }, [pathname]);
   useEffect(() => {
     const sync = (e: Event): void => {
       const d = (e as CustomEvent<unknown>).detail;

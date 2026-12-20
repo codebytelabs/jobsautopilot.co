@@ -82,11 +82,11 @@ export function OpenIntentBox({
       </div>
       <textarea
         id={textareaId}
-        rows={1}
+        rows={3}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Tell us in your own words what roles, countries/cities, remote setup, skills, visa needs, or industries to target or avoid..."
-        className="w-full resize-y rounded-lg border border-border bg-canvas px-3 py-2 text-start text-xs leading-relaxed text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none"
+        className="min-h-[72px] w-full resize-none rounded-lg border border-border bg-canvas px-3 py-2 text-start text-xs leading-relaxed text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none"
       />
       <SignalChipList chips={chips} />
     </div>

@@ -200,7 +200,7 @@ describe('V15-05 Referrals discovery & minor polish fixes', () => {
     const feedbackBtn = screen.getByRole('button', { name: /Beta Feedback/i });
     expect(feedbackBtn.className).toContain('text-[11px]');
     expect(feedbackBtn.className).toContain('md:bottom-2');
-    expect(feedbackBtn.className).toContain('md:end-2');
+    expect(feedbackBtn.className).toContain('md:start-4');
   });
 
   it('prefills EmailNotificationsCard digest input from baseCv.email and allows editing', async () => {

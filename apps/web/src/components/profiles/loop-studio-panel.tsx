@@ -2,7 +2,7 @@
 
 import { restitchCvForJob } from '@ja/core/tailoring';
 import type { AutopilotMode, BaseCvProfile, PortalJob, ProfileLoop, StretchMode, WorkArrangement } from '@ja/core/types';
-import { Sparkles } from 'lucide-react';
+import { Layers } from 'lucide-react';
 import { useMemo, useState, type ReactElement } from 'react';
 import { CurrencySelector } from '../global-inputs/currency-selector';
 import { GlobalLocationPicker } from '../global-inputs/global-location-picker';
@@ -36,9 +36,9 @@ function LoopRegionsWorkModes({ loop, onUpdate }: { loop: ProfileLoop; onUpdate:
         }}
         label="Target Countries & Regions"
       />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid items-end gap-3 sm:grid-cols-2">
         <CurrencySelector value={loop.currency} onChange={(currency) => onUpdate({ currency })} />
-        <label className="space-y-1 text-xs font-medium text-ink-secondary">
+        <label className="block space-y-1.5 text-xs font-medium text-ink-secondary">
           <span>Minimum Salary (annual)</span>
           <input
             type="number"
@@ -46,7 +46,7 @@ function LoopRegionsWorkModes({ loop, onUpdate }: { loop: ProfileLoop; onUpdate:
             step={1000}
             value={loop.minSalaryUsd}
             onChange={(e) => onUpdate({ minSalaryUsd: Number.parseInt(e.target.value, 10) || 0 })}
-            className="tabular-telemetry w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink"
+            className="tabular-telemetry h-9 w-full rounded-md border border-border bg-canvas px-3 text-xs text-ink focus:border-cobalt focus:outline-none"
           />
         </label>
       </div>
@@ -117,7 +117,7 @@ function LoopRestitchPreview({ baseCv, loop, sampleJob }: { baseCv: BaseCvProfil
     <div className="space-y-2.5 rounded-xl border border-cobalt/30 bg-cobalt-tint/30 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-cobalt">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />Live Role Loop Re-Stitch Preview ({sampleJob.company})
+          <Layers className="h-3.5 w-3.5" aria-hidden="true" />Live Role Loop Re-Stitch Preview ({sampleJob.company})
         </span>
         <bdi dir="ltr" className="tabular-telemetry rounded bg-emerald-tint px-2 py-0.5 text-xs font-semibold text-emerald">ATS {packet.atsCompatibilityScore}%</bdi>
       </div>

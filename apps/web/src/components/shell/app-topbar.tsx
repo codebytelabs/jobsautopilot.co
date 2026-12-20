@@ -12,20 +12,15 @@ import { ExtensionStatusPill } from './extension-status-pill';
 import { NewLoopModal } from './new-loop-modal';
 import { ThemeToggle } from './theme-toggle';
 
-function MasterAutopilotButton(props: { enabled: boolean; activeLoopsCount: number; dailyCap: number; onToggle: () => void }): ReactElement {
+function MasterAutopilotButton(props: { enabled: boolean; onToggle: () => void }): ReactElement {
   const pillStyle = props.enabled
     ? 'border-emerald/30 bg-emerald-tint text-emerald'
     : 'border-border bg-surface-subtle text-ink-secondary hover:text-ink';
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      <button type="button" onClick={props.onToggle} aria-pressed={props.enabled} className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt 2xl:h-9 2xl:px-3 ${pillStyle}`}>
-        <Power className="size-3.5 shrink-0" aria-hidden="true" />
-        <span>{props.enabled ? 'Autopilot ON' : 'Autopilot Paused'}</span>
-      </button>
-      <span className="hidden whitespace-nowrap text-xs text-ink-secondary 2xl:inline">
-        <bdi dir="ltr" className="tabular-telemetry font-medium text-ink">{props.activeLoopsCount}</bdi> Active · Cap <bdi dir="ltr" className="tabular-telemetry font-medium text-ink">{props.dailyCap}</bdi>
-      </span>
-    </div>
+    <button type="button" onClick={props.onToggle} aria-pressed={props.enabled} className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${pillStyle}`}>
+      <Power className="size-3.5 shrink-0" aria-hidden="true" />
+      <span>{props.enabled ? 'Autopilot ON' : 'Autopilot Paused'}</span>
+    </button>
   );
 }
 
@@ -33,20 +28,23 @@ function QuotaUsagePills(props: {
   exportsRemaining: number; exportsLimit: number; isFreePlan: boolean;
   profilesCount: number; profilesLimit: number; trialDaysRemaining: number | null;
 }): ReactElement {
-  const pill = 'tabular-telemetry shrink-0 whitespace-nowrap rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-cobalt-border hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
+  const pill = 'tabular-telemetry inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-cobalt-border hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
   return (
-    <Link href="/billing" title="View plan usage and billing" className="flex min-w-0 shrink-0 items-center gap-1.5">
+    <Link href="/billing" title="View plan usage and billing" className="flex shrink-0 items-center gap-1.5">
       <span className={pill}>
         <bdi dir="ltr">{props.exportsRemaining}/{props.exportsLimit}</bdi>{' '}
-        {props.isFreePlan ? 'free exports' : 'exports'}
-        <span className="hidden 2xl:inline"> left</span>
+        <span>{props.isFreePlan ? 'free exports' : 'exports'}</span>
+        <span className="sr-only"> left</span>
       </span>
-      <span className={pill}>
-        Profiles <bdi dir="ltr">{props.profilesCount}/{props.profilesLimit}</bdi>
+      <span className={`${pill} hidden sm:inline-flex`}>
+        <span>Profiles</span>{' '}
+        <bdi dir="ltr">{props.profilesCount}/{props.profilesLimit}</bdi>
       </span>
       {props.trialDaysRemaining !== null ? (
-        <span className="tabular-telemetry hidden shrink-0 whitespace-nowrap rounded-full border border-cobalt-border bg-cobalt-tint px-2 py-0.5 text-[11px] font-medium text-cobalt 2xl:inline-flex">
-          Trial <bdi dir="ltr">{props.trialDaysRemaining}d</bdi> left
+        <span className="tabular-telemetry hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-cobalt-border bg-cobalt-tint px-2 py-0.5 text-[11px] font-medium text-cobalt min-[1680px]:inline-flex">
+          <span>Trial</span>{' '}
+          <bdi dir="ltr">{props.trialDaysRemaining}d</bdi>{' '}
+          <span>left</span>
         </span>
       ) : null}
     </Link>
@@ -55,17 +53,19 @@ function QuotaUsagePills(props: {
 
 function TopbarActions(props: { onRunCycle: () => void; onOpenNewLoop: () => void }): ReactElement {
   return (
-    <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1 xl:gap-1.5 2xl:flex-nowrap">
-      <CommandPalette onRunCycle={props.onRunCycle} className="h-8 px-2 2xl:h-9 2xl:px-2.5" />
-      <ExtensionStatusPill />
-      <div className="hidden 2xl:block">
+    <div className="flex min-w-0 shrink-0 items-center justify-end gap-1.5">
+      <CommandPalette onRunCycle={props.onRunCycle} className="h-8 px-2" />
+      <div className="hidden md:block">
+        <ExtensionStatusPill />
+      </div>
+      <div className="hidden min-[1800px]:block">
         <DensityToggle />
       </div>
-      <button type="button" onClick={props.onRunCycle} className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-cobalt-btn px-2.5 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt 2xl:h-9 2xl:px-3">
+      <button type="button" onClick={props.onRunCycle} className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-cobalt-btn px-2.5 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
         <Play className="size-3.5 shrink-0" aria-hidden="true" />
-        <span>Run <span className="sr-only 2xl:not-sr-only">Autopilot </span>Cycle</span>
+        <span>Run <span className="sr-only">Autopilot </span>Cycle</span>
       </button>
-      <button type="button" onClick={props.onOpenNewLoop} className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-strong bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt 2xl:h-9">
+      <button type="button" onClick={props.onOpenNewLoop} className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-strong bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
         <span>+ New Loop</span>
       </button>
       <ThemeToggle />
@@ -119,10 +119,10 @@ export function AppTopbar(): ReactElement {
 
   return (
     <>
-      <header className="sticky top-0 z-20 max-w-full overflow-x-clip border-b border-border bg-surface/95 backdrop-blur-sm">
-        <div className="flex min-h-14 max-w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2 sm:px-4 2xl:h-14 2xl:flex-nowrap 2xl:py-0">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
-            <MasterAutopilotButton enabled={state.settings.masterAutopilotEnabled} activeLoopsCount={activeLoopsCount} dailyCap={state.settings.dailyApplicationCap} onToggle={toggleMasterAutopilot} />
+      <header className="sticky top-0 z-20 max-w-full border-b border-border bg-surface/95 backdrop-blur-sm">
+        <div className="flex min-h-14 max-w-full flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2 sm:px-4 lg:h-14 lg:flex-nowrap lg:py-0">
+          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
+            <MasterAutopilotButton enabled={state.settings.masterAutopilotEnabled} onToggle={toggleMasterAutopilot} />
             <QuotaUsagePills
               exportsRemaining={ctrl.snap?.downloadsRemaining ?? 3}
               exportsLimit={ctrl.snap?.downloadsLimit ?? 3}

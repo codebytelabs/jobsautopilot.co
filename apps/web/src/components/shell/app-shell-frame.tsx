@@ -30,7 +30,7 @@ export function AppShellFrame({ children }: { children: ReactNode }): ReactEleme
       <AppSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <AppTopbar />
-        <main id="main-content" className="min-w-0 flex-1 overflow-x-hidden p-4 pb-20 md:p-6 md:pb-6">
+        <main id="main-content" className="min-w-0 flex-1 overflow-x-hidden p-4 pb-28 md:p-6 md:pb-8">
           {children}
         </main>
       </div>

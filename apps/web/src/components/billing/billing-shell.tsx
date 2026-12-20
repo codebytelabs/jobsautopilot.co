@@ -149,8 +149,8 @@ function BillingPlanCard({
   return (
     <article className={`flex flex-col justify-between rounded-xl border p-5 text-start ${highlighted ? 'border-cobalt bg-surface shadow-sm' : 'border-border bg-surface'}`}>
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <h3 className="font-sans text-base font-semibold text-ink">{plan.label}</h3>
+        <div className="flex flex-col items-start gap-1.5">
+          <h3 className="font-sans text-sm font-semibold leading-snug text-ink">{plan.label}</h3>
           <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${plan.neverAutoRenew ? 'border-emerald-border bg-emerald-tint text-emerald' : 'border-cobalt-border bg-cobalt-tint text-cobalt'}`}>
             {badgeText}
           </span>
@@ -300,7 +300,7 @@ export function BillingShell({ stripeLive = false, razorpayLive = false }: Billi
       <CheckoutNoticeBanner notice={checkoutNotice} />
       <section aria-labelledby="billing-plans-heading" className="space-y-3">
         <h2 id="billing-plans-heading" className="font-sans text-lg font-semibold text-ink">Available Plans &amp; Passes</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           {BILLING_PLANS.map((id) => <BillingPlanCard key={id} id={id} isCurrent={id === activeEnt.planId} highlighted={id === highlightedPlan} onSelect={selectPlan} />)}
         </div>
       </section>

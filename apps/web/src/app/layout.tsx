@@ -59,6 +59,8 @@ function resolveDocumentDirection(locale: string): 'rtl' | 'ltr' {
   return RTL_LOCALES.has(locale) ? 'rtl' : 'ltr';
 }
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('ja_theme');if(t!=='dark'&&t!=='light'){var m=document.cookie.match(/(?:^|; )ja_theme=(dark|light)/);t=m?m[1]:'light';}document.documentElement.dataset.theme=t;var d=localStorage.getItem('ja_density');if(d==='calm'||d==='command'){document.documentElement.dataset.density=d;}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>): ReactElement {
@@ -80,6 +82,9 @@ export default function RootLayout({
       suppressHydrationWarning
       className={fontClasses}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh bg-canvas font-sans text-ink antialiased">
         <DensityProvider enableKeyboardToggle={false}>
           <ThemeDensitySync />

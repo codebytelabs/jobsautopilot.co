@@ -242,13 +242,14 @@ export interface CvFormatExportBarProps extends CvExportToolbarProps {
 }
 
 export function CvFormatExportBar({ archetype, theme, onThemeChange, selectedArchetype, onArchetypeChange, pageDensity = 'auto', onPageDensityChange, ...toolbarProps }: CvFormatExportBarProps): ReactElement {
+  const shortArchetype = archetype.label.split('(')[0]?.trim() || archetype.label;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div className="flex items-center gap-1.5">
           <label className="shrink-0 text-xs font-medium text-ink-secondary" htmlFor="cv-archetype-select">Format</label>
-          <select id="cv-archetype-select" value={selectedArchetype} onChange={(e) => onArchetypeChange(e.target.value as CvArchetypeId)} className="min-w-[148px] max-w-[240px] truncate rounded-md border border-border bg-surface py-1 pl-2 pr-7 text-xs text-ink">
-            <option value="auto">Auto ({archetype.label})</option>
+          <select id="cv-archetype-select" value={selectedArchetype} onChange={(e) => onArchetypeChange(e.target.value as CvArchetypeId)} className="w-[178px] max-w-[240px] truncate rounded-md border border-border bg-surface py-1 pl-2 pr-7 text-xs text-ink sm:w-[200px]">
+            <option value="auto">Auto ({shortArchetype})</option>
             {ARCHETYPE_IDS.map((id) => (<option key={id} value={id}>{CV_ARCHETYPES[id].label}</option>))}
           </select>
         </div>

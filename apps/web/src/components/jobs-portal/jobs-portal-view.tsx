@@ -144,8 +144,8 @@ function JobsSplitPane({
   const activeLoop = selectedJob ? resolveJobLoop(selectedJob, loopFilterId, loopById, defaultActiveLoop) : defaultActiveLoop;
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(320px,420px)_1fr]">
-      <section aria-label="Matched jobs list" className="space-y-2.5">
+    <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(320px,420px)_minmax(0,1fr)]">
+      <section aria-label="Matched jobs list" className="min-w-0 space-y-2.5">
         {jobs.map((job) => (
           <PortalJobCard
             key={job.id}
@@ -185,7 +185,7 @@ export function JobsPortalView(): ReactElement {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <PortalHeader filteredJobs={filteredJobs} />
       <PortalFilterBar filters={filters} loops={state.loops} resultCount={filteredJobs.length} onChange={setFilters} onOpenImport={() => setIsImportOpen(true)} />
       {filteredJobs.length === 0 ? (

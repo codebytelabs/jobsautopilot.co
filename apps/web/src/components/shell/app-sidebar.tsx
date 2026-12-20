@@ -13,20 +13,20 @@ import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 
 type SidebarCounts = { activeLoops: number; openJobs: number; appliedTotal: number };
 
-interface NavTabItem { href: string; label: string; icon: LucideIcon }
+interface NavTabItem { href: string; label: string; mobileLabel: string; icon: LucideIcon }
 
 const MAIN_NAV_TABS: readonly NavTabItem[] = [
-  { href: '/studio', label: 'Studio', icon: LayoutTemplate },
-  { href: '/autopilot', label: 'Autopilot', icon: Radar },
-  { href: '/jobs', label: 'Jobs Portal', icon: Briefcase },
-  { href: '/applications', label: 'Applied', icon: CheckCircle2 },
-  { href: '/profiles', label: 'My Profiles & CVs', icon: FileText },
+  { href: '/studio', label: 'Studio', mobileLabel: 'Studio', icon: LayoutTemplate },
+  { href: '/autopilot', label: 'Autopilot', mobileLabel: 'Autopilot', icon: Radar },
+  { href: '/jobs', label: 'Jobs Portal', mobileLabel: 'Jobs', icon: Briefcase },
+  { href: '/applications', label: 'Applied', mobileLabel: 'Applied', icon: CheckCircle2 },
+  { href: '/profiles', label: 'My Profiles & CVs', mobileLabel: 'Profiles', icon: FileText },
 ];
 
 const UTILITY_NAV_LINKS: readonly NavTabItem[] = [
-  { href: '/offers', label: 'Offers', icon: Scale },
-  { href: '/referrals', label: 'Referrals', icon: Users },
-  { href: '/settings', label: 'Settings', icon: Settings },
+  { href: '/offers', label: 'Offers', mobileLabel: 'Offers', icon: Scale },
+  { href: '/referrals', label: 'Referrals', mobileLabel: 'Referrals', icon: Users },
+  { href: '/settings', label: 'Settings', mobileLabel: 'Settings', icon: Settings },
 ];
 
 function isTabActive(pathname: string, href: string): boolean {
@@ -122,7 +122,7 @@ export function AppSidebar(): ReactElement {
   const counts = sidebarNavCounts(state);
 
   return (
-    <aside aria-label="Primary workspace navigation" className="hidden w-64 shrink-0 flex-col justify-between overflow-y-auto border-e border-border bg-surface p-4 md:sticky md:top-0 md:flex md:h-dvh lg:sticky lg:top-0 lg:h-dvh">
+    <aside aria-label="Primary workspace navigation" className="hidden w-64 shrink-0 flex-col justify-between overflow-y-auto border-e border-border bg-surface p-4 md:sticky md:top-0 md:flex md:h-dvh md:pb-12 lg:sticky lg:top-0 lg:h-dvh">
       <SidebarTopBlock pathname={pathname} counts={counts} />
       <div className="border-t border-border pt-3">
         <Link href="/onboarding" className="flex min-h-9 items-center gap-2 rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink">
@@ -150,7 +150,7 @@ export function MobileBottomNav(): ReactElement {
             className={`flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-center text-[11px] font-medium transition-colors ${active ? 'text-cobalt' : 'text-ink-secondary hover:text-ink'}`}
           >
             <Icon className="size-4 shrink-0" aria-hidden="true" />
-            <span className="max-w-full truncate">{item.label}</span>
+            <span className="max-w-full truncate">{item.mobileLabel}</span>
           </Link>
         );
       })}

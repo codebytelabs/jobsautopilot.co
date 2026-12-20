@@ -28,15 +28,15 @@ function InspectorHeader({ job, loop }: { job: PortalJob; loop: ProfileLoop }): 
   return (
     <header className="border-b border-border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
             <span className="font-semibold text-ink">{job.company}</span>
             <span>·</span>
             <span>{job.atsProvider}</span>
             <span>·</span>
-            <span>{job.location}</span>
+            <span className="break-words">{job.location}</span>
           </div>
-          <h2 className="mt-1 font-sans text-lg font-semibold tracking-tight text-ink">{job.title}</h2>
+          <h2 className="mt-1 break-words font-sans text-lg font-semibold tracking-tight text-ink">{job.title}</h2>
         </div>
         <span className={`tabular-telemetry rounded-md border px-2.5 py-1 text-sm font-semibold ${matchTone.className}`}>
           <bdi dir="ltr">{job.matchScore}%</bdi> Match
@@ -276,7 +276,7 @@ export function PortalJobInspector({
   );
 
   return (
-    <article aria-label={`Job inspector for ${job.title} at ${job.company}`} className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
+    <article aria-label={`Job inspector for ${job.title} at ${job.company}`} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface">
       <InspectorHeader job={job} loop={loop} />
       <div className="space-y-4 p-4">
         <EligibilityGateBanner result={eligibility} />
