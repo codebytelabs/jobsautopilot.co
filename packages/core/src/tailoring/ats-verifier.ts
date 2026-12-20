@@ -14,6 +14,14 @@ export interface AtsKeywordCoverage {
   readonly missingKeywords: readonly string[];
 }
 
+export interface KeywordCoverageResult {
+  readonly matchedTerms: readonly string[];
+  readonly missingTerms: readonly string[];
+  readonly matchedCount: number;
+  readonly totalCount: number;
+  readonly label: string;
+}
+
 export interface AtsEvaluation {
   readonly score: number;
   readonly estimatedPages: number;
@@ -23,6 +31,8 @@ export interface AtsEvaluation {
   readonly matchedKeywordCount?: number;
   readonly missingKeywordCount?: number;
   readonly totalKeywordCount?: number;
+  readonly keywordCoverage?: KeywordCoverageResult;
+  readonly parseQualityLabel?: string;
 }
 
 const PHOTO_WARN_ARCHETYPES = new Set<CanonicalArchetypeId>([
@@ -155,6 +165,56 @@ function computeKeywordAwareScore(
   };
 }
 
+function escapeTermRegex(term: string): string {
+  return term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function termPresentInText(visibleText: string, term: string): boolean {
+  const clean = term.trim();
+  if (!clean) return false;
+  const pattern = new RegExp(`(?<![A-Za-z0-9+#.])${escapeTermRegex(clean)}(?![A-Za-z0-9+#.-])`, 'i');
+  return pattern.test(visibleText);
+}
+
+/** Computes exact unique keyword coverage ("N of M" or "No requirements available") without opaque percentages. */
+export function computeKeywordCoverage(
+  visibleText: string,
+  requiredTerms: readonly string[],
+): KeywordCoverageResult {
+  const uniqueTerms = dedupeKeywords(requiredTerms);
+  if (uniqueTerms.length === 0) {
+    return { matchedTerms: [], missingTerms: [], matchedCount: 0, totalCount: 0, label: 'No requirements available' };
+  }
+  const matchedTerms: string[] = [];
+  const missingTerms: string[] = [];
+  for (const term of uniqueTerms) {
+    if (termPresentInText(visibleText, term)) matchedTerms.push(term);
+    else missingTerms.push(term);
+  }
+  return {
+    matchedTerms,
+    missingTerms,
+    matchedCount: matchedTerms.length,
+    totalCount: uniqueTerms.length,
+    label: `${matchedTerms.length} of ${uniqueTerms.length}`,
+  };
+}
+
+function buildKeywordCoverageSummary(keywordCoverage?: AtsKeywordCoverage): KeywordCoverageResult | undefined {
+  if (!keywordCoverage) return undefined;
+  const matchedTerms = dedupeKeywords(keywordCoverage.matchedKeywords);
+  const matchedSet = new Set(matchedTerms.map((k) => k.toLowerCase()));
+  const missingTerms = dedupeKeywords(keywordCoverage.missingKeywords).filter((k) => !matchedSet.has(k.toLowerCase()));
+  const totalCount = matchedTerms.length + missingTerms.length;
+  return {
+    matchedTerms,
+    missingTerms,
+    matchedCount: matchedTerms.length,
+    totalCount,
+    label: totalCount === 0 ? 'No requirements available' : `${matchedTerms.length} of ${totalCount}`,
+  };
+}
+
 export function evaluateCompiledCvAts(
   input: CvCompilerInput,
   keywordCoverage?: AtsKeywordCoverage,
@@ -162,14 +222,18 @@ export function evaluateCompiledCvAts(
   const policy = CV_ARCHETYPES[input.archetype];
   const checks = buildStructuralChecks(input);
   const scored = computeKeywordAwareScore(checks, keywordCoverage);
+  const coverageSummary = buildKeywordCoverageSummary(keywordCoverage);
   const estimatedPages = estimatePages(input);
   const maxPages = policy.maxPages;
+  const structuralFails = checks.filter((c) => c.label !== 'JD keyword coverage' && !c.ok).length;
   return {
     score: scored.score,
     estimatedPages,
     maxPages,
     fitsPageBudget: estimatedPages <= maxPages,
     checks,
+    parseQualityLabel: structuralFails === 0 ? 'Pre-export structure OK' : `${structuralFails} structure issue(s)`,
+    ...(coverageSummary ? { keywordCoverage: coverageSummary } : {}),
     ...(scored.totalKeywordCount !== undefined ? {
       matchedKeywordCount: scored.matchedKeywordCount,
       missingKeywordCount: scored.missingKeywordCount,

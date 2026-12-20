@@ -2,31 +2,16 @@
 
 import type { ApplicationStage, AppliedApplication } from '@ja/core/types';
 import { getMatchTone, getStageTone } from '@ja/ui';
-import { Eye, Zap } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import type { ReactElement } from 'react';
-
-const STAGE_LABELS: Record<ApplicationStage, string> = {
-  needs_1click: 'Needs 1-Click',
-  auto_applied: 'Submitted',
-  screening: 'Screening',
-  interview: 'Interview',
-  offer: 'Offer',
-  archived: 'Archived',
-};
-
-function getStageLabel(app: AppliedApplication): string {
-  if (app.stage === 'auto_applied') {
-    return app.appliedVia === 'autopilot_24_7' ? 'Submitted' : 'Manually Submitted';
-  }
-  return STAGE_LABELS[app.stage];
-}
+import { getApplicationStageDisplayLabel, isConfirmedSelfReported } from '../../lib/autopilot/submission-state';
 
 function stageToneClass(stage: ApplicationStage): string {
   return getStageTone(stage === 'needs_1click' ? 'needs_1_click' : stage).className;
 }
 
 const STAGE_OPTIONS: ReadonlyArray<{ value: ApplicationStage; label: string }> = [
-  { value: 'needs_1click', label: 'Needs 1-Click' },
+  { value: 'needs_1click', label: 'Packet prepared' },
   { value: 'auto_applied', label: 'Submitted' },
   { value: 'screening', label: 'Screening' },
   { value: 'interview', label: 'Interview' },
@@ -47,7 +32,7 @@ function RowActions({
     <div className="inline-flex items-center gap-2">
       {app.stage === 'needs_1click' ? (
         <button type="button" onClick={() => onApproveJob(app.jobId)} className="inline-flex items-center gap-1 rounded-md bg-cobalt-btn px-2.5 py-1 text-xs font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
-          <Zap className="h-3 w-3" aria-hidden="true" /><span>Approve</span>
+          <span>Review application</span>
         </button>
       ) : null}
       <button type="button" onClick={() => onSelect(app.id)} className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink hover:border-border-strong">
@@ -64,13 +49,16 @@ function StageSelectCell({
   app: AppliedApplication;
   onMoveStage: (id: string, stage: ApplicationStage) => void;
 }): ReactElement {
+  const confirmed = isConfirmedSelfReported(app);
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className={`inline-flex shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${stageToneClass(app.stage)}`}>
-        {getStageLabel(app)}
+        {getApplicationStageDisplayLabel(app)}
       </span>
       <select aria-label={`Stage for ${app.company}`} value={app.stage} onChange={(e) => onMoveStage(app.id, e.target.value as ApplicationStage)} className="rounded-md border border-border bg-canvas px-2 py-1 text-xs text-ink">
-        {STAGE_OPTIONS.map((opt) => (<option key={opt.value} value={opt.value}>{opt.label}</option>))}
+        {STAGE_OPTIONS.map((opt) => (
+          <option key={opt.value} value={opt.value} disabled={opt.value === 'auto_applied' && !confirmed}>{opt.label}</option>
+        ))}
       </select>
     </div>
   );

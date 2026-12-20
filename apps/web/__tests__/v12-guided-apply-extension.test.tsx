@@ -67,18 +67,12 @@ describe('V12-04 Honest HITL GuidedApplyDrawer & Telemetry', () => {
 
     const submitBtn = screen.getByRole('button', { name: /I Submitted — Log to Applied/i });
     fireEvent.click(submitBtn);
-    expect(onMarkSubmitted).toHaveBeenCalledWith(app.jobId);
-    expect(screen.getByRole('button', { name: /Submitted — Logged to Applied/i })).toBeInTheDocument();
+    expect(onMarkSubmitted).not.toHaveBeenCalled();
 
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith(
-        '/api/public/telemetry',
-        expect.objectContaining({
-          method: 'POST',
-          body: JSON.stringify({ event: 'application_submitted', meta: { atsProvider: app.atsProvider } }),
-        }),
-      );
-    });
+    const confirmDialog = screen.getByRole('dialog', { name: /Did you submit this application on the employer’s site\?/i });
+    fireEvent.click(confirmDialog.querySelectorAll('button')[2]!);
+    expect(onMarkSubmitted).toHaveBeenCalledWith(app.jobId);
+    expect(screen.getByRole('button', { name: /Submitted by you/i })).toBeInTheDocument();
 
     expect(await axe(container)).toHaveNoViolations();
   });

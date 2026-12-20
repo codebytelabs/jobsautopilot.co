@@ -185,6 +185,8 @@ export function createCleanWorkspaceState(
       lastCycleAtLabel: 'Not run yet',
     },
     answerVault: DEFAULT_ANSWER_VAULT,
+    schemaVersion: 2,
+    workspaceKind: 'pilot',
   };
 }
 
@@ -200,4 +202,6 @@ export const INITIAL_AUTOPILOT_STATE: AutopilotWorkspaceState = {
   activityFeed: SEED_ACTIVITY_ROWS.map(buildSeedEvent),
   settings: SEED_SETTINGS,
   answerVault: DEFAULT_ANSWER_VAULT,
+  schemaVersion: 2,
+  workspaceKind: 'demo',
 };

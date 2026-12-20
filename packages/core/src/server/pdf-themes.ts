@@ -104,7 +104,7 @@ function drawHeader(cursor: PdfCursor, doc: CanonicalCvDocument, spec: ThemeSpec
   if (hasPhoto) drawPhotoSlotBox(cursor, startY, spec);
   const nameText = spec.uppercaseName ? doc.contact.fullName.toUpperCase() : doc.contact.fullName;
   drawTextLines(cursor, nameText, { font: cursor.fonts.bold, size: spec.nameSize, lineHeight: spec.nameSize + 4, color: theme === 'executive_international' ? spec.accent : spec.primary, align: spec.align, maxWidth: maxW });
-  if (doc.contact.headline && spec.headerBar !== 'none') {
+  if (doc.contact.headline) {
     drawTextLines(cursor, doc.contact.headline, { font: cursor.fonts.italic, size: 9.8, lineHeight: 13, color: spec.muted, align: spec.align, maxWidth: maxW });
   }
   drawContactSegments(cursor, buildContactSegments(doc), {

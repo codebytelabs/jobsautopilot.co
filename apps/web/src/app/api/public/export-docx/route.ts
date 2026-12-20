@@ -1,5 +1,6 @@
-import { DocxResumePayloadSchema, generateDocxBuffer } from '@ja/core/server/docx';
 import type { CanonicalArchetypeId } from '@ja/core/country';
+import { DocxResumePayloadSchema, generateDocxBuffer } from '@ja/core/server/docx';
+import { verifyDocumentClaimsBeforeExport } from '@ja/core/tailoring';
 import {
   AnswerVaultSchema,
   AppliedApplicationSchema,
@@ -98,21 +99,29 @@ function resolveArchetype(value: z.infer<typeof CvArchetypeIdSchema> | undefined
   return value;
 }
 
-function resolveDocxExportInput(body: unknown): { readonly input: unknown; readonly theme?: CvVisualTheme | undefined; readonly slugSource: string } | null {
-  const appParsed = ApplicationExportSchema.safeParse(body);
-  if (appParsed.success) {
-    const archetype = resolveArchetype(appParsed.data.archetype);
-    const vault = appParsed.data.answerVault ?? appParsed.data.vault;
-    const normTheme = normalizeThemeInput(appParsed.data.theme);
-    const options: TailoredDocxOptions = {
-      ...(appParsed.data.countryPack ? { countryPack: appParsed.data.countryPack } : {}),
-      ...(archetype ? { archetype } : {}),
-      ...(normTheme ? { theme: normTheme } : {}),
-      ...(vault ? { vault } : {}),
-    };
-    const doc = buildTailoredCvDocument(appParsed.data.application, appParsed.data.baseCv, options);
-    return { input: doc, theme: normTheme, slugSource: appParsed.data.application.company };
+function buildApplicationDocxResult(parsed: z.infer<typeof ApplicationExportSchema>) {
+  const archetype = resolveArchetype(parsed.archetype);
+  const vault = parsed.answerVault ?? parsed.vault;
+  const normTheme = normalizeThemeInput(parsed.theme);
+  const options: TailoredDocxOptions = {
+    ...(parsed.countryPack ? { countryPack: parsed.countryPack } : {}),
+    ...(archetype ? { archetype } : {}),
+    ...(normTheme ? { theme: normTheme } : {}),
+    ...(vault ? { vault } : {}),
+  };
+  const doc = buildTailoredCvDocument(parsed.application, parsed.baseCv, options);
+  const b = parsed.baseCv;
+  const sourceFacts = [b.fullName, b.headline, b.location, b.summary, b.education, ...b.skills, ...b.languages, ...b.experiences.flatMap((e) => [e.roleTitle, e.company, e.period, e.location, ...e.bullets])].filter((s) => s.trim().length > 0);
+  const claimCheck = verifyDocumentClaimsBeforeExport({ doc, sourceFacts, attestedSkills: b.skills });
+  if (!claimCheck.ok) {
+    return { input: doc, theme: normTheme, slugSource: parsed.application.company, blockedResponse: Response.json({ ok: false, error: claimCheck.code, unverified: claimCheck.unverified, message: claimCheck.reason }, { status: 422 }) };
   }
+  return { input: doc, theme: normTheme, slugSource: parsed.application.company };
+}
+
+function resolveDocxExportInput(body: unknown): { readonly input: unknown; readonly theme?: CvVisualTheme | undefined; readonly slugSource: string; readonly blockedResponse?: Response } | null {
+  const appParsed = ApplicationExportSchema.safeParse(body);
+  if (appParsed.success) return buildApplicationDocxResult(appParsed.data);
   const envParsed = DocumentEnvelopeSchema.safeParse(body);
   const canonicalDoc = envParsed.success ? (envParsed.data.document ?? envParsed.data.canonicalDocument) : undefined;
   if (envParsed.success && canonicalDoc) {
@@ -141,6 +150,7 @@ export async function POST(request: Request): Promise<Response> {
     if (!resolved) {
       return Response.json({ ok: false, error: 'VALIDATION_FAILED' }, { status: 400 });
     }
+    if (resolved.blockedResponse) return resolved.blockedResponse;
     const buf = await generateDocxBuffer(resolved.input, resolved.theme ? { theme: resolved.theme } : undefined);
     const slug = resolved.slugSource.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const gate = await gateExport(request, 'docx', new Uint8Array(buf));

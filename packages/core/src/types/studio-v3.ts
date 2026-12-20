@@ -49,11 +49,24 @@ export const OpenEndedIntentSchema = z.object({
 });
 export type OpenEndedIntent = z.infer<typeof OpenEndedIntentSchema>;
 
+export const CountryWorkAuthAttestationSchema = z.object({
+  authorizedNow: z.boolean().nullable(),
+  needsSponsorship: z.boolean().nullable(),
+  attestedAt: z.string().min(1),
+});
+export type CountryWorkAuthAttestation = z.infer<typeof CountryWorkAuthAttestationSchema>;
+
+export const CompensationPeriodSchema = z.enum(['hour', 'month', 'year']);
+export type CompensationPeriod = z.infer<typeof CompensationPeriodSchema>;
+
 export const AnswerVaultSchema = z.object({
   workAuthorizationSummary: z.string(),
   requireSponsorshipDefault: z.boolean(),
   noticePeriodLabel: z.string(),
   compensationExpectation: z.string(),
+  compensationCurrency: z.string().trim().regex(/^[A-Z]{3}$/).optional(),
+  compensationPeriod: CompensationPeriodSchema.optional(),
+  workAuthByCountry: z.record(z.string().regex(/^[A-Z]{2}$/), CountryWorkAuthAttestationSchema).optional(),
   linkedinUrl: z.string(),
   githubUrl: z.string(),
   portfolioUrl: z.string(),

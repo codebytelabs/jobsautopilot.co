@@ -43,6 +43,8 @@ export function createEmptyTelemetryCounts(): Record<TelemetryEventName, number>
     export_docx: 0,
     export_cover_letter: 0,
     guided_apply_opened: 0,
+    packet_prepared: 0,
+    submission_recorded: 0,
     application_submitted: 0,
     paywall_hit: 0,
     signup_completed: 0,

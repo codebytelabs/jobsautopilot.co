@@ -9,6 +9,7 @@ import { WorkspaceOnboardingPrompt } from '../shell/workspace-onboarding-prompt'
 import { ApplicationDrawer } from './application-drawer';
 import { AppliedBoard } from './applied-board';
 import { AppliedTable } from './applied-table';
+import { ConfirmSubmissionDialog } from './confirm-submission-dialog';
 
 type ViewMode = 'board' | 'table';
 
@@ -76,11 +77,12 @@ function AppliedFilters({
 }
 
 export function AppliedView(): ReactElement {
-  const { state, isHydrated, moveApplicationStage, applyOrApproveJob } = useAutopilot();
+  const { state, isHydrated, moveApplicationStage, confirmExternalSubmission } = useAutopilot();
   const [viewMode, setViewMode] = useState<ViewMode>('board');
   const [selectedLoopId, setSelectedLoopId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
+  const [confirmAppId, setConfirmAppId] = useState<string | null>(null);
   const filtered = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return state.applications.filter((app) => {
@@ -88,22 +90,23 @@ export function AppliedView(): ReactElement {
       return !query || app.company.toLowerCase().includes(query) || app.roleTitle.toLowerCase().includes(query);
     });
   }, [state.applications, selectedLoopId, searchQuery]);
-  const selectedApp = useMemo(() => state.applications.find((app) => app.id === selectedAppId) ?? null, [state.applications, selectedAppId]);
-  const handleApprove = (jobId: string): void => applyOrApproveJob(jobId, '1click_approved');
-  if (isHydrated && !isWorkspaceConfigured(state)) {
-    return <WorkspaceOnboardingPrompt surfaceTitle="Applied Pipeline" />;
-  }
-
+  const selectedApp = state.applications.find((app) => app.id === selectedAppId) ?? null;
+  const confirmApp = state.applications.find((app) => app.id === confirmAppId) ?? null;
+  const handleReviewJob = (jobId: string): void => {
+    const app = state.applications.find((item) => item.jobId === jobId);
+    if (app) setConfirmAppId(app.id);
+  };
+  const onConfirm = (): void => { if (confirmApp) confirmExternalSubmission(confirmApp.id, { confirmed: true }); setConfirmAppId(null); };
+  if (isHydrated && !isWorkspaceConfigured(state)) return <WorkspaceOnboardingPrompt surfaceTitle="Applied Pipeline" />;
   return (
     <div className="space-y-5">
       <AppliedHeader totalCount={filtered.length} viewMode={viewMode} onChangeView={setViewMode} />
       <AppliedFilters loops={state.loops} selectedLoopId={selectedLoopId} searchQuery={searchQuery} onSelectLoop={setSelectedLoopId} onSearchChange={setSearchQuery} />
-      {viewMode === 'board' ? (
-        <AppliedBoard applications={filtered} onSelect={setSelectedAppId} onMoveStage={moveApplicationStage} onApproveJob={handleApprove} />
-      ) : (
-        <AppliedTable applications={filtered} onSelect={setSelectedAppId} onMoveStage={moveApplicationStage} onApproveJob={handleApprove} />
-      )}
+      {viewMode === 'board'
+        ? <AppliedBoard applications={filtered} onSelect={setSelectedAppId} onMoveStage={moveApplicationStage} onApproveJob={handleReviewJob} />
+        : <AppliedTable applications={filtered} onSelect={setSelectedAppId} onMoveStage={moveApplicationStage} onApproveJob={handleReviewJob} />}
       <ApplicationDrawer app={selectedApp} onClose={() => setSelectedAppId(null)} />
+      <ConfirmSubmissionDialog open={Boolean(confirmApp)} company={confirmApp?.company ?? ''} roleTitle={confirmApp?.roleTitle ?? ''} onCancel={() => setConfirmAppId(null)} onConfirm={onConfirm} />
     </div>
   );
 }

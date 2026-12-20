@@ -1,5 +1,12 @@
 import { sanitizeAndGuardPosting } from '@ja/core/jobs';
+import type { PostingEvidence } from '@ja/core/types';
 import type { LiveAtsProvider, LiveJobDto } from './live-types';
+import {
+  computePostingKey,
+  extractCountryCodes,
+  inferRemoteEligibility,
+  inferSponsorshipEvidence,
+} from './posting-evidence';
 
 const SKILL_VOCAB: ReadonlyArray<readonly [string, RegExp]> = [
   ['Go', /\bGo\b|golang/],
@@ -168,39 +175,77 @@ export function stripHtml(html: string): string {
   return sanitizeAndGuardPosting(decoded, 'html').cleanedText.replace(/\s+/g, ' ').trim();
 }
 
-export function buildDto(input: {
+function resolvePublishedIso(iso: string | number | null | undefined): string | null {
+  if (typeof iso === 'number' && Number.isFinite(iso) && iso > 0) {
+    const ms = iso < 1e11 ? iso * 1000 : iso;
+    return new Date(ms).toISOString();
+  }
+  if (typeof iso === 'string' && iso.trim()) {
+    const ts = Date.parse(iso.trim());
+    if (Number.isFinite(ts)) return new Date(ts).toISOString();
+  }
+  return null;
+}
+
+function buildOfficialPostingEvidence(input: {
   provider: LiveAtsProvider;
-  company: string;
+  boardSlug?: string | undefined;
   externalId: string;
-  title: string;
-  location: string;
   url: string;
+  applyUrl?: string | null | undefined;
+  checkedAt?: string | null | undefined;
+  workMode: PostingEvidence['workMode'];
+  location: string;
   text: string;
-  postedAt: string | number | null | undefined;
-  workplaceHint: string;
-  now: number;
-  allowAnyRole?: boolean;
-}): LiveJobDto | null {
+  publishedAt: string | null;
+}): PostingEvidence {
+  const countryCodes = extractCountryCodes(input.location);
+  const sponsorship = inferSponsorshipEvidence(input.text);
+  return {
+    sourceKind: 'official_ats',
+    postingKey: computePostingKey({
+      provider: input.provider,
+      ...(input.boardSlug ? { board: input.boardSlug } : {}),
+      postingId: input.externalId,
+      url: input.url,
+    }),
+    applyUrl: input.applyUrl ?? input.url,
+    checkedAt: input.checkedAt ?? null,
+    publication: 'listed',
+    workMode: input.workMode,
+    countryCodes,
+    remoteEligibility: inferRemoteEligibility(input.location, input.workMode, input.text),
+    sponsorship,
+    salary: null,
+    publishedAt: input.publishedAt,
+  };
+}
+
+function toLegacyWorkMode(mode: PostingEvidence['workMode']): LiveJobDto['workMode'] {
+  return mode === 'unknown' ? 'onsite' : mode;
+}
+
+interface BuildDtoInput {
+  provider: LiveAtsProvider; company: string; externalId: string; title: string; location: string; url: string;
+  text: string; postedAt: string | number | null | undefined; workplaceHint: string; now: number;
+  allowAnyRole?: boolean; boardSlug?: string | undefined; applyUrl?: string | null | undefined;
+  workModeOverride?: PostingEvidence['workMode'] | undefined; checkedAt?: string | null | undefined;
+}
+
+export function buildDto(input: BuildDtoInput): LiveJobDto | null {
   if (!input.url.startsWith('https://') || !input.title.trim()) return null;
   if (!input.allowAnyRole && !isRelevantRole(input.title)) return null;
   const safeTitle = sanitizeAndGuardPosting(input.title, 'text').cleanedText;
   const safeLocation = sanitizeAndGuardPosting(input.location, 'text').cleanedText;
   const safeText = sanitizeAndGuardPosting(input.text).cleanedText.replace(/\s+/g, ' ').trim();
-  const searchable = `${safeTitle} ${safeText}`;
   const postedDaysAgo = parsePostedDaysAgo(input.postedAt, input.now);
+  const evidenceMode = input.workModeOverride ?? inferWorkMode(safeLocation, input.workplaceHint);
+  const posting = buildOfficialPostingEvidence({ provider: input.provider, boardSlug: input.boardSlug, externalId: input.externalId, url: input.url, applyUrl: input.applyUrl, checkedAt: input.checkedAt ?? new Date(input.now).toISOString(), workMode: evidenceMode, location: safeLocation, text: `${safeTitle} ${safeText}`, publishedAt: resolvePublishedIso(input.postedAt) });
   return {
     id: `live-${input.provider.toLowerCase()}-${input.company.toLowerCase().replace(/[^a-z0-9]+/g, '')}-${input.externalId}`,
-    title: safeTitle,
-    company: input.company,
-    location: safeLocation || 'Not specified',
-    countryCode: inferCountry(safeLocation),
-    workMode: inferWorkMode(safeLocation, input.workplaceHint),
-    atsProvider: input.provider,
-    sourceUrl: input.url,
-    summary: safeText.slice(0, 520),
-    skills: extractSkills(searchable),
-    visaFriendly: inferVisaFriendly(safeText),
-    postedAgo: postedAgoLabel(input.postedAt, input.now),
-    ...(postedDaysAgo !== undefined ? { postedDaysAgo, isFresh: postedDaysAgo <= 7 } : {}),
+    title: safeTitle, company: input.company, location: safeLocation || 'Not specified', countryCode: inferCountry(safeLocation),
+    workMode: toLegacyWorkMode(evidenceMode), atsProvider: input.provider, sourceUrl: input.url, summary: safeText.slice(0, 520),
+    skills: extractSkills(`${safeTitle} ${safeText}`), visaFriendly: posting.sponsorship === 'offered', postedAgo: postedAgoLabel(input.postedAt, input.now),
+    ...(postedDaysAgo !== undefined ? { postedDaysAgo, isFresh: postedDaysAgo <= 7 } : {}), posting,
   };
 }

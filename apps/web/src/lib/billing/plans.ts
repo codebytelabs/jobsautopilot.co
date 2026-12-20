@@ -45,7 +45,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     durationDays: null,
     stripeMode: null,
     neverAutoRenew: true,
-    description: '3 watermark-free exports, 2 Role Profiles, 1 active Autopilot loop for 7 days.',
+    description: '3 combined PDF/DOCX downloads (CV & cover letter), 2 saved Role Profiles, 1 active prep loop during a 7-day trial. Print, preview & copy stay free.',
   },
   starter_monthly: {
     id: 'starter_monthly',

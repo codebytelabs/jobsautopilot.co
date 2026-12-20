@@ -1,3 +1,5 @@
+import type { PostingEvidence } from '@ja/core/types';
+
 export type LiveAtsProvider = 'Greenhouse' | 'Lever' | 'Ashby' | 'SmartRecruiters' | 'Recruitee';
 
 export type IndustryVertical =
@@ -47,6 +49,7 @@ export interface LiveJobDto {
   postedDaysAgo?: number;
   isFresh?: boolean;
   industryVertical?: NonAllVertical;
+  posting?: PostingEvidence;
 }
 
 export interface LiveBoardStatus {

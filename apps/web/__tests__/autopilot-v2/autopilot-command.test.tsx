@@ -70,7 +70,7 @@ describe('autopilot command center (/autopilot)', () => {
     }
   });
 
-  it('toggles Master Autopilot and increments Confirmed Sends & activity feed when running a cycle', () => {
+  it('toggles Master Autopilot and prepares packets without incrementing Confirmed Sends when running a cycle', () => {
     render(
       <AppShellLayout>
         <AutopilotPage />
@@ -93,7 +93,7 @@ describe('autopilot command center (/autopilot)', () => {
     const runButton = screen.getAllByRole('button', { name: /Run Autopilot Cycle/i })[0]!;
     fireEvent.click(runButton);
 
-    expect(readAutoAppliedKpi()).toBeGreaterThan(beforeApplied);
+    expect(readAutoAppliedKpi()).toBe(beforeApplied);
     const afterItems = within(feedSection).getAllByRole('listitem').length;
     expect(afterItems).toBeGreaterThan(beforeItems);
     expect(screen.getAllByRole('status')[0]).toHaveTextContent(/Cycle complete:/i);

@@ -153,7 +153,8 @@ describe('three-pane studio (GS-14)', () => {
     const menu = screen.getByRole('menu', { name: /Additional export formats/i });
     expect(within(menu).getByRole('menuitem', { name: /Download \.DOCX/i })).toBeInTheDocument();
     expect(within(menu).getByRole('menuitem', { name: /Print View/i })).toBeInTheDocument();
-    expect(within(menu).getByRole('menuitem', { name: /LaTeX \(\.tex\)/i })).toBeInTheDocument();
+    // LR-04/LR-05: LaTeX & YAML source exports are disabled in default guided_pilot mode.
+    expect(within(menu).queryByRole('menuitem', { name: /LaTeX \(\.tex\)/i })).not.toBeInTheDocument();
     expect(within(menu).getByRole('menuitem', { name: /Download \.MD/i })).toBeInTheDocument();
     expect(within(menu).getByRole('menuitem', { name: /Guided Apply/i })).toBeInTheDocument();
   });

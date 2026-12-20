@@ -8,7 +8,6 @@ import {
 import { z } from 'zod';
 import { readJson } from '../../../../../lib/auth/http';
 import { buildApplicationFromJob } from '../../../../../lib/autopilot/engine-runner';
-import { SEED_PORTAL_JOBS } from '../../../../../lib/autopilot/seed-jobs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,21 +30,21 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
   const { jobId, baseCv, loop, mode, job } = parsed.data;
-  const targetJob = job ?? SEED_PORTAL_JOBS.find((item) => item.id === jobId);
-  if (!targetJob) {
+  if (!job || job.id !== jobId) {
     return Response.json({ ok: false, error: 'JOB_NOT_FOUND' }, { status: 404 });
   }
-  const match = scoreJobAgainstLoop(baseCv, loop, targetJob);
+  const match = scoreJobAgainstLoop(baseCv, loop, job);
   const scoredJob: PortalJob = {
-    ...targetJob,
+    ...job,
     matchScore: match.score,
     matchReasons: match.reasons,
-    status: 'applied',
+    status: 'needs_1click',
   };
-  const application = buildApplicationFromJob(baseCv, loop, scoredJob, mode);
+  const application = buildApplicationFromJob(baseCv, loop, scoredJob, mode, 'needs_1click');
   return Response.json(
     {
       ok: true,
+      submissionStatus: 'packet_prepared',
       application,
       packet: application.restitchedPacket,
     },

@@ -1,13 +1,19 @@
+import type { PostingEvidence } from '@ja/core/types';
 import {
   extractSkills,
   inferCountry,
-  inferVisaFriendly,
   inferWorkMode,
   parsePostedDaysAgo,
   postedAgoLabel,
   stripHtml,
 } from './live-normalize';
 import type { IndustryVertical, LiveJobDto, NonAllVertical } from './live-types';
+import {
+  computePostingKey,
+  extractCountryCodes,
+  inferRemoteEligibility,
+  inferSponsorshipEvidence,
+} from './posting-evidence';
 
 type Row = Record<string, unknown>;
 const AGG_TIMEOUT_MS = 4500;
@@ -37,38 +43,45 @@ function inferVertical(text: string): NonAllVertical {
   return 'global_remote';
 }
 
+function resolveIsoPostedAt(postedAt: string | number | null): string | null {
+  if (typeof postedAt === 'string' && Number.isFinite(Date.parse(postedAt))) return new Date(Date.parse(postedAt)).toISOString();
+  if (typeof postedAt === 'number' && Number.isFinite(postedAt)) return new Date(postedAt).toISOString();
+  return null;
+}
+
+function buildAggregatorPosting(input: { url: string; company: string; title: string; loc: string; cleanSummary: string; workMode: PostingEvidence['workMode']; sponsorship: PostingEvidence['sponsorship']; publishedAt: string | null; now: number }): PostingEvidence {
+  return {
+    sourceKind: 'aggregator',
+    postingKey: computePostingKey({ url: input.url, company: input.company, title: input.title, location: input.loc, text: input.cleanSummary }),
+    applyUrl: input.url,
+    checkedAt: new Date(input.now).toISOString(),
+    publication: 'listed',
+    workMode: input.workMode,
+    countryCodes: extractCountryCodes(input.loc),
+    remoteEligibility: inferRemoteEligibility(input.loc, input.workMode, input.cleanSummary),
+    sponsorship: input.sponsorship,
+    salary: null,
+    publishedAt: input.publishedAt,
+  };
+}
+
 function toAggregatorDto(input: {
-  source: string;
-  id: string;
-  title: string;
-  company: string;
-  location: string;
-  url: string;
-  summary: string;
-  category: string;
-  postedAt: string | number | null;
-  remoteHint: string;
-  now: number;
+  source: string; id: string; title: string; company: string; location: string; url: string;
+  summary: string; category: string; postedAt: string | number | null; remoteHint: string; now: number;
 }): LiveJobDto | null {
   if (!input.url.startsWith('https://') || !input.title.trim() || !input.company.trim()) return null;
   const cleanSummary = stripHtml(input.summary).slice(0, 520);
   const loc = input.location.trim() || 'Remote';
   const postedDaysAgo = parsePostedDaysAgo(input.postedAt, input.now);
+  const workMode = inferWorkMode(loc, input.remoteHint);
+  const sponsorship = inferSponsorshipEvidence(cleanSummary);
+  const posting = buildAggregatorPosting({ url: input.url, company: input.company, title: input.title, loc, cleanSummary, workMode, sponsorship, publishedAt: resolveIsoPostedAt(input.postedAt), now: input.now });
   return {
-    id: `live-direct-${input.source}-${input.id}`,
-    title: input.title.trim(),
-    company: input.company.trim(),
-    location: loc,
-    countryCode: inferCountry(loc),
-    workMode: inferWorkMode(loc, input.remoteHint),
-    atsProvider: 'Direct',
-    sourceUrl: input.url,
-    summary: cleanSummary,
-    skills: extractSkills(`${input.title} ${cleanSummary}`),
-    visaFriendly: inferVisaFriendly(cleanSummary),
-    postedAgo: postedAgoLabel(input.postedAt, input.now),
-    ...(postedDaysAgo !== undefined ? { postedDaysAgo, isFresh: postedDaysAgo <= 7 } : {}),
-    industryVertical: inferVertical(`${input.category} ${input.title}`),
+    id: `live-direct-${input.source}-${input.id}`, title: input.title.trim(), company: input.company.trim(),
+    location: loc, countryCode: inferCountry(loc), workMode, atsProvider: 'Direct', sourceUrl: input.url,
+    summary: cleanSummary, skills: extractSkills(`${input.title} ${cleanSummary}`), visaFriendly: sponsorship === 'offered',
+    postedAgo: postedAgoLabel(input.postedAt, input.now), ...(postedDaysAgo !== undefined ? { postedDaysAgo, isFresh: postedDaysAgo <= 7 } : {}),
+    industryVertical: inferVertical(`${input.category} ${input.title}`), posting,
   };
 }
 

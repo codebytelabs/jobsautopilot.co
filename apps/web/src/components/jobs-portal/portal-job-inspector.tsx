@@ -3,6 +3,7 @@
 import { evaluateEligibilityGate, type EligibilityGateResult } from '@ja/core/scoring';
 import { restitchCvForJob } from '@ja/core/tailoring';
 import type {
+  AppliedApplication,
   BaseCvProfile,
   PortalJob,
   ProfileLoop,
@@ -13,14 +14,16 @@ import type {
 import { getMatchTone } from '@ja/ui';
 import { AlertTriangle, ArrowRight, CheckCircle2, ExternalLink, ShieldAlert, ShieldCheck, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import { isLiveJob } from '../../lib/autopilot/live-jobs';
 import { useMemo, type ReactElement } from 'react';
+import { getJobLifecycleLabel } from '../../lib/autopilot/submission-state';
 
 interface PortalJobInspectorProps {
   baseCv: BaseCvProfile;
   loop: ProfileLoop;
   job: PortalJob;
-  onApply: (jobId: string) => void;
+  applications?: readonly AppliedApplication[];
+  onPrepare: (jobId: string) => void;
+  onRequestConfirm: (jobId: string) => void;
 }
 
 function InspectorHeader({ job, loop }: { job: PortalJob; loop: ProfileLoop }): ReactElement {
@@ -213,44 +216,45 @@ function ScreeningQaSection({ items }: { items: readonly ScreeningQaItem[] }): R
   );
 }
 
-function LiveJobActions({ job, onApply }: { job: PortalJob; onApply: (jobId: string) => void }): ReactElement {
+function LiveJobActions({ job, onPrepare, onRequestConfirm }: { job: PortalJob; onPrepare: (jobId: string) => void; onRequestConfirm: (jobId: string) => void }): ReactElement {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <a
-        href={job.sourceUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 rounded-md bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover"
-      >
-        <span>Open official application</span>
-        <ExternalLink className="size-3.5" aria-hidden="true" />
-      </a>
-      <button type="button" onClick={() => onApply(job.id)} className="inline-flex items-center rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-border-strong">
+      {job.sourceUrl ? (
+        <a
+          href={job.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => onPrepare(job.id)}
+          className="inline-flex items-center gap-1.5 rounded-md bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover"
+        >
+          <span>Open official application</span>
+          <ExternalLink className="size-3.5" aria-hidden="true" />
+        </a>
+      ) : (
+        <button type="button" onClick={() => onPrepare(job.id)} className="inline-flex items-center gap-1.5 rounded-md bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
+          <span>Prepare application packet</span>
+        </button>
+      )}
+      <button type="button" onClick={() => onRequestConfirm(job.id)} className="inline-flex items-center rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-border-strong">
         I submitted it
       </button>
     </div>
   );
 }
 
-function InspectorFooterCta({ job, onApply }: { job: PortalJob; onApply: (jobId: string) => void }): ReactElement {
-  const live = isLiveJob(job);
-  const caption = live
-    ? `Live on ${job.atsProvider} · packet ready, you press submit`
-    : job.directAutoApplySupported ? `Direct ${job.atsProvider} submit ready` : `Guided ${job.atsProvider} 1-click`;
+function InspectorFooterCta({ job, applications, onPrepare, onRequestConfirm }: { job: PortalJob; applications: readonly AppliedApplication[]; onPrepare: (jobId: string) => void; onRequestConfirm: (jobId: string) => void }): ReactElement {
+  const lifecycle = getJobLifecycleLabel(job, applications);
+  const caption = `Guided ${job.atsProvider} apply · packet ready, you submit on employer site`;
   return (
     <footer className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface px-4 py-3">
       <span className="text-xs text-ink-secondary">{caption}</span>
-      {job.status === 'applied' ? (
+      {lifecycle === 'Submitted by you' ? (
         <Link href="/applications" className="inline-flex items-center gap-1.5 rounded-md border border-emerald/40 bg-emerald-tint px-4 py-2 text-xs font-semibold text-emerald hover:opacity-90">
-          <span>✓ Applied — View in Applied Tab</span>
+          <span>Submitted by you — View in Applied</span>
           <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
-      ) : live ? (
-        <LiveJobActions job={job} onApply={onApply} />
       ) : (
-        <button type="button" onClick={() => onApply(job.id)} className="inline-flex items-center gap-1.5 rounded-md bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
-          <span>Auto-Tailor &amp; Apply Now</span>
-        </button>
+        <LiveJobActions job={job} onPrepare={onPrepare} onRequestConfirm={onRequestConfirm} />
       )}
     </footer>
   );
@@ -260,7 +264,9 @@ export function PortalJobInspector({
   baseCv,
   loop,
   job,
-  onApply,
+  applications = [],
+  onPrepare,
+  onRequestConfirm,
 }: PortalJobInspectorProps): ReactElement {
   const packet = useMemo(() => restitchCvForJob(baseCv, loop, job), [baseCv, loop, job]);
   const eligibility = useMemo(
@@ -284,7 +290,7 @@ export function PortalJobInspector({
         <RestitchPreviewSection packet={packet} />
         <ScreeningQaSection items={packet.screeningQa} />
       </div>
-      <InspectorFooterCta job={job} onApply={onApply} />
+      <InspectorFooterCta job={job} applications={applications} onPrepare={onPrepare} onRequestConfirm={onRequestConfirm} />
     </article>
   );
 }

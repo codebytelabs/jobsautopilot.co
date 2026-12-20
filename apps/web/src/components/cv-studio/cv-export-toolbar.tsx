@@ -9,6 +9,8 @@ import type { AppliedApplication, BaseCvProfile, CvArchetypeId, CvVisualTheme } 
 import { Braces, Check, ChevronDown, Copy, Download, ExternalLink, FileCode2, FileText, Printer, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { useOptionalEntitlement } from '../../lib/billing/entitlement-provider';
+import { serializeCrossTabExport } from '../../lib/billing/quota-guard';
+import { isSourceExportEnabled } from '../../lib/release-mode';
 import { canonicalDocToJsonResume } from './studio-derived';
 
 const THEME_OPTIONS: ReadonlyArray<{ id: CvVisualTheme; label: string; note: string; accent: string; centered: boolean; serif: boolean }> = [
@@ -60,13 +62,17 @@ async function runGatedExport(
 ): Promise<void> {
   setBusy(busyKey); onQuotaError(null);
   try {
-    const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    if (res.ok) { saveBlob(await res.blob(), filename); window.dispatchEvent(new CustomEvent('ja:entitlement-refresh')); return; }
-    if (res.status === 401 || res.status === 402) {
-      const detail = (await res.json().catch(() => ({}))) as { message?: string; error?: string; freeDownloadsRemaining?: number };
-      window.dispatchEvent(new CustomEvent('ja:quota-blocked', { detail: { status: res.status, endpoint, ...detail } }));
-      onQuotaError(detail.message ?? '3/3 free exports used — upgrade or use Print / JSON Resume free.');
-    }
+    await serializeCrossTabExport('cv-export', async () => {
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (res.ok) { saveBlob(await res.blob(), filename); window.dispatchEvent(new CustomEvent('ja:entitlement-refresh')); return; }
+      if (res.status === 401 || res.status === 402 || res.status === 422 || res.status === 403) {
+        const detail = (await res.json().catch(() => ({}))) as { message?: string; error?: string; freeDownloadsRemaining?: number };
+        if (res.status === 401 || res.status === 402) {
+          window.dispatchEvent(new CustomEvent('ja:quota-blocked', { detail: { status: res.status, endpoint, ...detail } }));
+        }
+        onQuotaError(detail.message ?? '3/3 free exports used — upgrade or use Print / JSON Resume free.');
+      }
+    });
   } finally { setBusy(null); }
 }
 
@@ -107,16 +113,19 @@ function buildExportActions(p: {
   selectedArchetype: CvArchetypeId; theme: CvVisualTheme; canonicalDoc: CanonicalCvDocument;
   slug: string; setBusy: (v: string | null) => void; onQuotaError: (m: string | null) => void; onOpenJson: () => void;
 }): ExportActionItem[] {
-  const onPdf = (): void => void runGatedExport('/api/public/export-pdf', { document: p.canonicalDoc, theme: p.theme, paperSize: p.canonicalDoc.paperSize }, `${p.slug}-cv.pdf`, 'pdf', p.setBusy, p.onQuotaError);
+  const onPdf = (): void => void runGatedExport('/api/public/export-pdf', { application: p.previewApplication, baseCv: p.baseCv, archetype: p.selectedArchetype, theme: p.theme, answerVault: p.compilerInput.vault }, `${p.slug}-cv.pdf`, 'pdf', p.setBusy, p.onQuotaError);
   const onDocx = (): void => void runGatedExport('/api/public/export-docx', { application: p.previewApplication, baseCv: p.baseCv, archetype: p.selectedArchetype, theme: p.theme, answerVault: p.compilerInput.vault }, `${p.slug}-cv.docx`, 'docx', p.setBusy, p.onQuotaError);
   const onYaml = (): void => void runGatedExport('/api/v1/export/source', { format: 'yaml', document: p.canonicalDoc }, `${p.slug}-rendercv.yaml`, 'yaml', p.setBusy, p.onQuotaError);
   const onTex = (): void => void runGatedExport('/api/v1/export/source', { format: 'tex', document: p.canonicalDoc }, `${p.slug}-cv.tex`, 'tex', p.setBusy, p.onQuotaError);
+  const sourceItems: ExportActionItem[] = isSourceExportEnabled() ? [
+    { label: 'RenderCV (.yaml)', icon: <FileCode2 className="size-3.5" aria-hidden="true" />, run: onYaml },
+    { label: 'LaTeX (.tex)', icon: <FileText className="size-3.5" aria-hidden="true" />, run: onTex },
+  ] : [];
   return [
     { label: 'Download .PDF', primary: true, icon: <Download className="size-3.5" aria-hidden="true" />, run: onPdf },
     { label: 'Print View', badge: 'Free', ariaLabel: 'Print View', icon: <Printer className="size-3.5" aria-hidden="true" />, run: () => printHtmlCv(compilePrintHtmlCv(p.compilerInput)) },
     { label: 'Download .DOCX', icon: <Download className="size-3.5" aria-hidden="true" />, run: onDocx },
-    { label: 'RenderCV (.yaml)', icon: <FileCode2 className="size-3.5" aria-hidden="true" />, run: onYaml },
-    { label: 'LaTeX (.tex)', icon: <FileText className="size-3.5" aria-hidden="true" />, run: onTex },
+    ...sourceItems,
     { label: 'JSON Resume', badge: 'Free', ariaLabel: 'JSON Resume (Free)', icon: <Braces className="size-3.5" aria-hidden="true" />, run: p.onOpenJson },
     { label: 'Download .MD', icon: <FileText className="size-3.5" aria-hidden="true" />, run: () => saveBlob(new Blob([compileMarkdownCv(p.compilerInput)], { type: 'text/markdown;charset=utf-8' }), `${p.slug}-cv.md`) },
     { label: 'Guided Apply ↗', icon: <ExternalLink className="size-3.5" aria-hidden="true" />, run: () => window.dispatchEvent(new CustomEvent('ja:open-guided-apply', { detail: { application: p.previewApplication, baseCv: p.baseCv, packet: p.previewApplication.restitchedPacket } })) },

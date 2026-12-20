@@ -1,5 +1,6 @@
 import type { BaseCvProfile, PortalJob, ProfileLoop } from '../types/autopilot';
 import { evaluateEligibilityGate, type EligibilityGateResult } from './eligibility-gate';
+import { evaluatePostingGeography, type PostingGeographyEvaluation } from './location-match';
 
 export type RoleFamily =
   | 'infra_sre_platform'
@@ -20,6 +21,10 @@ export interface LoopMatchResult {
   score: number;
   reasons: string[];
   eligibility?: EligibilityGateResult;
+  geography?: PostingGeographyEvaluation;
+  requiredCount?: number;
+  verifiedSkillCount?: number;
+  familyFit?: RoleFamilyFit;
 }
 
 const ROLE_FAMILY_LABELS: Record<RoleFamily, string> = {
@@ -129,13 +134,19 @@ function hasTitleAlignment(loop: ProfileLoop, job: PortalJob): boolean {
   return false;
 }
 
-function hasCountryAlignment(loop: ProfileLoop, job: PortalJob): boolean {
-  const targets = toLowerSet(loop.targetCountries);
-  if (targets.has(job.countryCode.trim().toLowerCase())) return true;
-  if (job.workMode === 'remote' && (targets.has('remote') || targets.has('global') || targets.has('global remote'))) {
-    return true;
+function isComparableSalaryMet(loop: ProfileLoop, job: PortalJob): boolean {
+  if (job.posting) {
+    const sal = job.posting.salary;
+    if (!sal || sal.period !== 'year') return false;
+    if (sal.currency.trim().toUpperCase() !== loop.currency.trim().toUpperCase()) return false;
+    return sal.min >= loop.minSalaryUsd;
   }
-  return false;
+  return job.salaryMinUsd > 0 && job.salaryMinUsd >= loop.minSalaryUsd;
+}
+
+function resolveSponsorshipEvidence(job: PortalJob): 'offered' | 'not_offered' | 'unknown' {
+  if (job.posting) return job.posting.sponsorship;
+  return job.visaFriendly ? 'offered' : 'unknown';
 }
 
 interface ScoreContext {
@@ -145,32 +156,35 @@ interface ScoreContext {
   requiredCount: number;
   familyFit: RoleFamilyFit;
   titleAligned: boolean;
-  countryAligned: boolean;
+  geography: PostingGeographyEvaluation;
 }
 
 function applyScoreCaps(raw: number, ctx: ScoreContext): number {
   let score = raw;
   if (ctx.familyFit === 'mismatch') score = Math.min(score, 45);
-  if (ctx.requiredCount >= 2 && ctx.verifiedSkills.length === 0) score = Math.min(score, 42);
+  if (ctx.requiredCount === 0) score = Math.min(score, 79);
+  else if (ctx.requiredCount >= 2 && ctx.verifiedSkills.length === 0) score = Math.min(score, 42);
   else if (ctx.requiredCount >= 2 && ctx.verifiedSkills.length <= 1) score = Math.min(score, 58);
   else if (ctx.requiredCount === 1 && ctx.verifiedSkills.length <= 1) score = Math.min(score, 68);
+  else if (ctx.verifiedSkills.length === 2) score = Math.min(score, 79);
   if (!ctx.titleAligned && ctx.verifiedSkills.length < 2) score = Math.min(score, 58);
   return Math.max(0, Math.min(100, score));
 }
 
 function computeScore(ctx: ScoreContext): number {
-  const { loop, job, verifiedSkills, requiredCount, familyFit, titleAligned, countryAligned } = ctx;
-  const skillPts = requiredCount > 0 ? (verifiedSkills.length / requiredCount) * 45 : 28;
+  const { loop, job, verifiedSkills, requiredCount, familyFit, titleAligned, geography } = ctx;
+  const skillPts = requiredCount > 0 ? (verifiedSkills.length / requiredCount) * 45 : 0;
   const highlightSet = toLowerSet(loop.highlightedSkills);
   const highlightHits = verifiedSkills.filter((s) => highlightSet.has(s.toLowerCase())).length;
   const highlightPts = Math.min(10, highlightHits * 3.5);
   const familyPts = familyFit === 'exact' ? 20 : familyFit === 'adjacent' ? 14 : familyFit === 'neutral' ? 10 : -32;
   const titlePts = titleAligned && familyFit !== 'mismatch' ? 5 : 0;
-  const geoPts = (countryAligned ? 8 : 2) + (loop.workModes.includes(job.workMode) ? 5 : 0);
-  const compPts = job.salaryMinUsd === 0 || job.salaryMinUsd >= loop.minSalaryUsd ? 4 : 1;
-  const visaPts = !loop.visaSponsorshipNeeded || job.visaFriendly ? 3 : 0;
+  const geoPts = (geography.countryAligned ? 8 : 0) + (geography.modeAligned ? 5 : 0);
+  const compPts = isComparableSalaryMet(loop, job) ? 4 : 0;
+  const sponsorship = resolveSponsorshipEvidence(job);
+  const visaPts = loop.visaSponsorshipNeeded && sponsorship === 'offered' ? 3 : 0;
   const stretchDelta =
-    loop.stretchMode === 'stretch_pivot' ? 2 : loop.stretchMode === 'strict' && verifiedSkills.length < requiredCount ? -4 : 0;
+    loop.stretchMode === 'stretch_pivot' ? 2 : loop.stretchMode === 'strict' && requiredCount > 0 && verifiedSkills.length < requiredCount ? -4 : 0;
   const raw = Math.round(skillPts + highlightPts + familyPts + titlePts + geoPts + compPts + visaPts + stretchDelta);
   return applyScoreCaps(raw, ctx);
 }
@@ -193,15 +207,16 @@ function buildReasons(
   const skillNames = ctx.verifiedSkills.slice(0, 2).join(' & ');
   const skillReason =
     ctx.requiredCount > 0
-      ? `${ctx.verifiedSkills.length}/${ctx.requiredCount} verified skills${skillNames ? ` (${skillNames})` : ''}`
-      : `Core experience aligned with ${ctx.job.title}`;
-  const modeReason =
-    ctx.loop.visaSponsorshipNeeded && ctx.job.visaFriendly
-      ? `Visa-friendly ${ctx.job.workMode} role in ${ctx.job.countryCode}`
-      : ctx.countryAligned
-        ? `Region aligned · ${ctx.job.workMode} in ${ctx.job.countryCode}`
-        : `Outside target region · ${ctx.job.workMode} in ${ctx.job.countryCode}`;
-  return [familyReason, skillReason, modeReason];
+      ? `${ctx.verifiedSkills.length} of ${ctx.requiredCount} verified skills${skillNames ? ` (${skillNames})` : ''}`
+      : 'Limited evidence · No requirements extracted';
+  const sponsorship = resolveSponsorshipEvidence(ctx.job);
+  const sponsorSuffix =
+    ctx.loop.visaSponsorshipNeeded && sponsorship === 'offered'
+      ? ' · Sponsorship offered'
+      : ctx.loop.visaSponsorshipNeeded && sponsorship === 'not_offered'
+        ? ' · No sponsorship'
+        : '';
+  return [familyReason, skillReason, `${ctx.geography.locationLabel}${sponsorSuffix}`];
 }
 
 export function scoreJobAgainstLoop(
@@ -213,6 +228,8 @@ export function scoreJobAgainstLoop(
   const loopFamily = classifyLoopFamily(loop);
   const jobFamily = classifyJobFamily(job);
   const familyFit = compareRoleFamilies(loopFamily, jobFamily);
+  const geography = evaluatePostingGeography(loop, job);
+  const sponsorship = resolveSponsorshipEvidence(job);
   const ctx: ScoreContext = {
     loop,
     job,
@@ -220,16 +237,25 @@ export function scoreJobAgainstLoop(
     requiredCount,
     familyFit,
     titleAligned: hasTitleAlignment(loop, job),
-    countryAligned: hasCountryAlignment(loop, job),
+    geography,
   };
   const score = computeScore(ctx);
   const reasons = buildReasons(ctx, loopFamily, jobFamily);
   const eligibility = evaluateEligibilityGate({
     jobText: `${job.title}. ${job.descriptionSummary}`,
-    jobCountryCode: job.countryCode,
-    visaFriendlyFlag: job.visaFriendly,
+    jobCountryCode: geography.countryCodes[0] ?? job.countryCode,
+    visaFriendlyFlag: job.posting ? sponsorship === 'offered' : job.visaFriendly,
+    sponsorshipEvidence: sponsorship,
     candidateNeedsSponsorship: loop.visaSponsorshipNeeded,
     ...(loop.visaSponsorshipNeeded ? {} : { authorizedCountries: loop.targetCountries }),
   });
-  return { score, reasons, eligibility };
+  return {
+    score,
+    reasons,
+    eligibility,
+    geography,
+    requiredCount,
+    verifiedSkillCount: verifiedSkills.length,
+    familyFit,
+  };
 }

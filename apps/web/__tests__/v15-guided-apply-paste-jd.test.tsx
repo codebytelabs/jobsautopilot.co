@@ -294,20 +294,25 @@ describe('V15-04 Paste-JD tailoring, dedupe & honest labels', () => {
     expect(sgJob.countryCode).toBe('SG');
     expect(sgJob.requiredSkills).toEqual(expect.arrayContaining(['Rust', 'Blockchain', 'Go']));
 
-    const manualApp = seed.applications[0]!;
-    expect(manualApp.latestNote).toContain('Manually Submitted');
+    const preparedApp = seed.applications[0]!;
+    expect(preparedApp.latestNote).toContain('Packet prepared');
+    const confirmedApp = {
+      ...preparedApp,
+      stage: 'auto_applied' as const,
+      submission: { kind: 'self_reported' as const, confirmedAt: '2026-12-20T10:00:00.000Z' },
+    };
 
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...seed, applications: [confirmedApp] }));
     render(
       <AutopilotProvider>
         <SuitabilityFeedPane activeLoop={SG_LOOP} selectedJobId={null} onSelectJob={vi.fn()} isGuestPeek={false} />
-        <AppliedBoard applications={[manualApp]} onSelect={vi.fn()} onMoveStage={vi.fn()} onApproveJob={vi.fn()} />
-        <AppliedTable applications={[manualApp]} onSelect={vi.fn()} onMoveStage={vi.fn()} onApproveJob={vi.fn()} />
-        <ApplicationDrawer app={manualApp} onClose={vi.fn()} />
+        <AppliedBoard applications={[confirmedApp]} onSelect={vi.fn()} onMoveStage={vi.fn()} onApproveJob={vi.fn()} />
+        <AppliedTable applications={[confirmedApp]} onSelect={vi.fn()} onMoveStage={vi.fn()} onApproveJob={vi.fn()} />
+        <ApplicationDrawer app={confirmedApp} onClose={vi.fn()} />
       </AutopilotProvider>,
     );
     expect(screen.getAllByRole('button', { name: 'Open Form + Copy Answers' }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: /Quick-Fill & Open Form/i })).not.toBeInTheDocument();
-    expect(screen.getAllByText('Manually Submitted').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText('Submitted by you').length).toBeGreaterThanOrEqual(3);
   });
 });

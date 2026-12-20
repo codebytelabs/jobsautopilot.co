@@ -107,8 +107,8 @@ function buildLoopState(activeFlags: boolean[], masterAutopilotEnabled: boolean)
 const SAMPLE_FINANCE_CV = `Maya Chen\nInvestment Banking Associate\nNew York, NY\nmaya.chen@finance-example.com | +1-212-555-0148\nSummary\nInvestment banking analyst executing cross-border M&A and DCF valuation models.\nSkills\nValuation: DCF Valuation, LBO Modeling, M&A Advisory, Bloomberg Terminal\nExperience\nInvestment Banking Associate | Goldman Sachs | New York, NY | 2023-03 - Current\n- Built three-statement operating and LBO models for $1.8B healthcare buyout.\n- Executed DCF valuation decks presented to Fortune 500 board committees.\nInvestment Banking Analyst | Lazard | New York, NY | 2020-07 - 2023-02\n- Closed 6 sell-side M&A transactions totaling $3.4B enterprise value.\n- Automated Capital IQ trading comps refresh templates cutting turnarounds 45%.\nEducation\nB.S. in Finance | Wharton School, University of Pennsylvania | 2016 - 2020\nCertifications\nCFA Level III Candidate | CFA Institute | 2025\nLanguages\nEnglish (Native)\nMandarin (Fluent)`;
 
 describe('V8-10 Web Pipeline E2E Regression', () => {
-  beforeEach(() => { resetBillingStoreForTests(); });
-  afterEach(() => { resetBillingStoreForTests(); });
+  beforeEach(() => { resetBillingStoreForTests(); process.env['JA_RELEASE_MODE'] = 'public_free'; });
+  afterEach(() => { resetBillingStoreForTests(); delete process.env['JA_RELEASE_MODE']; });
 
   it('POST /api/public/cv/parse recovers 6 roles, 44 bullets, and 0 LLM Evals from synthetic DBA DOCX upload & JSON', async () => {
     const docxBytes = buildSyntheticDbaDocx();

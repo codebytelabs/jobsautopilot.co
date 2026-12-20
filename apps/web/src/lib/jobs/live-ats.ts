@@ -1,3 +1,4 @@
+import type { PostingEvidence } from '@ja/core/types';
 import { fetchPublicAggregators } from './live-aggregators';
 import { LIVE_BOARDS, parseCustomBoardsParam, selectBoardsForQuery, type BoardSpec } from './live-boards-catalog';
 import {
@@ -8,6 +9,11 @@ import {
 } from './live-freshness';
 import { buildDto, stripHtml } from './live-normalize';
 import type { CustomBoardSpec, IndustryVertical, LiveBoardStatus, LiveJobDto, LiveJobsResponse } from './live-types';
+import {
+  computePostingKey,
+  parseAshbyWorkMode,
+  preferTrustedJobRecord,
+} from './posting-evidence';
 
 export { LIVE_BOARDS, parseCustomBoardsParam, selectBoardsForQuery, type BoardSpec };
 
@@ -31,6 +37,7 @@ type Row = Record<string, unknown>;
 type DtoFields = {
   externalId: string; title: string; location: string; url: string; text: string;
   postedAt: string | number | null | undefined; workplaceHint: string; now: number;
+  applyUrl?: string | null; workModeOverride?: PostingEvidence['workMode'];
 };
 
 const rows = (v: unknown): Row[] => (Array.isArray(v) ? v.filter((x): x is Row => typeof x === 'object' && x !== null) : []);
@@ -59,6 +66,8 @@ function mapDto(spec: BoardSpec, fields: DtoFields): LiveJobDto | null {
   const dto = buildDto({
     provider: spec.provider,
     company: spec.company,
+    boardSlug: spec.slug,
+    checkedAt: new Date(fields.now).toISOString(),
     ...fields,
     allowAnyRole: spec.vertical !== 'software_ai',
   });
@@ -91,11 +100,14 @@ function parseLever(spec: BoardSpec, body: unknown, now: number): LiveJobDto[] {
 
 function parseAshby(spec: BoardSpec, body: unknown, now: number): LiveJobDto[] {
   return rows((body as Row).jobs).flatMap((job) => {
+    const applyUrl = str(job.applyUrl) || str(job.jobUrl) || null;
+    const url = str(job.jobUrl) || applyUrl || '';
+    const workModeOverride = parseAshbyWorkMode(job.workplaceType);
     const d = mapDto(spec, {
-      externalId: str(job.id), title: str(job.title), location: str(job.location), url: str(job.jobUrl),
+      externalId: str(job.id), title: str(job.title), location: str(job.location), url,
       text: str(job.descriptionPlain),
       postedAt: str(job.publishedAt) || str(job.updatedAt) || str(job.createdAt),
-      workplaceHint: job.isRemote === true ? 'remote' : str(job.workplaceType), now,
+      workplaceHint: str(job.workplaceType), workModeOverride, applyUrl, now,
     });
     return d ? [d] : [];
   });
@@ -149,11 +161,14 @@ async function fetchBoard(spec: BoardSpec, now: number): Promise<{ status: LiveB
 }
 
 function dedupeAndFilter(jobs: LiveJobDto[], q: string): LiveJobDto[] {
-  const seen = new Set<string>();
+  const byKey = new Map<string, LiveJobDto>();
+  for (const job of jobs) {
+    const key = job.posting?.postingKey ?? computePostingKey({ url: job.sourceUrl, company: job.company, title: job.title, location: job.location, text: job.summary });
+    const existing = byKey.get(key);
+    byKey.set(key, existing ? preferTrustedJobRecord(existing, job) : job);
+  }
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-  return jobs.filter((job) => {
-    if (seen.has(job.id)) return false;
-    seen.add(job.id);
+  return [...byKey.values()].filter((job) => {
     if (terms.length === 0) return true;
     const hay = `${job.title} ${job.company} ${job.location} ${job.summary} ${job.skills.join(' ')}`.toLowerCase();
     return terms.every((term) => hay.includes(term));

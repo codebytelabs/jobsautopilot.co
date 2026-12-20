@@ -23,6 +23,7 @@ function buildGuestResponseBody(hasGuestCookie: boolean, usedCount: number): Rec
       downloadsUsed,
       downloadsLimit: LOGGED_IN_FREE_DOWNLOAD_LIMIT,
       downloadsRemaining,
+      scope: 'per_browser',
     },
   };
 }

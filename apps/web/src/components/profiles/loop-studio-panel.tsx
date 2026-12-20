@@ -2,8 +2,8 @@
 
 import { restitchCvForJob } from '@ja/core/tailoring';
 import type { AutopilotMode, BaseCvProfile, PortalJob, ProfileLoop, StretchMode, WorkArrangement } from '@ja/core/types';
-import { Layers } from 'lucide-react';
-import { useMemo, useState, type ReactElement } from 'react';
+import { Layers, Plus } from 'lucide-react';
+import { useMemo, useState, type FormEvent, type ReactElement } from 'react';
 import { CurrencySelector } from '../global-inputs/currency-selector';
 import { GlobalLocationPicker } from '../global-inputs/global-location-picker';
 
@@ -22,6 +22,55 @@ function LoopSelectorBar({ loops, selectedId, onSelect }: { loops: readonly Prof
   );
 }
 
+function buildNewLoopInput(baseCv: BaseCvProfile, name: string, roleTitle: string, isActive: boolean): Omit<ProfileLoop, 'id' | 'stats'> {
+  return {
+    name, roleTitles: [roleTitle || name], targetCountries: ['WORLDWIDE_REMOTE'], workModes: ['remote'],
+    minSalaryUsd: 0, currency: 'USD', stretchMode: 'smart_restitch', autopilotMode: 'copilot', dreamThreshold: 92, dailyLimit: 10,
+    visaSponsorshipNeeded: false, isActive, highlightedSkills: baseCv.skills.slice(0, 5),
+    accentAngle: `Tailored ${name} narrative grounded in verified Base CV facts`,
+  };
+}
+
+function AddProfileLoopForm({ baseCv, onCreate }: { baseCv: BaseCvProfile; onCreate: (input: Omit<ProfileLoop, 'id' | 'stats'>) => ProfileLoop | null }): ReactElement {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [roleTitle, setRoleTitle] = useState('');
+  const [startActive, setStartActive] = useState(true);
+  const handleSubmit = (e: FormEvent): void => {
+    e.preventDefault();
+    const cleanName = name.trim();
+    if (!cleanName) return;
+    if (onCreate(buildNewLoopInput(baseCv, cleanName, roleTitle.trim(), startActive))) {
+      setName(''); setRoleTitle(''); setOpen(false);
+    }
+  };
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-border-strong bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink hover:border-cobalt hover:text-cobalt">
+        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Role Profile
+      </button>
+    );
+  }
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3 rounded-xl border border-cobalt/40 bg-surface-subtle p-3.5">
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        <input type="text" required aria-label="New role profile name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Profile name (e.g. Staff SRE)" className="rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink focus:border-cobalt focus:outline-none" />
+        <input type="text" aria-label="New role target title" value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} placeholder="Primary role title" className="rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-ink focus:border-cobalt focus:outline-none" />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="inline-flex items-center gap-2 text-xs text-ink-secondary">
+          <input type="checkbox" checked={startActive} onChange={(e) => setStartActive(e.target.checked)} />
+          <span>Activate immediately</span>
+        </label>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs text-ink-secondary">Cancel</button>
+          <button type="submit" className="rounded-lg bg-cobalt-btn px-3 py-1 text-xs font-semibold text-ink-on-cobalt hover:bg-cobalt-hover">Create Profile</button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
 function LoopRegionsWorkModes({ loop, onUpdate }: { loop: ProfileLoop; onUpdate: (patch: Partial<ProfileLoop>) => void }): ReactElement {
   const toggleMode = (mode: WorkArrangement): void => {
     const next = loop.workModes.includes(mode) ? loop.workModes.filter((m) => m !== mode) : [...loop.workModes, mode];
@@ -29,25 +78,12 @@ function LoopRegionsWorkModes({ loop, onUpdate }: { loop: ProfileLoop; onUpdate:
   };
   return (
     <div className="space-y-3">
-      <GlobalLocationPicker
-        selected={loop.targetCountries}
-        onChange={(targetCountries) => {
-          if (targetCountries.length > 0) onUpdate({ targetCountries });
-        }}
-        label="Target Countries & Regions"
-      />
+      <GlobalLocationPicker selected={loop.targetCountries} onChange={(targetCountries) => { if (targetCountries.length > 0) onUpdate({ targetCountries }); }} label="Target Countries & Regions" />
       <div className="grid items-end gap-3 sm:grid-cols-2">
         <CurrencySelector value={loop.currency} onChange={(currency) => onUpdate({ currency })} />
         <label className="block space-y-1.5 text-xs font-medium text-ink-secondary">
           <span>Minimum Salary (annual)</span>
-          <input
-            type="number"
-            min={0}
-            step={1000}
-            value={loop.minSalaryUsd}
-            onChange={(e) => onUpdate({ minSalaryUsd: Number.parseInt(e.target.value, 10) || 0 })}
-            className="tabular-telemetry h-9 w-full rounded-md border border-border bg-canvas px-3 text-xs text-ink focus:border-cobalt focus:outline-none"
-          />
+          <input type="number" min={0} step={1000} value={loop.minSalaryUsd} onChange={(e) => onUpdate({ minSalaryUsd: Math.max(0, Number.parseInt(e.target.value, 10) || 0) })} className="tabular-telemetry h-9 w-full rounded-md border border-border bg-canvas px-3 text-xs text-ink focus:border-cobalt focus:outline-none" />
         </label>
       </div>
       <div>
@@ -134,33 +170,41 @@ function LoopRestitchPreview({ baseCv, loop, sampleJob }: { baseCv: BaseCvProfil
 }
 
 export function LoopStudioPanel({
-  baseCv,
-  loops,
-  jobs,
-  onUpdateLoop,
+  baseCv, loops, jobs, onUpdateLoop, onCreateLoop,
 }: {
   baseCv: BaseCvProfile;
   loops: readonly ProfileLoop[];
   jobs: readonly PortalJob[];
   onUpdateLoop: (loopId: string, patch: Partial<ProfileLoop>) => void;
+  onCreateLoop?: (input: Omit<ProfileLoop, 'id' | 'stats'>) => ProfileLoop | null;
 }): ReactElement {
   const [selectedId, setSelectedId] = useState(loops[0]?.id ?? '');
   const selectedLoop = loops.find((l) => l.id === selectedId) ?? loops[0];
-  if (!selectedLoop) return <p className="text-sm text-ink-tertiary">No Role Loops configured yet.</p>;
-  const sampleJob = jobs.find((j) => j.matchedLoopId === selectedLoop.id) ?? jobs[0];
-
+  const handleCreate = (input: Omit<ProfileLoop, 'id' | 'stats'>): ProfileLoop | null => {
+    const created = onCreateLoop?.(input) ?? null;
+    if (created) setSelectedId(created.id);
+    return created;
+  };
+  const sampleJob = selectedLoop ? (jobs.find((j) => j.matchedLoopId === selectedLoop.id) ?? jobs[0]) : undefined;
   return (
     <section aria-label="Role Loop Studio" className="space-y-4 rounded-2xl border border-border bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-sans text-base font-semibold text-ink">Role Loop Studio</h2>
-        <button type="button" onClick={() => onUpdateLoop(selectedLoop.id, { isActive: !selectedLoop.isActive })} className={`rounded-full px-3 py-1 text-xs font-semibold ${selectedLoop.isActive ? 'bg-emerald-tint text-emerald' : 'bg-surface-subtle text-ink-secondary'}`}>
-          {selectedLoop.isActive ? '● Loop Active' : 'Loop Paused'}
-        </button>
+        {selectedLoop ? (
+          <button type="button" onClick={() => onUpdateLoop(selectedLoop.id, { isActive: !selectedLoop.isActive })} className={`rounded-full px-3 py-1 text-xs font-semibold ${selectedLoop.isActive ? 'bg-emerald-tint text-emerald' : 'bg-surface-subtle text-ink-secondary'}`}>
+            {selectedLoop.isActive ? '● Loop Active' : 'Loop Paused'}
+          </button>
+        ) : null}
       </div>
-      <LoopSelectorBar loops={loops} selectedId={selectedLoop.id} onSelect={setSelectedId} />
-      <LoopConfigFields loop={selectedLoop} onUpdate={(patch) => onUpdateLoop(selectedLoop.id, patch)} />
-      <LoopRegionsWorkModes loop={selectedLoop} onUpdate={(patch) => onUpdateLoop(selectedLoop.id, patch)} />
-      <LoopRestitchPreview baseCv={baseCv} loop={selectedLoop} sampleJob={sampleJob} />
+      {loops.length > 0 ? <LoopSelectorBar loops={loops} selectedId={selectedLoop?.id ?? ''} onSelect={setSelectedId} /> : <p className="text-sm text-ink-tertiary">No Role Loops configured yet.</p>}
+      {onCreateLoop ? <AddProfileLoopForm baseCv={baseCv} onCreate={handleCreate} /> : null}
+      {selectedLoop ? (
+        <>
+          <LoopConfigFields loop={selectedLoop} onUpdate={(patch) => onUpdateLoop(selectedLoop.id, patch)} />
+          <LoopRegionsWorkModes loop={selectedLoop} onUpdate={(patch) => onUpdateLoop(selectedLoop.id, patch)} />
+          <LoopRestitchPreview baseCv={baseCv} loop={selectedLoop} sampleJob={sampleJob} />
+        </>
+      ) : null}
     </section>
   );
 }

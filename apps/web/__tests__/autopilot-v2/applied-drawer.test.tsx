@@ -48,7 +48,7 @@ describe('applied transparency drawer (/applications)', () => {
     expect(cvTab).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(qaTab);
     expect(qaTab).toHaveAttribute('aria-selected', 'true');
-    expect(within(dialog).getAllByText(/Sent ·/i).length).toBeGreaterThan(0);
+    expect(within(dialog).getAllByText(/Packet prepared|Needs Review/i).length).toBeGreaterThan(0);
 
     fireEvent.click(prepTab);
     expect(prepTab).toHaveAttribute('aria-selected', 'true');

@@ -142,7 +142,8 @@ describe('cv-compiler (GS-05 + CV-06)', () => {
     expect(usMd).toContain('[LinkedIn](https://linkedin.com/in/alexrivera)');
     expect(usMd).not.toContain('Tailored for');
     expect(usMd).not.toContain('Compensation:');
-    expect(usMd).not.toContain('## Summary');
+    // LR-05 override: Letter retains a grounded summary by default unless user explicitly opts out.
+    expect(usMd).toContain('## Summary');
     expect(usMd.indexOf('## Experience')).toBeLessThan(usMd.indexOf('## Education'));
 
     const dachMd = compileMarkdownCv({ ...base, packet, archetype: 'eu_dach_a4' });

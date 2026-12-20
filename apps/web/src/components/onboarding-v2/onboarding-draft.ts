@@ -1,6 +1,7 @@
 import {
   upgradeBaseCvToV2,
   type AutopilotMode,
+  type AutopilotWorkspaceState,
   type BaseCvProfile,
   type ProfileLoop,
   type WorkArrangement,
@@ -12,6 +13,21 @@ export const FREE_LOOP_LIMIT = 2;
 export const DEFAULT_SALARY_AMOUNT = 150000;
 const DEFAULT_LOOP_ID = 'loop-primary-default';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export type DirtyFieldKey =
+  | 'baseCv'
+  | 'skillsDraft'
+  | 'achievement'
+  | 'loops'
+  | 'countries'
+  | 'currencyCode'
+  | 'workModes'
+  | 'minSalaryUsd'
+  | 'salaryInput'
+  | 'visaSponsorshipNeeded'
+  | 'noticePeriod'
+  | 'workAuthorizationSummary'
+  | 'autonomyMode';
 
 export interface Step1ValidationErrors {
   fullName?: string;
@@ -33,6 +49,24 @@ export interface OnboardingDraft {
   noticePeriod: string;
   workAuthorizationSummary: string;
   autonomyMode: AutopilotMode;
+  workspaceSignature?: string;
+  dirtyFields?: DirtyFieldKey[];
+}
+
+export function computeWorkspaceSignature(state: AutopilotWorkspaceState): string {
+  const loopPart = state.loops
+    .map((l) => `${l.id}:${l.isActive ? 1 : 0}:${l.minSalaryUsd}:${l.currency}:${l.targetCountries.join(',')}:${l.workModes.join(',')}`)
+    .join(';');
+  const vault = state.answerVault;
+  const vaultPart = `${vault?.noticePeriodLabel ?? ''}|${vault?.workAuthorizationSummary ?? ''}|${vault?.compensationExpectation ?? ''}`;
+  return [
+    state.workspaceKind ?? 'pilot',
+    state.baseCv.updatedAt,
+    state.baseCv.fullName,
+    state.baseCv.email ?? '',
+    loopPart,
+    vaultPart,
+  ].join('::');
 }
 
 export function buildCleanDefaultLoop(
@@ -153,18 +187,50 @@ export function createInitialDraft(): OnboardingDraft {
   };
 }
 
-export function readOnboardingDraft(): OnboardingDraft | null {
+function resolvePrimaryAutonomyMode(state: AutopilotWorkspaceState, primary?: ProfileLoop): AutopilotMode {
+  if (primary) return primary.autopilotMode;
+  if (!state.settings.masterAutopilotEnabled) return 'copilot';
+  return state.settings.holdDreamRolesForReview ? 'dream_review' : 'full_autopilot';
+}
+
+export function createDraftFromWorkspace(state: AutopilotWorkspaceState): OnboardingDraft {
+  const primary = state.loops.find((loop) => loop.isActive) ?? state.loops[0];
+  const minSalaryUsd = primary?.minSalaryUsd ?? 0;
+  return {
+    step: 0,
+    baseCv: state.baseCv,
+    skillsDraft: state.baseCv.skills.join(', '),
+    achievement: state.baseCv.experiences[0]?.bullets[0] ?? '',
+    loops: state.loops.map((loop) => ({ ...loop })),
+    countries: primary ? [...primary.targetCountries] : [],
+    currencyCode: primary?.currency ?? 'USD',
+    workModes: primary ? [...primary.workModes] : ['remote'],
+    minSalaryUsd,
+    salaryInput: minSalaryUsd > 0 ? String(minSalaryUsd) : '',
+    visaSponsorshipNeeded: primary?.visaSponsorshipNeeded ?? state.answerVault?.requireSponsorshipDefault ?? state.settings.preferVisaSponsors,
+    noticePeriod: state.answerVault?.noticePeriodLabel ?? '',
+    workAuthorizationSummary: state.answerVault?.workAuthorizationSummary ?? '',
+    autonomyMode: resolvePrimaryAutonomyMode(state, primary),
+    workspaceSignature: computeWorkspaceSignature(state),
+    dirtyFields: [],
+  };
+}
+
+export function readOnboardingDraft(expectedSignature?: string): OnboardingDraft | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(ONBOARDING_DRAFT_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<OnboardingDraft>;
+    if (expectedSignature !== undefined && parsed.workspaceSignature !== expectedSignature) {
+      return null;
+    }
     const fallback = createInitialDraft();
     return {
       ...fallback,
       ...parsed,
       baseCv: parsed.baseCv ? { ...EMPTY_BASE_CV, ...parsed.baseCv } : EMPTY_BASE_CV,
-      loops: Array.isArray(parsed.loops) && parsed.loops.length > 0 ? parsed.loops.slice(0, FREE_LOOP_LIMIT) : fallback.loops,
+      loops: Array.isArray(parsed.loops) && parsed.loops.length > 0 ? parsed.loops : fallback.loops,
       step: typeof parsed.step === 'number' ? Math.max(0, Math.min(3, parsed.step)) : 0,
     };
   } catch {

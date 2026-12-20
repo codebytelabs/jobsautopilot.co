@@ -7,6 +7,8 @@ export const TELEMETRY_EVENTS = [
   'export_docx',
   'export_cover_letter',
   'guided_apply_opened',
+  'packet_prepared',
+  'submission_recorded',
   'application_submitted',
   'paywall_hit',
   'signup_completed',

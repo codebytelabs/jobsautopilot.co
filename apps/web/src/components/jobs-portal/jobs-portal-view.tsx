@@ -1,12 +1,20 @@
 'use client';
 
-import { scoreJobAgainstLoop } from '@ja/core/scoring';
-import type { BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
+import {
+  FIT_GROUP_LABELS,
+  groupRankedJobs,
+  rankAndGroupJobs,
+  type FitGroup,
+  type RankedJobEntry,
+} from '@ja/core/scoring';
+import type { AppliedApplication, BaseCvProfile, PortalJob } from '@ja/core/types';
 import { useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import type { CustomJobImportInput } from '../../lib/autopilot/engine-runner';
 import { isLiveJob } from '../../lib/autopilot/live-jobs';
 import { isWorkspaceConfigured } from '../../lib/autopilot/seed-state';
+import { formatCheckedAtTime, isWithinFreshnessWindow } from '../../lib/jobs/posting-evidence';
+import { ConfirmSubmissionDialog } from '../applied/confirm-submission-dialog';
 import { WorkspaceOnboardingPrompt } from '../shell/workspace-onboarding-prompt';
 import { ImportJobModal } from './import-job-modal';
 import { PortalFilterBar, type PortalFilters } from './portal-filter-bar';
@@ -22,44 +30,19 @@ const DEFAULT_FILTERS: PortalFilters = {
   source: 'all',
 };
 
+const GROUP_ORDER: readonly FitGroup[] = ['target_fit', 'needs_review', 'outside_targets'];
+
 function isOpenRole(job: PortalJob): boolean {
   return job.status !== 'applied' && job.status !== 'skipped';
 }
 
-function resolveJobLoop(
-  job: PortalJob,
-  loopFilterId: string,
-  loopById: ReadonlyMap<string, ProfileLoop>,
-  defaultActiveLoop: ProfileLoop | undefined,
-): ProfileLoop | undefined {
-  if (loopFilterId !== 'all') return loopById.get(loopFilterId) ?? defaultActiveLoop;
-  const matched = loopById.get(job.matchedLoopId);
-  if (matched && matched.isActive) return matched;
-  return defaultActiveLoop ?? matched;
-}
-
-function scorePortalJobs(
-  jobs: readonly PortalJob[],
-  baseCv: BaseCvProfile,
-  loops: readonly ProfileLoop[],
-  loopFilterId: string,
-): PortalJob[] {
-  const loopById = new Map(loops.map((loop) => [loop.id, loop]));
-  const defaultActiveLoop = loops.find((loop) => loop.isActive) ?? loops[0];
-  if (!defaultActiveLoop) return [...jobs];
-  return jobs.map((job) => {
-    const targetLoop = resolveJobLoop(job, loopFilterId, loopById, defaultActiveLoop);
-    if (!targetLoop) return job;
-    const match = scoreJobAgainstLoop(baseCv, targetLoop, job);
-    return { ...job, matchScore: match.score, matchReasons: match.reasons };
-  });
-}
-
-function matchesPortalFilters(job: PortalJob, filters: PortalFilters): boolean {
-  if (filters.loopId !== 'all' && job.matchedLoopId !== filters.loopId) return false;
+function matchesPortalFilters(entry: RankedJobEntry, filters: PortalFilters): boolean {
+  const { job, loop } = entry;
+  if (filters.loopId !== 'all' && loop.id !== filters.loopId) return false;
   if (filters.country !== 'all' && job.countryCode !== filters.country) return false;
   if (filters.directOnly && (!job.directAutoApplySupported || job.hasCaptchaOrLoginWall)) return false;
-  if (filters.visaOnly && !job.visaFriendly) return false;
+  const hasSponsor = job.posting ? job.posting.sponsorship === 'offered' : job.visaFriendly;
+  if (filters.visaOnly && !hasSponsor) return false;
   if (filters.source !== 'all' && (filters.source === 'live') !== isLiveJob(job)) return false;
   const q = filters.query.trim().toLowerCase();
   if (q.length === 0) return true;
@@ -86,24 +69,28 @@ function buildHeaderStatusText(
   boardCount: number,
   fetchedAt: string | null,
   allJobs: readonly PortalJob[],
-  filteredJobs: readonly PortalJob[],
+  filteredEntries: readonly RankedJobEntry[],
 ): string {
   if (status === 'loading') return 'Syncing live company boards…';
-  if (status === 'error') return 'Live boards unreachable — showing curated roles.';
-  const totalOpen = Math.max(allJobs.filter(isOpenRole).length, filteredJobs.filter(isOpenRole).length);
-  const appliedShown = filteredJobs.filter((job) => job.status === 'applied').length;
-  const liveCount = Math.max(allJobs.filter(isLiveJob).length, filteredJobs.filter(isLiveJob).length);
+  if (status === 'error') return 'Live boards unreachable — showing saved roles.';
+  const totalOpen = Math.max(allJobs.filter(isOpenRole).length, filteredEntries.filter((e) => isOpenRole(e.job)).length);
+  const appliedShown = filteredEntries.filter((e) => e.job.status === 'applied').length;
+  const liveCount = Math.max(allJobs.filter(isLiveJob).length, filteredEntries.filter((e) => isLiveJob(e.job)).length);
   const boardPhrase = boardCount > 0 ? ` across ${boardCount} boards` : '';
-  const stamp = fetchedAt ? ` · ${new Date(fetchedAt).toLocaleTimeString()}` : '';
+  const freshnessPhrase = fetchedAt
+    ? isWithinFreshnessWindow(fetchedAt)
+      ? ` · Live · Checked ${formatCheckedAtTime(fetchedAt)}`
+      : ` · Last checked ${formatCheckedAtTime(fetchedAt)}`
+    : '';
   const summary = totalOpen === 0 && appliedShown > 0
     ? `${appliedShown} applied · ${liveCount} live-synced${boardPhrase}`
-    : `${totalOpen} open, ${liveCount} live${boardPhrase}`;
-  return `${filteredJobs.length} shown (${summary})${stamp}`;
+    : `${totalOpen} open, ${liveCount} synced${boardPhrase}`;
+  return `${filteredEntries.length} shown (${summary})${freshnessPhrase}`;
 }
 
-function PortalHeader({ filteredJobs }: { filteredJobs: readonly PortalJob[] }): ReactElement {
+function PortalHeader({ filteredEntries }: { filteredEntries: readonly RankedJobEntry[] }): ReactElement {
   const { liveJobs, refreshLiveJobs, state } = useAutopilot();
-  const statusText = buildHeaderStatusText(liveJobs.status, liveJobs.boardCount, liveJobs.fetchedAt, state.jobs, filteredJobs);
+  const statusText = buildHeaderStatusText(liveJobs.status, liveJobs.boardCount, liveJobs.fetchedAt, state.jobs, filteredEntries);
   return (
     <header className="flex flex-wrap items-baseline justify-between gap-2">
       <div>
@@ -122,78 +109,75 @@ function PortalHeader({ filteredJobs }: { filteredJobs: readonly PortalJob[] }):
   );
 }
 
-function JobsSplitPane({
-  jobs,
-  loops,
-  loopFilterId,
-  baseCv,
-  selectedJob,
-  onSelect,
-  onApply,
-}: {
-  jobs: readonly PortalJob[];
-  loops: readonly ProfileLoop[];
-  loopFilterId: string;
-  baseCv: BaseCvProfile;
-  selectedJob: PortalJob | null;
+function JobsGroupSection(props: {
+  groupKey: FitGroup;
+  items: readonly RankedJobEntry[];
+  applications: readonly AppliedApplication[];
+  selectedJobId: string | null;
+  liveFetchedAt: string | null;
   onSelect: (jobId: string) => void;
-  onApply: (jobId: string) => void;
 }): ReactElement {
-  const loopById = useMemo(() => new Map(loops.map((loop) => [loop.id, loop])), [loops]);
-  const defaultActiveLoop = useMemo(() => loops.find((loop) => loop.isActive) ?? loops[0], [loops]);
-  const activeLoop = selectedJob ? resolveJobLoop(selectedJob, loopFilterId, loopById, defaultActiveLoop) : defaultActiveLoop;
+  return (
+    <section aria-label={FIT_GROUP_LABELS[props.groupKey]} className="space-y-2.5">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">{FIT_GROUP_LABELS[props.groupKey]}</h2>
+        <span className="tabular-telemetry text-[11px] font-medium text-ink-tertiary">{props.items.length}</span>
+      </div>
+      <div className="space-y-2.5">
+        {props.items.map((entry) => (
+          <PortalJobCard key={entry.job.id} job={entry.job} applications={props.applications} loopName={entry.loop.name} isSelected={props.selectedJobId === entry.job.id} liveFetchedAt={props.liveFetchedAt} onSelect={props.onSelect} />
+        ))}
+      </div>
+    </section>
+  );
+}
 
+function JobsSplitPane(props: {
+  entries: readonly RankedJobEntry[];
+  applications: readonly AppliedApplication[];
+  baseCv: BaseCvProfile;
+  selectedEntry: RankedJobEntry | null;
+  liveFetchedAt: string | null;
+  onSelect: (jobId: string) => void;
+  onPrepare: (jobId: string) => void;
+  onRequestConfirm: (jobId: string) => void;
+}): ReactElement {
+  const grouped = useMemo(() => groupRankedJobs(props.entries), [props.entries]);
   return (
     <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(320px,420px)_minmax(0,1fr)]">
-      <section aria-label="Matched jobs list" className="min-w-0 space-y-2.5">
-        {jobs.map((job) => (
-          <PortalJobCard
-            key={job.id}
-            job={job}
-            loopName={resolveJobLoop(job, loopFilterId, loopById, defaultActiveLoop)?.name ?? 'Active Loop'}
-            isSelected={selectedJob?.id === job.id}
-            onSelect={onSelect}
-          />
-        ))}
-      </section>
-      {selectedJob && activeLoop ? (
-        <PortalJobInspector baseCv={baseCv} loop={activeLoop} job={selectedJob} onApply={onApply} />
-      ) : null}
+      <div aria-label="Matched jobs list" className="min-w-0 space-y-4">
+        {GROUP_ORDER.map((groupKey) => (grouped[groupKey].length > 0 ? <JobsGroupSection key={groupKey} groupKey={groupKey} items={grouped[groupKey]} applications={props.applications} selectedJobId={props.selectedEntry?.job.id ?? null} liveFetchedAt={props.liveFetchedAt} onSelect={props.onSelect} /> : null))}
+      </div>
+      {props.selectedEntry ? <PortalJobInspector baseCv={props.baseCv} loop={props.selectedEntry.loop} job={props.selectedEntry.job} applications={props.applications} onPrepare={props.onPrepare} onRequestConfirm={props.onRequestConfirm} /> : null}
     </div>
   );
 }
 
-export function JobsPortalView(): ReactElement {
-  const { state, isHydrated, applyOrApproveJob, importCustomJob } = useAutopilot();
+function useJobsPortalState() {
+  const { state, isHydrated, liveJobs, prepareApplication, confirmExternalSubmission, importCustomJob } = useAutopilot();
   const [filters, setFilters] = useState<PortalFilters>(DEFAULT_FILTERS);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [confirmApp, setConfirmApp] = useState<AppliedApplication | null>(null);
+  const rankedEntries = useMemo(() => rankAndGroupJobs({ baseCv: state.baseCv, loops: state.loops, jobs: state.jobs, explicitLoopId: filters.loopId }), [state.baseCv, state.loops, state.jobs, filters.loopId]);
+  const filteredEntries = useMemo(() => rankedEntries.filter((entry) => matchesPortalFilters(entry, filters)), [rankedEntries, filters]);
+  const selectedEntry = filteredEntries.find((e) => e.job.id === selectedJobId) ?? filteredEntries[0] ?? null;
+  return { state, isHydrated, liveJobs, filters, setFilters, setSelectedJobId, isImportOpen, setIsImportOpen, confirmApp, setConfirmApp, filteredEntries, selectedEntry, prepareApplication, confirmExternalSubmission, importCustomJob };
+}
 
-  const scoredJobs = useMemo(
-    () => scorePortalJobs(state.jobs, state.baseCv, state.loops, filters.loopId),
-    [state.jobs, state.baseCv, state.loops, filters.loopId],
-  );
-  const filteredJobs = useMemo(() => scoredJobs.filter((job) => matchesPortalFilters(job, filters)), [scoredJobs, filters]);
-  const selectedJob = filteredJobs.find((job) => job.id === selectedJobId) ?? filteredJobs[0] ?? null;
-  if (isHydrated && !isWorkspaceConfigured(state)) return <WorkspaceOnboardingPrompt surfaceTitle="Jobs Portal" />;
-
-  function handleImport(input: CustomJobImportInput): void {
-    const created = importCustomJob(input);
-    setFilters(DEFAULT_FILTERS);
-    setSelectedJobId(created.id);
-    setIsImportOpen(false);
-  }
-
+export function JobsPortalView(): ReactElement {
+  const p = useJobsPortalState();
+  if (p.isHydrated && !isWorkspaceConfigured(p.state)) return <WorkspaceOnboardingPrompt surfaceTitle="Jobs Portal" />;
+  const handleImport = (input: CustomJobImportInput): void => { const created = p.importCustomJob(input); p.setFilters(DEFAULT_FILTERS); p.setSelectedJobId(created.id); p.setIsImportOpen(false); };
+  const handleRequestConfirm = (jobId: string): void => { const app = p.prepareApplication(jobId, '1click_approved'); if (app) p.setConfirmApp(app); };
+  const onConfirm = (): void => { if (p.confirmApp) p.confirmExternalSubmission(p.confirmApp.id, { confirmed: true }); p.setConfirmApp(null); };
   return (
     <div className="min-w-0 space-y-4">
-      <PortalHeader filteredJobs={filteredJobs} />
-      <PortalFilterBar filters={filters} loops={state.loops} resultCount={filteredJobs.length} onChange={setFilters} onOpenImport={() => setIsImportOpen(true)} />
-      {filteredJobs.length === 0 ? (
-        <JobsEmptyState onReset={() => setFilters(DEFAULT_FILTERS)} />
-      ) : (
-        <JobsSplitPane jobs={filteredJobs} loops={state.loops} loopFilterId={filters.loopId} baseCv={state.baseCv} selectedJob={selectedJob} onSelect={setSelectedJobId} onApply={(id) => applyOrApproveJob(id, '1click_approved')} />
-      )}
-      <ImportJobModal isOpen={isImportOpen} loops={state.loops} onClose={() => setIsImportOpen(false)} onImport={handleImport} />
+      <PortalHeader filteredEntries={p.filteredEntries} />
+      <PortalFilterBar filters={p.filters} loops={p.state.loops} resultCount={p.filteredEntries.length} onChange={p.setFilters} onOpenImport={() => p.setIsImportOpen(true)} />
+      {p.filteredEntries.length === 0 ? <JobsEmptyState onReset={() => p.setFilters(DEFAULT_FILTERS)} /> : <JobsSplitPane entries={p.filteredEntries} applications={p.state.applications} baseCv={p.state.baseCv} selectedEntry={p.selectedEntry} liveFetchedAt={p.liveJobs.fetchedAt} onSelect={p.setSelectedJobId} onPrepare={(id) => { p.prepareApplication(id, '1click_approved'); }} onRequestConfirm={handleRequestConfirm} />}
+      <ImportJobModal isOpen={p.isImportOpen} loops={p.state.loops} onClose={() => p.setIsImportOpen(false)} onImport={handleImport} />
+      <ConfirmSubmissionDialog open={Boolean(p.confirmApp)} company={p.confirmApp?.company ?? ''} roleTitle={p.confirmApp?.roleTitle ?? ''} onCancel={() => p.setConfirmApp(null)} onConfirm={onConfirm} />
     </div>
   );
 }

@@ -2,8 +2,10 @@
 
 import { AutopilotWorkspaceStateSchema, type AutopilotWorkspaceState } from '@ja/core/types';
 import { createElement, useCallback, useEffect, useState, type ReactElement } from 'react';
+import { isCloudSyncEnabled, isDemoMode } from '../release-mode';
 
 export const STORAGE_KEY = 'ja_autopilot_v2_state';
+export const DEMO_STORAGE_KEY = 'ja_autopilot_v2_demo_state';
 const SESSION_COOKIE_RE = /(ja[.-]session_token)=/;
 
 export interface PushCloudSyncResult {
@@ -21,6 +23,10 @@ export interface CloudWorkspaceSyncHandle {
   dismiss: () => void;
 }
 
+export function getWorkspaceStorageKey(): string {
+  return isDemoMode() ? DEMO_STORAGE_KEY : STORAGE_KEY;
+}
+
 export function hasActiveSessionCookie(): boolean {
   return typeof document !== 'undefined' && SESSION_COOKIE_RE.test(document.cookie);
 }
@@ -28,20 +34,25 @@ export function hasActiveSessionCookie(): boolean {
 export function readLocalWorkspaceState(): AutopilotWorkspaceState | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(getWorkspaceStorageKey());
     if (!raw) return null;
     const parsed = AutopilotWorkspaceStateSchema.safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : null;
   } catch { return null; }
 }
 
-export function writeLocalWorkspaceState(next: AutopilotWorkspaceState): void {
-  if (typeof window === 'undefined') return;
-  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* quota */ }
+export function writeLocalWorkspaceState(next: AutopilotWorkspaceState): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    window.localStorage.setItem(getWorkspaceStorageKey(), JSON.stringify(next));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function fetchCloudWorkspaceState(): Promise<AutopilotWorkspaceState | null> {
-  if (!hasActiveSessionCookie()) return null;
+  if (!isCloudSyncEnabled() || !hasActiveSessionCookie()) return null;
   try {
     const res = await fetch('/api/v1/autopilot/state', { method: 'GET', cache: 'no-store' });
     if (!res.ok) return null;
@@ -55,6 +66,7 @@ export async function fetchCloudWorkspaceState(): Promise<AutopilotWorkspaceStat
 export async function pushCloudWorkspaceState(
   state: AutopilotWorkspaceState,
 ): Promise<PushCloudSyncResult> {
+  if (!isCloudSyncEnabled()) return { ok: false, persistence: 'local_workspace' };
   try {
     const res = await fetch('/api/v1/autopilot/state', {
       method: 'PUT',
@@ -76,7 +88,7 @@ export function useCloudWorkspaceSync(state: AutopilotWorkspaceState): CloudWork
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    const active = hasActiveSessionCookie();
+    const active = isCloudSyncEnabled() && hasActiveSessionCookie();
     setSignedIn(active);
     setHasLocalToMigrate(active && readLocalWorkspaceState() !== null);
   }, []);

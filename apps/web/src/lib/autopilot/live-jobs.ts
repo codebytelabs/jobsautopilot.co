@@ -1,6 +1,14 @@
-import { scoreJobAgainstLoop } from '@ja/core/scoring';
-import type { AutopilotWorkspaceState, PortalJob, ProfileLoop } from '@ja/core/types';
+import { scoreJobAgainstLoop, selectBestLoopForJob } from '@ja/core/scoring';
+import type { AutopilotWorkspaceState, PortalJob, PostingEvidence, ProfileLoop } from '@ja/core/types';
 import type { LiveJobDto } from '../jobs/live-types';
+import {
+  computePostingKey,
+  extractCountryCodes,
+  inferRemoteEligibility,
+  inferSponsorshipEvidence,
+  preferTrustedJobRecord,
+  resolveJobPostingKey,
+} from '../jobs/posting-evidence';
 
 const MIN_LIVE_SCORE = 62;
 const MAX_LIVE_JOBS = 60;
@@ -53,7 +61,25 @@ function mergedSkills(state: AutopilotWorkspaceState, dto: LiveJobDto): string[]
   return out.slice(0, 10);
 }
 
+function resolveDtoPosting(dto: LiveJobDto): PostingEvidence {
+  if (dto.posting) return dto.posting;
+  const sourceKind = dto.atsProvider === 'Direct' ? 'aggregator' : 'official_ats';
+  return {
+    sourceKind,
+    postingKey: computePostingKey({ url: dto.sourceUrl, company: dto.company, title: dto.title, location: dto.location, text: dto.summary }),
+    applyUrl: dto.sourceUrl || null,
+    checkedAt: null,
+    publication: 'unknown',
+    workMode: dto.workMode,
+    countryCodes: extractCountryCodes(dto.location),
+    remoteEligibility: inferRemoteEligibility(dto.location, dto.workMode, dto.summary),
+    sponsorship: inferSponsorshipEvidence(`${dto.title} ${dto.summary}`),
+    salary: null,
+  };
+}
+
 function draftJob(dto: LiveJobDto, loop: ProfileLoop, skills: string[]): PortalJob {
+  const posting = resolveDtoPosting(dto);
   return {
     id: dto.id, title: dto.title, company: dto.company, location: dto.location,
     countryCode: dto.countryCode, workMode: dto.workMode,
@@ -62,34 +88,44 @@ function draftJob(dto: LiveJobDto, loop: ProfileLoop, skills: string[]): PortalJ
     // Public boards accept applications only with employer credentials, so every live job
     // is prepared by Autopilot and finished by the user on the official page.
     directAutoApplySupported: false, hasCaptchaOrLoginWall: false,
-    visaFriendly: dto.visaFriendly, verifiedActive: true, postedAgo: dto.postedAgo,
+    visaFriendly: posting.sponsorship === 'offered',
+    verifiedActive: posting.publication === 'listed' && posting.sourceKind === 'official_ats',
+    postedAgo: dto.postedAgo,
     matchedLoopId: loop.id, matchScore: 0, matchReasons: [],
     requiredSkills: skills, descriptionSummary: dto.summary || `${dto.title} at ${dto.company}.`,
-    sourceUrl: dto.sourceUrl, status: 'discovered',
+    sourceUrl: dto.sourceUrl, status: 'discovered', posting,
   };
 }
 
 function bestLoopMatch(state: AutopilotWorkspaceState, dto: LiveJobDto, loops: ProfileLoop[]): PortalJob | null {
   const skills = mergedSkills(state, dto);
-  if (skills.length === 0) return null;
-  let best: PortalJob | null = null;
-  for (const loop of loops) {
-    const draft = draftJob(dto, loop, skills);
-    const match = scoreJobAgainstLoop(state.baseCv, loop, draft);
-    if (!best || match.score > best.matchScore) best = { ...draft, matchScore: match.score, matchReasons: match.reasons };
-  }
-  return best && best.matchScore >= MIN_LIVE_SCORE ? best : null;
+  if (loops.length === 0) return null;
+  const seedDraft = draftJob(dto, loops[0]!, skills);
+  const selected = selectBestLoopForJob(state.baseCv, loops, seedDraft);
+  if (!selected) return null;
+  const match = scoreJobAgainstLoop(state.baseCv, selected.loop, seedDraft);
+  const best: PortalJob = { ...seedDraft, matchedLoopId: selected.loop.id, matchScore: match.score, matchReasons: match.reasons };
+  return best.matchScore >= MIN_LIVE_SCORE ? best : null;
 }
 
 export function mergeLiveJobs(state: AutopilotWorkspaceState, dtos: readonly LiveJobDto[]): AutopilotWorkspaceState {
   const loops = state.loops.filter((loop) => loop.isActive);
   const kept = state.jobs.filter((job) => !isLiveJob(job) || job.status !== 'discovered');
-  const keptIds = new Set(kept.map((job) => job.id));
-  const fresh = dtos
-    .filter((dto) => !keptIds.has(dto.id))
-    .map((dto) => bestLoopMatch(state, dto, loops))
-    .filter((job): job is PortalJob => job !== null)
-    .sort((a, b) => b.matchScore - a.matchScore)
+  const keptByKey = new Map(kept.map((job) => [resolveJobPostingKey(job), job]));
+  const freshByKey = new Map<string, PortalJob>();
+  for (const dto of dtos) {
+    const matched = bestLoopMatch(state, dto, loops);
+    if (!matched) continue;
+    const key = resolveJobPostingKey(matched);
+    const existingKept = keptByKey.get(key);
+    if (existingKept) {
+      if (preferTrustedJobRecord(existingKept, matched) === existingKept) continue;
+    }
+    const existingFresh = freshByKey.get(key);
+    freshByKey.set(key, existingFresh ? preferTrustedJobRecord(existingFresh, matched) : matched);
+  }
+  const fresh = [...freshByKey.values()]
+    .sort((a, b) => b.matchScore - a.matchScore || resolveJobPostingKey(a).localeCompare(resolveJobPostingKey(b)))
     .slice(0, MAX_LIVE_JOBS);
   const keptLive = kept.filter(isLiveJob);
   const sample = kept.filter((job) => !isLiveJob(job));

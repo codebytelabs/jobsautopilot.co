@@ -6,6 +6,8 @@ import { DEFAULT_ANSWER_VAULT, type AnswerVault, type AppliedApplication, type A
 import { Check, ClipboardCopy, Download, ExternalLink, ShieldCheck, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { isConfirmedSelfReported } from '../../lib/autopilot/submission-state';
+import { ConfirmSubmissionDialog } from './confirm-submission-dialog';
 
 export const OPEN_GUIDED_APPLY_EVENT = 'ja:open-guided-apply' as const;
 
@@ -20,19 +22,10 @@ export interface GuidedApplyDrawerProps {
   loop?: ProfileLoop | undefined;
   job?: PortalJob | undefined;
   onMarkSubmitted?: ((jobId: string) => void) | undefined;
+  onUndoSubmission?: ((applicationId: string) => void) | undefined;
 }
 
-type TelemetryEvent = 'guided_apply_opened' | 'application_submitted';
 type CopyState = 'cover' | 'vault' | 'vault_open' | null;
-
-function emitTelemetry(event: TelemetryEvent, meta?: Record<string, string | number | boolean>): void {
-  if (typeof fetch !== 'function') return;
-  void fetch('/api/public/telemetry', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(meta ? { event, meta } : { event }),
-  }).catch(() => undefined);
-}
 
 async function copyText(text: string): Promise<void> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
@@ -94,13 +87,8 @@ function VaultPreview({ vault, app }: { vault: AnswerVault; app: AppliedApplicat
 }
 
 function PrimaryGuidedActions(props: {
-  busyPdf: boolean;
-  copied: CopyState;
-  submitted: boolean;
-  sourceUrl: string | null;
-  onCopyAndOpen: () => void;
-  onDownloadPdf: () => void;
-  onConfirmSubmit: () => void;
+  busyPdf: boolean; copied: CopyState; submitted: boolean; sourceUrl: string | null;
+  onCopyAndOpen: () => void; onDownloadPdf: () => void; onRequestConfirm: () => void; onUndo?: (() => void) | undefined;
 }): ReactElement {
   return (
     <div className="grid gap-2">
@@ -112,9 +100,15 @@ function PrimaryGuidedActions(props: {
         <button type="button" disabled={props.busyPdf} onClick={props.onDownloadPdf} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-cobalt-border bg-cobalt-tint px-3 py-2 text-xs font-semibold text-cobalt hover:bg-cobalt/10 disabled:opacity-50">
           <Download className="size-3.5" aria-hidden="true" /><span>{props.busyPdf ? 'Preparing Tailored PDF…' : 'Download Tailored PDF'}</span>
         </button>
-        <button type="button" onClick={props.onConfirmSubmit} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald/30 bg-emerald-tint px-3 py-2 text-xs font-semibold text-emerald hover:opacity-90">
-          <Check className="size-3.5" aria-hidden="true" /><span>{props.submitted ? 'Submitted — Logged to Applied' : 'I Submitted — Log to Applied'}</span>
-        </button>
+        {props.submitted && props.onUndo ? (
+          <button type="button" onClick={props.onUndo} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs font-semibold text-ink hover:border-border-strong">
+            <span>Undo submission record</span>
+          </button>
+        ) : (
+          <button type="button" onClick={props.onRequestConfirm} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald/30 bg-emerald-tint px-3 py-2 text-xs font-semibold text-emerald hover:opacity-90">
+            <Check className="size-3.5" aria-hidden="true" /><span>{props.submitted ? 'Submitted by you' : 'I Submitted — Log to Applied'}</span>
+          </button>
+        )}
       </div>
     </div>
   );
@@ -145,32 +139,29 @@ function SecondaryGuidedActions(props: {
   );
 }
 
-function GuidedActions(props: { app: AppliedApplication; baseCv: BaseCvProfile; vault: AnswerVault; coverText: string; sourceUrl: string | null; onMarkSubmitted?: ((jobId: string) => void) | undefined }): ReactElement {
+function GuidedActions(props: { app: AppliedApplication; baseCv: BaseCvProfile; vault: AnswerVault; coverText: string; sourceUrl: string | null; onMarkSubmitted?: ((jobId: string) => void) | undefined; onUndoSubmission?: ((appId: string) => void) | undefined }): ReactElement {
   const [busyPdf, setBusyPdf] = useState(false);
   const [copied, setCopied] = useState<CopyState>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [localConfirmed, setLocalConfirmed] = useState(false);
+  const submitted = isConfirmedSelfReported(props.app) || localConfirmed;
   const copy = async (key: Exclude<CopyState, null>, text: string): Promise<void> => {
-    await copyText(text);
-    setCopied(key);
-    window.setTimeout(() => setCopied(null), 1800);
+    await copyText(text); setCopied(key); window.setTimeout(() => setCopied(null), 1800);
   };
   const onCopyAndOpen = (): void => {
     if (props.sourceUrl && typeof window !== 'undefined') window.open(props.sourceUrl, '_blank', 'noopener,noreferrer');
     void copy('vault_open', formatVaultBlock(props.vault, props.app));
   };
   const onDownloadPdf = async (): Promise<void> => {
-    setBusyPdf(true);
-    try { await exportTailoredPdf(props.app, props.baseCv, props.vault); } finally { setBusyPdf(false); }
+    setBusyPdf(true); try { await exportTailoredPdf(props.app, props.baseCv, props.vault); } finally { setBusyPdf(false); }
   };
-  const onConfirmSubmit = (): void => {
-    props.onMarkSubmitted?.(props.app.jobId);
-    setSubmitted(true);
-    emitTelemetry('application_submitted', { atsProvider: props.app.atsProvider });
-  };
+  const onConfirm = (): void => { props.onMarkSubmitted?.(props.app.jobId); setLocalConfirmed(true); setConfirmOpen(false); };
+  const onUndo = props.onUndoSubmission ? (): void => { props.onUndoSubmission?.(props.app.id); setLocalConfirmed(false); } : undefined;
   return (
     <div className="grid gap-2">
-      <PrimaryGuidedActions busyPdf={busyPdf} copied={copied} submitted={submitted} sourceUrl={props.sourceUrl} onCopyAndOpen={onCopyAndOpen} onDownloadPdf={() => void onDownloadPdf()} onConfirmSubmit={onConfirmSubmit} />
+      <PrimaryGuidedActions busyPdf={busyPdf} copied={copied} submitted={submitted} sourceUrl={props.sourceUrl} onCopyAndOpen={onCopyAndOpen} onDownloadPdf={() => void onDownloadPdf()} onRequestConfirm={() => setConfirmOpen(true)} onUndo={onUndo} />
       <SecondaryGuidedActions copied={copied} sourceUrl={props.sourceUrl} onCopyCover={() => void copy('cover', props.coverText)} onCopyVault={() => void copy('vault', formatVaultBlock(props.vault, props.app))} />
+      <ConfirmSubmissionDialog open={confirmOpen} company={props.app.company} roleTitle={props.app.roleTitle} onConfirm={onConfirm} onCancel={() => setConfirmOpen(false)} />
     </div>
   );
 }
@@ -186,6 +177,15 @@ function GuidedDrawerHeader({ app, onClose }: { app: AppliedApplication; onClose
       <button type="button" onClick={onClose} aria-label="Close Guided Apply drawer" className="rounded-lg border border-border p-1.5 text-ink-secondary hover:bg-surface-subtle"><X className="size-4" aria-hidden="true" /></button>
     </header>
   );
+}
+
+function emitTelemetry(event: 'guided_apply_opened', meta?: Record<string, string | number | boolean>): void {
+  if (typeof fetch !== 'function') return;
+  void fetch('/api/public/telemetry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(meta ? { event, meta } : { event }),
+  }).catch(() => undefined);
 }
 
 export function GuidedApplyDrawer(props: GuidedApplyDrawerProps): ReactElement | null {
@@ -214,7 +214,7 @@ export function GuidedApplyDrawer(props: GuidedApplyDrawerProps): ReactElement |
       <div role="dialog" aria-modal="true" aria-labelledby="guided-apply-title" className="fixed inset-y-0 end-0 z-50 flex max-h-dvh w-full max-w-lg flex-col overflow-y-auto border-s border-border bg-surface text-start shadow-2xl">
         <GuidedDrawerHeader app={props.application} onClose={props.onClose} />
         <div className="shrink-0 border-b border-border bg-surface px-5 py-3.5">
-          <GuidedActions app={props.application} baseCv={props.baseCv} vault={props.vault} coverText={coverText} sourceUrl={sourceUrl} onMarkSubmitted={props.onMarkSubmitted} />
+          <GuidedActions app={props.application} baseCv={props.baseCv} vault={props.vault} coverText={coverText} sourceUrl={sourceUrl} onMarkSubmitted={props.onMarkSubmitted} onUndoSubmission={props.onUndoSubmission} />
         </div>
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
           <div className="rounded-xl border border-border bg-canvas p-4">
@@ -270,7 +270,7 @@ function resolveGuidedTarget(
 }
 
 export function GuidedApplyDrawerHost(): ReactElement | null {
-  const { state, applyOrApproveJob } = useAutopilot();
+  const { state, prepareApplication, confirmExternalSubmission, undoSubmissionRecord } = useAutopilot();
   const [detail, setDetail] = useState<GuidedApplyOpenDetail | null>(null);
   useEffect(() => {
     const onOpen = (e: Event): void => setDetail((e as CustomEvent<GuidedApplyOpenDetail | undefined>).detail ?? {});
@@ -279,5 +279,9 @@ export function GuidedApplyDrawerHost(): ReactElement | null {
   }, []);
   const resolved = useMemo(() => (detail ? resolveGuidedTarget(detail, state) : null), [detail, state]);
   if (!detail || !resolved?.app) return null;
-  return <GuidedApplyDrawer open onClose={() => setDetail(null)} application={resolved.app} baseCv={state.baseCv} vault={state.answerVault ?? DEFAULT_ANSWER_VAULT} loop={resolved.loop} job={resolved.job} onMarkSubmitted={(jobId) => applyOrApproveJob(jobId, '1click_approved')} />;
+  const onMarkSubmitted = (jobId: string): void => {
+    const app = prepareApplication(jobId, '1click_approved');
+    if (app) confirmExternalSubmission(app.id, { confirmed: true });
+  };
+  return <GuidedApplyDrawer open onClose={() => setDetail(null)} application={resolved.app} baseCv={state.baseCv} vault={state.answerVault ?? DEFAULT_ANSWER_VAULT} loop={resolved.loop} job={resolved.job} onMarkSubmitted={onMarkSubmitted} onUndoSubmission={(appId) => { undoSubmissionRecord(appId); }} />;
 }

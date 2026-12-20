@@ -10,6 +10,7 @@ export interface StepAutonomyLaunchProps {
   activeLoopsCount: number;
   countriesSummary: string;
   dailyCap: number;
+  submitLabel?: string;
   onSelectMode: (mode: AutopilotMode) => void;
   onLaunch: () => void;
 }
@@ -97,7 +98,7 @@ export function StepAutonomyLaunch(props: StepAutonomyLaunchProps): ReactElement
       <div className="flex justify-end pt-1">
         <button type="button" onClick={props.onLaunch} className="inline-flex items-center gap-2 rounded-lg bg-cobalt-btn px-5 py-2.5 text-sm font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
           <Zap className="h-4 w-4" aria-hidden="true" />
-          <span>Save &amp; Start My Autopilot</span>
+          <span>{props.submitLabel ?? 'Save & Start My Autopilot'}</span>
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

@@ -195,15 +195,16 @@ describe('buildCanonicalCvDocument regional archetype enforcement', () => {
     }
 
     const americas = buildCanonicalCvDocument({ baseCv, packet, archetype: 'americas_letter', vault });
-    expect(americas.summary).toBeUndefined();
+    // LR-05 override: Letter retains grounded summary by default unless user explicitly sets includeSummary: false.
+    expect(americas.summary).toBeTruthy();
     expect(americas.complianceItems).toEqual([]);
     expect(americas.showPhotoSlot).toBe(false);
 
     const dach = buildCanonicalCvDocument({ baseCv, packet, archetype: 'eu_dach_a4', vault });
     expect(dach.skillsPosition).toBe('bottom');
     expect(dach.showPhotoSlot).toBe(true);
-    expect(dach.complianceItems).toContain('Work rights: US Citizen / EU Blue Card');
-    expect(dach.complianceItems).toContain('Languages: English C2, German B2');
+    // LR-05: work-rights/visa/comp auto-strips are removed from CV outputs (kept in Answer Vault only).
+    expect(dach.complianceItems).toEqual([]);
 
     const oceania = buildCanonicalCvDocument({ baseCv, packet, archetype: 'oceania_a4', vault });
     expect(oceania.skillsPosition).toBe('bottom');
@@ -211,7 +212,7 @@ describe('buildCanonicalCvDocument regional archetype enforcement', () => {
 
     const mena = buildCanonicalCvDocument({ baseCv, packet, archetype: 'mena_gcc_a4', vault });
     expect(mena.rtl).toBe(true);
-    expect(mena.complianceItems).toContain('Visa: Sponsorship required');
+    expect(mena.complianceItems).toEqual([]);
 
     const globalDoc = buildCanonicalCvDocument({ baseCv, packet, archetype: 'global_universal_a4', vault });
     expect(globalDoc.paperSize).toBe('A4');

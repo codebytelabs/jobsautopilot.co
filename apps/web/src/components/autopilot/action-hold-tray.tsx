@@ -2,11 +2,12 @@
 
 import type { ActionHoldReason, AppliedApplication } from '@ja/core/types';
 import { getMatchTone } from '@ja/ui';
-import { ArrowUpRight, CheckCircle2, Send, ShieldAlert } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Eye, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { isLiveJob } from '../../lib/autopilot/live-jobs';
+import { ConfirmSubmissionDialog } from '../applied/confirm-submission-dialog';
 
 interface HoldMeta {
   label: string;
@@ -68,13 +69,11 @@ function HoldCardSnippet({ snippet }: { snippet: string }): ReactElement {
 function HoldCardActions({
   app,
   liveUrl,
-  viaMode,
-  onApprove,
+  onReview,
 }: {
   app: AppliedApplication;
   liveUrl: string | null;
-  viaMode: HoldMeta['viaMode'];
-  onApprove: (jobId: string, mode: '1click_approved' | 'browser_companion') => void;
+  onReview: (app: AppliedApplication) => void;
 }): ReactElement {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -88,14 +87,14 @@ function HoldCardActions({
             <span>Open official application</span>
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </a>
-          <button type="button" onClick={() => onApprove(app.jobId, 'browser_companion')} className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-subtle px-3 text-xs font-medium text-ink hover:border-border-strong">
+          <button type="button" onClick={() => onReview(app)} className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface-subtle px-3 text-xs font-medium text-ink hover:border-border-strong">
             I submitted it
           </button>
         </div>
       ) : (
-        <button type="button" onClick={() => onApprove(app.jobId, viaMode)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
-          <Send className="size-3.5" aria-hidden="true" />
-          <span>Approve &amp; Mark Ready</span>
+        <button type="button" onClick={() => onReview(app)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-cobalt-btn px-3 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
+          <Eye className="size-3.5" aria-hidden="true" />
+          <span>Review application</span>
         </button>
       )}
     </div>
@@ -105,11 +104,11 @@ function HoldCardActions({
 function HoldApplicationCard({
   app,
   liveUrl,
-  onApprove,
+  onReview,
 }: {
   app: AppliedApplication;
   liveUrl: string | null;
-  onApprove: (jobId: string, mode: '1click_approved' | 'browser_companion') => void;
+  onReview: (app: AppliedApplication) => void;
 }): ReactElement {
   const meta = getHoldMeta(app.holdReason, app.matchScore);
   const bulletSnippet = app.restitchedPacket.bulletDiffs[0]?.restitchedBullet ?? app.latestNote;
@@ -118,47 +117,38 @@ function HoldApplicationCard({
     <article className="space-y-3 rounded-xl border border-border bg-canvas p-4 hover:border-border-strong">
       <HoldCardHeader app={app} meta={meta} />
       <HoldCardSnippet snippet={bulletSnippet} />
-      <HoldCardActions app={app} liveUrl={liveUrl} viaMode={meta.viaMode} onApprove={onApprove} />
+      <HoldCardActions app={app} liveUrl={liveUrl} onReview={onReview} />
     </article>
   );
 }
 
 export function ActionHoldTray(): ReactElement {
-  const { state, applyOrApproveJob } = useAutopilot();
+  const { state, confirmExternalSubmission } = useAutopilot();
+  const [confirmApp, setConfirmApp] = useState<AppliedApplication | null>(null);
   const heldItems = state.applications.filter((app) => app.stage === 'needs_1click');
   const liveUrlFor = (jobId: string): string | null => {
     const job = state.jobs.find((j) => j.id === jobId);
     return job && isLiveJob(job) ? job.sourceUrl : null;
   };
-
+  const onConfirm = (): void => { if (confirmApp) confirmExternalSubmission(confirmApp.id, { confirmed: true }); setConfirmApp(null); };
   return (
-    <section
-      aria-label="Needs your 1-click action"
-      className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4"
-    >
+    <section aria-label="Needs your 1-click action" className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
       <header className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ShieldAlert className="size-4 text-amber" aria-hidden="true" />
-          <h2 className="font-sans text-base font-semibold tracking-tight text-ink">
-            Needs Your 1-Click Action
-          </h2>
+          <h2 className="font-sans text-base font-semibold tracking-tight text-ink">Packets Prepared for Review</h2>
         </div>
-        <span className="rounded-full bg-amber-tint px-2.5 py-0.5 text-xs font-semibold text-amber tabular-telemetry">
-          <bdi dir="ltr">{heldItems.length}</bdi> held
-        </span>
+        <span className="rounded-full bg-amber-tint px-2.5 py-0.5 text-xs font-semibold text-amber tabular-telemetry"><bdi dir="ltr">{heldItems.length}</bdi> held</span>
       </header>
       {heldItems.length === 0 ? (
         <div className="flex items-center gap-2 rounded-lg border border-border bg-surface-subtle p-4 text-xs text-ink-secondary">
           <CheckCircle2 className="size-4 text-emerald" aria-hidden="true" />
-          <span>All caught up — no dream roles or portal gates awaiting sign-off.</span>
+          <span>All caught up — no prepared packets awaiting review.</span>
         </div>
       ) : (
-        <div className="space-y-3">
-          {heldItems.map((app) => (
-            <HoldApplicationCard key={app.id} app={app} liveUrl={liveUrlFor(app.jobId)} onApprove={applyOrApproveJob} />
-          ))}
-        </div>
+        <div className="space-y-3">{heldItems.map((app) => <HoldApplicationCard key={app.id} app={app} liveUrl={liveUrlFor(app.jobId)} onReview={setConfirmApp} />)}</div>
       )}
+      <ConfirmSubmissionDialog open={Boolean(confirmApp)} company={confirmApp?.company ?? ''} roleTitle={confirmApp?.roleTitle ?? ''} onCancel={() => setConfirmApp(null)} onConfirm={onConfirm} />
     </section>
   );
 }

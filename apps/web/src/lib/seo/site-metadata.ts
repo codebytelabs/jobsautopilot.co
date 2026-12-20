@@ -78,7 +78,7 @@ function buildOrganizationNode(): Record<string, unknown> {
 
 function buildSoftwareOffers(): ReadonlyArray<Record<string, unknown>> {
   return [
-    { '@type': 'Offer', name: 'Free Explorer', price: '0', priceCurrency: 'USD', description: '3 watermark-free exports, 2 Role Profiles, 7-day 1-loop trial.' },
+    { '@type': 'Offer', name: 'Free Explorer', price: '0', priceCurrency: 'USD', description: '3 shared PDF/DOCX downloads (pilot allowance — Print/preview/copy free), 2 Role Profiles, 7-day 1-loop trial.' },
     { '@type': 'Offer', name: 'Starter / Grad & PPP', price: '12', priceCurrency: 'USD', description: '50 exports/month, 3 Role Profiles, 2 parallel loops, 1-click cancel.' },
     { '@type': 'Offer', name: '30-Day Sprint Pass', price: '39', priceCurrency: 'USD', description: '120 exports, 5 Role Profiles, 5 parallel loops, one-time zero auto-renew.' },
     { '@type': 'Offer', name: '90-Day Pass', price: '79', priceCurrency: 'USD', description: '360 exports, 5 Role Profiles, 5 parallel loops, one-time zero auto-renew.' },

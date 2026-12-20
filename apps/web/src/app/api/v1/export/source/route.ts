@@ -5,6 +5,7 @@ import {
 } from '@ja/core/tailoring';
 import { z } from 'zod';
 import { gateExport } from '../../../../../lib/billing/export-gate';
+import { isSourceExportEnabled } from '../../../../../lib/release-mode';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,12 @@ function compile(format: 'tex' | 'yaml', doc: CanonicalCvDocument): string {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  if (!isSourceExportEnabled()) {
+    return Response.json(
+      { ok: false, error: 'SOURCE_EXPORT_DISABLED', message: 'LaTeX and RenderCV YAML exports are disabled in the invite-only pilot.' },
+      { status: 403 },
+    );
+  }
   try {
     const parsed = BodySchema.safeParse(await request.json());
     if (!parsed.success) return Response.json({ ok: false, error: 'VALIDATION_FAILED' }, { status: 400 });

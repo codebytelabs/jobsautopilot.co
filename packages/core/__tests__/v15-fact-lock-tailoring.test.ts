@@ -117,39 +117,42 @@ describe('V15-01 fact-lock integrity', () => {
     }
     expect(packet.tailoredSummary).toContain(cv.summary);
     expect(doc.summary).toContain(cv.summary);
-    expect(draft.coverLetterBody).toContain('hybrid work');
+    expect(draft.coverLetterBody).toContain('I’d welcome the chance to discuss the role and share more about this work.');
   });
 
   it('rejects ungrammatical leveraging accentAngle and preserves exact SGD currency & honest empty vault Q&A', () => {
     const cv = makeArjunCv();
     const loop = makeLoop({ accentAngle: 'Senior Infrastructure Engineer leveraging AWS, Terraform' });
     const packet = restitchCvForJob(cv, loop, makeJob());
-    const salaryQa = packet.screeningQa.find((q) => q.id === 'qa-salary');
-    const visaQa = packet.screeningQa.find((q) => q.id === 'qa-visa');
+    const salaryQa = packet.screeningQa.find((q) => q.id.startsWith('qa-salary'));
+    const visaQa = packet.screeningQa.find((q) => q.id.startsWith('qa-visa'));
 
     expect(packet.tailoredSummary.toLowerCase()).not.toContain('leveraging');
     expect(packet.tailoredSummary.toLowerCase()).not.toContain('focused on senior infrastructure engineer');
     expect(salaryQa?.question).toContain('(SGD)');
     expect(salaryQa?.answer).toContain('SGD 180,000');
     expect(salaryQa?.answer).not.toContain('USD');
-    expect(visaQa?.answer).toBe('Not set — add your work authorization in Answer Vault.');
+    expect(salaryQa?.answer).not.toContain('aligned with');
+    expect(visaQa?.answer).toContain('Needs your answer');
+    expect(visaQa?.answer).not.toMatch(/\b(yes|no)\b/i);
     expect(visaQa?.needsHumanInput).toBe(true);
 
     const noCompPacket = restitchCvForJob(cv, makeLoop({ minSalaryUsd: 0 }), makeJob());
-    expect(noCompPacket.screeningQa.find((q) => q.id === 'qa-salary')?.answer).toContain('Not set');
+    expect(noCompPacket.screeningQa.find((q) => q.id.startsWith('qa-salary'))?.answer).toContain('Needs your answer');
   });
 
-  it('uses candidate location only when present for remote jobs and never invents San Francisco', () => {
+  it('uses neutral closing for remote jobs regardless of candidate location and never invents San Francisco', () => {
     const cv = makeArjunCv();
     const loop = makeLoop();
     const remoteJob = makeJob({ location: 'Remote', workMode: 'remote' });
     const withLoc = draftCoverAndRecruiterNote(cv, loop, remoteJob, restitchCvForJob(cv, loop, remoteJob));
-    expect(withLoc.coverLetterBody).toContain('remote work from Singapore');
+    expect(withLoc.coverLetterBody).toContain('I’d welcome the chance to discuss the role and share more about this work.');
+    expect(withLoc.coverLetterBody).not.toContain('remote work from Singapore');
 
     const noLocCv = { ...cv, location: '' };
     const withoutLoc = draftCoverAndRecruiterNote(noLocCv, loop, remoteJob, restitchCvForJob(noLocCv, loop, remoteJob));
     expect(withoutLoc.coverLetterBody).not.toContain('San Francisco');
-    expect(withoutLoc.coverLetterBody).toContain('remote work and share technical context');
+    expect(withoutLoc.coverLetterBody).toContain('I’d welcome the chance to discuss the role and share more about this work.');
   });
 
   it('verifies accentAngle strictly against baseCv facts and latency bounds', () => {

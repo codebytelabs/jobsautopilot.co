@@ -3,6 +3,7 @@
 import type { AutopilotWorkspaceState, ProfileLoopStats } from '@ja/core/types';
 import type { ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
+import { countConfirmedSubmissions, countPreparedPackets } from '../../lib/autopilot/submission-state';
 
 interface KpiItem {
   id: string;
@@ -32,8 +33,8 @@ function buildKpiItems(state: AutopilotWorkspaceState): KpiItem[] {
   return [
     { id: 'active-loops', label: 'Active Role Loops', value: activeLoops, detail: `${state.loops.length} configured tracks`, accentClass: 'text-emerald' },
     { id: 'jobs-matched', label: 'Jobs Matched', value: Math.max(state.jobs.length, sumLoopStat(state, 'matchedCount')), detail: 'Verified active roles', accentClass: 'text-cobalt' },
-    { id: 'cvs-restitched', label: 'CVs Generated', value: countTailoredCvs(state), detail: 'Active Studio CVs & packets', accentClass: 'text-ink' },
-    { id: 'auto-applied', label: 'Confirmed Sends', value: sumLoopStat(state, 'autoAppliedCount'), detail: 'Human-confirmed packets', accentClass: 'text-emerald' },
+    { id: 'cvs-restitched', label: 'CVs Generated', value: countTailoredCvs(state), detail: `${countPreparedPackets(state.applications)} packets prepared`, accentClass: 'text-ink' },
+    { id: 'auto-applied', label: 'Confirmed Sends', value: countConfirmedSubmissions(state.applications), detail: 'Self-reported by you', accentClass: 'text-emerald' },
     { id: 'replies-screens', label: 'Replies / Screens', value: Math.max(activeScreens, sumLoopStat(state, 'repliesCount')), detail: 'Live recruiter responses', accentClass: 'text-amber' },
   ];
 }

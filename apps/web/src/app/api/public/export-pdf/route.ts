@@ -1,7 +1,7 @@
 import { resolveCvArchetype, type CanonicalArchetypeId } from '@ja/core/country';
 import type { DocxResumePayload } from '@ja/core/server/docx';
 import { renderPdfExportResult, verifyExportedPdfAts, type PdfExportResult } from '@ja/core/server/pdf';
-import type { CanonicalCvDocument } from '@ja/core/tailoring';
+import { verifyDocumentClaimsBeforeExport, type CanonicalCvDocument } from '@ja/core/tailoring';
 import {
   AnswerVaultSchema,
   AppliedApplicationSchema,
@@ -113,7 +113,18 @@ function resolveArchetype(
 
 type ParsedExportRequest = z.infer<typeof ExportPdfRequestSchema>;
 
-async function renderPdfFromRequest(data: ParsedExportRequest): Promise<{ readonly bytes: Uint8Array; readonly slug: string; readonly meta: PdfExportResult }> {
+function collectBaseCvSourceFacts(baseCv: z.infer<typeof BaseCvProfileSchema>): string[] {
+  return [
+    baseCv.fullName, baseCv.headline, baseCv.location, baseCv.summary, baseCv.education,
+    ...baseCv.skills, ...baseCv.languages,
+    ...baseCv.experiences.flatMap((exp) => [exp.roleTitle, exp.company, exp.period, exp.location, ...exp.bullets]),
+  ].filter((item) => item.trim().length > 0);
+}
+
+async function renderPdfFromRequest(data: ParsedExportRequest): Promise<
+  | { readonly ok: true; readonly bytes: Uint8Array; readonly slug: string; readonly meta: PdfExportResult }
+  | { readonly ok: false; readonly response: Response }
+> {
   const normalizedTheme = normalizeThemeInput(data.theme);
   if ('document' in data) {
     const doc = data.document as unknown as CanonicalCvDocument;
@@ -121,7 +132,7 @@ async function renderPdfFromRequest(data: ParsedExportRequest): Promise<{ readon
       ...(data.theme ? { theme: data.theme } : {}),
       ...(data.paperSize ? { paperSize: data.paperSize } : {}),
     });
-    return { bytes: meta.buffer, meta, slug: doc.contact.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
+    return { ok: true, bytes: meta.buffer, meta, slug: doc.contact.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
   }
   if ('payload' in data) {
     const payload = data.payload as DocxResumePayload;
@@ -129,7 +140,7 @@ async function renderPdfFromRequest(data: ParsedExportRequest): Promise<{ readon
       ...(data.theme ? { theme: data.theme } : {}),
       ...(data.paperSize ? { paperSize: data.paperSize } : {}),
     });
-    return { bytes: meta.buffer, meta, slug: payload.contact.full_name.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
+    return { ok: true, bytes: meta.buffer, meta, slug: payload.contact.full_name.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
   }
   const archetype = resolveArchetype(data.archetype, data.baseCv.location, data.countryPack);
   const options: TailoredDocxOptions = {
@@ -139,8 +150,12 @@ async function renderPdfFromRequest(data: ParsedExportRequest): Promise<{ readon
     ...(data.answerVault ? { vault: data.answerVault } : {}),
   };
   const doc = buildTailoredCvDocument(data.application, data.baseCv, options);
+  const claimCheck = verifyDocumentClaimsBeforeExport({ doc, sourceFacts: collectBaseCvSourceFacts(data.baseCv), attestedSkills: data.baseCv.skills });
+  if (!claimCheck.ok) {
+    return { ok: false, response: Response.json({ ok: false, error: claimCheck.code, unverified: claimCheck.unverified, message: claimCheck.reason }, { status: 422 }) };
+  }
   const meta = await renderPdfExportResult(doc, { theme: data.theme ?? doc.theme, paperSize: doc.paperSize });
-  return { bytes: meta.buffer, meta, slug: data.application.company.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
+  return { ok: true, bytes: meta.buffer, meta, slug: data.application.company.toLowerCase().replace(/[^a-z0-9]+/g, '-') };
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -150,7 +165,9 @@ export async function POST(request: Request): Promise<Response> {
     if (!parsed.success) {
       return Response.json({ ok: false, error: 'VALIDATION_FAILED' }, { status: 400 });
     }
-    const { bytes, slug, meta } = await renderPdfFromRequest(parsed.data);
+    const rendered = await renderPdfFromRequest(parsed.data);
+    if (!rendered.ok) return rendered.response;
+    const { bytes, slug, meta } = rendered;
     const gate = await gateExport(request, 'pdf', bytes);
     if (!gate.ok) return gate.response;
     const ats = await verifyExportedPdfAts(bytes);

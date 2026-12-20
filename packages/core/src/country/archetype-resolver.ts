@@ -29,7 +29,7 @@ export const CV_ARCHETYPES: Record<CanonicalArchetypeId, CvArchetypePolicy> = {
     seniorMaxPages: 2,
     allowPhoto: false,
     defaultShowPhoto: false,
-    showSummary: false,
+    showSummary: true,
     summaryHeading: 'Summary',
     skillsPosition: 'top',
     complianceStripFields: [],
@@ -48,7 +48,7 @@ export const CV_ARCHETYPES: Record<CanonicalArchetypeId, CvArchetypePolicy> = {
     showSummary: true,
     summaryHeading: 'Personal Profile',
     skillsPosition: 'top',
-    complianceStripFields: ['workRights'],
+    complianceStripFields: [],
     showReferees: false,
     dateFormat: 'MMM YYYY',
     spellingLocale: 'en-GB',
@@ -64,7 +64,7 @@ export const CV_ARCHETYPES: Record<CanonicalArchetypeId, CvArchetypePolicy> = {
     showSummary: true,
     summaryHeading: 'Profile',
     skillsPosition: 'bottom',
-    complianceStripFields: ['workRights', 'cefrLanguages'],
+    complianceStripFields: [],
     showReferees: false,
     dateFormat: 'MM/YYYY',
     spellingLocale: 'en-GB',
@@ -80,7 +80,7 @@ export const CV_ARCHETYPES: Record<CanonicalArchetypeId, CvArchetypePolicy> = {
     showSummary: true,
     summaryHeading: 'Summary',
     skillsPosition: 'top',
-    complianceStripFields: ['workRights'],
+    complianceStripFields: [],
     showReferees: false,
     dateFormat: 'MMM YYYY',
     spellingLocale: 'en-GB',
@@ -96,7 +96,7 @@ export const CV_ARCHETYPES: Record<CanonicalArchetypeId, CvArchetypePolicy> = {
     showSummary: true,
     summaryHeading: 'Executive Summary',
     skillsPosition: 'top',
-    complianceStripFields: ['nationalityOptional', 'visaStatus', 'noticePeriod'],
+    complianceStripFields: [],
     showReferees: false,
     dateFormat: 'MMM YYYY',
     spellingLocale: 'en-GB',
@@ -112,7 +112,7 @@ export const CV_ARCHETYPES: Record<CanonicalArchetypeId, CvArchetypePolicy> = {
     showSummary: true,
     summaryHeading: 'Engineering Summary',
     skillsPosition: 'top',
-    complianceStripFields: ['noticePeriod', 'workRights'],
+    complianceStripFields: [],
     showReferees: false,
     dateFormat: 'MMM YYYY',
     spellingLocale: 'en-GB',
@@ -128,7 +128,7 @@ export const CV_ARCHETYPES: Record<CanonicalArchetypeId, CvArchetypePolicy> = {
     showSummary: true,
     summaryHeading: 'Career Summary & Key Achievements',
     skillsPosition: 'bottom',
-    complianceStripFields: ['workRights'],
+    complianceStripFields: [],
     showReferees: true,
     dateFormat: 'MMM YYYY',
     spellingLocale: 'en-GB',
@@ -144,7 +144,7 @@ export const CV_ARCHETYPES: Record<CanonicalArchetypeId, CvArchetypePolicy> = {
     showSummary: true,
     summaryHeading: 'Professional Summary',
     skillsPosition: 'top',
-    complianceStripFields: ['workRights', 'noticePeriod'],
+    complianceStripFields: [],
     showReferees: false,
     dateFormat: 'MMM YYYY',
     spellingLocale: 'en-US',
@@ -203,4 +203,85 @@ export function resolveCvArchetype(locationOrIso: string, preferred?: CvArchetyp
     if (resolved) return CV_ARCHETYPES[resolved];
   }
   return CV_ARCHETYPES.global_universal_a4;
+}
+
+export type DocumentPresentationSource =
+  | 'document_override'
+  | 'global_preference'
+  | 'job_market'
+  | 'profile_target'
+  | 'candidate_location'
+  | 'global_default';
+
+export interface DocumentPresentationInput {
+  readonly isBaseCv?: boolean | undefined;
+  readonly documentArchetype?: CvArchetypeId | undefined;
+  readonly globalPreference?: CvArchetypeId | undefined;
+  readonly jobCountryCode?: string | undefined;
+  readonly jobMarketEvidenced?: boolean | undefined;
+  readonly profileTargetCountries?: readonly string[] | undefined;
+  readonly candidateLocation?: string | undefined;
+}
+
+export interface ResolvedDocumentPresentation {
+  readonly archetype: CvArchetypePolicy;
+  readonly paperSize: 'letter' | 'A4';
+  readonly source: DocumentPresentationSource;
+}
+
+const NON_SPECIFIC_MARKETS = new Set([
+  'WORLDWIDE', 'REMOTE', 'WORLDWIDE REMOTE', 'WORLDWIDE_REMOTE', 'ANYWHERE', 'GLOBAL', 'INTERNATIONAL',
+]);
+
+function isNonSpecificMarket(raw: string): boolean {
+  const upper = raw.trim().toUpperCase();
+  return !upper || NON_SPECIFIC_MARKETS.has(upper);
+}
+
+function resolveSingleEvidencedMarket(raw?: string): CanonicalArchetypeId | undefined {
+  if (!raw) return undefined;
+  const segments = raw.split(/[,/|]/).map((s) => s.trim()).filter((s) => !isNonSpecificMarket(s));
+  if (segments.length === 0) return undefined;
+  const resolved = new Set<CanonicalArchetypeId>();
+  for (const seg of segments) {
+    const match = resolveFromSearch(seg);
+    if (match && match !== 'global_universal_a4') resolved.add(match);
+  }
+  return resolved.size === 1 ? [...resolved][0] : undefined;
+}
+
+function resolveFirstExplicitIso2(targets?: readonly string[]): CanonicalArchetypeId | undefined {
+  if (!targets) return undefined;
+  for (const raw of targets) {
+    const upper = raw.trim().toUpperCase();
+    if (/^[A-Z]{2}$/.test(upper)) {
+      const match = TOKEN_TO_ARCHETYPE.get(upper);
+      if (match) return match;
+    }
+  }
+  return undefined;
+}
+
+function makePresentation(id: CanonicalArchetypeId, source: DocumentPresentationSource): ResolvedDocumentPresentation {
+  const archetype = CV_ARCHETYPES[id];
+  return { archetype, paperSize: archetype.paperSize, source };
+}
+
+/** Single authoritative presentation resolver honoring LR-05 precedence rules. */
+export function resolveDocumentPresentation(input: DocumentPresentationInput): ResolvedDocumentPresentation {
+  if (input.documentArchetype && input.documentArchetype !== 'auto') {
+    return makePresentation(input.documentArchetype, 'document_override');
+  }
+  if (input.globalPreference && input.globalPreference !== 'auto') {
+    return makePresentation(input.globalPreference, 'global_preference');
+  }
+  if (!input.isBaseCv && input.jobMarketEvidenced !== false) {
+    const jobMatch = resolveSingleEvidencedMarket(input.jobCountryCode);
+    if (jobMatch) return makePresentation(jobMatch, 'job_market');
+  }
+  const targetMatch = resolveFirstExplicitIso2(input.profileTargetCountries);
+  if (targetMatch) return makePresentation(targetMatch, 'profile_target');
+  const locMatch = resolveSingleEvidencedMarket(input.candidateLocation);
+  if (locMatch) return makePresentation(locMatch, 'candidate_location');
+  return makePresentation('global_universal_a4', 'global_default');
 }

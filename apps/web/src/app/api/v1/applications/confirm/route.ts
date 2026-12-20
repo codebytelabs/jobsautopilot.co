@@ -1,33 +1,15 @@
-import { z } from 'zod';
-import { jsonError, jsonOk, readJson } from '../../../../../lib/auth/http';
-import { withAuthenticatedTenant } from '../../../../../lib/auth/tenant-context';
+import { jsonError } from '../../../../../lib/auth/http';
+import { resolveRequestId } from '../../../../../lib/auth/request-guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const BodySchema = z.object({
-  application_id: z.string().uuid(),
-  source: z.literal('human_submit'),
-  confirmed_at: z.string().datetime().optional(),
-  adapter_id: z.string().min(1).optional(),
-});
-
-export async function POST(request: Request): Promise<Response> {
-  return withAuthenticatedTenant(request, async (ctx) => {
-    const parsed = BodySchema.safeParse(await readJson(request));
-    if (!parsed.success) {
-      return jsonError(400, 'VALIDATION_FAILED', 'Invalid confirmation.', ctx.requestId);
-    }
-    const confirmedAt = parsed.data.confirmed_at ?? new Date().toISOString();
-    return jsonOk(
-      {
-        application_id: parsed.data.application_id,
-        status: 'applied',
-        confirmed_at: confirmedAt,
-        source: parsed.data.source,
-        adapter_id: parsed.data.adapter_id ?? null,
-      },
-      ctx.requestId,
-    );
-  });
+export function POST(req: Request): Response {
+  const requestId = resolveRequestId(req.headers.get('x-request-id'));
+  return jsonError(
+    410,
+    'LEGACY_TRACKER_DISABLED',
+    'Legacy tracker API is disabled. Use /applications.',
+    requestId,
+  );
 }

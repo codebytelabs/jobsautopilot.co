@@ -4,6 +4,7 @@ export interface EligibilityGateInput {
   jobText: string;
   jobCountryCode?: string;
   visaFriendlyFlag?: boolean;
+  sponsorshipEvidence?: 'offered' | 'not_offered' | 'unknown';
   candidateNeedsSponsorship: boolean;
   authorizedCountries?: readonly string[];
 }
@@ -100,6 +101,10 @@ function buildUnverifiedResult(highRiskSector: boolean): EligibilityGateResult {
   return { status: 'unverified', label, quotedClause: null, highRiskSector, reason };
 }
 
+function buildFailResult(reason: string, quotedClause: string | null, highRiskSector: boolean): EligibilityGateResult {
+  return { status: 'fail', label: 'Eligibility Hard Stop', quotedClause, highRiskSector, reason };
+}
+
 export function evaluateEligibilityGate(input: EligibilityGateInput): EligibilityGateResult {
   const highRiskSector = HIGH_RISK_SECTOR_PATTERN.test(input.jobText);
   if (isAuthorizedDomestic(input)) {
@@ -113,17 +118,12 @@ export function evaluateEligibilityGate(input: EligibilityGateInput): Eligibilit
   }
   const sentences = splitSentences(input.jobText);
   const hardFail = findHardFailMatch(sentences);
-  if (hardFail) {
-    return {
-      status: 'fail',
-      label: 'Eligibility Hard Stop',
-      quotedClause: hardFail.clause,
-      highRiskSector,
-      reason: `${hardFail.category} detected verbatim in posting.`,
-    };
+  if (hardFail) return buildFailResult(`${hardFail.category} detected verbatim in posting.`, hardFail.clause, highRiskSector);
+  if (input.sponsorshipEvidence === 'not_offered') {
+    return buildFailResult('Posting explicitly states sponsorship is not offered.', null, highRiskSector);
   }
   const passClause = findVerifiedPassClause(sentences);
-  if (passClause || input.visaFriendlyFlag === true) {
+  if (passClause || input.sponsorshipEvidence === 'offered' || input.visaFriendlyFlag === true) {
     return {
       status: 'pass',
       label: 'Visa Sponsorship Verified',

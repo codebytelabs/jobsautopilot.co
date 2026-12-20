@@ -95,6 +95,7 @@ export interface BuildCanonicalCvInput {
   readonly pageDensity?: PageDensity;
   readonly vault?: AnswerVault;
   readonly countryPack?: CountryPackId;
+  readonly includeSummary?: boolean;
 }
 
 export const ARCHETYPE_COUNTRY_PACK: Record<CanonicalArchetypeId, CountryPackId> = {
@@ -147,16 +148,8 @@ export function cleanLocationField(raw: string, tokensToStrip: ReadonlyArray<str
   return dedupeContactParts(segments).join(' | ');
 }
 
-const COMPLIANCE_FORMATTERS: Record<string, (vault: AnswerVault) => string | undefined> = {
-  workRights: (v) => optTrim(v.workAuthorizationSummary) && `Work rights: ${v.workAuthorizationSummary.trim()}`,
-  noticePeriod: (v) => optTrim(v.noticePeriodLabel) && `Notice period: ${v.noticePeriodLabel.trim()}`,
-  cefrLanguages: (v) => optTrim(v.cefrLanguagesSummary) && `Languages: ${v.cefrLanguagesSummary.trim()}`,
-  nationalityOptional: (v) => optTrim(v.optionalNationality) && `Nationality: ${v.optionalNationality.trim()}`,
-  visaStatus: (v) => (v.requireSponsorshipDefault ? 'Visa: Sponsorship required' : undefined),
-};
-
-function buildComplianceItems(policy: CvArchetypePolicy, vault: AnswerVault): string[] {
-  return policy.complianceStripFields.map((field) => COMPLIANCE_FORMATTERS[field]?.(vault)).filter((item): item is string => Boolean(item));
+function buildComplianceItems(): string[] {
+  return [];
 }
 
 function buildContact(baseCv: BaseCvProfile, headline: string, vault: AnswerVault): CanonicalCvContact {
@@ -272,13 +265,14 @@ export function buildCanonicalCvDocument(input: BuildCanonicalCvInput): Canonica
   const hasReordered = Boolean(input.packet?.reorderedSkills.length);
   const skills = hasReordered ? input.packet!.reorderedSkills : input.baseCv.skills;
   const headline = optTrim(input.packet?.tailoredHeadline) ?? input.baseCv.headline;
-  const summary = policy.showSummary ? optTrim(input.packet?.tailoredSummary) ?? optTrim(input.baseCv.summary) : undefined;
+  const summaryCandidate = optTrim(input.packet?.tailoredSummary) ?? optTrim(input.baseCv.summary);
+  const summary = input.includeSummary === false ? undefined : summaryCandidate;
   const v2ExpById = new Map((input.baseCv.v2?.experiences ?? []).map((e) => [e.id, e]));
   return {
     archetype: policy.id, policy, theme: resolveVisualTheme(input.theme), paperSize: policy.paperSize,
     ...(input.pageDensity ? { pageDensity: input.pageDensity } : {}),
     countryPack: input.countryPack ?? ARCHETYPE_COUNTRY_PACK[policy.id], rtl: policy.id === 'mena_gcc_a4',
-    contact: buildContact(input.baseCv, headline, vault), complianceItems: buildComplianceItems(policy, vault),
+    contact: buildContact(input.baseCv, headline, vault), complianceItems: buildComplianceItems(),
     showPhotoSlot: policy.allowPhoto && vault.showPhotoPlaceholder, summaryHeading: policy.summaryHeading,
     ...(summary ? { summary } : {}), skillsPosition: policy.skillsPosition,
     skills: [...skills], skillGroups: resolveSkillGroups(input.baseCv, skills, hasReordered),

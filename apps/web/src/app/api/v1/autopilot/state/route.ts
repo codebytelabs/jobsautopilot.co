@@ -7,7 +7,7 @@ import {
 import { profileLoops, profiles, withTenantContext, type TenantTransaction } from '@ja/db';
 import { eq } from '../../../../../lib/auth/drizzle';
 import { readJson } from '../../../../../lib/auth/http';
-import { INITIAL_AUTOPILOT_STATE } from '../../../../../lib/autopilot/seed-state';
+import { createCleanWorkspaceState } from '../../../../../lib/autopilot/seed-state';
 import {
   assertAutopilotEligible,
   assertProfileLimit,
@@ -27,8 +27,7 @@ function normalizeWorkModes(modes: readonly string[]): WorkArrangement[] {
   return valid.length > 0 ? valid : ['remote', 'hybrid'];
 }
 
-function mapDbLoopToProfileLoop(row: DbLoopRow, index: number): ProfileLoop {
-  const fallback = INITIAL_AUTOPILOT_STATE.loops[index];
+function mapDbLoopToProfileLoop(row: DbLoopRow): ProfileLoop {
   return {
     id: row.id,
     name: row.name,
@@ -45,7 +44,7 @@ function mapDbLoopToProfileLoop(row: DbLoopRow, index: number): ProfileLoop {
     isActive: row.isActive,
     highlightedSkills: row.highlightedSkills,
     accentAngle: row.accentAngle || row.name,
-    stats: fallback?.stats ?? {
+    stats: {
       matchedCount: 0,
       restitchedCount: 0,
       autoAppliedCount: 0,
@@ -85,7 +84,7 @@ async function readWorkspaceFromDb(userId: string): Promise<AutopilotWorkspaceSt
       if (parsed.success) return parsed.data;
       const loopRows = await tx.select().from(profileLoops).where(eq(profileLoops.userId, userId));
       if (loopRows.length === 0) return null;
-      return { ...INITIAL_AUTOPILOT_STATE, loops: loopRows.map(mapDbLoopToProfileLoop) };
+      return { ...createCleanWorkspaceState(), loops: loopRows.map(mapDbLoopToProfileLoop) };
     });
   } catch {
     return null;
@@ -131,7 +130,7 @@ export async function GET(request: Request): Promise<Response> {
     return Response.json({ ok: true, persistence: 'postgres', data: dbState }, { status: 200 });
   }
   return Response.json(
-    { ok: true, persistence: 'local_workspace', data: INITIAL_AUTOPILOT_STATE },
+    { ok: true, persistence: 'local_workspace', data: createCleanWorkspaceState() },
     { status: 200 },
   );
 }

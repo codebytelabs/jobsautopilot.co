@@ -1,41 +1,23 @@
-import { ApplicationStatusSchema } from '@ja/core/types';
-import { z } from 'zod';
-import { jsonError, jsonOk, readJson } from '../../../../lib/auth/http';
-import { withAuthenticatedTenant } from '../../../../lib/auth/tenant-context';
-import {
-  appendApplication,
-  baseApp,
-  listTrackerApplications,
-  toPublicApplication,
-  type TrackerRow,
-} from './store';
+import { jsonError } from '../../../../lib/auth/http';
+import { resolveRequestId } from '../../../../lib/auth/request-guard';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-const CreateBody = z.object({
-  job_id: z.string().uuid(),
-  status: ApplicationStatusSchema.optional(),
-});
-
-export function GET(req: Request): Promise<Response> {
-  return withAuthenticatedTenant(req, (ctx) => {
-    const rows = listTrackerApplications().map(toPublicApplication);
-    return Promise.resolve(jsonOk({ applications: rows }, ctx.requestId));
-  });
+function legacyDisabledResponse(req: Request): Response {
+  const requestId = resolveRequestId(req.headers.get('x-request-id'));
+  return jsonError(
+    410,
+    'LEGACY_TRACKER_DISABLED',
+    'Legacy tracker API is disabled. Use /applications.',
+    requestId,
+  );
 }
 
-export async function POST(req: Request): Promise<Response> {
-  return withAuthenticatedTenant(req, async (ctx) => {
-    const parsed = CreateBody.safeParse(await readJson(req));
-    if (!parsed.success) {
-      return jsonError(422, 'APPLICATION_INVALID', 'Invalid application payload.', ctx.requestId);
-    }
-    const id = crypto.randomUUID();
-    const row: TrackerRow = {
-      ...baseApp(id, parsed.data.status ?? 'approved', 'New role', 'Employer', null),
-      job_id: parsed.data.job_id,
-    };
-    appendApplication(row);
-    return jsonOk({ application: toPublicApplication(row) }, ctx.requestId, 201);
-  });
+export function GET(req: Request): Response {
+  return legacyDisabledResponse(req);
+}
+
+export function POST(req: Request): Response {
+  return legacyDisabledResponse(req);
 }

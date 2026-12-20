@@ -159,15 +159,22 @@ describe('guest & authenticated export gate', () => {
       INITIAL_AUTOPILOT_STATE.applications[0]!,
       INITIAL_AUTOPILOT_STATE.baseCv,
     );
-    const texRes = await exportSourcePost(
-      new Request('http://localhost/api/v1/export/source', {
-        method: 'POST',
-        headers: makeAuthHeaders(),
-        body: JSON.stringify({ format: 'tex', document: doc }),
-      }),
-    );
-    expect(texRes.status).toBe(200);
-    expect(texRes.headers.get('X-Quota-Remaining')).toBe('1');
+    const prevMode = process.env['JA_RELEASE_MODE'];
+    process.env['JA_RELEASE_MODE'] = 'public_free';
+    try {
+      const texRes = await exportSourcePost(
+        new Request('http://localhost/api/v1/export/source', {
+          method: 'POST',
+          headers: makeAuthHeaders(),
+          body: JSON.stringify({ format: 'tex', document: doc }),
+        }),
+      );
+      expect(texRes.status).toBe(200);
+      expect(texRes.headers.get('X-Quota-Remaining')).toBe('1');
+    } finally {
+      if (prevMode === undefined) delete process.env['JA_RELEASE_MODE'];
+      else process.env['JA_RELEASE_MODE'] = prevMode;
+    }
   });
 });
 

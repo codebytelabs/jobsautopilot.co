@@ -30,6 +30,8 @@ const EVENT_LABELS: Record<TelemetryEventName, string> = {
   export_docx: 'Tailored DOCX Exports',
   export_cover_letter: 'Cover Letter Exports',
   guided_apply_opened: 'Guided Apply Opened',
+  packet_prepared: 'Packets Prepared',
+  submission_recorded: 'Submissions Recorded (Self-Reported)',
   application_submitted: 'Guided Applications Submitted',
   paywall_hit: 'Paywall Prompts Shown',
   signup_completed: 'Signups Completed',

@@ -1,49 +1,23 @@
-import { ApplicationStatusSchema } from '@ja/core/types';
-import { jsonError, jsonOk, readJson } from '../../../../../lib/auth/http';
-import { withAuthenticatedTenant } from '../../../../../lib/auth/tenant-context';
-import { z } from 'zod';
-import { getApplicationById, patchApplicationStatus } from '../store';
+import { jsonError } from '../../../../../lib/auth/http';
+import { resolveRequestId } from '../../../../../lib/auth/request-guard';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-const PatchBody = z.object({
-  status: ApplicationStatusSchema,
-});
-
-export function GET(req: Request, context: { params: Promise<{ id: string }> }): Promise<Response> {
-  return withAuthenticatedTenant(req, async (ctx) => {
-    const { id } = await context.params;
-    const row = getApplicationById(id);
-    if (!row) {
-      return jsonError(404, 'APPLICATION_NOT_FOUND', 'Application not found.', ctx.requestId);
-    }
-    return jsonOk({ application: row }, ctx.requestId);
-  });
+function legacyDisabledResponse(req: Request): Response {
+  const requestId = resolveRequestId(req.headers.get('x-request-id'));
+  return jsonError(
+    410,
+    'LEGACY_TRACKER_DISABLED',
+    'Legacy tracker API is disabled. Use /applications.',
+    requestId,
+  );
 }
 
-export async function PATCH(
-  req: Request,
-  context: { params: Promise<{ id: string }> },
-): Promise<Response> {
-  return withAuthenticatedTenant(req, async (ctx) => {
-    const { id } = await context.params;
-    const parsed = PatchBody.safeParse(await readJson(req));
-    if (!parsed.success) {
-      return jsonError(422, 'APPLICATION_PATCH_INVALID', 'Invalid status update.', ctx.requestId);
-    }
-    const row = patchApplicationStatus(id, parsed.data.status);
-    if (!row) {
-      return jsonError(404, 'APPLICATION_NOT_FOUND', 'Application not found.', ctx.requestId);
-    }
-    return jsonOk(
-      {
-        application: {
-          id: row.id,
-          status: row.status,
-          last_status_change_at: row.last_status_change_at,
-        },
-      },
-      ctx.requestId,
-    );
-  });
+export function GET(req: Request): Response {
+  return legacyDisabledResponse(req);
+}
+
+export function PATCH(req: Request): Response {
+  return legacyDisabledResponse(req);
 }

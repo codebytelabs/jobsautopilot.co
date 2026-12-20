@@ -1,18 +1,10 @@
 'use client';
 
-import type { AutopilotActivityEvent } from '@ja/core/types';
+import type { AppliedApplication, AutopilotActivityEvent } from '@ja/core/types';
 import { Activity } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
-
-const EVENT_STYLE_MAP: Record<AutopilotActivityEvent['actionType'], { label: string; pillClass: string }> = {
-  auto_applied: { label: 'Confirmed Send', pillClass: 'bg-emerald-tint text-emerald' },
-  held_dream_role: { label: 'Dream Hold', pillClass: 'bg-amber-tint text-amber' },
-  paused_captcha: { label: 'Portal Pause', pillClass: 'bg-amber-tint text-amber' },
-  reply_received: { label: 'Reply Received', pillClass: 'bg-cobalt-tint text-cobalt' },
-  restitched: { label: 'CV Re-Stitched', pillClass: 'bg-cobalt-tint text-cobalt' },
-  discovered: { label: 'Matched', pillClass: 'bg-surface-subtle text-ink-secondary' },
-};
+import { resolveActivityEventBadge } from '../../lib/autopilot/submission-state';
 
 function humanizeSummary(summary: string): string {
   return summary
@@ -20,8 +12,14 @@ function humanizeSummary(summary: string): string {
     .replaceAll('Paused (captcha or login)', 'Awaiting login or check');
 }
 
-function ActivityEventRow({ event }: { event: AutopilotActivityEvent }): ReactElement {
-  const badge = EVENT_STYLE_MAP[event.actionType];
+function ActivityEventRow({
+  event,
+  applications,
+}: {
+  event: AutopilotActivityEvent;
+  applications: readonly AppliedApplication[];
+}): ReactElement {
+  const badge = resolveActivityEventBadge(event, applications);
 
   return (
     <li className="relative flex gap-3 border-s border-border ps-4 pb-4 last:pb-0">
@@ -71,7 +69,7 @@ export function LiveActivityStream(): ReactElement {
 
       <ol className="ms-1.5 space-y-1 pt-1">
         {events.map((event) => (
-          <ActivityEventRow key={event.id} event={event} />
+          <ActivityEventRow key={event.id} event={event} applications={state.applications} />
         ))}
       </ol>
     </section>

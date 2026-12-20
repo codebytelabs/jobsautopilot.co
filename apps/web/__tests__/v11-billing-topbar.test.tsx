@@ -224,15 +224,31 @@ describe('V11-02 JobsPortalView open counter and live score alignment', () => {
       location: liveDto.location,
       countryCode: liveDto.countryCode,
       workMode: liveDto.workMode,
+      salaryLabel: 'Not listed',
+      salaryMinUsd: 0,
+      visaFriendly: false,
+      verifiedActive: false,
       requiredSkills: liveDto.skills,
       descriptionSummary: liveDto.summary,
       sourceUrl: liveDto.sourceUrl,
       matchedLoopId: activeLoop.id,
-      matchScore: 75,
+      matchScore: 41,
       status: 'discovered',
+      posting: {
+        sourceKind: 'official_ats',
+        postingKey: 'greenhouse:stripe:99',
+        applyUrl: liveDto.sourceUrl,
+        checkedAt: null,
+        publication: 'unknown',
+        workMode: 'remote',
+        countryCodes: [],
+        remoteEligibility: { kind: 'unknown', countryCodes: [] },
+        sponsorship: 'unknown',
+        salary: null,
+      },
     };
     const expectedScore = scoreJobAgainstLoop(INITIAL_AUTOPILOT_STATE.baseCv, activeLoop, liveJob).score;
-    expect(expectedScore).not.toBe(75);
+    expect(expectedScore).not.toBe(41);
 
     stubGuestQuotaFetch(0, 3, [liveDto]);
     const state: AutopilotWorkspaceState = {
@@ -248,10 +264,10 @@ describe('V11-02 JobsPortalView open counter and live score alignment', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/1 shown \(1 open, 1 live across 18 boards\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/1 shown \(1 open, 1 synced across 18 boards\)/i)).toBeInTheDocument();
     });
     expect(screen.queryByText(/0 open/i)).toBeNull();
     expect(screen.getAllByText(`${expectedScore}%`).length).toBeGreaterThanOrEqual(2);
-    expect(screen.queryByText('75%')).toBeNull();
+    expect(screen.queryByText('41%')).toBeNull();
   });
 });

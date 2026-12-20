@@ -25,6 +25,12 @@ export const ActionHoldReasonSchema = z.enum([
 ]);
 export type ActionHoldReason = z.infer<typeof ActionHoldReasonSchema>;
 
+export const ApplicationSubmissionSchema = z.object({
+  kind: z.literal('self_reported'),
+  confirmedAt: z.string().min(1),
+});
+export type ApplicationSubmission = z.infer<typeof ApplicationSubmissionSchema>;
+
 export const ApplicationStageSchema = z.enum([
   'auto_applied',
   'needs_1click',
@@ -123,6 +129,32 @@ export const RestitchedCvPacketSchema = z.object({
 });
 export type RestitchedCvPacket = z.infer<typeof RestitchedCvPacketSchema>;
 
+export const PostingEvidenceSchema = z.object({
+  sourceKind: z.enum(['official_ats', 'aggregator', 'pasted', 'sample', 'unknown']),
+  postingKey: z.string().min(1),
+  applyUrl: z.string().nullable(),
+  checkedAt: z.string().nullable(),
+  publication: z.enum(['listed', 'closed', 'unknown']),
+  workMode: z.enum(['onsite', 'hybrid', 'remote', 'unknown']),
+  countryCodes: z.array(z.string().min(2).max(24)),
+  remoteEligibility: z.object({
+    kind: z.enum(['worldwide', 'restricted', 'unknown']),
+    countryCodes: z.array(z.string().min(2).max(24)),
+  }),
+  sponsorship: z.enum(['offered', 'not_offered', 'unknown']),
+  salary: z
+    .object({
+      min: z.number().nonnegative(),
+      max: z.number().nonnegative().optional(),
+      currency: z.string().length(3),
+      period: z.enum(['hour', 'month', 'year']),
+      source: z.enum(['employer', 'user_pasted']),
+    })
+    .nullable(),
+  publishedAt: z.string().nullable().optional(),
+});
+export type PostingEvidence = z.infer<typeof PostingEvidenceSchema>;
+
 export const PortalJobSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
@@ -145,6 +177,7 @@ export const PortalJobSchema = z.object({
   descriptionSummary: z.string(),
   sourceUrl: z.string(),
   status: z.enum(['discovered', 'queued', 'needs_1click', 'applied', 'skipped']),
+  posting: PostingEvidenceSchema.optional(),
 });
 export type PortalJob = z.infer<typeof PortalJobSchema>;
 
@@ -159,6 +192,9 @@ export const AutopilotActivityEventSchema = z.object({
   actionType: z.enum([
     'discovered',
     'restitched',
+    'packet_prepared',
+    'submission_recorded',
+    'submission_undone',
     'auto_applied',
     'held_dream_role',
     'paused_captcha',
@@ -191,8 +227,8 @@ export const AppliedApplicationSchema = z.object({
   loopName: z.string().min(1),
   company: z.string().min(1),
   roleTitle: z.string().min(1),
-  location: z.string().min(1),
-  salaryLabel: z.string().min(1),
+  location: z.string(),
+  salaryLabel: z.string(),
   atsProvider: z.string().min(1),
   matchScore: z.number().int().min(0).max(100),
   stage: ApplicationStageSchema,
@@ -203,6 +239,8 @@ export const AppliedApplicationSchema = z.object({
   restitchedPacket: RestitchedCvPacketSchema,
   interviewPrepPoints: z.array(z.string().min(1)),
   frozenSnapshot: StudioJobSnapshotSchema.optional(),
+  submission: ApplicationSubmissionSchema.nullable().optional(),
+  submissionUnverified: z.boolean().optional(),
 });
 export type AppliedApplication = z.infer<typeof AppliedApplicationSchema>;
 
@@ -232,5 +270,7 @@ export const AutopilotWorkspaceStateSchema = z.object({
   settings: AutopilotGlobalSettingsSchema,
   answerVault: AnswerVaultSchema.optional(),
   studioSnapshotsByJob: z.record(z.string(), StudioJobSnapshotSchema).optional(),
+  schemaVersion: z.number().int().nonnegative().optional(),
+  workspaceKind: z.enum(['pilot', 'demo']).optional(),
 });
 export type AutopilotWorkspaceState = z.infer<typeof AutopilotWorkspaceStateSchema>;

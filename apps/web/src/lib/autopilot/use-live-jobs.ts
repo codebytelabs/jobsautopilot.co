@@ -13,6 +13,27 @@ export interface LiveJobsMeta {
   fetchedAt: string | null;
 }
 
+export function buildLiveJobsRefreshKey(state: AutopilotWorkspaceState): string {
+  const activeLoops = state.loops
+    .filter((loop) => loop.isActive)
+    .map((loop) => [
+      loop.id,
+      [...loop.targetCountries].sort().join(','),
+      [...loop.workModes].sort().join(','),
+      loop.minSalaryUsd,
+      loop.currency,
+      loop.visaSponsorshipNeeded ? '1' : '0',
+      loop.stretchMode,
+      [...loop.roleTitles].sort().join(','),
+      [...loop.highlightedSkills].sort().join(','),
+    ].join(':'))
+    .sort()
+    .join(';');
+  const skills = [...state.baseCv.skills].sort().join(',');
+  const prefs = `${state.settings.preferVisaSponsors ? '1' : '0'}:${[...state.settings.blockedCompanies].sort().join(',')}`;
+  return `${activeLoops}|${skills}|${prefs}`;
+}
+
 async function fetchLiveDtos(): Promise<{ jobs: LiveJobDto[]; boards: number; fetchedAt: string } | null> {
   try {
     const res = await fetch('/api/public/jobs/live', { cache: 'no-store' });

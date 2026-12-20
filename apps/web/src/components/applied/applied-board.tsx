@@ -2,8 +2,9 @@
 
 import type { ApplicationStage, AppliedApplication } from '@ja/core/types';
 import { getMatchTone, getStageTone } from '@ja/ui';
-import { Zap } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import type { ReactElement } from 'react';
+import { getSubmissionLabel, isConfirmedSelfReported } from '../../lib/autopilot/submission-state';
 
 interface StageColumnDef {
   stage: ApplicationStage;
@@ -11,7 +12,7 @@ interface StageColumnDef {
 }
 
 const BOARD_COLUMNS: readonly StageColumnDef[] = [
-  { stage: 'needs_1click', label: 'Needs 1-Click' },
+  { stage: 'needs_1click', label: 'Packet prepared' },
   { stage: 'auto_applied', label: 'Submitted' },
   { stage: 'screening', label: 'Screening' },
   { stage: 'interview', label: 'Interview' },
@@ -34,7 +35,7 @@ function isFollowUpRecommended(app: AppliedApplication): boolean {
 }
 
 const STAGE_OPTIONS: ReadonlyArray<{ value: ApplicationStage; label: string }> = [
-  { value: 'needs_1click', label: 'Needs 1-Click' },
+  { value: 'needs_1click', label: 'Packet prepared' },
   { value: 'auto_applied', label: 'Submitted' },
   { value: 'screening', label: 'Screening' },
   { value: 'interview', label: 'Interview' },
@@ -42,9 +43,10 @@ const STAGE_OPTIONS: ReadonlyArray<{ value: ApplicationStage; label: string }> =
   { value: 'archived', label: 'Archived' },
 ];
 
-function submissionBadgeLabel(app: AppliedApplication): string | null {
-  if (app.stage !== 'auto_applied') return null;
-  return app.appliedVia === 'autopilot_24_7' ? 'Packet Prepared' : 'Manually Submitted';
+function submissionBadgeTone(app: AppliedApplication): string {
+  return isConfirmedSelfReported(app)
+    ? 'border-emerald/30 bg-emerald-tint text-emerald'
+    : 'border-amber/30 bg-amber-tint text-amber';
 }
 
 function BoardCardActions({
@@ -56,19 +58,20 @@ function BoardCardActions({
   onMoveStage: (id: string, stage: ApplicationStage) => void;
   onApproveJob: (jobId: string) => void;
 }): ReactElement {
+  const confirmed = isConfirmedSelfReported(app);
   return (
     <div className="mt-3 space-y-2 border-t border-border pt-2.5">
       <div className="flex items-center justify-between gap-2">
         <bdi dir="ltr" className="tabular-telemetry text-xs text-ink-tertiary">{app.appliedAtLabel}</bdi>
         <select aria-label={`Move ${app.company} stage`} value={app.stage} onChange={(e) => onMoveStage(app.id, e.target.value as ApplicationStage)} className="rounded-md border border-border bg-canvas px-2 py-1 text-xs text-ink-secondary">
           {STAGE_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
+            <option key={opt.value} value={opt.value} disabled={opt.value === 'auto_applied' && !confirmed}>{opt.label}</option>
           ))}
         </select>
       </div>
       {app.stage === 'needs_1click' ? (
         <button type="button" onClick={() => onApproveJob(app.jobId)} className="inline-flex min-h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-cobalt-btn px-2.5 py-1.5 text-xs font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
-          <Zap className="h-3.5 w-3.5" aria-hidden="true" /><span>Approve &amp; Send</span>
+          <Eye className="h-3.5 w-3.5" aria-hidden="true" /><span>Review application</span>
         </button>
       ) : null}
     </div>
@@ -95,11 +98,9 @@ function BoardCard({
         </div>
         <p className="mt-1 line-clamp-2 text-sm font-medium text-ink">{app.roleTitle}</p>
         <p className="mt-1 truncate text-xs text-ink-tertiary">{app.loopName}</p>
-        {submissionBadgeLabel(app) ? (
-          <span className="mt-2 me-1.5 inline-flex rounded-full border border-emerald/30 bg-emerald-tint px-2 py-0.5 text-[11px] font-semibold text-emerald">
-            {submissionBadgeLabel(app)}
-          </span>
-        ) : null}
+        <span className={`mt-2 me-1.5 inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${submissionBadgeTone(app)}`}>
+          {getSubmissionLabel(app)}
+        </span>
         {isFollowUpRecommended(app) ? (
           <span className="mt-2 inline-flex rounded-full border border-amber/30 bg-amber-tint px-2 py-0.5 text-[11px] font-semibold text-amber">
             Follow up recommended

@@ -48,15 +48,18 @@ describe('jobs portal live re-stitch (/jobs)', () => {
     expect(within(inspector).getAllByText(/Before:/i).length).toBeGreaterThan(0);
     expect(within(inspector).getAllByText(/Re-Stitched:/i).length).toBeGreaterThan(0);
 
-    const applyBtn = within(inspector).getByRole('button', {
-      name: /Auto-Tailor & Apply Now/i,
+    const submittedBtn = within(inspector).getByRole('button', {
+      name: /I submitted it/i,
     });
-    fireEvent.click(applyBtn);
+    fireEvent.click(submittedBtn);
+
+    const dialog = screen.getByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Yes, I submitted it' }));
 
     expect(
-      within(inspector).getByRole('link', { name: /Applied — View in Applied Tab/i }),
+      within(inspector).getByRole('link', { name: /Submitted by you — View in Applied/i }),
     ).toBeInTheDocument();
-    expect(within(mistralCard).getByText(/✓ Applied/i)).toBeInTheDocument();
+    expect(within(mistralCard).getByText(/Submitted by you/i)).toBeInTheDocument();
   });
 
   it('filters jobs by visa-friendly toggle and search query', () => {
