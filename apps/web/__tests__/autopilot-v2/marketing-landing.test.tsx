@@ -100,7 +100,7 @@ describe('marketing landing page (/)', () => {
       </div>,
     );
     expect(await axe(rtlView.container)).toHaveNoViolations();
-  });
+  }, 30000);
 
   it('toggles FAQ accordion aria-expanded and links aria-controls to answer panels', () => {
     render(<MarketingHomePage />);

@@ -3,6 +3,7 @@ import { BentoCapabilities } from '../../components/marketing/bento-capabilities
 import { CvStandardsExplorer } from '../../components/marketing/cv-standards-explorer';
 import { FaqSection, LANDING_FAQS } from '../../components/marketing/faq-section';
 import { HeroAutopilot } from '../../components/marketing/hero-autopilot';
+import { HeroProductFilm } from '../../components/marketing/hero-product-film';
 import { LivePipelineDemo } from '../../components/marketing/live-pipeline-demo';
 import { PricingSection } from '../../components/marketing/pricing-section';
 import { TrustProofStrip } from '../../components/marketing/trust-proof-strip';
@@ -53,6 +54,7 @@ export default function MarketingHomePage(): ReactElement {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildHomeStructuredData()) }}
       />
       <HeroAutopilot />
+      <HeroProductFilm />
       <TrustProofStrip />
       <LivePipelineDemo />
       <CvStandardsExplorer />
