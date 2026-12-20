@@ -1,46 +1,43 @@
 'use client';
 
+import type { BaseCvProfile, OpenEndedIntent, ProfileLoop, StretchMode, WorkArrangement } from '@ja/core/types';
+import { BrandLogo } from '@ja/ui';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type ReactElement } from 'react';
-import type { AutopilotMode, BaseCvProfile, OpenEndedIntent, ProfileLoop, StretchMode, WorkArrangement } from '@ja/core/types';
-import { BrandLogo } from '@ja/ui';
+import { useEffect, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
-import { SEED_LOOPS } from '../../lib/autopilot/seed-profile';
-import { EMPTY_BASE_CV } from '../../lib/autopilot/seed-state';
 import { ThemeToggle } from '../shell/theme-toggle';
+import {
+  FREE_LOOP_LIMIT,
+  clearOnboardingDraft,
+  createInitialDraft,
+  parseSkillsInput,
+  readOnboardingDraft,
+  syncDefaultLoopFromCv,
+  synthesizeManualBaseCv,
+  validateSalaryInput,
+  validateStep1,
+  writeOnboardingDraft,
+  type OnboardingDraft,
+  type Step1ValidationErrors,
+} from './onboarding-draft';
 import { StepAutonomyLaunch } from './step-autonomy-launch';
-import { StepCvUpload } from './step-cv-upload';
+import { StepCvUpload, type OnboardingInputMode } from './step-cv-upload';
 import { StepRegionsComp } from './step-regions-comp';
 import { StepRoleLoops } from './step-role-loops';
 
 const WIZARD_STEPS = ['1. Base CV', '2. Role Loops', '3. Regions & Comp', '4. Launch Autopilot'] as const;
 
-interface WizardConfig {
-  countries: string[];
-  workModes: WorkArrangement[];
-  minSalaryUsd: number;
-  currencyCode: string;
-  visaSponsorshipNeeded: boolean;
-  autonomyMode: AutopilotMode;
-}
-
-function createCustomLoop(
-  name: string,
-  roleTitle: string,
-  stretchMode: StretchMode,
-  cfg: WizardConfig,
-  skills: readonly string[],
-): ProfileLoop {
+function createCustomLoop(name: string, roleTitle: string, stretchMode: StretchMode, d: OnboardingDraft): ProfileLoop {
   return {
     id: `loop-custom-${Date.now().toString(36)}`,
     name, roleTitles: [roleTitle],
-    targetCountries: cfg.countries.length > 0 ? cfg.countries : ['WORLDWIDE_REMOTE'],
-    workModes: cfg.workModes.length > 0 ? cfg.workModes : ['remote'],
-    minSalaryUsd: cfg.minSalaryUsd, currency: cfg.currencyCode, stretchMode, autopilotMode: cfg.autonomyMode,
-    dreamThreshold: 92, dailyLimit: 10, visaSponsorshipNeeded: cfg.visaSponsorshipNeeded, isActive: true,
-    highlightedSkills: skills.slice(0, 5),
+    targetCountries: d.countries.length > 0 ? d.countries : ['WORLDWIDE_REMOTE'],
+    workModes: d.workModes.length > 0 ? d.workModes : ['remote'],
+    minSalaryUsd: d.minSalaryUsd, currency: d.currencyCode, stretchMode, autopilotMode: d.autonomyMode,
+    dreamThreshold: 92, dailyLimit: 10, visaSponsorshipNeeded: d.visaSponsorshipNeeded, isActive: true,
+    highlightedSkills: d.baseCv.skills.slice(0, 5),
     accentAngle: `Tailored ${name} narrative grounded in verified Base CV facts`,
     stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 },
   };
@@ -51,18 +48,12 @@ function WizardHeaderBar(): ReactElement {
     <header className="space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <Link href="/" className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
-            <BrandLogo variant="lockup" size="md" showDomain />
-          </Link>
-          <span className="rounded-full border border-cobalt-border bg-cobalt-tint px-2.5 py-0.5 text-xs font-medium text-cobalt">
-            2-Minute Setup
-          </span>
+          <Link href="/" className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"><BrandLogo variant="lockup" size="md" showDomain /></Link>
+          <span className="rounded-full border border-cobalt-border bg-cobalt-tint px-2.5 py-0.5 text-xs font-medium text-cobalt">2-Minute Setup</span>
         </div>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link href="/studio" className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink">
-            Studio
-          </Link>
+          <Link href="/studio" className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink">Studio</Link>
         </div>
       </div>
       <h1 className="font-serif text-2xl font-semibold tracking-tight text-ink">Configure Your Multi-Loop Autopilot</h1>
@@ -102,100 +93,146 @@ function WizardFooterNav({ step, onBack, onNext }: { step: number; onBack: () =>
   );
 }
 
-function useWizardState() {
-  const [step, setStep] = useState(0);
-  const [baseCv, setBaseCv] = useState<BaseCvProfile>(EMPTY_BASE_CV);
-  const [loops, setLoops] = useState<ProfileLoop[]>(SEED_LOOPS);
-  const [countries, setCountries] = useState<string[]>(['US', 'GB', 'SG', 'WORLDWIDE_REMOTE']);
-  const [currencyCode, setCurrencyCode] = useState('USD');
-  const [workModes, setWorkModes] = useState<WorkArrangement[]>(['remote', 'hybrid']);
-  const [minSalaryUsd, setMinSalaryUsd] = useState(150000);
-  const [visaSponsorshipNeeded, setVisaSponsorshipNeeded] = useState(true);
-  const [noticePeriod, setNoticePeriod] = useState('');
-  const [workAuthorizationSummary, setWorkAuthorizationSummary] = useState('');
+function usePersistentDraft() {
+  const [draft, setDraft] = useState<OnboardingDraft>(() => readOnboardingDraft() ?? createInitialDraft());
+  const [inputMode, setInputMode] = useState<OnboardingInputMode>(() => (draft.baseCv.fullName || draft.skillsDraft || draft.achievement ? 'manual' : 'upload'));
+  const [step1Errors, setStep1Errors] = useState<Step1ValidationErrors>({});
+  const [salaryError, setSalaryError] = useState<string | null>(null);
   const [intentForLoops, setIntentForLoops] = useState<OpenEndedIntent | null>(null);
-  const [autonomyMode, setAutonomyMode] = useState<AutopilotMode>('dream_review');
 
-  const toggleWorkMode = (mode: WorkArrangement): void => {
-    setWorkModes((prev) => (prev.includes(mode) ? (prev.length > 1 ? prev.filter((m) => m !== mode) : prev) : [...prev, mode]));
-  };
+  useEffect(() => { writeOnboardingDraft(draft); }, [draft]);
 
-  const applyIntentSignals = (intent: OpenEndedIntent): void => {
-    setIntentForLoops(intent);
-    if (intent.parsedLocations.length > 0) setCountries(intent.parsedLocations);
-    if (intent.visaRequired) setVisaSponsorshipNeeded(true);
-    if (intent.remotePreference) setWorkModes([intent.remotePreference]);
-  };
-
-  const includeSuggestedLoop = (loop: ProfileLoop): void => {
-    setLoops((prev) => {
-      const existing = prev.find((item) => item.id === loop.id);
-      if (existing) return prev.map((item) => (item.id === loop.id ? { ...item, isActive: !item.isActive } : item));
-      return [...prev, { ...loop, isActive: true }];
+  const patchDraft = (patch: Partial<OnboardingDraft>): void => { setDraft((prev) => ({ ...prev, ...patch })); };
+  const updateCv = (patch: Partial<BaseCvProfile>): void => {
+    setStep1Errors((prev) => {
+      const next: Step1ValidationErrors = { ...prev };
+      if (patch.fullName !== undefined) delete next.fullName;
+      if (patch.email !== undefined) delete next.email;
+      return next;
+    });
+    setDraft((prev) => {
+      const nextCv = { ...prev.baseCv, ...patch };
+      return { ...prev, baseCv: nextCv, loops: syncDefaultLoopFromCv(prev.loops, nextCv) };
     });
   };
-
-  return {
-    step, setStep, baseCv, setBaseCv, loops, setLoops,
-    countries, setCountries, currencyCode, setCurrencyCode, workModes, toggleWorkMode,
-    minSalaryUsd, setMinSalaryUsd, visaSponsorshipNeeded, setVisaSponsorshipNeeded,
-    noticePeriod, setNoticePeriod, workAuthorizationSummary, setWorkAuthorizationSummary,
-    intentForLoops, applyIntentSignals, includeSuggestedLoop, autonomyMode, setAutonomyMode,
+  const applyManual = (): void => {
+    setDraft((prev) => {
+      const nextCv = synthesizeManualBaseCv(prev.baseCv, prev.skillsDraft, prev.achievement);
+      return { ...prev, baseCv: nextCv, loops: syncDefaultLoopFromCv(prev.loops, nextCv) };
+    });
   };
+  const updateSalaryInput = (raw: string): void => {
+    const check = validateSalaryInput(raw);
+    setSalaryError(check.error);
+    setDraft((prev) => ({ ...prev, salaryInput: raw, ...(check.valid ? { minSalaryUsd: check.amount } : {}) }));
+  };
+  return { draft, setDraft, patchDraft, updateCv, applyManual, updateSalaryInput, inputMode, setInputMode, step1Errors, setStep1Errors, salaryError, setSalaryError, intentForLoops, setIntentForLoops };
 }
 
-function renderActiveStep(draft: ReturnType<typeof useWizardState>, dailyCap: number, onLaunch: () => void): ReactElement {
-  const cfg: WizardConfig = {
-    countries: draft.countries, workModes: draft.workModes, minSalaryUsd: draft.minSalaryUsd,
-    currencyCode: draft.currencyCode, visaSponsorshipNeeded: draft.visaSponsorshipNeeded, autonomyMode: draft.autonomyMode,
+function useLoopDraftActions(setDraft: React.Dispatch<React.SetStateAction<OnboardingDraft>>) {
+  const toggleLoop = (id: string): void => { setDraft((p) => ({ ...p, loops: p.loops.map((l) => (l.id === id ? { ...l, isActive: !l.isActive } : l)) })); };
+  const updateLoop = (id: string, patch: Partial<ProfileLoop>): void => { setDraft((p) => ({ ...p, loops: p.loops.map((l) => (l.id === id ? { ...l, ...patch } : l)) })); };
+  const addLoop = (name: string, title: string, stretch: StretchMode): void => {
+    setDraft((p) => (p.loops.length >= FREE_LOOP_LIMIT ? p : { ...p, loops: [...p.loops, createCustomLoop(name, title, stretch, p)] }));
   };
-  const handleCvPatch = (patch: Partial<BaseCvProfile>): void => {
-    draft.setBaseCv((prev) => ({ ...prev, ...patch }));
+  const includeSuggested = (loop: ProfileLoop): void => {
+    setDraft((p) => {
+      const existing = p.loops.find((i) => i.id === loop.id);
+      if (existing) return { ...p, loops: p.loops.map((i) => (i.id === loop.id ? { ...i, isActive: !i.isActive } : i)) };
+      if (p.loops.length >= FREE_LOOP_LIMIT) return p;
+      return { ...p, loops: [...p.loops, { ...loop, isActive: true }] };
+    });
+  };
+  const toggleWorkMode = (mode: WorkArrangement): void => {
+    setDraft((p) => ({ ...p, workModes: p.workModes.includes(mode) ? (p.workModes.length > 1 ? p.workModes.filter((m) => m !== mode) : p.workModes) : [...p.workModes, mode] }));
+  };
+  return { toggleLoop, updateLoop, addLoop, includeSuggested, toggleWorkMode };
+}
+
+function WizardStepContent({ store, loopActions, dailyCap, onLaunch }: { store: ReturnType<typeof usePersistentDraft>; loopActions: ReturnType<typeof useLoopDraftActions>; dailyCap: number; onLaunch: () => void }): ReactElement {
+  const { draft } = store;
+  const applyIntent = (intent: OpenEndedIntent): void => {
+    store.setIntentForLoops(intent);
+    store.patchDraft({
+      ...(intent.parsedLocations.length > 0 ? { countries: intent.parsedLocations } : {}),
+      ...(intent.visaRequired ? { visaSponsorshipNeeded: true } : {}),
+      ...(intent.remotePreference ? { workModes: [intent.remotePreference] } : {}),
+    });
   };
   const handleParsedCv = (parsedCv: BaseCvProfile, suggestedLoops: ProfileLoop[]): void => {
-    draft.setBaseCv(parsedCv);
-    if (suggestedLoops.length > 0) draft.setLoops(suggestedLoops);
+    store.setStep1Errors({});
+    store.patchDraft({ baseCv: parsedCv, ...(suggestedLoops.length > 0 ? { loops: suggestedLoops.slice(0, FREE_LOOP_LIMIT) } : {}) });
   };
   const steps: readonly ReactElement[] = [
-    <StepCvUpload key="cv" baseCv={draft.baseCv} onChangeCv={handleCvPatch} onParsedCv={handleParsedCv} onApplyIntent={draft.applyIntentSignals} />,
-    <StepRoleLoops key="loops" baseCv={draft.baseCv} loops={draft.loops} intent={draft.intentForLoops} onToggleLoop={(id) => draft.setLoops((prev) => prev.map((l) => (l.id === id ? { ...l, isActive: !l.isActive } : l)))} onUpdateLoop={(id, patch) => draft.setLoops((prev) => prev.map((l) => (l.id === id ? { ...l, ...patch } : l)))} onAddLoop={(name, title, stretch) => draft.setLoops((prev) => [...prev, createCustomLoop(name, title, stretch, cfg, draft.baseCv.skills)])} onIncludeSuggested={draft.includeSuggestedLoop} />,
-    <StepRegionsComp key="regions" selectedCountries={draft.countries} currencyCode={draft.currencyCode} workModes={draft.workModes} minSalaryUsd={draft.minSalaryUsd} visaSponsorshipNeeded={draft.visaSponsorshipNeeded} noticePeriod={draft.noticePeriod} workAuthorizationSummary={draft.workAuthorizationSummary} onChangeLocations={draft.setCountries} onChangeCurrency={draft.setCurrencyCode} onToggleWorkMode={draft.toggleWorkMode} onChangeSalary={draft.setMinSalaryUsd} onToggleVisa={() => draft.setVisaSponsorshipNeeded((v) => !v)} onChangeNoticePeriod={draft.setNoticePeriod} onChangeWorkAuthorization={draft.setWorkAuthorizationSummary} />,
-    <StepAutonomyLaunch key="launch" selectedMode={draft.autonomyMode} activeLoopsCount={draft.loops.filter((l) => l.isActive).length} countriesSummary={draft.countries.join(', ')} dailyCap={dailyCap} onSelectMode={draft.setAutonomyMode} onLaunch={onLaunch} />,
+    <StepCvUpload key="cv" baseCv={draft.baseCv} inputMode={store.inputMode} skillsDraft={draft.skillsDraft} achievementDraft={draft.achievement} validationErrors={store.step1Errors} onInputModeChange={store.setInputMode} onSkillsDraftChange={(skillsDraft) => { store.patchDraft({ skillsDraft, baseCv: { ...draft.baseCv, skills: parseSkillsInput(skillsDraft) } }); }} onAchievementDraftChange={(achievement) => store.patchDraft({ achievement })} onChangeCv={store.updateCv} onApplyManual={store.applyManual} onParsedCv={handleParsedCv} onApplyIntent={applyIntent} />,
+    <StepRoleLoops key="loops" baseCv={draft.baseCv} loops={draft.loops} maxLoops={FREE_LOOP_LIMIT} intent={store.intentForLoops} onToggleLoop={loopActions.toggleLoop} onUpdateLoop={loopActions.updateLoop} onAddLoop={loopActions.addLoop} onIncludeSuggested={loopActions.includeSuggested} />,
+    <StepRegionsComp key="regions" selectedCountries={draft.countries} currencyCode={draft.currencyCode} workModes={draft.workModes} salaryInput={draft.salaryInput} salaryError={store.salaryError} visaSponsorshipNeeded={draft.visaSponsorshipNeeded} noticePeriod={draft.noticePeriod} workAuthorizationSummary={draft.workAuthorizationSummary} onChangeLocations={(countries) => store.patchDraft({ countries })} onChangeCurrency={(currencyCode) => store.patchDraft({ currencyCode })} onToggleWorkMode={loopActions.toggleWorkMode} onChangeSalaryInput={store.updateSalaryInput} onToggleVisa={() => store.patchDraft({ visaSponsorshipNeeded: !draft.visaSponsorshipNeeded })} onChangeNoticePeriod={(noticePeriod) => store.patchDraft({ noticePeriod })} onChangeWorkAuthorization={(workAuthorizationSummary) => store.patchDraft({ workAuthorizationSummary })} />,
+    <StepAutonomyLaunch key="launch" selectedMode={draft.autonomyMode} activeLoopsCount={draft.loops.filter((l) => l.isActive).length} countriesSummary={draft.countries.join(', ')} dailyCap={dailyCap} onSelectMode={(autonomyMode) => store.patchDraft({ autonomyMode })} onLaunch={onLaunch} />,
   ];
   return steps[draft.step] ?? steps[0]!;
 }
 
+function useWizardNavigation(store: ReturnType<typeof usePersistentDraft>) {
+  const canLeaveStep = (currentStep: number): boolean => {
+    if (currentStep === 0) {
+      const errs = validateStep1(store.draft.baseCv);
+      if (errs.fullName || errs.email) { store.setStep1Errors(errs); store.setInputMode('manual'); return false; }
+    }
+    if (currentStep === 2) {
+      const check = validateSalaryInput(store.draft.salaryInput);
+      if (!check.valid) { store.setSalaryError(check.error); return false; }
+    }
+    return true;
+  };
+  const goToStep = (target: number): void => {
+    if (target > store.draft.step && !canLeaveStep(store.draft.step)) return;
+    store.patchDraft({ step: Math.max(0, Math.min(3, target)) });
+  };
+  return { canLeaveStep, goToStep };
+}
+
+function finalizeOnboardingLaunch(
+  d: OnboardingDraft,
+  openEndedPrompt: string | undefined,
+  completeOnboarding: ReturnType<typeof useAutopilot>['completeOnboarding'],
+  updateAnswerVault: ReturnType<typeof useAutopilot>['updateAnswerVault'],
+): void {
+  const finalBaseCv = synthesizeManualBaseCv(d.baseCv, d.skillsDraft, d.achievement);
+  const configuredLoops = syncDefaultLoopFromCv(d.loops, finalBaseCv).slice(0, FREE_LOOP_LIMIT).map((loop) => ({
+    ...loop, targetCountries: d.countries, workModes: d.workModes, minSalaryUsd: d.minSalaryUsd,
+    currency: d.currencyCode, visaSponsorshipNeeded: d.visaSponsorshipNeeded, autopilotMode: d.autonomyMode,
+  }));
+  completeOnboarding({
+    baseCv: finalBaseCv, loops: configuredLoops,
+    settings: { masterAutopilotEnabled: d.autonomyMode !== 'copilot', holdDreamRolesForReview: d.autonomyMode === 'dream_review', preferVisaSponsors: d.visaSponsorshipNeeded, onboardingCompleted: true, openEndedPrompt },
+  });
+  updateAnswerVault({
+    workAuthorizationSummary: d.workAuthorizationSummary.trim(), requireSponsorshipDefault: d.visaSponsorshipNeeded,
+    noticePeriodLabel: d.noticePeriod.trim(), compensationExpectation: d.minSalaryUsd > 0 ? `${d.currencyCode} ${d.minSalaryUsd.toLocaleString('en-US')}` : '',
+  });
+  clearOnboardingDraft();
+}
+
 export function OnboardingWizard(): ReactElement {
   const router = useRouter();
-  const { state, completeOnboarding } = useAutopilot();
-  const draft = useWizardState();
+  const { state, completeOnboarding, updateAnswerVault } = useAutopilot();
+  const store = usePersistentDraft();
+  const loopActions = useLoopDraftActions(store.setDraft);
+  const { canLeaveStep, goToStep } = useWizardNavigation(store);
 
   const handleLaunch = (): void => {
-    const configuredLoops = draft.loops.map((loop) => ({
-      ...loop, targetCountries: draft.countries, workModes: draft.workModes, minSalaryUsd: draft.minSalaryUsd,
-      currency: draft.currencyCode, visaSponsorshipNeeded: draft.visaSponsorshipNeeded, autopilotMode: draft.autonomyMode,
-    }));
-    completeOnboarding({
-      baseCv: draft.baseCv,
-      loops: configuredLoops,
-      settings: {
-        masterAutopilotEnabled: draft.autonomyMode !== 'copilot',
-        holdDreamRolesForReview: draft.autonomyMode === 'dream_review',
-        preferVisaSponsors: draft.visaSponsorshipNeeded,
-        onboardingCompleted: true,
-        openEndedPrompt: draft.intentForLoops?.rawPrompt,
-      },
-    });
+    if (!canLeaveStep(0) || !canLeaveStep(2)) return;
+    finalizeOnboardingLaunch(store.draft, store.intentForLoops?.rawPrompt, completeOnboarding, updateAnswerVault);
     router.push('/autopilot');
   };
 
   return (
     <div className="mx-auto max-w-3xl space-y-3">
       <WizardHeaderBar />
-      <WizardProgressBar step={draft.step} onSelectStep={draft.setStep} />
+      <WizardProgressBar step={store.draft.step} onSelectStep={goToStep} />
       <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-sm sm:p-4">
-        {renderActiveStep(draft, state.settings.dailyApplicationCap, handleLaunch)}
-        <WizardFooterNav step={draft.step} onBack={() => draft.setStep((s) => Math.max(0, s - 1))} onNext={() => draft.setStep((s) => Math.min(3, s + 1))} />
+        <WizardStepContent store={store} loopActions={loopActions} dailyCap={state.settings.dailyApplicationCap} onLaunch={handleLaunch} />
+        <WizardFooterNav step={store.draft.step} onBack={() => goToStep(store.draft.step - 1)} onNext={() => goToStep(store.draft.step + 1)} />
       </div>
     </div>
   );

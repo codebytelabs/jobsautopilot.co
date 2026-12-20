@@ -8,6 +8,7 @@ import {
 import type { AppliedApplication, BaseCvProfile, CvArchetypeId, CvVisualTheme } from '@ja/core/types';
 import { Braces, Check, ChevronDown, Copy, Download, ExternalLink, FileCode2, FileText, Printer, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useOptionalEntitlement } from '../../lib/billing/entitlement-provider';
 import { canonicalDocToJsonResume } from './studio-derived';
 
 const THEME_OPTIONS: ReadonlyArray<{ id: CvVisualTheme; label: string; note: string; accent: string; centered: boolean; serif: boolean }> = [
@@ -62,9 +63,9 @@ async function runGatedExport(
     const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     if (res.ok) { saveBlob(await res.blob(), filename); window.dispatchEvent(new CustomEvent('ja:entitlement-refresh')); return; }
     if (res.status === 401 || res.status === 402) {
-      const detail = (await res.json().catch(() => ({}))) as { message?: string; error?: string };
+      const detail = (await res.json().catch(() => ({}))) as { message?: string; error?: string; freeDownloadsRemaining?: number };
       window.dispatchEvent(new CustomEvent('ja:quota-blocked', { detail: { status: res.status, endpoint, ...detail } }));
-      onQuotaError(detail.message ?? (res.status === 401 ? 'Sign in free to unlock your next downloads — or Print / Copy JSON free anytime.' : 'Free export quota reached — upgrade or use Print / JSON Resume free.'));
+      onQuotaError(detail.message ?? '3/3 free exports used — upgrade or use Print / JSON Resume free.');
     }
   } finally { setBusy(null); }
 }
@@ -134,6 +135,32 @@ function QuotaAlertBanner({ msg, onPrint, onDismiss }: { msg: string; onPrint: (
   );
 }
 
+function ExportQuotaPill(): ReactElement {
+  const entitlement = useOptionalEntitlement();
+  const snap = entitlement?.snapshot;
+  const remaining = snap?.downloadsRemaining ?? 3;
+  const limit = snap?.downloadsLimit ?? 3;
+  const isFree = (snap?.planId ?? 'aim_free') === 'aim_free';
+  return (
+    <span className="tabular-telemetry shrink-0 whitespace-nowrap rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+      <bdi dir="ltr">{remaining}/{limit}</bdi> {isFree ? 'free exports' : 'exports'}
+    </span>
+  );
+}
+
+function ExportOverflowMenu({ actions, locked, closeMenu }: { actions: ExportActionItem[]; locked: boolean; closeMenu: () => void }): ReactElement {
+  return (
+    <div role="menu" aria-label="Additional export formats" className="absolute end-0 top-full z-30 mt-1.5 min-w-[190px] rounded-lg border border-border-strong bg-surface p-1 shadow-lg">
+      {actions.slice(1).map((item) => (
+        <button key={item.label} type="button" role="menuitem" disabled={locked} aria-label={item.ariaLabel} onClick={() => { closeMenu(); item.run(); }} className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-xs font-medium text-ink transition-colors hover:bg-surface-subtle disabled:opacity-45">
+          {item.icon}<span className="flex-1">{item.label}</span>
+          {item.badge ? <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">{item.badge}</span> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function CvExportToolbar({ compilerInput, previewApplication, baseCv, selectedArchetype, theme, canonicalDoc, pageDensity, disabled = false }: CvExportToolbarProps): ReactElement {
   const [busy, setBusy] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -151,20 +178,12 @@ export function CvExportToolbar({ compilerInput, previewApplication, baseCv, sel
   return (
     <div className="flex flex-col items-end gap-1.5">
       <div ref={menuRef} className="relative flex items-center gap-1.5" role="group" aria-label="CV export formats">
+        <ExportQuotaPill />
         <button type="button" disabled={locked} onClick={actions[0]!.run} className={PRIMARY_BTN}>{actions[0]!.icon}<span>{busy === 'pdf' ? 'Exporting…' : actions[0]!.label}</span></button>
         <button type="button" disabled={locked} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)} className={SECONDARY_BTN}>
           <span>Export</span><ChevronDown className={`size-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
-        {menuOpen ? (
-          <div role="menu" aria-label="Additional export formats" className="absolute end-0 top-full z-30 mt-1.5 min-w-[190px] rounded-lg border border-border-strong bg-surface p-1 shadow-lg">
-            {actions.slice(1).map((item) => (
-              <button key={item.label} type="button" role="menuitem" disabled={locked} aria-label={item.ariaLabel} onClick={() => { closeMenu(); item.run(); }} className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-xs font-medium text-ink transition-colors hover:bg-surface-subtle disabled:opacity-45">
-                {item.icon}<span className="flex-1">{item.label}</span>
-                {item.badge ? <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">{item.badge}</span> : null}
-              </button>
-            ))}
-          </div>
-        ) : null}
+        {menuOpen ? <ExportOverflowMenu actions={actions} locked={locked} closeMenu={closeMenu} /> : null}
       </div>
       {quotaMsg ? <QuotaAlertBanner msg={quotaMsg} onPrint={() => printHtmlCv(compilePrintHtmlCv(compilerInput))} onDismiss={() => setQuotaMsg(null)} /> : null}
       {jsonOpen ? <JsonResumeModal jsonText={jsonText} slug={slug} onClose={() => setJsonOpen(false)} /> : null}

@@ -2,7 +2,7 @@ import { resolveCvArchetype, type CanonicalArchetypeId, type CvArchetypePolicy }
 import {
   buildCanonicalCvDocument, draftCoverAndRecruiterNote, evaluateCompiledCvAts,
   overlayToRestitchedPacket, restitchCvForJob, restitchCvForJobV2,
-  type AtsEvaluation, type CanonicalCvDocument, type CvCompilerInput, type PageDensity, type TailoredCvOverlay,
+  type AtsEvaluation, type AtsKeywordCoverage, type CanonicalCvDocument, type CvCompilerInput, type PageDensity, type TailoredCvOverlay,
 } from '@ja/core/tailoring';
 import {
   upgradeBaseCvToV2, type AnswerVault, type AppliedApplication, type BaseCvProfile, type CvArchetypeId,
@@ -193,13 +193,13 @@ export function buildPreviewApplication(
 export function buildCompilerBundle(
   baseCv: BaseCvProfile, activeLoop: ProfileLoop, packet: RestitchedCvPacket,
   effectiveJob: PortalJob, selectedArchetype: CvArchetypeId, theme: CvVisualTheme,
-  vault: AnswerVault, pageDensity: PageDensity = 'auto',
+  vault: AnswerVault, pageDensity: PageDensity = 'auto', keywordCoverage?: AtsKeywordCoverage,
 ): Pick<StudioDerived, 'archetype' | 'canonicalDoc' | 'compilerInput' | 'atsReport'> {
   const resolved = resolveCvArchetype(effectiveJob.countryCode, selectedArchetype);
   const archetypeId: CanonicalArchetypeId = resolved.id;
   const canonicalDoc = buildCanonicalCvDocument({ baseCv, packet, archetype: archetypeId, theme, pageDensity, vault });
   const compilerInput: CvCompilerInput = { baseCv, loop: activeLoop, packet, archetype: archetypeId, theme, vault };
-  return { archetype: resolved, canonicalDoc, compilerInput, atsReport: evaluateCompiledCvAts(compilerInput) };
+  return { archetype: resolved, canonicalDoc, compilerInput, atsReport: evaluateCompiledCvAts(compilerInput, keywordCoverage) };
 }
 
 export function canonicalDocToJsonResume(doc: CanonicalCvDocument, baseCv: BaseCvProfile): Record<string, unknown> {

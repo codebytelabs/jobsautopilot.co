@@ -72,12 +72,14 @@ function buildKeywordMatrix(
   });
 }
 
-function buildFactLockedWeave(originalBullet: string, keyword: string): string {
+function buildAttestedWeave(originalBullet: string, keyword: string, context: string): string {
   const clean = originalBullet.trim();
-  if (!clean || countOccurrences(clean, keyword) > 0) return clean;
+  const cleanCtx = context.trim().replace(/[.!?]+$/, '').trim();
+  if (!clean || !cleanCtx) return clean;
   const punctuation = /([.!?])$/.exec(clean)?.[1] ?? '';
   const stem = punctuation ? clean.slice(0, -1).trimEnd() : clean;
-  return `${stem}${classifyKeyword(keyword) === 'Action' ? ` (${keyword})` : ` using ${keyword}`}${punctuation}`;
+  const hasKeyword = countOccurrences(cleanCtx, keyword) > 0;
+  return `${stem} — ${hasKeyword ? cleanCtx : `${keyword}: ${cleanCtx}`}${punctuation}`;
 }
 
 function XrayHeader(props: { score: number; estimatedPages: number; maxPages: number; archetypeLabel: string; onClose: () => void }): ReactElement {
@@ -134,6 +136,38 @@ function WeaveSelectors({
   );
 }
 
+function AttestationInputField({
+  keyword, context, onChange,
+}: {
+  keyword: string; context: string; onChange: (val: string) => void;
+}): ReactElement {
+  return (
+    <div className="space-y-1">
+      <label htmlFor="ats-attestation-input" className="block text-xs font-medium text-ink">
+        Have you actually used <span className="font-semibold">{keyword}</span> professionally? Briefly describe where/how:
+      </label>
+      <input
+        id="ats-attestation-input" type="text" required value={context} onChange={(e) => onChange(e.target.value)}
+        placeholder={`Describe real project or role experience with ${keyword}`}
+        className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-ink placeholder:text-ink-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+      />
+    </div>
+  );
+}
+
+function WeavePreviewDiff({ before, after, hasContext }: { before: string; after: string; hasContext: boolean }): ReactElement {
+  if (!hasContext) {
+    return <p className="text-[11px] text-ink-secondary">Preview appears after you describe your real experience. Cancelling leaves your CV unchanged.</p>;
+  }
+  return (
+    <div className="grid gap-2 text-xs sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+      <div className="rounded border border-border bg-surface p-2 text-ink-secondary"><strong className="block text-[10px] uppercase text-ink-tertiary">Before</strong>{before}</div>
+      <ArrowRight className="mx-auto hidden size-4 text-cobalt sm:block" aria-hidden="true" />
+      <div className="rounded border border-emerald/40 bg-surface p-2 text-ink"><strong className="block text-[10px] uppercase text-emerald">After (Attested)</strong>{after}</div>
+    </div>
+  );
+}
+
 function WeavePreviewPanel({
   target, experiences, onSelectBullet, onApply, onCancel,
 }: {
@@ -142,25 +176,24 @@ function WeavePreviewPanel({
   onApply: (experienceId: string, bulletIndex: number, afterText: string) => void;
   onCancel: () => void;
 }): ReactElement | null {
+  const [context, setContext] = useState('');
   const exp = experiences.find((e) => e.id === target.experienceId) ?? experiences[0];
   if (!exp) return null;
   const before = exp.bullets[target.bulletIndex] ?? exp.bullets[0] ?? '';
-  const after = buildFactLockedWeave(before, target.keyword);
+  const hasContext = context.trim().length > 0;
+  const after = hasContext ? buildAttestedWeave(before, target.keyword, context) : before;
   return (
-    <section aria-label="Fact-locked bullet weave preview" className="space-y-2.5 rounded-lg border border-cobalt bg-cobalt-tint/35 p-3">
+    <section aria-label="Attestation gate for missing keyword" className="space-y-2.5 rounded-lg border border-amber bg-surface-subtle p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-ink">Weave verified keyword &ldquo;{target.keyword}&rdquo; into Role</p>
-        <span className="rounded bg-emerald-tint px-2 py-0.5 text-[10px] font-medium text-emerald">Fact-Locked · Zero Invented Metrics</span>
+        <p className="text-xs font-semibold text-ink">Confirm real experience with &ldquo;{target.keyword}&rdquo;</p>
+        <span className="rounded bg-amber-tint px-2 py-0.5 text-[10px] font-medium text-amber">Attestation Required · Never Auto-Fabricated</span>
       </div>
+      <AttestationInputField keyword={target.keyword} context={context} onChange={setContext} />
       <WeaveSelectors exp={exp} bulletIndex={target.bulletIndex} experiences={experiences} onSelectBullet={onSelectBullet} />
-      <div className="grid gap-2 text-xs sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-        <div className="rounded border border-border bg-surface p-2 text-ink-secondary"><strong className="block text-[10px] uppercase text-ink-tertiary">Before</strong>{before}</div>
-        <ArrowRight className="mx-auto hidden size-4 text-cobalt sm:block" aria-hidden="true" />
-        <div className="rounded border border-emerald/40 bg-surface p-2 text-ink"><strong className="block text-[10px] uppercase text-emerald">After</strong>{after}</div>
-      </div>
+      <WeavePreviewDiff before={before} after={after} hasContext={hasContext} />
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancel} className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-ink-secondary hover:text-ink">Cancel</button>
-        <button type="button" disabled={!before} onClick={() => onApply(exp.id, target.bulletIndex, after)} className="rounded-md bg-cobalt-btn px-3 py-1 text-xs font-semibold text-ink-on-cobalt hover:bg-cobalt-hover disabled:opacity-50">Apply to Role</button>
+        <button type="button" disabled={!before || !hasContext} onClick={() => onApply(exp.id, target.bulletIndex, after)} className="rounded-md bg-cobalt-btn px-3 py-1 text-xs font-semibold text-ink-on-cobalt hover:bg-cobalt-hover disabled:opacity-50">Confirm Real Experience &amp; Add Fact</button>
       </div>
     </section>
   );
@@ -256,7 +289,7 @@ export function AtsXrayModal(props: AtsXrayModalProps): ReactElement | null {
         <XrayHeader score={props.score} estimatedPages={props.estimatedPages} maxPages={props.maxPages} archetypeLabel={props.archetypeLabel} onClose={props.onClose} />
         <div className="mt-4 space-y-4">
           <ParserChecksSection checks={props.checks} />
-          {weaveTarget && experiences.length > 0 ? <WeavePreviewPanel target={weaveTarget} experiences={experiences} onSelectBullet={(experienceId, bulletIndex) => setWeaveTarget({ keyword: weaveTarget.keyword, experienceId, bulletIndex })} onApply={applyWeave} onCancel={() => setWeaveTarget(null)} /> : null}
+          {weaveTarget && experiences.length > 0 ? <WeavePreviewPanel key={weaveTarget.keyword} target={weaveTarget} experiences={experiences} onSelectBullet={(experienceId, bulletIndex) => setWeaveTarget({ keyword: weaveTarget.keyword, experienceId, bulletIndex })} onApply={applyWeave} onCancel={() => setWeaveTarget(null)} /> : null}
           <KeywordMatrixSection rows={rows} hasExperiences={experiences.length > 0} onConfirmSkill={props.onConfirmSkill} onStartWeave={(keyword) => setWeaveTarget({ keyword, experienceId: experiences[0]?.id ?? '', bulletIndex: 0 })} />
         </div>
       </div>

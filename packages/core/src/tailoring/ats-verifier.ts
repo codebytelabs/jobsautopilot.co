@@ -9,12 +9,20 @@ export interface AtsCheck {
   readonly detail: string;
 }
 
+export interface AtsKeywordCoverage {
+  readonly matchedKeywords: readonly string[];
+  readonly missingKeywords: readonly string[];
+}
+
 export interface AtsEvaluation {
   readonly score: number;
   readonly estimatedPages: number;
   readonly maxPages: number;
   readonly fitsPageBudget: boolean;
   readonly checks: readonly AtsCheck[];
+  readonly matchedKeywordCount?: number;
+  readonly missingKeywordCount?: number;
+  readonly totalKeywordCount?: number;
 }
 
 const PHOTO_WARN_ARCHETYPES = new Set<CanonicalArchetypeId>([
@@ -61,50 +69,113 @@ function photoWarning(input: CvCompilerInput): AtsCheck {
   };
 }
 
-export function evaluateCompiledCvAts(input: CvCompilerInput): AtsEvaluation {
-  const policy = CV_ARCHETYPES[input.archetype];
+function dedupeKeywords(keywords: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of keywords) {
+    const clean = raw.trim();
+    const key = clean.toLowerCase();
+    if (key.length > 0 && !seen.has(key)) {
+      seen.add(key);
+      out.push(clean);
+    }
+  }
+  return out;
+}
+
+function buildStructuralChecks(input: CvCompilerInput): AtsCheck[] {
   const markdown = compileMarkdownCv(input);
   const html = compilePrintHtmlCv(input);
-  const checks: AtsCheck[] = [];
-
   const hasName = markdown.includes(input.baseCv.fullName);
   const hasContact = markdown.includes(input.baseCv.location) || input.vault.linkedinUrl.length > 0;
-  checks.push({
-    label: 'Contact parseability',
-    ok: hasName && hasContact,
-    detail: hasName && hasContact ? 'Name and contact cues present' : 'Missing name or contact cues',
-  });
-
   const multiColumn = /column-count|grid-template-columns:\s*[^;]*\s1fr\s+1fr/i.test(html);
-  checks.push({
-    label: 'Single-column reading order',
-    ok: !multiColumn,
-    detail: multiColumn ? 'Multi-column layout detected' : 'Single-column layout preserved',
-  });
-
   const { total, quantified } = countQuantifiedBullets(input);
   const ratio = total === 0 ? 0 : quantified / total;
-  checks.push({
-    label: 'Quantified bullet ratio',
-    ok: total === 0 || ratio >= 0.35,
-    detail: `Quantified ${quantified}/${total} bullets (${Math.round(ratio * 100)}%)`,
-  });
-
   const datesOk = datesLookConsistent(input);
+  return [
+    {
+      label: 'Contact parseability',
+      ok: hasName && hasContact,
+      detail: hasName && hasContact ? 'Name and contact cues present' : 'Missing name or contact cues',
+    },
+    {
+      label: 'Single-column reading order',
+      ok: !multiColumn,
+      detail: multiColumn ? 'Multi-column layout detected' : 'Single-column layout preserved',
+    },
+    {
+      label: 'Quantified bullet ratio',
+      ok: total === 0 || ratio >= 0.35,
+      detail: `Quantified ${quantified}/${total} bullets (${Math.round(ratio * 100)}%)`,
+    },
+    {
+      label: 'Date consistency',
+      ok: datesOk,
+      detail: datesOk ? 'Experience periods include parseable dates' : 'Some periods lack clear dates',
+    },
+    photoWarning(input),
+  ];
+}
+
+function computeKeywordAwareScore(
+  checks: AtsCheck[],
+  keywordCoverage: AtsKeywordCoverage | undefined,
+): { score: number; matchedKeywordCount?: number; missingKeywordCount?: number; totalKeywordCount?: number } {
+  const failedStructural = checks.filter((c) => !c.ok).length;
+  if (!keywordCoverage) {
+    return { score: Math.max(0, Math.min(100, 100 - failedStructural * 12)) };
+  }
+  const matchedList = dedupeKeywords(keywordCoverage.matchedKeywords);
+  const matchedSet = new Set(matchedList.map((k) => k.toLowerCase()));
+  const missingList = dedupeKeywords(keywordCoverage.missingKeywords).filter((k) => !matchedSet.has(k.toLowerCase()));
+  const total = matchedList.length + missingList.length;
+  if (total === 0) {
+    return {
+      score: Math.max(0, Math.min(100, 100 - failedStructural * 12)),
+      matchedKeywordCount: 0,
+      missingKeywordCount: 0,
+      totalKeywordCount: 0,
+    };
+  }
   checks.push({
-    label: 'Date consistency',
-    ok: datesOk,
-    detail: datesOk ? 'Experience periods include parseable dates' : 'Some periods lack clear dates',
+    label: 'JD keyword coverage',
+    ok: missingList.length === 0,
+    detail: missingList.length === 0
+      ? `All ${total}/${total} JD keywords verified in Base CV`
+      : `${missingList.length}/${total} JD keywords missing from Base CV (${matchedList.length}/${total} matched)`,
   });
+  const structuralPts = Math.max(0, 40 - failedStructural * 8);
+  const keywordPts = Math.round((60 * matchedList.length) / total);
+  const rawScore = Math.max(0, Math.min(100, structuralPts + keywordPts));
+  return {
+    score: missingList.length > 0 ? Math.min(rawScore, 94) : rawScore,
+    matchedKeywordCount: matchedList.length,
+    missingKeywordCount: missingList.length,
+    totalKeywordCount: total,
+  };
+}
 
-  checks.push(photoWarning(input));
-
-  const score = Math.max(0, Math.min(100, 100 - checks.filter((c) => !c.ok).length * 12));
+export function evaluateCompiledCvAts(
+  input: CvCompilerInput,
+  keywordCoverage?: AtsKeywordCoverage,
+): AtsEvaluation {
+  const policy = CV_ARCHETYPES[input.archetype];
+  const checks = buildStructuralChecks(input);
+  const scored = computeKeywordAwareScore(checks, keywordCoverage);
   const estimatedPages = estimatePages(input);
   const maxPages = policy.maxPages;
-  const fitsPageBudget = estimatedPages <= maxPages;
-
-  return { score, estimatedPages, maxPages, fitsPageBudget, checks };
+  return {
+    score: scored.score,
+    estimatedPages,
+    maxPages,
+    fitsPageBudget: estimatedPages <= maxPages,
+    checks,
+    ...(scored.totalKeywordCount !== undefined ? {
+      matchedKeywordCount: scored.matchedKeywordCount,
+      missingKeywordCount: scored.missingKeywordCount,
+      totalKeywordCount: scored.totalKeywordCount,
+    } : {}),
+  };
 }
 
 export function buildSampleCvCompilerInput(archetype: CanonicalArchetypeId): CvCompilerInput {

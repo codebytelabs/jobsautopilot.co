@@ -1,4 +1,5 @@
 import { formatSalaryFloor } from '@ja/core/country';
+import { sanitizeAndGuardPosting } from '@ja/core/jobs';
 import { scoreJobAgainstLoop } from '@ja/core/scoring';
 import { restitchCvForJob } from '@ja/core/tailoring';
 import type {
@@ -56,7 +57,7 @@ export function buildApplicationFromJob(
   const restitchedPacket = restitchCvForJob(baseCv, loop, job);
   const topBullet = restitchedPacket.bulletDiffs[0]?.restitchedBullet ?? baseCv.headline;
   const note = userConfirmedSubmit
-    ? `Marked submitted after your confirmation via ${via.replaceAll('_', ' ')}.`
+    ? `Manually Submitted after your confirmation via ${via.replaceAll('_', ' ')}.`
     : holdReason
       ? `Held cleanly (${holdReason.replaceAll('_', ' ')}) for 1-click sign-off.`
       : PREPARED_NOTE;
@@ -82,7 +83,7 @@ function makeActivityEvent(
       ? 'paused_captcha'
       : holdReason ? 'held_dream_role' : userConfirmedSubmit ? 'auto_applied' : 'restitched';
   const summary = userConfirmedSubmit
-    ? `Marked submitted to ${job.company} after your confirmation.`
+    ? `Manually Submitted to ${job.company} after your confirmation.`
     : holdReason
       ? `Paused (${holdReason.replaceAll('_', ' ')}) at ${job.matchScore}% match.`
       : PREPARED_NOTE;
@@ -187,24 +188,126 @@ export function applySingleJob(
   };
 }
 
+const KNOWN_JD_SKILLS: readonly string[] = [
+  'Rust', 'Blockchain', 'Solidity', 'Web3', 'Smart Contracts', 'Ethereum',
+  'Go', 'Golang', 'Python', 'TypeScript', 'JavaScript', 'React', 'Next.js', 'Node.js',
+  'Java', 'C++', 'C#', 'Ruby', 'Swift', 'Kotlin', 'Scala',
+  'Kubernetes', 'Docker', 'Terraform', 'Ansible', 'Helm', 'AWS', 'GCP', 'Azure',
+  'PostgreSQL', 'Postgres', 'MySQL', 'MongoDB', 'Redis', 'Kafka', 'RabbitMQ', 'DynamoDB', 'Elasticsearch',
+  'gRPC', 'GraphQL', 'REST', 'Microservices', 'Distributed Systems', 'Linux', 'SQL',
+  'CI/CD', 'GitHub Actions', 'Prometheus', 'Grafana', 'Datadog', 'OpenTelemetry',
+  'Nginx', 'Envoy', 'Istio', 'Networking', 'BGP', 'DNS', 'TCP/IP', 'eBPF',
+  'Security', 'IAM', 'OAuth', 'SSO', 'Snowflake', 'BigQuery', 'Databricks', 'Spark', 'Airflow',
+  'PyTorch', 'TensorFlow', 'LLM', 'RAG',
+];
+
+const LOCATION_COUNTRY_MAP: readonly (readonly [RegExp, string])[] = [
+  [/\b(singapore|sg)\b/i, 'SG'],
+  [/\b(united kingdom|uk|london|manchester|edinburgh|cambridge)\b/i, 'GB'],
+  [/\b(germany|deutschland|berlin|munich|hamburg|frankfurt)\b/i, 'DE'],
+  [/\b(japan|tokyo|osaka)\b/i, 'JP'],
+  [/\b(australia|sydney|melbourne|brisbane)\b/i, 'AU'],
+  [/\b(india|bengaluru|bangalore|hyderabad|mumbai|pune|delhi)\b/i, 'IN'],
+  [/\b(united states|usa|us|new york|san francisco|seattle|austin|boston|chicago)\b/i, 'US'],
+  [/\b(canada|toronto|vancouver|montreal)\b/i, 'CA'],
+  [/\b(netherlands|amsterdam|rotterdam)\b/i, 'NL'],
+  [/\b(france|paris|lyon)\b/i, 'FR'],
+  [/\b(ireland|dublin)\b/i, 'IE'],
+  [/\b(uae|dubai|abu dhabi)\b/i, 'AE'],
+  [/\b(switzerland|zurich|geneva)\b/i, 'CH'],
+];
+
+function escapeSkillRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchesSkillToken(haystack: string, skill: string): boolean {
+  const norm = skill.trim();
+  if (!norm) return false;
+  const re = new RegExp(`(?<![a-z0-9+#._-])${escapeSkillRegex(norm)}(?![a-z0-9+#._-])`, 'i');
+  if (!re.test(haystack)) return false;
+  if (norm.toLowerCase() === 'go') {
+    const cleaned = haystack.replace(/\bgo[- ]to[- ]market\b|\bgo[- ]live\b/gi, ' ');
+    const isTech = /\b(engineer|developer|architect|sre|devops|systems|backend|infra|golang|rust|python|kubernetes|terraform)\b/i.test(cleaned);
+    return isTech ? re.test(cleaned) : /\b(golang|go\s+(?:services?|backend|api|apis|systems|microservices|runtime|developer|engineer)|python[,\s/]+go)\b/i.test(cleaned);
+  }
+  return true;
+}
+
+export function extractRequiredSkillsFromJd(
+  title: string,
+  description: string,
+  baseSkills: readonly string[],
+): string[] {
+  const haystack = `${title} ${description}`;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const candidate of [...KNOWN_JD_SKILLS, ...baseSkills]) {
+    const clean = candidate.trim();
+    const key = clean.toLowerCase();
+    if (!clean || seen.has(key) || !matchesSkillToken(haystack, clean)) continue;
+    seen.add(key);
+    out.push(clean);
+  }
+  return out.slice(0, 12);
+}
+
+function inferCountryCode(location: string, loop: ProfileLoop): string {
+  for (const [pattern, code] of LOCATION_COUNTRY_MAP) {
+    if (pattern.test(location)) return code;
+  }
+  return loop.targetCountries.find((c) => c !== 'WORLDWIDE_REMOTE') ?? 'WW';
+}
+
+function normalizeUrlForDedupe(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    const path = parsed.pathname.replace(/\/+$/, '').toLowerCase();
+    return `${host}${path}`;
+  } catch {
+    return trimmed.toLowerCase().replace(/\/+$/, '');
+  }
+}
+
+export function findDuplicatePortalJob(jobs: readonly PortalJob[], input: CustomJobImportInput): PortalJob | undefined {
+  const urlKey = normalizeUrlForDedupe(input.url);
+  const companyKey = sanitizeAndGuardPosting(input.company, 'text').cleanedText.trim().toLowerCase();
+  const titleKey = sanitizeAndGuardPosting(input.title, 'text').cleanedText.trim().toLowerCase();
+  return jobs.find((job) => {
+    if (urlKey && normalizeUrlForDedupe(job.sourceUrl) === urlKey) return true;
+    return Boolean(companyKey && titleKey && job.company.trim().toLowerCase() === companyKey && job.title.trim().toLowerCase() === titleKey);
+  });
+}
+
+function sanitizeImportText(raw: string, mode: 'text' | 'html' = 'text'): string {
+  return sanitizeAndGuardPosting(raw, mode).cleanedText.replace(/\s+/g, ' ').trim();
+}
+
 export function buildImportedPortalJob(state: AutopilotWorkspaceState, input: CustomJobImportInput): PortalJob {
-  const loop = state.loops.find((item) => item.id === input.loopId) ?? state.loops[0]!;
-  const descLower = `${input.title} ${input.description}`.toLowerCase();
-  const extracted = state.baseCv.skills.filter((s) => descLower.includes(s.toLowerCase()));
-  const isWorkday = input.url.includes('workday');
+  const loop = state.loops.find((item) => item.id === input.loopId) ?? state.loops.find((item) => item.isActive) ?? state.loops[0]!;
+  const safeTitle = sanitizeImportText(input.title);
+  const safeCompany = sanitizeImportText(input.company);
+  const safeLocation = sanitizeImportText(input.location) || 'Remote';
+  const safeDesc = sanitizeImportText(input.description, /<[^>]+>/.test(input.description) ? 'html' : 'text');
+  const extracted = extractRequiredSkillsFromJd(safeTitle, safeDesc, state.baseCv.skills);
+  const safeUrl = input.url.trim();
+  const isWorkday = safeUrl.toLowerCase().includes('workday');
   const draft: PortalJob = {
     id: `job-custom-${Date.now().toString(36)}`,
-    title: input.title.trim(), company: input.company.trim(), location: input.location.trim() || 'Remote',
-    countryCode: input.location.toLowerCase().includes('uk') ? 'UK' : 'Remote',
-    workMode: input.location.toLowerCase().includes('hybrid') ? 'hybrid' : 'remote',
+    title: safeTitle, company: safeCompany, location: safeLocation,
+    countryCode: inferCountryCode(safeLocation, loop),
+    workMode: safeLocation.toLowerCase().includes('hybrid') ? 'hybrid' : safeLocation.toLowerCase().includes('onsite') || safeLocation.toLowerCase().includes('on-site') ? 'onsite' : 'remote',
     salaryLabel: formatSalaryFloor(loop.minSalaryUsd, loop.currency), salaryMinUsd: loop.minSalaryUsd,
-    atsProvider: isWorkday ? 'Workday' : 'Greenhouse',
-    directAutoApplySupported: !isWorkday, hasCaptchaOrLoginWall: isWorkday,
+    atsProvider: safeUrl ? (isWorkday ? 'Workday' : 'Greenhouse') : 'Direct',
+    directAutoApplySupported: Boolean(safeUrl) && !isWorkday, hasCaptchaOrLoginWall: isWorkday,
     visaFriendly: loop.visaSponsorshipNeeded, verifiedActive: true, postedAgo: 'Just now',
-    matchedLoopId: loop.id, matchScore: 88, matchReasons: [],
-    requiredSkills: extracted.length > 0 ? extracted.slice(0, 6) : loop.highlightedSkills.slice(0, 4),
-    descriptionSummary: input.description.trim() || `Imported role at ${input.company}.`,
-    sourceUrl: input.url.trim(), status: 'discovered',
+    matchedLoopId: loop.id, matchScore: 0, matchReasons: [],
+    requiredSkills: extracted.length > 0 ? extracted : loop.highlightedSkills.slice(0, 4),
+    descriptionSummary: safeDesc || `Imported role at ${safeCompany}.`,
+    sourceUrl: safeUrl, status: 'discovered',
   };
   const match = scoreJobAgainstLoop(state.baseCv, loop, draft);
   return { ...draft, matchScore: match.score, matchReasons: match.reasons };

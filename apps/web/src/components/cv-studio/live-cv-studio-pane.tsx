@@ -59,13 +59,24 @@ function StudioViewTabs(props: {
   );
 }
 
+function formatAtsTooltip(matchedCount: number, missingCount: number): string {
+  const total = matchedCount + missingCount;
+  if (total === 0) return 'Structural ATS parse score — click for ATS Parse X-Ray';
+  return `${matchedCount}/${total} JD keywords matched · ${missingCount} missing — click for ATS Parse X-Ray`;
+}
+
 function StudioTopBar(props: {
   tab: StudioTab; sheetView: SheetSubView; highlightMatches: boolean; atsScore: number;
+  matchedKeywordCount: number; missingKeywordCount: number;
   estimatedPages: number; maxPages: number; paperSize: string; onSelectPaper: () => void;
   onSelectDiff: () => void; onSelectTab: (tab: Exclude<StudioTab, 'sheet'>) => void;
   onToggleHighlights: () => void; onOpenAtsXray?: (() => void) | undefined;
 }): ReactElement {
   const isPaper = props.tab === 'sheet' && props.sheetView === 'preview';
+  const badgeTone = props.atsScore >= 85
+    ? 'border-emerald/30 bg-emerald-tint text-emerald'
+    : 'border-amber/40 bg-amber-tint text-amber';
+  const atsTitle = formatAtsTooltip(props.matchedKeywordCount, props.missingKeywordCount);
   return (
     <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
       <StudioViewTabs isPaper={isPaper} isDiff={props.tab === 'sheet' && props.sheetView === 'diff'} tab={props.tab} onSelectPaper={props.onSelectPaper} onSelectDiff={props.onSelectDiff} onSelectTab={props.onSelectTab} />
@@ -75,8 +86,8 @@ function StudioTopBar(props: {
             Highlight JD
           </button>
         ) : null}
-        <button type="button" onClick={props.onOpenAtsXray} className="tabular-telemetry whitespace-nowrap rounded-full border border-emerald/30 bg-emerald-tint px-2.5 py-0.5 text-[11px] font-semibold text-emerald transition-colors hover:border-cobalt-border hover:text-ink">
-          ATS <span className="sr-only">Parse </span>{props.atsScore}/100
+        <button type="button" onClick={props.onOpenAtsXray} title={atsTitle} aria-label={`ATS ${props.atsScore}/100 — ${atsTitle}`} className={`tabular-telemetry whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors hover:border-cobalt-border hover:text-ink ${badgeTone}`}>
+          ATS {props.atsScore}/100
         </button>
         <span className="tabular-telemetry whitespace-nowrap text-[11px] text-ink-secondary">
           {props.estimatedPages > props.maxPages ? `${props.estimatedPages} pages (${props.maxPages} pg target) · ${props.paperSize.toUpperCase()}` : `Page 1 of ${props.estimatedPages} · ${props.paperSize.toUpperCase()}`}
@@ -116,13 +127,13 @@ function useStudioDerived(
   const vault = state.answerVault ?? DEFAULT_ANSWER_VAULT;
   const { baseline, overlay } = useMemo(() => computeV2RestitchBundle(baseCv, activeLoop, effectiveJob, pageDensity), [baseCv, activeLoop, effectiveJob, pageDensity]);
   const { exportBaseCv, effectivePacket } = useMemo(() => applyStudioOverrides(baseCv, baseline, edits, overlay), [baseCv, baseline, edits, overlay]);
+  const { matchedKeywords, missingKeywords } = useMemo(() => extractKeywordCoverage(exportBaseCv, effectivePacket, effectiveJob), [exportBaseCv, effectivePacket, effectiveJob]);
   const { archetype, canonicalDoc, compilerInput, atsReport } = useMemo(
-    () => buildCompilerBundle(exportBaseCv, activeLoop, effectivePacket, effectiveJob, selectedArchetype, theme, vault, pageDensity),
-    [exportBaseCv, activeLoop, effectivePacket, effectiveJob, selectedArchetype, theme, vault, pageDensity],
+    () => buildCompilerBundle(exportBaseCv, activeLoop, effectivePacket, effectiveJob, selectedArchetype, theme, vault, pageDensity, { matchedKeywords, missingKeywords }),
+    [exportBaseCv, activeLoop, effectivePacket, effectiveJob, selectedArchetype, theme, vault, pageDensity, matchedKeywords, missingKeywords],
   );
   const coverDraft = useMemo(() => draftCoverAndRecruiterNote(exportBaseCv, activeLoop, effectiveJob, effectivePacket), [exportBaseCv, activeLoop, effectiveJob, effectivePacket]);
   const previewApplication = useMemo(() => buildPreviewApplication(activeLoop, effectiveJob, effectivePacket), [activeLoop, effectiveJob, effectivePacket]);
-  const { matchedKeywords, missingKeywords } = useMemo(() => extractKeywordCoverage(exportBaseCv, effectivePacket, effectiveJob), [exportBaseCv, effectivePacket, effectiveJob]);
   return {
     baseCv, exportBaseCv, vault, effectiveJob, packet: effectivePacket, overlay, resolvedDensity: overlay.resolvedDensity,
     archetype, canonicalDoc, compilerInput, atsReport, coverDraft, previewApplication, matchedKeywords, missingKeywords,
@@ -198,7 +209,7 @@ export function LiveCvStudioPane({ activeLoop, selectedJob, isGuestPeek = false,
     : undefined;
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col">
-      <StudioTopBar tab={tab} sheetView={sheetView} highlightMatches={highlightMatches} atsScore={derived.atsReport.score} estimatedPages={pageDisplay.estimated} maxPages={pageDisplay.maxPages} paperSize={derived.archetype.paperSize} onSelectPaper={() => { setTab('sheet'); setSheetView('preview'); }} onSelectDiff={() => { setTab('sheet'); setSheetView('diff'); }} onSelectTab={setTab} onToggleHighlights={() => setHighlightMatches((v) => !v)} onOpenAtsXray={openXray} />
+      <StudioTopBar tab={tab} sheetView={sheetView} highlightMatches={highlightMatches} atsScore={derived.atsReport.score} matchedKeywordCount={derived.matchedKeywords.length} missingKeywordCount={derived.missingKeywords.length} estimatedPages={pageDisplay.estimated} maxPages={pageDisplay.maxPages} paperSize={derived.archetype.paperSize} onSelectPaper={() => { setTab('sheet'); setSheetView('preview'); }} onSelectDiff={() => { setTab('sheet'); setSheetView('diff'); }} onSelectTab={setTab} onToggleHighlights={() => setHighlightMatches((v) => !v)} onOpenAtsXray={openXray} />
       {tab === 'sheet' ? (
         <div className="shrink-0 border-b border-border bg-surface-subtle/70 px-3 py-2">
           <CvFormatExportBar archetype={derived.archetype} atsReport={derived.atsReport} theme={theme} onThemeChange={onThemeChange} selectedArchetype={selectedArchetype} onArchetypeChange={onArchetypeChange} pageDensity={editsCtrl.pageDensity} onPageDensityChange={editsCtrl.setPageDensity} canonicalDoc={derived.canonicalDoc} compilerInput={derived.compilerInput} previewApplication={derived.previewApplication} baseCv={derived.exportBaseCv} disabled={isGuestPeek} onOpenAtsXray={openXray} />

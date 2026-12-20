@@ -35,12 +35,17 @@ function isFollowUpRecommended(app: AppliedApplication): boolean {
 
 const STAGE_OPTIONS: ReadonlyArray<{ value: ApplicationStage; label: string }> = [
   { value: 'needs_1click', label: 'Needs 1-Click' },
-  { value: 'auto_applied', label: 'Auto-Applied' },
+  { value: 'auto_applied', label: 'Submitted' },
   { value: 'screening', label: 'Screening' },
   { value: 'interview', label: 'Interview' },
   { value: 'offer', label: 'Offer' },
   { value: 'archived', label: 'Archived' },
 ];
+
+function submissionBadgeLabel(app: AppliedApplication): string | null {
+  if (app.stage !== 'auto_applied') return null;
+  return app.appliedVia === 'autopilot_24_7' ? 'Packet Prepared' : 'Manually Submitted';
+}
 
 function BoardCardActions({
   app,
@@ -90,6 +95,11 @@ function BoardCard({
         </div>
         <p className="mt-1 line-clamp-2 text-sm font-medium text-ink">{app.roleTitle}</p>
         <p className="mt-1 truncate text-xs text-ink-tertiary">{app.loopName}</p>
+        {submissionBadgeLabel(app) ? (
+          <span className="mt-2 me-1.5 inline-flex rounded-full border border-emerald/30 bg-emerald-tint px-2 py-0.5 text-[11px] font-semibold text-emerald">
+            {submissionBadgeLabel(app)}
+          </span>
+        ) : null}
         {isFollowUpRecommended(app) ? (
           <span className="mt-2 inline-flex rounded-full border border-amber/30 bg-amber-tint px-2 py-0.5 text-[11px] font-semibold text-amber">
             Follow up recommended

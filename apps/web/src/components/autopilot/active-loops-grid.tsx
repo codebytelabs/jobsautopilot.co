@@ -146,7 +146,11 @@ export function ActiveLoopsGrid(): ReactElement {
 
   const handleToggleAdd = (): void => {
     if (!isAdding && state.loops.length >= profilesLimit) {
-      entitlement?.openPaywall({ reason: 'profile_limit_exceeded', used: state.loops.length, limit: profilesLimit });
+      if (entitlement) {
+        entitlement.openPaywall({ reason: 'profile_limit_exceeded', used: state.loops.length, limit: profilesLimit });
+      } else {
+        window.dispatchEvent(new CustomEvent('ja:quota-blocked', { detail: { reason: 'profile_limit_exceeded', used: state.loops.length, limit: profilesLimit } }));
+      }
       return;
     }
     setIsAdding((prev) => !prev);

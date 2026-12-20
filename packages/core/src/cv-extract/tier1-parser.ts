@@ -18,7 +18,8 @@ const URL_RE = /https?:\/\/[^\s)>,]+/gi;
 const PHONE_RE = /(\+?\d[\d\s\-().]{6,}\d)/g;
 const PROFICIENCY_RE = /^(advanced|expert|intermediate|upper intermediate|beginner|proficient|fluent|native)$/i;
 const DEGREE_RE = /\b(b\.?e\.?|b\.?s\.?|b\.?sc\.?|b\.?a\.?|b\.?tech|bachelor|m\.?s\.?|m\.?sc\.?|m\.?tech|mba|master|ph\.?d|doctorate|diploma|university|college|institute of technology|polytechnic)\b/i;
-const WORK_AUTH_RE = /\b(employment pass|s pass|permanent resident|citizen|work visa|h-?1b|blue card|authorized to work|work permit)\b/i;
+const WORK_AUTH_RE = /\b(?:(?:singapore|us|u\.s\.|uk|u\.k\.|eu|australian|canadian|irish|german|dutch|swiss)\s+(?:citizen|permanent resident|pr|work authorized|work authorization|work permit)|eu\s+blue\s+card|green\s+card|employment\s+pass|ep\s+holder|s\s+pass|permanent\s+resident|citizen|work\s+visa|h-?1b|l-?1|o-?1|tn\s+visa|right\s+to\s+work|authorized\s+to\s+work|work\s+permit)\b/i;
+const HEADER_LOCATION_RE = /\b(singapore|london|new york|san francisco|seattle|austin|boston|chicago|los angeles|toronto|vancouver|berlin|munich|hamburg|frankfurt|zurich|geneva|amsterdam|rotterdam|paris|dublin|stockholm|oslo|helsinki|copenhagen|madrid|barcelona|lisbon|milan|warsaw|tokyo|osaka|seoul|hong kong|bengaluru|bangalore|hyderabad|mumbai|pune|delhi|noida|gurgaon|sydney|melbourne|brisbane|auckland|dubai|abu dhabi|riyadh|doha|tel aviv|jakarta|kuala lumpur|manila|bangkok|taipei|uk|united kingdom|usa|united states|canada|germany|france|netherlands|switzerland|ireland|sweden|norway|finland|denmark|spain|italy|portugal|poland|japan|korea|india|australia|uae|malaysia|indonesia|ny|ca|tx|wa|ma)\b/i;
 const ROLE_WORD_RE = /\b(engineer|developer|architect|admin(?:istrator)?|dba|analyst|manager|lead|director|specialist|consultant|scientist|designer)\b/i;
 
 function toTier0(input: Tier0Extraction | string): Tier0Extraction {
@@ -31,38 +32,39 @@ function toTier0(input: Tier0Extraction | string): Tier0Extraction {
 }
 
 function splitSections(plainText: string): { preamble: string[]; sections: SectionBucket[] } {
-  const preamble: string[] = [];
-  const sections: SectionBucket[] = [];
-  let current: SectionBucket | null = null;
+  const preamble: string[] = []; const sections: SectionBucket[] = []; let current: SectionBucket | null = null;
   for (const raw of plainText.replace(/\r/g, '\n').split('\n')) {
     const line = raw.replace(/[ ]+/g, ' ').trim();
     if (!line) continue;
     const hdr = classifySectionHeader(line);
     if (hdr) { current = { kind: hdr.kind, title: hdr.normalizedTitle, lines: [] }; sections.push(current); }
-    else if (current) current.lines.push(line);
-    else preamble.push(line);
+    else if (current) current.lines.push(line); else preamble.push(line);
   }
   return { preamble, sections };
 }
-
 function dedupeStrings(items: readonly string[]): string[] {
   const seen = new Set<string>();
-  return items.map((s) => s.trim()).filter((s) => {
-    const k = s.toLowerCase();
-    if (!s || seen.has(k)) return false;
-    seen.add(k); return true;
-  });
+  return items.map((s) => s.trim()).filter((s) => { const k = s.toLowerCase(); if (!s || seen.has(k)) return false; seen.add(k); return true; });
 }
-
 function extractPhone(lines: readonly string[]): string | undefined {
   for (const line of lines) {
     const range = parseDateRange(line);
     const clean = range ? stripDateRangeFromLine(line, range) : line;
-    for (const m of clean.match(PHONE_RE) ?? []) {
-      const digits = m.replace(/\D/g, '');
-      if (digits.length >= 7 && digits.length <= 15) return m.trim();
+    for (const m of clean.match(PHONE_RE) ?? []) { const d = m.replace(/\D/g, ''); if (d.length >= 7 && d.length <= 15) return m.trim(); }
+  }
+  return undefined;
+}
+function extractLocationFromHeaderLines(lines: readonly string[]): string | undefined {
+  for (const line of lines) {
+    for (const seg of line.split(/\s*[|·•]\s*/).map((s) => s.trim()).filter(Boolean)) {
+      if (seg.length > 64 || EMAIL_RE.test(seg) || URL_RE.test(seg) || WORK_AUTH_RE.test(seg) || /\d{6,}/.test(seg.replace(/\D/g, ''))) continue;
+      if (!ROLE_WORD_RE.test(seg) && (HEADER_LOCATION_RE.test(seg) || /\b(remote|hybrid)\b/i.test(seg))) return seg;
     }
   }
+  return undefined;
+}
+function extractWorkAuthFromLines(lines: readonly string[]): string | undefined {
+  for (const line of lines) { const m = line.match(WORK_AUTH_RE); if (m?.[0]) return m[0].trim(); }
   return undefined;
 }
 
@@ -79,19 +81,12 @@ function extractContact(
     if (kv?.[1]) { location = kv[1].trim(); break; }
     if (/^location$/i.test(l) && contactLines[i + 1]) { location = contactLines[i + 1]!.trim(); break; }
   }
-  if (!location) {
-    location = preamble.find((l) => !ROLE_WORD_RE.test(l) && /(remote|hybrid|singapore|london|new york|san francisco|berlin|dubai|bengaluru|sydney|uk|usa|india)/i.test(l) && l.length <= 64);
-  }
+  if (!location) location = extractLocationFromHeaderLines(preamble);
   const urls = dedupeStrings([...links.map((l) => l.url), ...(joined.match(URL_RE) ?? [])]).filter((u) => /^https?:\/\//i.test(u));
-  const linkedinUrl = urls.find((u) => /linkedin\.com/i.test(u));
-  const githubUrl = urls.find((u) => /github\.com/i.test(u));
+  const [linkedinUrl, githubUrl] = [urls.find((u) => /linkedin\.com/i.test(u)), urls.find((u) => /github\.com/i.test(u))];
   const portfolioUrl = urls.find((u) => u !== linkedinUrl && u !== githubUrl);
   const otherLinks = links.filter((l) => l.url !== linkedinUrl && l.url !== githubUrl && l.url !== portfolioUrl && l.kind !== 'email');
-  return {
-    ...(email ? { email } : {}), ...(phone ? { phone } : {}), ...(location ? { location } : {}),
-    ...(linkedinUrl ? { linkedinUrl } : {}), ...(githubUrl ? { githubUrl } : {}), ...(portfolioUrl ? { portfolioUrl } : {}),
-    otherLinks,
-  };
+  return { ...(email ? { email } : {}), ...(phone ? { phone } : {}), ...(location ? { location } : {}), ...(linkedinUrl ? { linkedinUrl } : {}), ...(githubUrl ? { githubUrl } : {}), ...(portfolioUrl ? { portfolioUrl } : {}), otherLinks };
 }
 
 function extractSkillCategories(lines: readonly string[]): CvSkillCategoryDto[] {
@@ -300,7 +295,7 @@ export function parseCvTier1(input: Tier0Extraction | string, fileName: string):
   const certOnly = parseEduAndCerts(byKind('certifications'), 'certifications');
   const customSections: CvCustomSectionDto[] = sections.filter((s) => s.kind === 'additional' || s.kind === 'unknown')
     .map((s) => ({ title: s.title, items: s.lines.map((l) => l.replace(BULLET_RE, '$1').trim()) }));
-  const workAuth = [...byKind('additional'), ...byKind('contact'), summary].find((l) => WORK_AUTH_RE.test(l))?.match(WORK_AUTH_RE)?.[0];
+  const workAuth = extractWorkAuthFromLines([...preamble, ...byKind('contact'), ...byKind('additional'), summary]);
   const skills = dedupeStrings([...skillCategories.flatMap((c) => c.skills), ...extractVocabularySkills(tier0.plainText)]);
   const partial: Omit<CvProfileV2Dto, 'extractionAudit'> = {
     identity: { fullName, headline, location: contact.location ?? '', ...(workAuth ? { workAuthorization: workAuth } : {}) },

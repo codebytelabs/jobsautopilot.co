@@ -240,11 +240,23 @@ describe('V8-10 Web Pipeline E2E Regression', () => {
     }));
     expect(guest1.status).toBe(200);
     expect(guest1.headers.get('X-Quota-Remaining')).toBe('2');
-    const cookie = guest1.headers.get('Set-Cookie')!.split(';')[0]!;
+    const c1 = guest1.headers.get('Set-Cookie')!.split(';')[0]!;
     const guest2 = await exportSourcePost(new Request('http://localhost/api/v1/export/source', {
-      method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify({ format: 'tex', document: doc1 }),
+      method: 'POST', headers: { 'content-type': 'application/json', cookie: c1 }, body: JSON.stringify({ format: 'tex', document: doc1 }),
     }));
-    expect(guest2.status).toBe(401);
+    expect(guest2.status).toBe(200);
+    expect(guest2.headers.get('X-Quota-Remaining')).toBe('1');
+    const c2 = guest2.headers.get('Set-Cookie')!.split(';')[0]!;
+    const guest3 = await exportSourcePost(new Request('http://localhost/api/v1/export/source', {
+      method: 'POST', headers: { 'content-type': 'application/json', cookie: c2 }, body: JSON.stringify({ format: 'yaml', document: doc2 }),
+    }));
+    expect(guest3.status).toBe(200);
+    expect(guest3.headers.get('X-Quota-Remaining')).toBe('0');
+    const c3 = guest3.headers.get('Set-Cookie')!.split(';')[0]!;
+    const guest4 = await exportSourcePost(new Request('http://localhost/api/v1/export/source', {
+      method: 'POST', headers: { 'content-type': 'application/json', cookie: c3 }, body: JSON.stringify({ format: 'tex', document: doc3 }),
+    }));
+    expect(guest4.status).toBe(401);
 
     const dl1 = await exportSourcePost(new Request('http://localhost/api/v1/export/source', {
       method: 'POST', headers: authHeaders(), body: JSON.stringify({ format: 'yaml', document: doc1 }),

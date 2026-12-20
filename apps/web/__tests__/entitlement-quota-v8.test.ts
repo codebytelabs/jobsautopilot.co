@@ -69,7 +69,7 @@ describe('guest meter cookie', () => {
   it('auth-required body shape', () => {
     expect(buildGuestAuthRequiredBody()).toEqual({
       error: 'AUTH_REQUIRED_FOR_MORE_EXPORTS',
-      freeDownloadsRemaining: 2,
+      freeDownloadsRemaining: 0,
       loginRequired: true,
     });
   });
@@ -84,15 +84,25 @@ describe('guest & authenticated export gate', () => {
     resetBillingStoreForTests();
   });
 
-  it('allows first guest download, then 401s on second', async () => {
+  it('allows three free guest exports, then blocks fourth', async () => {
     const first = await gateExport(new Request('http://x'), 'pdf', 'a');
     expect(first.ok).toBe(true);
     if (!first.ok) return;
     expect(first.headers['X-Quota-Remaining']).toBe('2');
-    const cookie = first.headers['Set-Cookie']!.split(';')[0]!;
-    const second = await gateExport(new Request('http://x', { headers: { cookie } }), 'pdf', 'b');
-    expect(second.ok).toBe(false);
-    if (!second.ok) expect(second.response.status).toBe(401);
+    const c1 = first.headers['Set-Cookie']!.split(';')[0]!;
+    const second = await gateExport(new Request('http://x', { headers: { cookie: c1 } }), 'docx', 'b');
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    expect(second.headers['X-Quota-Remaining']).toBe('1');
+    const c2 = second.headers['Set-Cookie']!.split(';')[0]!;
+    const third = await gateExport(new Request('http://x', { headers: { cookie: c2 } }), 'pdf', 'c');
+    expect(third.ok).toBe(true);
+    if (!third.ok) return;
+    expect(third.headers['X-Quota-Remaining']).toBe('0');
+    const c3 = third.headers['Set-Cookie']!.split(';')[0]!;
+    const fourth = await gateExport(new Request('http://x', { headers: { cookie: c3 } }), 'pdf', 'd');
+    expect(fourth.ok).toBe(false);
+    if (!fourth.ok) expect(fourth.response.status).toBe(401);
   });
 
   it('enforces 3-download cap with 15-min SHA-256 dedup and structured 402', async () => {

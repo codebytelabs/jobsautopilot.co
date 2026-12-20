@@ -38,8 +38,8 @@ function QuotaUsagePills(props: {
     <Link href="/billing" title="View plan usage and billing" className="flex min-w-0 shrink-0 items-center gap-1.5">
       <span className={pill}>
         <bdi dir="ltr">{props.exportsRemaining}/{props.exportsLimit}</bdi>{' '}
-        {props.isFreePlan ? 'free' : 'exports'}
-        <span className="hidden 2xl:inline"> exports left</span>
+        {props.isFreePlan ? 'free exports' : 'exports'}
+        <span className="hidden 2xl:inline"> left</span>
       </span>
       <span className={pill}>
         Profiles <bdi dir="ltr">{props.profilesCount}/{props.profilesLimit}</bdi>
@@ -94,8 +94,12 @@ function useTopbarActions(profilesCount: number, activeLoopsCount: number) {
   const trialDays = snap ? snap.trialDaysRemaining : 7;
 
   const onOpenNewLoop = (): void => {
-    if (entitlement?.isAuthenticated && profilesCount >= profilesLimit) {
-      entitlement.openPaywall({ reason: 'profile_limit_exceeded', used: profilesCount, limit: profilesLimit });
+    if (profilesCount >= profilesLimit) {
+      if (entitlement) {
+        entitlement.openPaywall({ reason: 'profile_limit_exceeded', used: profilesCount, limit: profilesLimit });
+      } else {
+        window.dispatchEvent(new CustomEvent('ja:quota-blocked', { detail: { reason: 'profile_limit_exceeded', used: profilesCount, limit: profilesLimit } }));
+      }
       return;
     }
     setIsLoopModalOpen(true);

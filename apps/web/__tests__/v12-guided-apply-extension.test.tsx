@@ -111,9 +111,8 @@ describe('V12-04 ExtensionStatusPill honest mode distinction & install guide', (
 
     const dialog = screen.getByRole('dialog', { name: /Extension and Guided Apply details/i });
     expect(dialog).toHaveTextContent(/Guided Apply Mode \(Human-Confirmed\)/i);
-    expect(dialog).toHaveTextContent(/Chrome Quick-Fill Extension \(Beta Unpacked\)/i);
-    expect(dialog).toHaveTextContent('chrome://extensions');
-    expect(dialog).toHaveTextContent('apps/extension/.output/chrome-mv3');
+    expect(dialog).toHaveTextContent(/Chrome Quick-Fill Extension \(Closed Beta\)/i);
+    expect(dialog).not.toHaveTextContent('apps/extension/.output/chrome-mv3');
 
     const settingsLink = screen.getByRole('link', { name: /Email Digest Setup in Settings/i });
     expect(settingsLink).toHaveAttribute('href', '/settings');

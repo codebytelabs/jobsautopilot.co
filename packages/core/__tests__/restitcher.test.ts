@@ -195,7 +195,7 @@ describe('restitchCvForJob', () => {
     expect(aiPacket.tailoredHeadline).toContain('AI Platform Engineer');
     expect(backendPacket.bulletDiffs[0]?.experienceLabel).toContain('ScalePay');
     expect(aiPacket.bulletDiffs[0]?.experienceLabel).toContain('VectorFlow');
-    expect(backendPacket.screeningQa.find((q) => q.id === 'qa-visa')?.answer).toContain('No —');
+    expect(backendPacket.screeningQa.find((q) => q.id === 'qa-visa')?.answer).toContain('Not set —');
     expect(aiPacket.screeningQa.find((q) => q.id === 'qa-visa')?.answer).toContain('Yes —');
   });
 });

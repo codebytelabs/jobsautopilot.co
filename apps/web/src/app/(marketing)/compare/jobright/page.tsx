@@ -126,7 +126,9 @@ export default function CompareJobrightPage(): ReactElement {
   return (
     <>
       <JsonLdScript data={jsonLd} />
-      <ComparisonPageView data={JOBRIGHT_COMPARISON} />
+      <div className="w-full max-w-full overflow-x-clip [&_div:has(>table)]:overflow-x-auto [&_table]:min-w-[680px] [&_tbody_td]:min-w-[210px] [&_thead_th]:min-w-[160px]">
+        <ComparisonPageView data={JOBRIGHT_COMPARISON} />
+      </div>
       <CompareFaqSection competitorName="Jobright" faqs={JOBRIGHT_FAQS} />
     </>
   );

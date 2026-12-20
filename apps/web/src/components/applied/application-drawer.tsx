@@ -14,12 +14,19 @@ type DrawerTab = 'cv' | 'qa' | 'prep';
 
 const STAGE_LABELS: Record<ApplicationStage, string> = {
   needs_1click: 'Needs 1-Click',
-  auto_applied: 'Auto-Applied',
+  auto_applied: 'Submitted',
   screening: 'Screening',
   interview: 'Interview',
   offer: 'Offer',
   archived: 'Archived',
 };
+
+function getStageLabel(app: AppliedApplication): string {
+  if (app.stage === 'auto_applied') {
+    return app.appliedVia === 'autopilot_24_7' ? 'Submitted' : 'Manually Submitted';
+  }
+  return STAGE_LABELS[app.stage];
+}
 
 function stageToneClass(stage: ApplicationStage): string {
   return getStageTone(stage === 'needs_1click' ? 'needs_1_click' : stage).className;
@@ -77,7 +84,7 @@ function DrawerHeader(props: {
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-cobalt">{props.app.loopName}</span>
-          <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${stageToneClass(props.app.stage)}`}>{STAGE_LABELS[props.app.stage]}</span>
+          <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${stageToneClass(props.app.stage)}`}>{getStageLabel(props.app)}</span>
           <bdi dir="ltr" className={`tabular-telemetry rounded border px-2 py-0.5 text-xs font-semibold ${getMatchTone(props.app.matchScore).className}`}>{props.app.matchScore}% match</bdi>
         </div>
         <h2 id="drawer-app-title" className="mt-1.5 truncate font-sans text-lg font-semibold text-ink">{props.app.roleTitle}</h2>

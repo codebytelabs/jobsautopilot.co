@@ -49,12 +49,10 @@ function useExtensionHandshake(): HandshakeState {
 function BetaInstallSteps(): ReactElement {
   return (
     <div className="mt-2.5 rounded-lg border border-border bg-canvas p-2.5 text-[11px] text-ink-secondary">
-      <p className="font-semibold text-ink">Chrome Quick-Fill Extension (Beta Unpacked)</p>
-      <ol className="mt-1.5 list-inside list-decimal space-y-1">
-        <li>Open <code className="font-mono text-ink">chrome://extensions</code> in Chrome.</li>
-        <li>Toggle <strong className="font-semibold text-ink">Developer mode</strong> on.</li>
-        <li>Click <strong className="font-semibold text-ink">Load unpacked</strong> and pick <code className="font-mono text-ink">apps/extension/.output/chrome-mv3</code>.</li>
-      </ol>
+      <p className="font-semibold text-ink">Chrome Quick-Fill Extension (Closed Beta)</p>
+      <p className="mt-1 leading-relaxed">
+        Request the install bundle from the beta channel. Meanwhile, Guided Apply Mode works in any browser with zero setup.
+      </p>
     </div>
   );
 }

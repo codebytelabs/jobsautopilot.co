@@ -133,7 +133,9 @@ export default function CompareAiApplyPage(): ReactElement {
   return (
     <>
       <JsonLdScript data={jsonLd} />
-      <ComparisonPageView data={AIAPPLY_COMPARISON} />
+      <div className="w-full max-w-full overflow-x-clip [&_div:has(>table)]:overflow-x-auto [&_table]:min-w-[680px] [&_tbody_td]:min-w-[210px] [&_thead_th]:min-w-[160px]">
+        <ComparisonPageView data={AIAPPLY_COMPARISON} />
+      </div>
       <CompareFaqSection competitorName="AIApply" faqs={AIAPPLY_FAQS} />
     </>
   );

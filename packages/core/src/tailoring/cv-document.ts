@@ -27,88 +27,37 @@ export function resolveVisualTheme(input?: string): CvVisualTheme {
 }
 
 export interface CanonicalCvContact {
-  readonly fullName: string;
-  readonly headline: string;
-  readonly location: string;
-  readonly email?: string;
-  readonly phone?: string;
-  readonly linkedinUrl?: string;
-  readonly githubUrl?: string;
-  readonly portfolioUrl?: string;
+  readonly fullName: string; readonly headline: string; readonly location: string;
+  readonly email?: string; readonly phone?: string; readonly linkedinUrl?: string; readonly githubUrl?: string; readonly portfolioUrl?: string;
 }
-
 export interface CanonicalCvExperience {
-  readonly id: string;
-  readonly roleTitle: string;
-  readonly company: string;
-  readonly location: string;
-  readonly period: string;
-  readonly startDate?: string;
-  readonly endDate?: string;
-  readonly bullets: readonly string[];
+  readonly id: string; readonly roleTitle: string; readonly company: string; readonly location: string;
+  readonly period: string; readonly startDate?: string; readonly endDate?: string; readonly bullets: readonly string[];
 }
-
 export interface CanonicalCvEducation {
-  readonly id: string;
-  readonly institution: string;
-  readonly degree: string;
-  readonly fieldOfStudy?: string | undefined;
-  readonly location?: string | undefined;
-  readonly startDate?: string | undefined;
-  readonly endDate?: string | undefined;
-  readonly period?: string | undefined;
-  readonly gpa?: string | undefined;
-  readonly highlights?: readonly string[] | undefined;
+  readonly id: string; readonly institution: string; readonly degree: string; readonly fieldOfStudy?: string | undefined;
+  readonly location?: string | undefined; readonly startDate?: string | undefined; readonly endDate?: string | undefined;
+  readonly period?: string | undefined; readonly gpa?: string | undefined; readonly highlights?: readonly string[] | undefined;
 }
-
 export interface CanonicalCvCertification {
-  readonly id: string;
-  readonly name: string;
-  readonly issuer?: string | undefined;
-  readonly date?: string | undefined;
-  readonly credentialId?: string | undefined;
-  readonly url?: string | undefined;
+  readonly id: string; readonly name: string; readonly issuer?: string | undefined; readonly date?: string | undefined;
+  readonly credentialId?: string | undefined; readonly url?: string | undefined;
 }
-
 export interface CanonicalCvProject {
-  readonly id: string;
-  readonly name: string;
-  readonly role?: string | undefined;
-  readonly date?: string | undefined;
-  readonly url?: string | undefined;
-  readonly highlights: readonly string[];
+  readonly id: string; readonly name: string; readonly role?: string | undefined; readonly date?: string | undefined;
+  readonly url?: string | undefined; readonly highlights: readonly string[];
 }
-
 export interface CanonicalCvAward {
-  readonly id: string;
-  readonly title: string;
-  readonly issuer?: string | undefined;
-  readonly date?: string | undefined;
-  readonly summary?: string | undefined;
+  readonly id: string; readonly title: string; readonly issuer?: string | undefined; readonly date?: string | undefined; readonly summary?: string | undefined;
 }
-
 export interface CanonicalCvPublication {
-  readonly id: string;
-  readonly title: string;
-  readonly venue?: string | undefined;
-  readonly date?: string | undefined;
-  readonly authors?: string | undefined;
-  readonly url?: string | undefined;
+  readonly id: string; readonly title: string; readonly venue?: string | undefined; readonly date?: string | undefined;
+  readonly authors?: string | undefined; readonly url?: string | undefined;
 }
-
 export interface CanonicalCvCustomSectionItem {
-  readonly id: string;
-  readonly heading?: string | undefined;
-  readonly subheading?: string | undefined;
-  readonly date?: string | undefined;
-  readonly text: string;
+  readonly id: string; readonly heading?: string | undefined; readonly subheading?: string | undefined; readonly date?: string | undefined; readonly text: string;
 }
-
-export interface CanonicalCvCustomSection {
-  readonly id: string;
-  readonly title: string;
-  readonly items: readonly CanonicalCvCustomSectionItem[];
-}
+export interface CanonicalCvCustomSection { readonly id: string; readonly title: string; readonly items: readonly CanonicalCvCustomSectionItem[] }
 
 export interface CanonicalCvDocument {
   readonly archetype: CanonicalArchetypeId;
@@ -296,11 +245,30 @@ function resolveSkillGroups(baseCv: BaseCvProfile, skills: readonly string[], ha
   return categorizeSkills(skills);
 }
 
+function orderBulletsForExperience(
+  expId: string,
+  bullets: readonly string[],
+  rankMap: ReadonlyMap<string, number>,
+  rewrites: ReadonlyMap<string, string>,
+): string[] {
+  if (rankMap.size === 0 || bullets.length <= 1) return bullets.map((b) => rewrites.get(b) ?? b);
+  return bullets
+    .map((text, idx) => ({
+      text, idx,
+      rank: rankMap.get(`${expId}-b${idx}`) ?? rankMap.get(text) ?? Number.MAX_SAFE_INTEGER,
+    }))
+    .sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : a.idx - b.idx))
+    .map(({ text }) => rewrites.get(text) ?? text);
+}
+
 /** Builds the single canonical CV document IR honoring all regional archetype policies. */
 export function buildCanonicalCvDocument(input: BuildCanonicalCvInput): CanonicalCvDocument {
   const policy = resolvePolicy(input.baseCv, input.archetype);
   const vault = input.vault ?? DEFAULT_ANSWER_VAULT;
-  const rewrites = new Map((input.packet?.bulletDiffs ?? []).map((d) => [d.originalBullet, d.restitchedBullet]));
+  const diffs = input.packet?.bulletDiffs ?? [];
+  const rewrites = new Map(diffs.map((d) => [d.originalBullet, d.restitchedBullet]));
+  const rankMap = new Map<string, number>();
+  diffs.forEach((d, idx) => { rankMap.set(d.id, idx); if (!rankMap.has(d.originalBullet)) rankMap.set(d.originalBullet, idx); });
   const hasReordered = Boolean(input.packet?.reorderedSkills.length);
   const skills = hasReordered ? input.packet!.reorderedSkills : input.baseCv.skills;
   const headline = optTrim(input.packet?.tailoredHeadline) ?? input.baseCv.headline;
@@ -321,7 +289,7 @@ export function buildCanonicalCvDocument(input: BuildCanonicalCvInput): Canonica
         location: e.location.trim(), period: e.period.trim(),
         ...(optTrim(v2Exp?.startDate) ? { startDate: v2Exp!.startDate.trim() } : {}),
         ...(optTrim(v2Exp?.endDate) ? { endDate: v2Exp!.endDate.trim() } : {}),
-        bullets: e.bullets.map((b) => rewrites.get(b) ?? b),
+        bullets: orderBulletsForExperience(e.id, e.bullets, rankMap, rewrites),
       };
     }),
     education: input.baseCv.education.trim(), languages: [...input.baseCv.languages],

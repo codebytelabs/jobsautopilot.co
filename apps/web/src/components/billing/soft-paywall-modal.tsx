@@ -20,16 +20,16 @@ interface CopySpec {
 }
 
 const REASON_COPY: Record<PaywallReason, (ctx: PaywallContext) => CopySpec> = {
-  guest_signin_required: () => ({
-    title: 'Sign in free for Downloads #2 and #3',
-    badge: '1/3 Anonymous Export Used',
-    description: 'Your first watermark-free export is always anonymous. Sign in free in one step to unlock 2 more free exports and your 7-day Autopilot trial.',
+  guest_signin_required: (ctx) => ({
+    title: 'All 3 free exports unlocked — save to your account',
+    badge: `${ctx.used ?? 0}/${ctx.limit ?? 3} Free Exports Used`,
+    description: 'Enjoy all 3 watermark-free combined CV and Cover Letter exports in Local Workspace. Create a free account anytime to sync across devices.',
     showSignIn: true, showSwapLoop: false,
   }),
   download_quota_exceeded: (ctx) => ({
-    title: '3/3 free watermark-free downloads used',
+    title: '3/3 free watermark-free exports used',
     badge: `${ctx.used ?? 3}/${ctx.limit ?? 3} Free Exports`,
-    description: 'Your 3 combined CV and Cover Letter downloads on Free Explorer are complete. Upgrade for more exports, or keep using free text, JSON, and print forever.',
+    description: 'Your 3 combined CV and Cover Letter exports on Free Explorer are complete. Upgrade for more exports, or keep using free text, JSON, and print forever.',
     showSignIn: false, showSwapLoop: false,
   }),
   profile_limit_exceeded: (ctx) => ({
@@ -98,7 +98,7 @@ function SignInUnlockBlock({ onClose }: { onClose: () => void }): ReactElement {
         onClick={onClose}
         className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cobalt-btn px-4 py-2.5 text-sm font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
       >
-        <span>Sign in free (unlock 2 more exports)</span>
+        <span>Sign in free to save &amp; sync exports</span>
         <ArrowRight className="size-4" aria-hidden="true" />
       </Link>
       <div className="flex flex-col items-center gap-1 pt-0.5 text-center">

@@ -46,6 +46,7 @@ describe('onboarding v2 wizard (/onboarding)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Quick manual form/i }));
     fireEvent.change(screen.getByLabelText(/Full name/i), { target: { value: 'Priya Nair' } });
+    fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'priya.nair@example.com' } });
     fireEvent.change(screen.getByLabelText(/Current \/ target role/i), { target: { value: 'Staff Backend Engineer' } });
     fireEvent.click(screen.getByRole('button', { name: /Apply quick profile/i }));
 

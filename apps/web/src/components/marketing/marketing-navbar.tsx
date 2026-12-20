@@ -3,7 +3,7 @@
 import { BrandLogo } from '@ja/ui';
 import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useState, type MouseEvent, type ReactElement } from 'react';
 import { ThemeToggle } from '../shell/theme-toggle';
 
 const NAV_ANCHORS: readonly { href: string; label: string }[] = [
@@ -51,6 +51,17 @@ function NavbarActions({
   );
 }
 
+function handleAnchorClick(event: MouseEvent<HTMLAnchorElement>, href: string, onDone?: () => void): void {
+  onDone?.();
+  if (!href.startsWith('/#') || typeof window === 'undefined' || window.location.pathname !== '/') return;
+  const target = document.getElementById(href.slice(2));
+  if (!target) return;
+  event.preventDefault();
+  const top = target.getBoundingClientRect().top + window.scrollY - 72;
+  window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  window.history.replaceState(null, '', href);
+}
+
 function MobileNavDrawer({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement | null {
   if (!open) return null;
   return (
@@ -60,7 +71,7 @@ function MobileNavDrawer({ open, onClose }: { open: boolean; onClose: () => void
           <Link
             key={item.href}
             href={item.href}
-            onClick={onClose}
+            onClick={(e) => handleAnchorClick(e, item.href, onClose)}
             className="rounded-md px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
           >
             {item.label}
@@ -108,6 +119,7 @@ export function MarketingNavbar(): ReactElement {
             <Link
               key={item.href}
               href={item.href}
+              onClick={(e) => handleAnchorClick(e, item.href)}
               className="rounded-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
             >
               {item.label}

@@ -2,7 +2,8 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { cookieValue } from '../auth/request-guard';
 
 export const GUEST_METER_COOKIE_NAME = 'ja_anon_meter' as const;
-export const GUEST_FREE_DOWNLOAD_LIMIT = 1;
+export const GUEST_FREE_EXPORT_LIMIT = 3;
+export const GUEST_FREE_DOWNLOAD_LIMIT = GUEST_FREE_EXPORT_LIMIT;
 export const LOGGED_IN_FREE_DOWNLOAD_LIMIT = 3;
 export const FREE_ALTERNATIVES = ['copy_plain_text', 'browser_print', 'copy_json'] as const;
 

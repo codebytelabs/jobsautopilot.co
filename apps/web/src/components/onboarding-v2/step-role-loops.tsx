@@ -4,10 +4,12 @@ import type { BaseCvProfile, OpenEndedIntent, ProfileLoop, StretchMode } from '@
 import { Plus, X } from 'lucide-react';
 import { useMemo, useState, type FormEvent, type ReactElement } from 'react';
 import { expandAdjacentJobProfiles } from '../../../../../packages/core/src/tailoring/role-expander';
+import { FREE_LOOP_LIMIT } from './onboarding-draft';
 
 export interface StepRoleLoopsProps {
   baseCv: BaseCvProfile;
   loops: ProfileLoop[];
+  maxLoops?: number;
   intent?: OpenEndedIntent | null;
   onToggleLoop: (loopId: string) => void;
   onUpdateLoop: (loopId: string, patch: Partial<ProfileLoop>) => void;
@@ -71,31 +73,38 @@ function LoopSetupCard({ loop, onToggle, onUpdate }: { loop: ProfileLoop; onTogg
   );
 }
 
-function SuggestedProfileRow({ loop, isIncluded, onInclude }: { loop: ProfileLoop; isIncluded: boolean; onInclude: () => void }): ReactElement {
+function SuggestedProfileRow({ loop, isIncluded, disabled, onInclude }: { loop: ProfileLoop; isIncluded: boolean; disabled: boolean; onInclude: () => void }): ReactElement {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-subtle px-3 py-2">
       <div>
         <p className="text-sm font-medium text-ink">{loop.name}</p>
         <p className="text-xs text-ink-secondary">{loop.roleTitles.join(' · ')}</p>
       </div>
-      <button type="button" onClick={onInclude} aria-pressed={isIncluded} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${isIncluded ? 'border-emerald/40 bg-emerald-tint text-emerald' : 'border-cobalt/40 bg-cobalt-tint text-cobalt hover:bg-cobalt/10'}`}>
+      <button type="button" disabled={disabled && !isIncluded} onClick={onInclude} aria-pressed={isIncluded} className={`rounded-lg border px-3 py-1.5 text-xs font-semibold disabled:opacity-45 ${isIncluded ? 'border-emerald/40 bg-emerald-tint text-emerald' : 'border-cobalt/40 bg-cobalt-tint text-cobalt hover:bg-cobalt/10'}`}>
         {isIncluded ? 'Included' : '+ Include Track'}
       </button>
     </div>
   );
 }
 
-function AddLoopForm({ onAddLoop }: { onAddLoop: (name: string, roleTitle: string, stretchMode: StretchMode) => void }): ReactElement {
+function AddLoopForm({ atLimit, maxLoops, onAddLoop }: { atLimit: boolean; maxLoops: number; onAddLoop: (name: string, roleTitle: string, stretchMode: StretchMode) => void }): ReactElement {
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState('');
   const [roleTitle, setRoleTitle] = useState('');
   const [stretchMode, setStretchMode] = useState<StretchMode>('smart_restitch');
   const submit = (e: FormEvent): void => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (atLimit || !name.trim()) return;
     onAddLoop(name.trim(), roleTitle.trim() || name.trim(), stretchMode);
     setName(''); setRoleTitle(''); setIsOpen(false);
   };
+  if (atLimit) {
+    return (
+      <p role="status" className="rounded-xl border border-border bg-surface-subtle px-3.5 py-2.5 text-xs text-ink-secondary">
+        Free plan includes up to {maxLoops} role loops — edit an existing loop above, or upgrade later for more tracks.
+      </p>
+    );
+  }
   if (!isOpen) {
     return (
       <button type="button" onClick={() => setIsOpen(true)} className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-strong bg-surface-subtle py-3 text-xs font-medium text-ink hover:border-cobalt hover:text-cobalt">
@@ -118,14 +127,20 @@ function AddLoopForm({ onAddLoop }: { onAddLoop: (name: string, roleTitle: strin
   );
 }
 
-export function StepRoleLoops({ baseCv, loops, intent, onToggleLoop, onUpdateLoop, onAddLoop, onIncludeSuggested }: StepRoleLoopsProps): ReactElement {
+export function StepRoleLoops({ baseCv, loops, maxLoops = FREE_LOOP_LIMIT, intent, onToggleLoop, onUpdateLoop, onAddLoop, onIncludeSuggested }: StepRoleLoopsProps): ReactElement {
   const suggestions = useMemo(() => expandAdjacentJobProfiles(baseCv, loops, intent ?? undefined), [baseCv, loops, intent]);
-  const showSuggestions = loops.length === 1 && suggestions.length > 0;
+  const atLimit = loops.length >= maxLoops;
+  const showSuggestions = !atLimit && suggestions.length > 0;
   return (
     <section aria-labelledby="step-loops-heading" className="space-y-4">
-      <div>
-        <h2 id="step-loops-heading" className="text-lg font-semibold tracking-tight text-ink">2. Pick &amp; Tune Your Role Loops</h2>
-        <p className="text-sm text-ink-secondary">Run parallel tracks from one Base CV — each loop emphasizes its own verified angle.</p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 id="step-loops-heading" className="text-lg font-semibold tracking-tight text-ink">2. Pick &amp; Tune Your Role Loops</h2>
+          <p className="text-sm text-ink-secondary">Run parallel tracks from one Base CV — each loop emphasizes its own verified angle.</p>
+        </div>
+        <span className="rounded-full border border-border bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink-secondary">
+          <bdi dir="ltr" className="tabular-telemetry">Loops {loops.length}/{maxLoops}</bdi>
+        </span>
       </div>
       <div className="space-y-3">
         {loops.map((loop) => (
@@ -135,12 +150,12 @@ export function StepRoleLoops({ baseCv, loops, intent, onToggleLoop, onUpdateLoo
       {showSuggestions && (
         <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">Suggested adjacent profiles</h3>
-          {suggestions.map((loop) => (
-            <SuggestedProfileRow key={loop.id} loop={loop} isIncluded={loops.some((item) => item.id === loop.id && item.isActive)} onInclude={() => onIncludeSuggested(loop)} />
+          {suggestions.slice(0, maxLoops - loops.length + 1).map((loop) => (
+            <SuggestedProfileRow key={loop.id} loop={loop} disabled={atLimit} isIncluded={loops.some((item) => item.id === loop.id && item.isActive)} onInclude={() => onIncludeSuggested(loop)} />
           ))}
         </div>
       )}
-      <AddLoopForm onAddLoop={onAddLoop} />
+      <AddLoopForm atLimit={atLimit} maxLoops={maxLoops} onAddLoop={onAddLoop} />
     </section>
   );
 }

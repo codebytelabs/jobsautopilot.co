@@ -84,8 +84,8 @@ export const SEED_LOOPS: ProfileLoop[] = [
     dailyLimit: 12,
     visaSponsorshipNeeded: false,
     isActive: true,
-    highlightedSkills: ['Go', 'Kafka', 'Kubernetes', 'PostgreSQL', 'Redis', 'gRPC', 'Terraform'],
-    accentAngle: 'High-throughput distributed Go APIs, zero-loss Kafka pipelines, and sub-25ms p99 latency',
+    highlightedSkills: ['Distributed Systems', 'Cloud Infrastructure', 'Databases', 'Observability'],
+    accentAngle: '',
     stats: { matchedCount: 9, restitchedCount: 7, autoAppliedCount: 4, needsActionCount: 1, repliesCount: 2 },
   },
   {
@@ -102,8 +102,8 @@ export const SEED_LOOPS: ProfileLoop[] = [
     dailyLimit: 10,
     visaSponsorshipNeeded: true,
     isActive: true,
-    highlightedSkills: ['Python', 'RAG', 'LLM Evals', 'pgvector', 'TypeScript', 'Kubernetes', 'PostgreSQL'],
-    accentAngle: 'Production RAG pipelines, deterministic LLM eval harnesses, and multi-region orchestration',
+    highlightedSkills: ['Python', 'TypeScript', 'Data Pipelines', 'Evaluation'],
+    accentAngle: '',
     stats: { matchedCount: 6, restitchedCount: 5, autoAppliedCount: 2, needsActionCount: 2, repliesCount: 1 },
   },
   {
@@ -120,8 +120,8 @@ export const SEED_LOOPS: ProfileLoop[] = [
     dailyLimit: 8,
     visaSponsorshipNeeded: false,
     isActive: true,
-    highlightedSkills: ['TypeScript', 'Next.js', 'React', 'Node.js', 'PostgreSQL', 'Stripe', 'RAG'],
-    accentAngle: '0-to-1 product shipping, Next.js and TypeScript architecture, and Stripe revenue systems',
+    highlightedSkills: ['TypeScript', 'React', 'APIs', 'PostgreSQL'],
+    accentAngle: '',
     stats: { matchedCount: 5, restitchedCount: 4, autoAppliedCount: 2, needsActionCount: 0, repliesCount: 0 },
   },
 ];

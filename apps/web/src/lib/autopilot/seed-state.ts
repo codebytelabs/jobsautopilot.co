@@ -1,4 +1,4 @@
-import { restitchCvForJob } from '@ja/core/tailoring';
+import { restitchCvForJob, verifyAccentAngle } from '@ja/core/tailoring';
 import type {
   ActionHoldReason,
   ApplicationStage,
@@ -150,14 +150,25 @@ export const EMPTY_BASE_CV: BaseCvProfile = {
   updatedAt: '',
 };
 
+function sanitizeLoopForBaseCv(loop: ProfileLoop, baseCv: BaseCvProfile | undefined): ProfileLoop {
+  if (!baseCv) return loop;
+  const owned = new Set(baseCv.skills.map((s) => s.trim().toLowerCase()).filter(Boolean));
+  const highlightedSkills = owned.size > 0
+    ? loop.highlightedSkills.filter((s) => owned.has(s.trim().toLowerCase()))
+    : [];
+  const accentAngle = loop.accentAngle && verifyAccentAngle(loop.accentAngle, baseCv) ? loop.accentAngle : '';
+  return { ...loop, highlightedSkills, accentAngle };
+}
+
 export function createCleanWorkspaceState(
   baseCv?: BaseCvProfile,
   loops?: ProfileLoop[],
 ): AutopilotWorkspaceState {
   const configured = Boolean(baseCv?.fullName.trim() && (baseCv?.experiences.length ?? 0) > 0);
+  const safeLoops = (loops ?? []).map((loop) => sanitizeLoopForBaseCv(loop, baseCv));
   return {
     baseCv: baseCv ?? EMPTY_BASE_CV,
-    loops: loops ?? [],
+    loops: safeLoops,
     jobs: [],
     applications: [],
     activityFeed: [],

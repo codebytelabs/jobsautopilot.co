@@ -5,6 +5,7 @@ import type {
   ProfileLoop,
   RestitchedCvPacket,
 } from '../types/autopilot';
+import { verifyAccentAngle } from './restitcher';
 
 const SKILL_ALIASES: Readonly<Record<string, readonly string[]>> = {
   postgresql: ['postgres', 'psql'],
@@ -112,6 +113,20 @@ function formatBulletEvidence(packet: RestitchedCvPacket, fallbackSummary: strin
     .join(' ');
 }
 
+const WORK_MODE_ONLY_RE = /^(hybrid|remote|onsite|on-site|on site|flexible|worldwide|global)$/i;
+
+function formatWorkLocationClause(workMode: PortalJob['workMode'], jobLocation: string, candidateLocation: string): string {
+  const loc = jobLocation.trim();
+  const candLoc = candidateLocation.trim();
+  const modeLower = workMode.toLowerCase();
+  const isModeOnly = !loc || WORK_MODE_ONLY_RE.test(loc) || loc.toLowerCase() === modeLower;
+  if (isModeOnly) {
+    return modeLower === 'remote' && candLoc ? `remote work from ${candLoc}` : `${workMode} work`;
+  }
+  if (modeLower === 'remote') return `remote work aligned with ${loc}`;
+  return `${workMode} work in ${loc}`;
+}
+
 function buildCoverParagraphs(
   baseCv: BaseCvProfile,
   loop: ProfileLoop,
@@ -121,9 +136,13 @@ function buildCoverParagraphs(
 ): string {
   const skillsText = topSkills.join(', ') || baseCv.headline;
   const p1 = `Hello ${job.company} hiring team — I am applying for the ${job.title} role to contribute directly across ${skillsText}.`;
-  const evidence = formatBulletEvidence(packet, baseCv.summary);
-  const p2 = `${evidence} That background maps directly to day-one work advancing ${loop.accentAngle} for ${job.company}.`;
-  const p3 = `I am ready to step in for ${job.workMode} work in ${job.location} and share technical context on any of these deliverables.\n\n${baseCv.fullName}`;
+  const evidence = formatBulletEvidence(packet, baseCv.summary).trim();
+  const safeAngle = verifyAccentAngle(loop.accentAngle, baseCv) ? loop.accentAngle.trim() : '';
+  const dayOneFocus = safeAngle || (skillsText ? `${skillsText} delivery` : `${job.title} priorities`);
+  const bridge = `That background maps directly to day-one work advancing ${dayOneFocus} for ${job.company}.`;
+  const p2 = evidence ? `${evidence} ${bridge}` : bridge;
+  const locationClause = formatWorkLocationClause(job.workMode, job.location, baseCv.location);
+  const p3 = `I am ready to step in for ${locationClause} and share technical context on any of these deliverables.\n\n${baseCv.fullName}`;
   return [p1, p2, p3].join('\n\n');
 }
 

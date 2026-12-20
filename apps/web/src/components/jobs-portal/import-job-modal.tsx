@@ -1,9 +1,11 @@
 'use client';
 
 import type { ProfileLoop } from '@ja/core/types';
-import { X } from 'lucide-react';
+import { FileText, Link2, X } from 'lucide-react';
 import { type FormEvent, type RefObject, useEffect, useRef, useState, type ReactElement } from 'react';
 import type { CustomJobImportInput } from '../../lib/autopilot/engine-runner';
+
+type ImportMode = 'url' | 'paste';
 
 interface ImportJobModalProps {
   isOpen: boolean;
@@ -18,8 +20,8 @@ function ModalHeader({ onClose }: { onClose: () => void }): ReactElement {
   return (
     <div className="flex items-center justify-between border-b border-border pb-3">
       <div>
-        <h2 id="import-job-title" className="font-sans text-base font-semibold tracking-tight text-ink">Import Job URL for Live Re-Stitch</h2>
-        <p className="mt-0.5 text-xs text-ink-secondary">Paste any career URL to score it against your Role Loop and tailor your CV.</p>
+        <h2 id="import-job-title" className="font-sans text-base font-semibold tracking-tight text-ink">Import Job URL or Paste JD</h2>
+        <p className="mt-0.5 text-xs text-ink-secondary">Paste a career URL or plain-text JD to score it and tailor your CV without inventing skills.</p>
       </div>
       <button type="button" onClick={onClose} aria-label="Close import modal" className="rounded-md p-1.5 text-ink-secondary hover:bg-surface-subtle hover:text-ink">
         <X className="size-4" aria-hidden="true" />
@@ -28,7 +30,45 @@ function ModalHeader({ onClose }: { onClose: () => void }): ReactElement {
   );
 }
 
+function ImportModeToggle({ mode, onChange }: { mode: ImportMode; onChange: (next: ImportMode) => void }): ReactElement {
+  const active = 'bg-cobalt-btn text-ink-on-cobalt';
+  const idle = 'text-ink-secondary hover:text-ink';
+  return (
+    <div role="tablist" aria-label="Import mode" className="inline-flex rounded-lg border border-border bg-surface-subtle p-0.5 text-xs font-medium">
+      <button type="button" role="tab" aria-selected={mode === 'url'} onClick={() => onChange('url')} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 transition-colors ${mode === 'url' ? active : idle}`}>
+        <Link2 className="size-3.5" aria-hidden="true" /><span>Job URL</span>
+      </button>
+      <button type="button" role="tab" aria-selected={mode === 'paste'} onClick={() => onChange('paste')} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 transition-colors ${mode === 'paste' ? active : idle}`}>
+        <FileText className="size-3.5" aria-hidden="true" /><span>Paste JD</span>
+      </button>
+    </div>
+  );
+}
+
+function UrlFetchField(props: {
+  url: string;
+  urlRef: RefObject<HTMLInputElement | null>;
+  urlNote: string | null;
+  isFetchingUrl: boolean;
+  onFetchUrl: () => void;
+  onChange: (value: string) => void;
+}): ReactElement {
+  return (
+    <div className="block text-xs font-medium text-ink-secondary">
+      <label htmlFor="import-job-url">Job URL</label>
+      <div className="mt-1 flex gap-2">
+        <input id="import-job-url" ref={props.urlRef} type="url" required placeholder="https://boards.greenhouse.io/company/jobs/12345" value={props.url} onChange={(e) => props.onChange(e.target.value)} className="w-full rounded-md border border-border bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none" />
+        <button type="button" disabled={props.isFetchingUrl || !props.url.trim()} onClick={props.onFetchUrl} className="shrink-0 rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-cobalt disabled:opacity-45">
+          {props.isFetchingUrl ? 'Fetching...' : 'Auto-Fill'}
+        </button>
+      </div>
+      {props.urlNote ? <p className="mt-1 text-[11px] text-ink-tertiary">{props.urlNote}</p> : null}
+    </div>
+  );
+}
+
 function ModalPrimaryFields({
+  mode,
   form,
   urlRef,
   urlNote,
@@ -36,6 +76,7 @@ function ModalPrimaryFields({
   onFetchUrl,
   onPatch,
 }: {
+  mode: ImportMode;
   form: CustomJobImportInput;
   urlRef: RefObject<HTMLInputElement | null>;
   urlNote: string | null;
@@ -45,16 +86,9 @@ function ModalPrimaryFields({
 }): ReactElement {
   return (
     <>
-      <div className="block text-xs font-medium text-ink-secondary">
-        <label htmlFor="import-job-url">Job URL</label>
-        <div className="mt-1 flex gap-2">
-          <input id="import-job-url" ref={urlRef} type="url" required placeholder="https://boards.greenhouse.io/company/jobs/12345" value={form.url} onChange={(e) => onPatch({ url: e.target.value })} className="w-full rounded-md border border-border bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none" />
-          <button type="button" disabled={isFetchingUrl || !form.url.trim()} onClick={onFetchUrl} className="shrink-0 rounded-md border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-cobalt disabled:opacity-45">
-            {isFetchingUrl ? 'Fetching...' : 'Auto-Fill'}
-          </button>
-        </div>
-        {urlNote ? <p className="mt-1 text-[11px] text-ink-tertiary">{urlNote}</p> : null}
-      </div>
+      {mode === 'url' ? (
+        <UrlFetchField url={form.url} urlRef={urlRef} urlNote={urlNote} isFetchingUrl={isFetchingUrl} onFetchUrl={onFetchUrl} onChange={(url) => onPatch({ url })} />
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-xs font-medium text-ink-secondary">
           Role Title
@@ -70,10 +104,12 @@ function ModalPrimaryFields({
 }
 
 function ModalSecondaryFields({
+  mode,
   form,
   loops,
   onPatch,
 }: {
+  mode: ImportMode;
   form: CustomJobImportInput;
   loops: readonly ProfileLoop[];
   onPatch: (patch: Partial<CustomJobImportInput>) => void;
@@ -83,7 +119,7 @@ function ModalSecondaryFields({
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-xs font-medium text-ink-secondary">
           Location
-          <input type="text" placeholder="Remote (US) or London, UK" value={form.location} onChange={(e) => onPatch({ location: e.target.value })} className={INPUT_CLASS} />
+          <input type="text" placeholder="Remote (US) or Singapore" value={form.location} onChange={(e) => onPatch({ location: e.target.value })} className={INPUT_CLASS} />
         </label>
         <label className="block text-xs font-medium text-ink-secondary">
           Target Loop
@@ -95,8 +131,8 @@ function ModalSecondaryFields({
         </label>
       </div>
       <label className="block text-xs font-medium text-ink-secondary">
-        JD Snippet
-        <textarea rows={3} placeholder="Paste key skills or responsibilities (e.g. Go, Kafka, Kubernetes, RAG)..." value={form.description} onChange={(e) => onPatch({ description: e.target.value })} className={INPUT_CLASS} />
+        {mode === 'paste' ? 'Paste Job Description' : 'JD Snippet'}
+        <textarea rows={mode === 'paste' ? 5 : 3} required={mode === 'paste'} placeholder="Paste key skills or responsibilities (e.g. Go, Rust, Kubernetes, Distributed Systems)..." value={form.description} onChange={(e) => onPatch({ description: e.target.value })} className={INPUT_CLASS} />
       </label>
     </>
   );
@@ -129,6 +165,7 @@ async function requestImportedJobFields(
 
 function useImportModalForm(defaultLoopId: string, onImport: (input: CustomJobImportInput) => void) {
   const empty: CustomJobImportInput = { url: '', title: '', company: '', location: 'Remote', loopId: defaultLoopId, description: '' };
+  const [mode, setMode] = useState<ImportMode>('url');
   const [form, setForm] = useState<CustomJobImportInput>(empty);
   const [urlNote, setUrlNote] = useState<string | null>(null);
   const [isFetchingUrl, setIsFetchingUrl] = useState(false);
@@ -147,12 +184,12 @@ function useImportModalForm(defaultLoopId: string, onImport: (input: CustomJobIm
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    onImport({ ...form, loopId: form.loopId || defaultLoopId });
+    onImport({ ...form, url: mode === 'paste' ? '' : form.url, loopId: form.loopId || defaultLoopId });
     setForm(empty);
     setUrlNote(null);
   }
 
-  return { activeForm: { ...form, loopId: form.loopId || defaultLoopId }, setForm, urlNote, isFetchingUrl, handleFetchUrl, handleSubmit };
+  return { mode, setMode, activeForm: { ...form, loopId: form.loopId || defaultLoopId }, setForm, urlNote, isFetchingUrl, handleFetchUrl, handleSubmit };
 }
 
 export function ImportJobModal({
@@ -161,7 +198,7 @@ export function ImportJobModal({
   onClose,
   onImport,
 }: ImportJobModalProps): ReactElement | null {
-  const { activeForm, setForm, urlNote, isFetchingUrl, handleFetchUrl, handleSubmit } = useImportModalForm(loops[0]?.id ?? '', onImport);
+  const { mode, setMode, activeForm, setForm, urlNote, isFetchingUrl, handleFetchUrl, handleSubmit } = useImportModalForm(loops[0]?.id ?? '', onImport);
   const urlRef = useRef<HTMLInputElement | null>(null);
   useEscapeClose(isOpen, onClose, () => urlRef.current?.focus());
 
@@ -177,8 +214,9 @@ export function ImportJobModal({
       <div role="dialog" aria-modal="true" aria-labelledby="import-job-title" className="w-full max-w-lg rounded-xl border border-border-strong bg-surface p-5 shadow-2xl">
         <ModalHeader onClose={onClose} />
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <ModalPrimaryFields form={activeForm} urlRef={urlRef} urlNote={urlNote} isFetchingUrl={isFetchingUrl} onFetchUrl={() => void handleFetchUrl()} onPatch={(p) => setForm((prev) => ({ ...prev, ...p }))} />
-          <ModalSecondaryFields form={activeForm} loops={loops} onPatch={(p) => setForm((prev) => ({ ...prev, ...p }))} />
+          <ImportModeToggle mode={mode} onChange={setMode} />
+          <ModalPrimaryFields mode={mode} form={activeForm} urlRef={urlRef} urlNote={urlNote} isFetchingUrl={isFetchingUrl} onFetchUrl={() => void handleFetchUrl()} onPatch={(p) => setForm((prev) => ({ ...prev, ...p }))} />
+          <ModalSecondaryFields mode={mode} form={activeForm} loops={loops} onPatch={(p) => setForm((prev) => ({ ...prev, ...p }))} />
           <div className="flex items-center justify-end gap-2 border-t border-border pt-3">
             <button type="button" onClick={onClose} className="rounded-md border border-border px-3 py-2 text-xs font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink">
               Cancel

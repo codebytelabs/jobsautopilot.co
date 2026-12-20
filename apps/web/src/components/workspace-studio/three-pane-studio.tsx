@@ -2,7 +2,7 @@
 
 import type { PortalJob, ProfileLoop } from '@ja/core/types';
 import { useSearchParams } from 'next/navigation';
-import { useCallback, useMemo, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
 import { AtsXrayModal } from '../cv-studio/ats-xray-modal';
 import { LiveCvStudioPane, type AtsXrayContext } from '../cv-studio/live-cv-studio-pane';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
@@ -51,22 +51,36 @@ function rightCanvasClass(active: MobilePane): string {
   return active === 'cv' ? `${shell} flex flex-col` : `${shell} hidden flex-col lg:flex`;
 }
 
+function syncSelectedJobGlobal(jobId: string | null): void {
+  if (typeof window === 'undefined') return;
+  const win = window as Window & { __jaSelectedJob?: string };
+  if (jobId) win.__jaSelectedJob = jobId;
+  else delete win.__jaSelectedJob;
+}
+
 function useStudioPaneState(loops: readonly ProfileLoop[], jobs: readonly PortalJob[]) {
   const defaultLoop = useMemo(() => loops.find((loop) => loop.isActive) ?? loops[0], [loops]);
   const [selectedLoop, setSelectedLoop] = useState<ProfileLoop | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [mobilePane, setMobilePane] = useState<MobilePane>('jobs');
-  const activeLoop = useMemo(() => selectedLoop ?? defaultLoop, [defaultLoop, selectedLoop]);
+  const activeLoop = useMemo(() => {
+    if (!selectedLoop) return defaultLoop;
+    return loops.find((l) => l.id === selectedLoop.id) ?? selectedLoop;
+  }, [defaultLoop, loops, selectedLoop]);
   const selectedJob = useMemo((): PortalJob | null => {
     if (!selectedJobId) return null;
     return jobs.find((job) => job.id === selectedJobId) ?? null;
   }, [selectedJobId, jobs]);
+  useEffect(() => {
+    syncSelectedJobGlobal(selectedJobId);
+  }, [selectedJobId]);
   const onSelectLoop = useCallback((loop: ProfileLoop): void => {
     setSelectedLoop(loop);
     setSelectedJobId(null);
     setMobilePane('jobs');
   }, []);
   const onSelectJob = useCallback((jobId: string): void => {
+    syncSelectedJobGlobal(jobId);
     setSelectedJobId(jobId);
     setMobilePane('cv');
   }, []);

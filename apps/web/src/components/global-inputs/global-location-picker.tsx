@@ -81,6 +81,7 @@ function OptionRow({ opt, active, onSelect }: { opt: GlobalLocationOption; activ
     <li role="option" aria-selected={active}>
       <button
         type="button"
+        onMouseDown={(e) => e.preventDefault()}
         onClick={() => onSelect(opt.code)}
         className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-start text-xs transition-colors ${active ? 'bg-cobalt-tint font-medium text-cobalt' : 'text-ink hover:bg-surface-subtle'}`}
       >
@@ -103,7 +104,7 @@ function LocationDropdown({ listboxId, options, selected, query, onSelect }: { l
       ))}
       {trimmed.length > 0 && !hasExact && (
         <li role="option" aria-selected={false}>
-          <button type="button" onClick={() => onSelect(trimmed)} className="flex w-full items-center gap-1.5 rounded-md border-t border-border px-2.5 py-2 text-start text-xs font-medium text-cobalt hover:bg-cobalt-tint">
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => onSelect(trimmed)} className="flex w-full items-center gap-1.5 rounded-md border-t border-border px-2.5 py-2 text-start text-xs font-medium text-cobalt hover:bg-cobalt-tint">
             <Plus className="size-3.5 shrink-0" aria-hidden="true" />
             <span>Add &ldquo;{trimmed}&rdquo;</span>
           </button>

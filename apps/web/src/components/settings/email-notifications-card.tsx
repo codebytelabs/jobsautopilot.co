@@ -3,6 +3,7 @@
 import { Bell, CheckCircle2, Eye, Mail, Send, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
+import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 
 type DigestCadence = 'Daily' | 'Weekly' | 'Off';
 
@@ -249,9 +250,19 @@ function DigestTestForm(props: DigestFormProps): ReactElement {
   );
 }
 
-export function EmailNotificationsCard(): ReactElement {
+function useOptionalBaseCvEmail(): string {
+  try {
+    return (useAutopilot().state.baseCv.email ?? '').trim();
+  } catch {
+    return '';
+  }
+}
+
+function useEmailDigestController() {
+  const baseCvEmail = useOptionalBaseCvEmail();
   const [cadence, setCadence] = useState<DigestCadence>('Daily');
   const [email, setEmail] = useState('');
+  const [emailTouched, setEmailTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [previewBusy, setPreviewBusy] = useState(false);
   const [result, setResult] = useState<TestEmailResult | null>(null);
@@ -259,35 +270,33 @@ export function EmailNotificationsCard(): ReactElement {
   const [previewError, setPreviewError] = useState<string | null>(null);
 
   useEffect(() => setCadence(readStoredCadence()), []);
-
-  const handleCadence = (next: DigestCadence): void => {
-    setCadence(next);
-    saveStoredCadence(next);
-  };
+  const displayEmail = emailTouched ? email : (email || baseCvEmail);
+  const handleEmailChange = (value: string): void => { setEmailTouched(true); setEmail(value); };
+  const handleCadence = (next: DigestCadence): void => { setCadence(next); saveStoredCadence(next); };
   const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
-    if (!email.trim()) return;
-    setBusy(true);
-    setResult(null);
-    setResult(await postTestDigest(email.trim()));
+    if (!displayEmail.trim()) return;
+    setBusy(true); setResult(null);
+    setResult(await postTestDigest(displayEmail.trim()));
     setBusy(false);
   };
   const handlePreview = async (): Promise<void> => {
-    setPreviewBusy(true);
-    setPreviewError(null);
+    setPreviewBusy(true); setPreviewError(null);
     const loaded = await fetchDigestPreview();
-    setPreview(loaded.preview);
-    setPreviewError(loaded.error);
-    setPreviewBusy(false);
+    setPreview(loaded.preview); setPreviewError(loaded.error); setPreviewBusy(false);
   };
+  return { cadence, displayEmail, busy, previewBusy, result, preview, previewError, setPreview, handleEmailChange, handleCadence, handleSubmit, handlePreview };
+}
 
+export function EmailNotificationsCard(): ReactElement {
+  const ctl = useEmailDigestController();
   return (
     <section aria-label="Email Digest Notifications" className="space-y-4 rounded-2xl border border-border bg-surface p-5">
-      <DigestCardHeader cadence={cadence} />
-      <CadenceSelector cadence={cadence} onSelect={handleCadence} />
-      <DigestTestForm email={email} busy={busy} previewBusy={previewBusy} onEmailChange={setEmail} onSubmit={handleSubmit} onPreview={() => void handlePreview()} />
-      <DeliveryStatusNotice result={result} />
-      <DigestPreviewPanel preview={preview} error={previewError} onClose={() => setPreview(null)} />
+      <DigestCardHeader cadence={ctl.cadence} />
+      <CadenceSelector cadence={ctl.cadence} onSelect={ctl.handleCadence} />
+      <DigestTestForm email={ctl.displayEmail} busy={ctl.busy} previewBusy={ctl.previewBusy} onEmailChange={ctl.handleEmailChange} onSubmit={ctl.handleSubmit} onPreview={() => void ctl.handlePreview()} />
+      <DeliveryStatusNotice result={ctl.result} />
+      <DigestPreviewPanel preview={ctl.preview} error={ctl.previewError} onClose={() => ctl.setPreview(null)} />
     </section>
   );
 }

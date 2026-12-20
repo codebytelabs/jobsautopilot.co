@@ -10,14 +10,15 @@ export interface StepRegionsCompProps {
   selectedCountries: string[];
   currencyCode: string;
   workModes: WorkArrangement[];
-  minSalaryUsd: number;
+  salaryInput: string;
+  salaryError: string | null;
   visaSponsorshipNeeded: boolean;
   noticePeriod: string;
   workAuthorizationSummary: string;
   onChangeLocations: (locations: string[]) => void;
   onChangeCurrency: (code: string) => void;
   onToggleWorkMode: (mode: WorkArrangement) => void;
-  onChangeSalary: (value: number) => void;
+  onChangeSalaryInput: (raw: string) => void;
   onToggleVisa: () => void;
   onChangeNoticePeriod: (value: string) => void;
   onChangeWorkAuthorization: (value: string) => void;
@@ -43,6 +44,32 @@ function WorkModeSelector({ workModes, onToggleWorkMode }: { workModes: WorkArra
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function CompensationCard({ currencyCode, salaryInput, salaryError, onChangeSalaryInput }: Pick<StepRegionsCompProps, 'currencyCode' | 'salaryInput' | 'salaryError' | 'onChangeSalaryInput'>): ReactElement {
+  return (
+    <div className="rounded-xl border border-border bg-surface p-4">
+      <label htmlFor="min-salary" className="mb-2 block text-xs font-medium text-ink-secondary">Minimum annual compensation</label>
+      <div className={`flex items-center gap-2 rounded-lg border bg-canvas px-3 py-2 ${salaryError ? 'border-crimson' : 'border-border focus-within:border-cobalt'}`}>
+        <span className="text-sm text-ink-tertiary">{currencyCode}</span>
+        <input
+          id="min-salary"
+          type="text"
+          inputMode="decimal"
+          value={salaryInput}
+          aria-invalid={Boolean(salaryError)}
+          aria-describedby={salaryError ? 'min-salary-error' : undefined}
+          onChange={(e) => onChangeSalaryInput(e.target.value)}
+          className="tabular-telemetry w-full rounded bg-transparent text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+        />
+      </div>
+      {salaryError ? (
+        <p id="min-salary-error" role="alert" className="mt-1.5 text-xs font-medium text-crimson">
+          {salaryError}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -89,13 +116,7 @@ export function StepRegionsComp(props: StepRegionsCompProps): ReactElement {
       <GlobalLocationPicker selected={props.selectedCountries} onChange={props.onChangeLocations} label="Target countries, regions & hubs" />
       <WorkModeSelector workModes={props.workModes} onToggleWorkMode={props.onToggleWorkMode} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <label htmlFor="min-salary" className="mb-2 block text-xs font-medium text-ink-secondary">Minimum annual compensation</label>
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-canvas px-3 py-2 focus-within:border-cobalt">
-            <span className="text-sm text-ink-tertiary">{props.currencyCode}</span>
-            <input id="min-salary" type="number" min={0} step={5000} value={props.minSalaryUsd} onChange={(e) => props.onChangeSalary(Math.max(0, Number(e.target.value) || 0))} className="tabular-telemetry w-full rounded bg-transparent text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt" />
-          </div>
-        </div>
+        <CompensationCard currencyCode={props.currencyCode} salaryInput={props.salaryInput} salaryError={props.salaryError} onChangeSalaryInput={props.onChangeSalaryInput} />
         <CurrencySelector value={props.currencyCode} onChange={props.onChangeCurrency} />
       </div>
       <VisaToggleCard visaSponsorshipNeeded={props.visaSponsorshipNeeded} onToggleVisa={props.onToggleVisa} />

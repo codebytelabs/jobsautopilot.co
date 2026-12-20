@@ -1,20 +1,30 @@
 'use client';
 
 import type { BaseCvProfile, OpenEndedIntent, ProfileLoop } from '@ja/core/types';
-import { CheckCircle2, FileText, Upload } from 'lucide-react';
+import { Check, CheckCircle2, FileText, Upload } from 'lucide-react';
 import { useMemo, useState, type DragEvent, type ReactElement } from 'react';
 import { parseOpenEndedIntent } from '../../../../../packages/core/src/tailoring/role-expander';
 import { OpenIntentBox } from '../global-inputs/open-intent-box';
 import { parseCvFile } from '../marketing/hero-cv-upload';
+import type { Step1ValidationErrors } from './onboarding-draft';
+
+export type OnboardingInputMode = 'upload' | 'manual';
 
 export interface StepCvUploadProps {
   baseCv: BaseCvProfile;
+  inputMode: OnboardingInputMode;
+  skillsDraft: string;
+  achievementDraft: string;
+  validationErrors?: Step1ValidationErrors;
+  onInputModeChange: (next: OnboardingInputMode) => void;
+  onSkillsDraftChange: (value: string) => void;
+  onAchievementDraftChange: (value: string) => void;
   onChangeCv: (patch: Partial<BaseCvProfile>) => void;
+  onApplyManual: () => void;
   onParsedCv?: (cv: BaseCvProfile, loops: ProfileLoop[]) => void;
   onApplyIntent?: (intent: OpenEndedIntent) => void;
 }
 
-type InputMode = 'upload' | 'manual';
 const ACCEPTED_CV_TYPES = '.pdf,.docx,.rtf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/rtf,text/plain';
 
 async function uploadAndParseCv(file: File): Promise<{ ok: true; baseCv: BaseCvProfile; suggestedLoops: ProfileLoop[]; summary: string } | { ok: false; message: string }> {
@@ -28,7 +38,7 @@ async function uploadAndParseCv(file: File): Promise<{ ok: true; baseCv: BaseCvP
   };
 }
 
-function InputModeToggle({ mode, onChange }: { mode: InputMode; onChange: (next: InputMode) => void }): ReactElement {
+function InputModeToggle({ mode, onChange }: { mode: OnboardingInputMode; onChange: (next: OnboardingInputMode) => void }): ReactElement {
   return (
     <div className="inline-flex rounded-lg border border-border bg-canvas p-0.5" role="group" aria-label="Profile input mode">
       {(['upload', 'manual'] as const).map((value) => (
@@ -53,7 +63,7 @@ function CvDropzoneCard({ baseCv, isDragging, onFileSelected, onDragState }: { b
       {hasFile ? (
         <div className="mt-2.5 inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-emerald/40 bg-emerald-tint px-3 py-1 text-xs font-medium text-emerald">
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Uploaded: {baseCv.sourceFileName}</span>
+          <span>{baseCv.sourceFileName.endsWith('_manual_profile.txt') ? 'Manual profile saved:' : 'Uploaded:'} {baseCv.sourceFileName}</span>
           <bdi dir="ltr" className="tabular-telemetry">{baseCv.experiences.length} roles · {baseCv.skills.length} skills</bdi>
         </div>
       ) : null}
@@ -61,36 +71,53 @@ function CvDropzoneCard({ baseCv, isDragging, onFileSelected, onDragState }: { b
   );
 }
 
-function ManualProfileForm({ baseCv, onChangeCv }: { baseCv: BaseCvProfile; onChangeCv: (patch: Partial<BaseCvProfile>) => void }): ReactElement {
-  const [skillsDraft, setSkillsDraft] = useState(baseCv.skills.slice(0, 6).join(', '));
-  const [achievement, setAchievement] = useState(baseCv.experiences[0]?.bullets[0] ?? '');
-  const applyManual = (): void => {
-    const skills = skillsDraft.split(',').map((s) => s.trim()).filter(Boolean);
-    const experiences = [...baseCv.experiences];
-    const head = experiences[0];
-    if (head && achievement.trim()) experiences[0] = { ...head, bullets: [achievement.trim(), ...head.bullets.slice(1)] };
-    onChangeCv({ skills: skills.length > 0 ? skills : baseCv.skills, experiences, sourceFileName: `${baseCv.fullName.replace(/\s+/g, '_')}_manual_profile.txt`, updatedAt: new Date().toISOString() });
-  };
+function ManualIdentityFields({ baseCv, errors, onChangeCv }: { baseCv: BaseCvProfile; errors?: Step1ValidationErrors | undefined; onChangeCv: (patch: Partial<BaseCvProfile>) => void }): ReactElement {
   return (
-    <div className="grid gap-3 rounded-xl border border-border bg-surface p-4">
+    <div className="grid gap-3 sm:grid-cols-2">
       <div>
         <label htmlFor="manual-full-name" className="mb-1 block text-xs font-medium text-ink-secondary">Full name</label>
-        <input id="manual-full-name" value={baseCv.fullName} onChange={(e) => onChangeCv({ fullName: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+        <input id="manual-full-name" value={baseCv.fullName} aria-invalid={Boolean(errors?.fullName)} aria-describedby={errors?.fullName ? 'manual-name-err' : undefined} onChange={(e) => onChangeCv({ fullName: e.target.value })} placeholder="e.g. Arjun Mehta" className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+        {errors?.fullName ? <p id="manual-name-err" role="alert" className="mt-1 text-xs font-medium text-crimson">{errors.fullName}</p> : null}
       </div>
       <div>
-        <label htmlFor="manual-role" className="mb-1 block text-xs font-medium text-ink-secondary">Current / target role</label>
-        <input id="manual-role" value={baseCv.headline} onChange={(e) => onChangeCv({ headline: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+        <label htmlFor="manual-email" className="mb-1 block text-xs font-medium text-ink-secondary">Email address</label>
+        <input id="manual-email" type="email" value={baseCv.email ?? ''} aria-invalid={Boolean(errors?.email)} aria-describedby={errors?.email ? 'manual-email-err' : undefined} onChange={(e) => onChangeCv({ email: e.target.value })} placeholder="you@domain.com" className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+        {errors?.email ? <p id="manual-email-err" role="alert" className="mt-1 text-xs font-medium text-crimson">{errors.email}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+function ManualProfileForm(props: {
+  baseCv: BaseCvProfile; skillsDraft: string; achievementDraft: string; errors?: Step1ValidationErrors | undefined;
+  onSkillsChange: (v: string) => void; onAchievementChange: (v: string) => void; onChangeCv: (patch: Partial<BaseCvProfile>) => void; onApplyManual: () => void;
+}): ReactElement {
+  const [applied, setApplied] = useState(false);
+  const handleApply = (): void => { props.onApplyManual(); setApplied(true); };
+  return (
+    <div className="grid gap-3 rounded-xl border border-border bg-surface p-4">
+      <ManualIdentityFields baseCv={props.baseCv} errors={props.errors} onChangeCv={props.onChangeCv} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="manual-role" className="mb-1 block text-xs font-medium text-ink-secondary">Current / target role</label>
+          <input id="manual-role" value={props.baseCv.headline} onChange={(e) => { setApplied(false); props.onChangeCv({ headline: e.target.value }); }} placeholder="e.g. Senior Infrastructure Engineer" className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+        </div>
+        <div>
+          <label htmlFor="manual-location" className="mb-1 block text-xs font-medium text-ink-secondary">Location</label>
+          <input id="manual-location" value={props.baseCv.location} onChange={(e) => { setApplied(false); props.onChangeCv({ location: e.target.value }); }} placeholder="e.g. Singapore" className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+        </div>
       </div>
       <div>
         <label htmlFor="manual-skills" className="mb-1 block text-xs font-medium text-ink-secondary">Top skills (comma-separated)</label>
-        <input id="manual-skills" value={skillsDraft} onChange={(e) => setSkillsDraft(e.target.value)} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+        <input id="manual-skills" value={props.skillsDraft} onChange={(e) => { setApplied(false); props.onSkillsChange(e.target.value); }} placeholder="Go, Kubernetes, PostgreSQL, Terraform" className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
       </div>
       <div>
         <label htmlFor="manual-achievement" className="mb-1 block text-xs font-medium text-ink-secondary">Key achievement bullet</label>
-        <textarea id="manual-achievement" rows={2} value={achievement} onChange={(e) => setAchievement(e.target.value)} className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
+        <textarea id="manual-achievement" rows={2} value={props.achievementDraft} onChange={(e) => { setApplied(false); props.onAchievementChange(e.target.value); }} placeholder="Led multi-region migration cutting infra spend by 28%..." className="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-cobalt focus:outline-none" />
       </div>
-      <div className="flex justify-end">
-        <button type="button" onClick={applyManual} className="rounded-lg bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">Apply quick profile</button>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {applied ? <span role="status" className="inline-flex items-center gap-1 rounded-full border border-emerald/40 bg-emerald-tint px-2.5 py-1 text-xs font-medium text-emerald"><Check className="size-3.5" aria-hidden="true" />Applied ✓</span> : null}
+        <button type="button" onClick={handleApply} className="rounded-lg bg-cobalt-btn px-4 py-2 text-xs font-semibold text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">Apply quick profile</button>
       </div>
     </div>
   );
@@ -109,25 +136,14 @@ function CvSummaryEditor({ summary, onChangeCv }: { summary: string; onChangeCv:
   return (
     <div className="rounded-xl border border-border bg-surface p-3">
       <label htmlFor="cv-summary-input" className="mb-1 block text-xs font-medium text-ink-secondary">Core summary</label>
-      <textarea
-        id="cv-summary-input"
-        rows={1}
-        value={summary}
-        placeholder="e.g. 8+ years scaling distributed PostgreSQL, cloud infrastructure, and zero-downtime systems..."
-        onChange={(e) => onChangeCv({ summary: e.target.value })}
-        className="w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-sm text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none"
-      />
+      <textarea id="cv-summary-input" rows={1} value={summary} placeholder="e.g. 8+ years scaling distributed PostgreSQL, cloud infrastructure, and zero-downtime systems..." onChange={(e) => onChangeCv({ summary: e.target.value })} className="w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-sm text-ink placeholder:text-ink-tertiary focus:border-cobalt focus:outline-none" />
     </div>
   );
 }
 
-export function StepCvUpload({ baseCv, onChangeCv, onParsedCv, onApplyIntent }: StepCvUploadProps): ReactElement {
-  const [inputMode, setInputMode] = useState<InputMode>('upload');
-  const [isDragging, setIsDragging] = useState(false);
+function useCvFileUpload(onChangeCv: StepCvUploadProps['onChangeCv'], onParsedCv?: StepCvUploadProps['onParsedCv']) {
   const [parseStatus, setParseStatus] = useState<string | null>(null);
   const [isParsing, setIsParsing] = useState(false);
-  const [intentText, setIntentText] = useState('');
-  const parsedIntent = useMemo(() => (intentText.trim() ? parseOpenEndedIntent(intentText, baseCv) : null), [intentText, baseCv]);
 
   const handleFileSelected = async (file: File | null): Promise<void> => {
     if (!file) return;
@@ -144,19 +160,35 @@ export function StepCvUpload({ baseCv, onChangeCv, onParsedCv, onApplyIntent }: 
     onChangeCv({ sourceFileName: file.name, updatedAt: new Date().toISOString() });
     setParseStatus(result.message);
   };
+  return { parseStatus, isParsing, handleFileSelected };
+}
+
+export function StepCvUpload(props: StepCvUploadProps): ReactElement {
+  const [isDragging, setIsDragging] = useState(false);
+  const [intentText, setIntentText] = useState('');
+  const [signalsApplied, setSignalsApplied] = useState(false);
+  const { parseStatus, isParsing, handleFileSelected } = useCvFileUpload(props.onChangeCv, props.onParsedCv);
+  const parsedIntent = useMemo(() => (intentText.trim() ? parseOpenEndedIntent(intentText, props.baseCv) : null), [intentText, props.baseCv]);
+
+  const applySignals = (): void => {
+    if (!parsedIntent || !props.onApplyIntent) return;
+    props.onApplyIntent(parsedIntent);
+    setSignalsApplied(true);
+  };
 
   return (
     <section aria-labelledby="step-cv-heading" className="space-y-3">
       <StepCvUploadHeader />
-      <InputModeToggle mode={inputMode} onChange={setInputMode} />
-      {inputMode === 'upload' ? (
-        <CvDropzoneCard baseCv={baseCv} isDragging={isDragging} onFileSelected={(f) => void handleFileSelected(f)} onDragState={setIsDragging} />
+      <InputModeToggle mode={props.inputMode} onChange={props.onInputModeChange} />
+      {props.inputMode === 'upload' ? (
+        <CvDropzoneCard baseCv={props.baseCv} isDragging={isDragging} onFileSelected={(f) => void handleFileSelected(f)} onDragState={setIsDragging} />
       ) : (
-        <ManualProfileForm baseCv={baseCv} onChangeCv={onChangeCv} />
+        <ManualProfileForm baseCv={props.baseCv} skillsDraft={props.skillsDraft} achievementDraft={props.achievementDraft} errors={props.validationErrors} onSkillsChange={props.onSkillsDraftChange} onAchievementChange={props.onAchievementDraftChange} onChangeCv={props.onChangeCv} onApplyManual={props.onApplyManual} />
       )}
       {parseStatus ? <p role="status" className={`rounded-lg border border-border px-3 py-2 text-xs ${isParsing ? 'bg-cobalt-tint text-cobalt' : 'bg-surface-subtle text-ink-secondary'}`}>{parseStatus}</p> : null}
-      <OpenIntentBox value={intentText} onChange={setIntentText} parsedIntent={parsedIntent} {...(onApplyIntent ? { onApplySignals: () => { if (parsedIntent) onApplyIntent(parsedIntent); } } : {})} />
-      <CvSummaryEditor summary={baseCv.summary} onChangeCv={onChangeCv} />
+      <OpenIntentBox value={intentText} onChange={(val) => { setIntentText(val); setSignalsApplied(false); }} parsedIntent={parsedIntent} {...(props.onApplyIntent ? { onApplySignals: applySignals } : {})} />
+      {signalsApplied ? <p role="status" className="inline-flex items-center gap-1 rounded-full border border-emerald/40 bg-emerald-tint px-2.5 py-1 text-xs font-medium text-emerald"><Check className="size-3.5" aria-hidden="true" />Applied ✓ — career signals synced to your loops &amp; regions.</p> : null}
+      <CvSummaryEditor summary={props.baseCv.summary} onChangeCv={props.onChangeCv} />
     </section>
   );
 }

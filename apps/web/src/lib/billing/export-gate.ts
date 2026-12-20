@@ -39,11 +39,12 @@ function gateGuest(request: Request, sha: string): ExportGateOk | ExportGateDeni
   }
   const base = meter.status === 'valid' ? meter.payload : createFreshGuestMeterPayload();
   const next = { ...base, usedCount: base.usedCount + 1, firstDownloadAt: base.firstDownloadAt ?? new Date().toISOString(), lastArtifactSha256: sha };
+  const remaining = Math.max(0, GUEST_FREE_DOWNLOAD_LIMIT - next.usedCount);
   return {
     ok: true,
     headers: {
       'Set-Cookie': buildGuestMeterSetCookieHeader(next),
-      'X-Quota-Remaining': '2',
+      'X-Quota-Remaining': String(remaining),
     },
   };
 }

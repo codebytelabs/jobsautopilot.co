@@ -89,7 +89,7 @@ export const ProfileLoopSchema = z.object({
   visaSponsorshipNeeded: z.boolean(),
   isActive: z.boolean(),
   highlightedSkills: z.array(z.string().min(1)),
-  accentAngle: z.string().min(1),
+  accentAngle: z.string(),
   isSuggested: z.boolean().optional(),
   stats: ProfileLoopStatsSchema,
 });

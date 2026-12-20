@@ -172,7 +172,7 @@ export function buildTailoredDocxPayload(
 }
 
 export function buildSampleDocxPayload(archetype: CanonicalArchetypeId): DocxResumePayload {
-  const vault = { ...DEFAULT_ANSWER_VAULT, workAuthorizationSummary: 'Authorized to work', noticePeriodLabel: '30 days' };
+  const vault = { ...DEFAULT_ANSWER_VAULT };
   const baseCv: BaseCvProfile = {
     fullName: 'Alex Rivera', headline: 'Staff Platform Engineer', location: 'Austin, TX',
     email: 'alex.rivera@example.com', phone: '+1 (415) 555-0194',

@@ -75,6 +75,7 @@ interface QuotaEventDetail {
   readonly status?: number;
   readonly reason?: PaywallReason;
   readonly error?: string;
+  readonly freeDownloadsRemaining?: number;
   readonly used?: number;
   readonly limit?: number;
   readonly trialEndsAt?: string | null;
@@ -83,13 +84,22 @@ interface QuotaEventDetail {
   readonly onFreeEscape?: () => void;
 }
 
+function resolveQuotaReason(d: QuotaEventDetail): PaywallReason {
+  if (d.reason) return d.reason;
+  if (d.error === 'AUTH_REQUIRED_FOR_MORE_EXPORTS' && d.freeDownloadsRemaining === 0) {
+    return 'download_quota_exceeded';
+  }
+  return mapErrorCodeToReason(d.status ?? 402, d.error);
+}
+
 function normalizeQuotaEvent(detail: unknown): PaywallContext {
   const d = (typeof detail === 'object' && detail !== null ? detail : {}) as QuotaEventDetail;
-  const reason = d.reason ?? mapErrorCodeToReason(d.status ?? 402, d.error);
+  const reason = resolveQuotaReason(d);
+  const exhaustedGuest = d.error === 'AUTH_REQUIRED_FOR_MORE_EXPORTS' && d.freeDownloadsRemaining === 0;
   return {
     reason,
-    ...(d.used !== undefined ? { used: d.used } : {}),
-    ...(d.limit !== undefined ? { limit: d.limit } : {}),
+    ...(d.used !== undefined ? { used: d.used } : exhaustedGuest ? { used: 3 } : {}),
+    ...(d.limit !== undefined ? { limit: d.limit } : exhaustedGuest ? { limit: 3 } : {}),
     ...(d.trialEndsAt !== undefined ? { trialEndsAt: d.trialEndsAt } : {}),
     ...(d.freeAlternatives ? { freeAlternatives: d.freeAlternatives } : {}),
     ...(d.sourceAction ? { sourceAction: d.sourceAction } : {}),

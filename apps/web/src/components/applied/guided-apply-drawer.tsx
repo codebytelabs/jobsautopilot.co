@@ -2,7 +2,7 @@
 
 import { resolveCvArchetype } from '@ja/core/country';
 import { draftCoverAndRecruiterNote, restitchCvForJob } from '@ja/core/tailoring';
-import { DEFAULT_ANSWER_VAULT, type AnswerVault, type AppliedApplication, type BaseCvProfile, type PortalJob, type ProfileLoop } from '@ja/core/types';
+import { DEFAULT_ANSWER_VAULT, type AnswerVault, type AppliedApplication, type AutopilotWorkspaceState, type BaseCvProfile, type PortalJob, type ProfileLoop } from '@ja/core/types';
 import { Check, ClipboardCopy, Download, ExternalLink, ShieldCheck, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
@@ -228,6 +228,47 @@ export function GuidedApplyDrawer(props: GuidedApplyDrawerProps): ReactElement |
   );
 }
 
+function getWindowSelectedJobId(): string | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const win = window as Window & { __jaSelectedJob?: string };
+  return typeof win.__jaSelectedJob === 'string' && win.__jaSelectedJob.trim() ? win.__jaSelectedJob : undefined;
+}
+
+function buildFreshGuidedApp(state: AutopilotWorkspaceState, job: PortalJob, loop: ProfileLoop): AppliedApplication {
+  return {
+    id: `guided-${job.id}`, jobId: job.id, loopId: loop.id, loopName: loop.name,
+    company: job.company, roleTitle: job.title, location: job.location, salaryLabel: job.salaryLabel,
+    atsProvider: job.atsProvider, matchScore: job.matchScore, stage: 'needs_1click',
+    appliedVia: '1click_approved', appliedAtLabel: 'Ready for review', latestNote: 'Prepared in Guided Apply Kit.',
+    restitchedPacket: restitchCvForJob(state.baseCv, loop, job), interviewPrepPoints: [],
+  };
+}
+
+function resolveGuidedTarget(
+  detail: GuidedApplyOpenDetail,
+  state: AutopilotWorkspaceState,
+): { app: AppliedApplication | null; job: PortalJob | undefined; loop: ProfileLoop | undefined } {
+  const explicitJobId = detail.job?.id ?? detail.jobId;
+  const targetJobId = explicitJobId ?? detail.application?.jobId ?? getWindowSelectedJobId();
+  const matchedDetailApp = detail.application && (!explicitJobId || detail.application.jobId === explicitJobId)
+    ? detail.application
+    : undefined;
+  const existing = matchedDetailApp ?? state.applications.find((a) =>
+    (detail.applicationId && a.id === detail.applicationId) || (targetJobId && a.jobId === targetJobId),
+  );
+  const job = detail.job
+    ?? (targetJobId ? state.jobs.find((j) => j.id === targetJobId) : undefined)
+    ?? (existing ? state.jobs.find((j) => j.id === existing.jobId) : undefined)
+    ?? (explicitJobId ? undefined : state.jobs[0]);
+  const loop = state.loops.find((l) => l.id === (existing?.loopId ?? job?.matchedLoopId))
+    ?? state.loops.find((l) => l.isActive)
+    ?? state.loops[0];
+  if (existing && (!explicitJobId || existing.jobId === explicitJobId)) return { app: existing, job, loop };
+  if (job && loop) return { app: buildFreshGuidedApp(state, job, loop), job, loop };
+  if (explicitJobId || getWindowSelectedJobId()) return { app: null, job, loop };
+  return { app: state.applications[0] ?? null, job, loop };
+}
+
 export function GuidedApplyDrawerHost(): ReactElement | null {
   const { state, applyOrApproveJob } = useAutopilot();
   const [detail, setDetail] = useState<GuidedApplyOpenDetail | null>(null);
@@ -236,15 +277,7 @@ export function GuidedApplyDrawerHost(): ReactElement | null {
     window.addEventListener(OPEN_GUIDED_APPLY_EVENT, onOpen);
     return (): void => window.removeEventListener(OPEN_GUIDED_APPLY_EVENT, onOpen);
   }, []);
-  const resolved = useMemo(() => {
-    if (!detail) return null;
-    const existing = detail.application ?? state.applications.find((a) => a.id === detail.applicationId || a.jobId === detail.jobId);
-    const job = detail.job ?? state.jobs.find((j) => j.id === (detail.jobId ?? existing?.jobId)) ?? state.jobs[0];
-    const loop = state.loops.find((l) => l.id === (existing?.loopId ?? job?.matchedLoopId)) ?? state.loops[0];
-    if (existing || !job || !loop) return { app: existing ?? state.applications[0] ?? null, job, loop };
-    const app: AppliedApplication = { id: `guided-${job.id}`, jobId: job.id, loopId: loop.id, loopName: loop.name, company: job.company, roleTitle: job.title, location: job.location, salaryLabel: job.salaryLabel, atsProvider: job.atsProvider, matchScore: job.matchScore, stage: 'needs_1click', appliedVia: '1click_approved', appliedAtLabel: 'Ready for review', latestNote: 'Prepared in Guided Apply Kit.', restitchedPacket: restitchCvForJob(state.baseCv, loop, job), interviewPrepPoints: [] };
-    return { app, job, loop };
-  }, [detail, state]);
+  const resolved = useMemo(() => (detail ? resolveGuidedTarget(detail, state) : null), [detail, state]);
   if (!detail || !resolved?.app) return null;
   return <GuidedApplyDrawer open onClose={() => setDetail(null)} application={resolved.app} baseCv={state.baseCv} vault={state.answerVault ?? DEFAULT_ANSWER_VAULT} loop={resolved.loop} job={resolved.job} onMarkSubmitted={(jobId) => applyOrApproveJob(jobId, '1click_approved')} />;
 }

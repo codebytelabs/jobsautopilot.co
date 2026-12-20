@@ -7,7 +7,7 @@ import {
 } from '@ja/ui';
 import {
   Briefcase, Calculator, CheckCircle2, FileText, LayoutTemplate,
-  Radar, Rows3, Search, Settings, SlidersHorizontal, SunMoon, Zap, type LucideIcon,
+  Radar, Rows3, Search, Settings, SlidersHorizontal, SunMoon, Users, Zap, type LucideIcon,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactElement } from 'react';
@@ -27,6 +27,7 @@ const NAV_COMMANDS: readonly (PaletteCommand & { href: string })[] = [
   { id: 'jobs', href: '/jobs', label: 'Jobs Portal', icon: Briefcase, keywords: ['jobs', 'portal', 'matches'] },
   { id: 'applications', href: '/applications', label: 'Applied Tracker', icon: CheckCircle2, keywords: ['applied', 'tracker', 'kanban'] },
   { id: 'profiles', href: '/profiles', label: 'My Profiles & CVs', icon: FileText, keywords: ['profiles', 'cvs', 'resume', 'facts'] },
+  { id: 'referrals', href: '/referrals', label: 'Warm Referrals', icon: Users, keywords: ['referral', 'referrals', 'warm intro', 'network', 'outreach'] },
   { id: 'offers', href: '/offers', label: 'Offer Calculator', icon: Calculator, keywords: ['offers', 'salary', 'compensation'] },
   { id: 'onboarding', href: '/onboarding', label: 'Setup Wizard', icon: SlidersHorizontal, keywords: ['onboarding', 'setup', 'wizard'] },
   { id: 'settings', href: '/settings', label: 'Settings', icon: Settings, keywords: ['settings', 'preferences', 'account'] },

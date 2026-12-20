@@ -7,12 +7,19 @@ import type { ReactElement } from 'react';
 
 const STAGE_LABELS: Record<ApplicationStage, string> = {
   needs_1click: 'Needs 1-Click',
-  auto_applied: 'Auto-Applied',
+  auto_applied: 'Submitted',
   screening: 'Screening',
   interview: 'Interview',
   offer: 'Offer',
   archived: 'Archived',
 };
+
+function getStageLabel(app: AppliedApplication): string {
+  if (app.stage === 'auto_applied') {
+    return app.appliedVia === 'autopilot_24_7' ? 'Submitted' : 'Manually Submitted';
+  }
+  return STAGE_LABELS[app.stage];
+}
 
 function stageToneClass(stage: ApplicationStage): string {
   return getStageTone(stage === 'needs_1click' ? 'needs_1_click' : stage).className;
@@ -20,7 +27,7 @@ function stageToneClass(stage: ApplicationStage): string {
 
 const STAGE_OPTIONS: ReadonlyArray<{ value: ApplicationStage; label: string }> = [
   { value: 'needs_1click', label: 'Needs 1-Click' },
-  { value: 'auto_applied', label: 'Auto-Applied' },
+  { value: 'auto_applied', label: 'Submitted' },
   { value: 'screening', label: 'Screening' },
   { value: 'interview', label: 'Interview' },
   { value: 'offer', label: 'Offer' },
@@ -60,7 +67,7 @@ function StageSelectCell({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className={`inline-flex shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${stageToneClass(app.stage)}`}>
-        {STAGE_LABELS[app.stage]}
+        {getStageLabel(app)}
       </span>
       <select aria-label={`Stage for ${app.company}`} value={app.stage} onChange={(e) => onMoveStage(app.id, e.target.value as ApplicationStage)} className="rounded-md border border-border bg-canvas px-2 py-1 text-xs text-ink">
         {STAGE_OPTIONS.map((opt) => (<option key={opt.value} value={opt.value}>{opt.label}</option>))}
