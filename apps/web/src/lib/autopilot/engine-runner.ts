@@ -68,7 +68,12 @@ export function buildApplicationFromJob(
     salaryLabel: job.salaryLabel, atsProvider: job.atsProvider, matchScore: job.matchScore,
     stage, ...(holdReason ? { holdReason } : {}), appliedVia: via,
     appliedAtLabel: 'Just now', latestNote: note, restitchedPacket,
-    interviewPrepPoints: [`Lead with: ${topBullet}`, `Emphasize ${loop.accentAngle} for ${job.company}.`],
+    interviewPrepPoints: [
+      `Lead with: ${topBullet}`,
+      loop.accentAngle.trim()
+        ? `Emphasize ${loop.accentAngle.trim()} for ${job.company}.`
+        : `Highlight your verified ${loop.name} outcomes for ${job.company}.`,
+    ],
   };
 }
 

@@ -5,7 +5,7 @@ import { BrandLogo } from '@ja/ui';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { ThemeToggle } from '../shell/theme-toggle';
 import {
@@ -93,14 +93,29 @@ function WizardFooterNav({ step, onBack, onNext }: { step: number; onBack: () =>
   );
 }
 
+function useDraftStorageSync(
+  draft: OnboardingDraft,
+  setDraft: React.Dispatch<React.SetStateAction<OnboardingDraft>>,
+  setInputMode: React.Dispatch<React.SetStateAction<OnboardingInputMode>>,
+): void {
+  const hydratedRef = useRef(false);
+  useEffect(() => {
+    const saved = readOnboardingDraft();
+    hydratedRef.current = true;
+    if (!saved) return;
+    setDraft(saved);
+    if (saved.baseCv.fullName || saved.skillsDraft || saved.achievement) setInputMode('manual');
+  }, [setDraft, setInputMode]);
+  useEffect(() => { if (hydratedRef.current) writeOnboardingDraft(draft); }, [draft]);
+}
+
 function usePersistentDraft() {
-  const [draft, setDraft] = useState<OnboardingDraft>(() => readOnboardingDraft() ?? createInitialDraft());
-  const [inputMode, setInputMode] = useState<OnboardingInputMode>(() => (draft.baseCv.fullName || draft.skillsDraft || draft.achievement ? 'manual' : 'upload'));
+  const [draft, setDraft] = useState<OnboardingDraft>(() => createInitialDraft());
+  const [inputMode, setInputMode] = useState<OnboardingInputMode>('upload');
   const [step1Errors, setStep1Errors] = useState<Step1ValidationErrors>({});
   const [salaryError, setSalaryError] = useState<string | null>(null);
   const [intentForLoops, setIntentForLoops] = useState<OpenEndedIntent | null>(null);
-
-  useEffect(() => { writeOnboardingDraft(draft); }, [draft]);
+  useDraftStorageSync(draft, setDraft, setInputMode);
 
   const patchDraft = (patch: Partial<OnboardingDraft>): void => { setDraft((prev) => ({ ...prev, ...patch })); };
   const updateCv = (patch: Partial<BaseCvProfile>): void => {

@@ -41,10 +41,10 @@ const FAMILY_RULES: ReadonlyArray<{ family: RoleFamily; pattern: RegExp }> = [
   { family: 'support_cs', pattern: /\b(support\s+engineer|technical\s+support|customer\s+support|solutions?\s+support|help\s*desk|desktop\s+support|it\s+support|customer\s+success|tier\s*[123]\s+support|field\s+service|application\s+support|client\s+support|technical\s+account\s+manager)\b/i },
   { family: 'comms_marketing', pattern: /\b(communications?|internal\s+comms|pr\s+manager|public\s+relations|marketing|brand\s+(?:manager|lead|strateg)|content\s+strateg|copywriter|social\s+media|business\s+development|partnerships?|channel\s+partner|sales\b|account\s+executive|growth\s+manager|event\s+manager|community\s+manager)\b/i },
   { family: 'finance_ops', pattern: /\b(finance|accounting|accountant|payroll|legal|counsel|paralegal|recruiter|recruiting|talent\s+acquisition|human\s+resources|\bhr\b|people\s+ops|people\s+partner|procurement|audit\s+manager|fp&a|treasury|controller|executive\s+assistant|office\s+manager|operations\s+coordinator|supply\s+chain)\b/i },
+  { family: 'product_design', pattern: /\b(product\s+manager|product\s+owner|program\s+manager|project\s+manager|ux\s+designer|ui\s+designer|product\s+designer|graphic\s+designer|visual\s+designer|user\s+research|ux\s+researcher|brand\s+designer|motion\s+designer|creative\s+director)\b/i },
   { family: 'security', pattern: /\b(security|infosec|appsec|devsecops|cloud\s+security|infra(?:structure)?\s+security|network\s+security|cybersecurity|detection\s+and\s+response|threat\b|soc\s+analyst|vulnerability|iam\b|penetration\s+test|red\s+team|blue\s+team)\b/i },
   { family: 'data_ml_ai', pattern: /\b(data\s+scientist|data\s+engineer|data\s+analyst|analytics\s+engineer|machine\s+learning|ml\s+engineer|ai\s+(?:engineer|platform|systems?|research|scientist|infra)|llm\s+(?:engineer|systems?|platform)|research\s+scientist|applied\s+scientist|nlp\b|computer\s+vision|mlops)\b/i },
   { family: 'infra_sre_platform', pattern: /\b(sre|site\s+reliability|reliability\s+engineer|platform\s+engineer|infrastructure|infra\b|devops|cloud\s+engineer|kubernetes|network\s+(?:ops|operations|engineer|reliability)|production\s+engineer|systems?\s+reliability|distributed\s+systems?\s+reliability|observability|release\s+engineer|build\s+engineer|database\s+reliability|dbre)\b/i },
-  { family: 'product_design', pattern: /\b(product\s+manager|product\s+owner|program\s+manager|project\s+manager|ux\s+designer|ui\s+designer|product\s+designer|graphic\s+designer|visual\s+designer|user\s+research|ux\s+researcher|brand\s+designer|motion\s+designer|creative\s+director)\b/i },
   { family: 'frontend_fullstack', pattern: /\b(front[- ]?end|full[- ]?stack|ui\s+engineer|web\s+engineer|react\s+engineer|ios\s+engineer|android\s+engineer|mobile\s+engineer|swift\s+engineer|kotlin\s+engineer|design\s+engineer)\b/i },
   { family: 'backend_systems', pattern: /\b(back[- ]?end|systems?\s+engineer|distributed\s+systems?|software\s+engineer|api\s+engineer|kernel|storage\s+engineer|database\s+engineer|core\s+engineer|golang|rust\s+engineer|java\s+engineer|python\s+engineer|principal\s+engineer|staff\s+engineer|architect)\b/i },
 ];
@@ -153,6 +153,7 @@ function applyScoreCaps(raw: number, ctx: ScoreContext): number {
   if (ctx.familyFit === 'mismatch') score = Math.min(score, 45);
   if (ctx.requiredCount >= 2 && ctx.verifiedSkills.length === 0) score = Math.min(score, 42);
   else if (ctx.requiredCount >= 2 && ctx.verifiedSkills.length <= 1) score = Math.min(score, 58);
+  else if (ctx.requiredCount === 1 && ctx.verifiedSkills.length <= 1) score = Math.min(score, 68);
   if (!ctx.titleAligned && ctx.verifiedSkills.length < 2) score = Math.min(score, 58);
   return Math.max(0, Math.min(100, score));
 }

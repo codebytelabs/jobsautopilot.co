@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { classifyRoleFamily, scoreJobAgainstLoop } from '../src/scoring/loop-matcher';
 import { buildSampleCvCompilerInput, evaluateCompiledCvAts } from '../src/tailoring/ats-verifier';
-import type { BaseCvProfile, PortalJob, ProfileLoop } from '../src/types/autopilot';
+import { AutopilotWorkspaceStateSchema, PortalJobSchema, type BaseCvProfile, type PortalJob, type ProfileLoop } from '../src/types/autopilot';
 
 function makeInfraCv(): BaseCvProfile {
   return {
@@ -118,6 +118,27 @@ describe('V15-03 role-family-aware match scoring', () => {
       makeJob({ id: 'one', title: 'Senior Infrastructure Engineer', company: 'RustShop', requiredSkills: ['Rust', 'C++', 'ClickHouse', 'Kubernetes'], descriptionSummary: 'Infra systems in Rust and C++.' }),
     );
     expect(oneSkillInfra.score).toBeLessThanOrEqual(58);
+
+    const tpmInfra = scoreJobAgainstLoop(
+      cv,
+      loop,
+      makeJob({ id: 'tpm', title: 'Technical Program Manager, AI Infrastructure & Software Optimization', company: 'OpenAI', requiredSkills: ['Python'], descriptionSummary: 'Coordinate AI infrastructure programs.' }),
+    );
+    expect(classifyRoleFamily('Technical Program Manager, AI Infrastructure & Software Optimization')).toBe('product_design');
+    expect(tpmInfra.score).toBeLessThanOrEqual(45);
+
+    const thinSingleSkillInfra = scoreJobAgainstLoop(
+      cv,
+      loop,
+      makeJob({ id: 'thin', title: 'Senior Infrastructure Engineer', company: 'ThinCo', requiredSkills: ['Python'], descriptionSummary: 'Infrastructure role.' }),
+    );
+    expect(thinSingleSkillInfra.score).toBeLessThanOrEqual(68);
+  });
+
+  it('accepts Paste-JD PortalJobs with empty sourceUrl through PortalJobSchema and workspace schema', () => {
+    const pastedJob = { ...makeJob({ id: 'pasted-1', title: 'Principal Infrastructure Engineer', company: 'TestCorp', requiredSkills: ['Rust', 'Kubernetes'], descriptionSummary: 'Pasted JD.' }), sourceUrl: '' };
+    expect(PortalJobSchema.safeParse(pastedJob).success).toBe(true);
+    expect(AutopilotWorkspaceStateSchema.shape.jobs.safeParse([pastedJob]).success).toBe(true);
   });
 });
 

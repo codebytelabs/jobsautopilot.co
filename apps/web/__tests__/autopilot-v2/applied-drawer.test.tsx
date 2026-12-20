@@ -66,7 +66,7 @@ describe('applied transparency drawer (/applications)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Pipeline Board/i }));
     expect(screen.queryByRole('table')).toBeNull();
-    expect(screen.getByRole('region', { name: 'Auto-Applied' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Submitted' })).toBeInTheDocument();
   });
 
   it('passes WCAG 2.2 AA accessibility audit with drawer open in LTR and RTL', async () => {

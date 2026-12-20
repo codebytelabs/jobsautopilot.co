@@ -39,8 +39,8 @@ export const BaseCvExperienceSchema = z.object({
   id: z.string().min(1),
   roleTitle: z.string().min(1),
   company: z.string().min(1),
-  period: z.string().min(1),
-  location: z.string().min(1),
+  period: z.string(),
+  location: z.string(),
   bullets: z.array(z.string().min(1)).min(1),
 });
 export type BaseCvExperience = z.infer<typeof BaseCvExperienceSchema>;
@@ -127,10 +127,10 @@ export const PortalJobSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   company: z.string().min(1),
-  location: z.string().min(1),
-  countryCode: z.string().min(2).max(12),
+  location: z.string(),
+  countryCode: z.string().min(1).max(24),
   workMode: WorkArrangementSchema,
-  salaryLabel: z.string().min(1),
+  salaryLabel: z.string(),
   salaryMinUsd: z.number().int().nonnegative(),
   atsProvider: z.enum(['Greenhouse', 'Lever', 'Ashby', 'SmartRecruiters', 'Workday', 'Direct', 'Recruitee']),
   directAutoApplySupported: z.boolean(),
@@ -142,8 +142,8 @@ export const PortalJobSchema = z.object({
   matchScore: z.number().int().min(0).max(100),
   matchReasons: z.array(z.string().min(1)),
   requiredSkills: z.array(z.string().min(1)),
-  descriptionSummary: z.string().min(1),
-  sourceUrl: z.string().min(1),
+  descriptionSummary: z.string(),
+  sourceUrl: z.string(),
   status: z.enum(['discovered', 'queued', 'needs_1click', 'applied', 'skipped']),
 });
 export type PortalJob = z.infer<typeof PortalJobSchema>;

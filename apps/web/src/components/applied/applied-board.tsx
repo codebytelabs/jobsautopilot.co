@@ -12,7 +12,7 @@ interface StageColumnDef {
 
 const BOARD_COLUMNS: readonly StageColumnDef[] = [
   { stage: 'needs_1click', label: 'Needs 1-Click' },
-  { stage: 'auto_applied', label: 'Auto-Applied' },
+  { stage: 'auto_applied', label: 'Submitted' },
   { stage: 'screening', label: 'Screening' },
   { stage: 'interview', label: 'Interview' },
   { stage: 'offer', label: 'Offer' },
