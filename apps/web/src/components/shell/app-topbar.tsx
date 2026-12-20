@@ -121,7 +121,7 @@ export function AppTopbar(): ReactElement {
     <>
       <header className="sticky top-0 z-20 max-w-full border-b border-border bg-surface/95 backdrop-blur-sm">
         <div className="flex min-h-14 max-w-full flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2 sm:px-4 lg:h-14 lg:flex-nowrap lg:py-0">
-          <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none]">
+          <div className="flex min-w-0 flex-1 basis-full items-center gap-2 overflow-x-auto [scrollbar-width:none] lg:basis-auto">
             <MasterAutopilotButton enabled={state.settings.masterAutopilotEnabled} onToggle={toggleMasterAutopilot} />
             <QuotaUsagePills
               exportsRemaining={ctrl.snap?.downloadsRemaining ?? 3}
