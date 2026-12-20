@@ -2,6 +2,7 @@ import { scoreJobAgainstLoop } from '@ja/core/scoring';
 import { restitchCvForJob } from '@ja/core/tailoring';
 import type {
   ActionHoldReason,
+  AnswerVault,
   ApplicationStage,
   AppliedApplication,
   AutopilotActivityEvent,
@@ -61,9 +62,10 @@ export function buildApplicationFromJob(
   via: AppliedApplication['appliedVia'],
   stage: ApplicationStage = 'needs_1click',
   holdReason?: ActionHoldReason,
+  vault?: AnswerVault,
 ): AppliedApplication {
   const safeStage: ApplicationStage = stage === 'auto_applied' ? 'needs_1click' : stage;
-  const restitchedPacket = restitchCvForJob(baseCv, loop, job);
+  const restitchedPacket = restitchCvForJob(baseCv, loop, job, vault ? { vault } : undefined);
   const topBullet = restitchedPacket.bulletDiffs[0]?.restitchedBullet ?? baseCv.headline;
   const note = holdReason
     ? `Held cleanly (${holdReason.replaceAll('_', ' ')}) for review.`
@@ -104,7 +106,7 @@ function processBatchJob(state: AutopilotWorkspaceState, job: PortalJob, loop: P
   const match = scoreJobAgainstLoop(state.baseCv, loop, job);
   const scoredJob: PortalJob = { ...job, matchScore: match.score, matchReasons: match.reasons };
   const holdReason = resolveHoldReason(scoredJob, loop, match.score, state);
-  const app = buildApplicationFromJob(state.baseCv, loop, scoredJob, 'autopilot_24_7', 'needs_1click', holdReason ?? undefined);
+  const app = buildApplicationFromJob(state.baseCv, loop, scoredJob, 'autopilot_24_7', 'needs_1click', holdReason ?? undefined, state.answerVault);
   const event = makePreparedActivityEvent(scoredJob, loop, holdReason);
   return { job: { ...scoredJob, status: 'needs_1click' as const }, app, event, held: holdReason !== null };
 }
@@ -155,7 +157,7 @@ export function prepareApplicationPacket(
   const job = state.jobs.find((item) => item.id === jobId);
   const loop = job ? (state.loops.find((item) => item.id === job.matchedLoopId) ?? state.loops[0]) : undefined;
   if (!job || !loop) return { nextState: state, application: null, created: false };
-  const built = buildApplicationFromJob(state.baseCv, loop, { ...job, status: 'needs_1click' }, via, 'needs_1click');
+  const built = buildApplicationFromJob(state.baseCv, loop, { ...job, status: 'needs_1click' }, via, 'needs_1click', undefined, state.answerVault);
   const frozenSnapshot = state.studioSnapshotsByJob?.[jobId];
   const application: AppliedApplication = frozenSnapshot ? { ...built, frozenSnapshot } : built;
   const nextApps = [application, ...state.applications];

@@ -28,10 +28,10 @@ function QuotaUsagePills(props: {
   exportsRemaining: number; exportsLimit: number; isFreePlan: boolean;
   profilesCount: number; profilesLimit: number; trialDaysRemaining: number | null;
 }): ReactElement {
-  const pill = 'tabular-telemetry inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-cobalt-border hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
+  const pill = 'tabular-telemetry shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-cobalt-border hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt';
   return (
     <Link href="/billing" title="View plan usage and billing" className="flex shrink-0 items-center gap-1.5">
-      <span className={pill}>
+      <span className={`${pill} inline-flex`}>
         <bdi dir="ltr">{props.exportsRemaining}/{props.exportsLimit}</bdi>{' '}
         <span>{props.isFreePlan ? 'free exports' : 'exports'}</span>
         <span className="sr-only"> left</span>

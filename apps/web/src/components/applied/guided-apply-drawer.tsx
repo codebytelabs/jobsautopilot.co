@@ -240,7 +240,7 @@ function buildFreshGuidedApp(state: AutopilotWorkspaceState, job: PortalJob, loo
     company: job.company, roleTitle: job.title, location: job.location, salaryLabel: job.salaryLabel,
     atsProvider: job.atsProvider, matchScore: job.matchScore, stage: 'needs_1click',
     appliedVia: '1click_approved', appliedAtLabel: 'Ready for review', latestNote: 'Prepared in Guided Apply Kit.',
-    restitchedPacket: restitchCvForJob(state.baseCv, loop, job), interviewPrepPoints: [],
+    restitchedPacket: restitchCvForJob(state.baseCv, loop, job, state.answerVault ? { vault: state.answerVault } : undefined), interviewPrepPoints: [],
   };
 }
 
@@ -263,7 +263,12 @@ function resolveGuidedTarget(
   const loop = state.loops.find((l) => l.id === (existing?.loopId ?? job?.matchedLoopId))
     ?? state.loops.find((l) => l.isActive)
     ?? state.loops[0];
-  if (existing && (!explicitJobId || existing.jobId === explicitJobId)) return { app: existing, job, loop };
+  if (existing && (!explicitJobId || existing.jobId === explicitJobId)) {
+    const app = job && loop
+      ? { ...existing, restitchedPacket: { ...existing.restitchedPacket, screeningQa: restitchCvForJob(state.baseCv, loop, job, state.answerVault ? { vault: state.answerVault } : undefined).screeningQa } }
+      : existing;
+    return { app, job, loop };
+  }
   if (job && loop) return { app: buildFreshGuidedApp(state, job, loop), job, loop };
   if (explicitJobId || getWindowSelectedJobId()) return { app: null, job, loop };
   return { app: state.applications[0] ?? null, job, loop };

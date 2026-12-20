@@ -112,7 +112,12 @@ export function MarketingNavbar(): ReactElement {
     <header className="sticky top-0 z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
         <Link href="/" className="flex min-w-0 shrink items-center rounded-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
-          <BrandLogo variant="lockup" size="md" showDomain />
+          <span className="hidden sm:inline-flex">
+            <BrandLogo variant="lockup" size="md" showDomain />
+          </span>
+          <span className="inline-flex sm:hidden">
+            <BrandLogo variant="lockup" size="md" />
+          </span>
         </Link>
         <nav aria-label="Primary navigation" className="hidden items-center gap-5 text-sm text-ink-secondary lg:flex">
           {NAV_ANCHORS.map((item) => (

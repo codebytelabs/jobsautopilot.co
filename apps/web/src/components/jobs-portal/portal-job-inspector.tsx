@@ -3,6 +3,7 @@
 import { evaluateEligibilityGate, type EligibilityGateResult } from '@ja/core/scoring';
 import { restitchCvForJob } from '@ja/core/tailoring';
 import type {
+  AnswerVault,
   AppliedApplication,
   BaseCvProfile,
   PortalJob,
@@ -21,6 +22,7 @@ interface PortalJobInspectorProps {
   baseCv: BaseCvProfile;
   loop: ProfileLoop;
   job: PortalJob;
+  vault?: AnswerVault | undefined;
   applications?: readonly AppliedApplication[];
   onPrepare: (jobId: string) => void;
   onRequestConfirm: (jobId: string) => void;
@@ -264,11 +266,12 @@ export function PortalJobInspector({
   baseCv,
   loop,
   job,
+  vault,
   applications = [],
   onPrepare,
   onRequestConfirm,
 }: PortalJobInspectorProps): ReactElement {
-  const packet = useMemo(() => restitchCvForJob(baseCv, loop, job), [baseCv, loop, job]);
+  const packet = useMemo(() => restitchCvForJob(baseCv, loop, job, vault ? { vault } : undefined), [baseCv, loop, job, vault]);
   const eligibility = useMemo(
     () =>
       evaluateEligibilityGate({

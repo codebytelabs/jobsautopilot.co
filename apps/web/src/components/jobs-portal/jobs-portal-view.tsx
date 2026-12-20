@@ -7,7 +7,7 @@ import {
   type FitGroup,
   type RankedJobEntry,
 } from '@ja/core/scoring';
-import type { AppliedApplication, BaseCvProfile, PortalJob } from '@ja/core/types';
+import type { AnswerVault, AppliedApplication, BaseCvProfile, PortalJob } from '@ja/core/types';
 import { useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import type { CustomJobImportInput } from '../../lib/autopilot/engine-runner';
@@ -136,6 +136,7 @@ function JobsSplitPane(props: {
   entries: readonly RankedJobEntry[];
   applications: readonly AppliedApplication[];
   baseCv: BaseCvProfile;
+  vault?: AnswerVault | undefined;
   selectedEntry: RankedJobEntry | null;
   liveFetchedAt: string | null;
   onSelect: (jobId: string) => void;
@@ -148,7 +149,7 @@ function JobsSplitPane(props: {
       <div aria-label="Matched jobs list" className="min-w-0 space-y-4">
         {GROUP_ORDER.map((groupKey) => (grouped[groupKey].length > 0 ? <JobsGroupSection key={groupKey} groupKey={groupKey} items={grouped[groupKey]} applications={props.applications} selectedJobId={props.selectedEntry?.job.id ?? null} liveFetchedAt={props.liveFetchedAt} onSelect={props.onSelect} /> : null))}
       </div>
-      {props.selectedEntry ? <PortalJobInspector baseCv={props.baseCv} loop={props.selectedEntry.loop} job={props.selectedEntry.job} applications={props.applications} onPrepare={props.onPrepare} onRequestConfirm={props.onRequestConfirm} /> : null}
+      {props.selectedEntry ? <PortalJobInspector baseCv={props.baseCv} loop={props.selectedEntry.loop} job={props.selectedEntry.job} vault={props.vault} applications={props.applications} onPrepare={props.onPrepare} onRequestConfirm={props.onRequestConfirm} /> : null}
     </div>
   );
 }
@@ -175,7 +176,7 @@ export function JobsPortalView(): ReactElement {
     <div className="min-w-0 space-y-4">
       <PortalHeader filteredEntries={p.filteredEntries} />
       <PortalFilterBar filters={p.filters} loops={p.state.loops} resultCount={p.filteredEntries.length} onChange={p.setFilters} onOpenImport={() => p.setIsImportOpen(true)} />
-      {p.filteredEntries.length === 0 ? <JobsEmptyState onReset={() => p.setFilters(DEFAULT_FILTERS)} /> : <JobsSplitPane entries={p.filteredEntries} applications={p.state.applications} baseCv={p.state.baseCv} selectedEntry={p.selectedEntry} liveFetchedAt={p.liveJobs.fetchedAt} onSelect={p.setSelectedJobId} onPrepare={(id) => { p.prepareApplication(id, '1click_approved'); }} onRequestConfirm={handleRequestConfirm} />}
+      {p.filteredEntries.length === 0 ? <JobsEmptyState onReset={() => p.setFilters(DEFAULT_FILTERS)} /> : <JobsSplitPane entries={p.filteredEntries} applications={p.state.applications} baseCv={p.state.baseCv} vault={p.state.answerVault} selectedEntry={p.selectedEntry} liveFetchedAt={p.liveJobs.fetchedAt} onSelect={p.setSelectedJobId} onPrepare={(id) => { p.prepareApplication(id, '1click_approved'); }} onRequestConfirm={handleRequestConfirm} />}
       <ImportJobModal isOpen={p.isImportOpen} loops={p.state.loops} onClose={() => p.setIsImportOpen(false)} onImport={handleImport} />
       <ConfirmSubmissionDialog open={Boolean(p.confirmApp)} company={p.confirmApp?.company ?? ''} roleTitle={p.confirmApp?.roleTitle ?? ''} onCancel={() => p.setConfirmApp(null)} onConfirm={onConfirm} />
     </div>
