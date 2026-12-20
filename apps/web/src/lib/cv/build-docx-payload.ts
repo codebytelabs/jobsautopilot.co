@@ -174,9 +174,9 @@ export function buildTailoredDocxPayload(
 export function buildSampleDocxPayload(archetype: CanonicalArchetypeId): DocxResumePayload {
   const vault = { ...DEFAULT_ANSWER_VAULT };
   const baseCv: BaseCvProfile = {
-    fullName: 'Alex Rivera', headline: 'Staff Platform Engineer', location: 'Austin, TX',
-    email: 'alex.rivera@example.com', phone: '+1 (415) 555-0194',
-    linkedinUrl: 'linkedin.com/in/alexrivera', githubUrl: 'github.com/alexrivera',
+    fullName: 'Jordan Taylor', headline: 'Staff Platform Engineer', location: 'Austin, TX',
+    email: 'jordan.taylor@example.com', phone: '+1 555 010 0000',
+    linkedinUrl: 'linkedin.com/in/your-handle', githubUrl: 'github.com/your-handle',
     summary: 'Platform engineer shipping reliable distributed systems.',
     skills: ['Go', 'TypeScript', 'PostgreSQL', 'Kubernetes'],
     education: 'B.S. Computer Science, UT Austin', languages: ['English'],

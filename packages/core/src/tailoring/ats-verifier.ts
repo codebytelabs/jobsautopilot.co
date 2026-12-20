@@ -4,28 +4,15 @@ import { DEFAULT_ANSWER_VAULT } from '../types/studio-v3';
 import { compileMarkdownCv, compilePrintHtmlCv, type CvCompilerInput } from './cv-compiler';
 
 export interface CanonicalAtsScoreInput {
-  readonly expCount: number;
-  readonly totalRequiredCount: number;
-  readonly matchedRequiredCount: number;
-  readonly failedStructuralCount?: number | undefined;
+  readonly expCount: number; readonly totalRequiredCount: number;
+  readonly matchedRequiredCount: number; readonly failedStructuralCount?: number | undefined;
 }
-
 export interface BaseCvStructuralInput {
-  readonly fullName: string;
-  readonly location: string;
+  readonly fullName: string; readonly location: string;
   readonly experiences: readonly { readonly period: string; readonly bullets: readonly string[] }[];
 }
-
-export interface AtsCheck {
-  readonly label: string;
-  readonly ok: boolean;
-  readonly detail: string;
-}
-
-export interface AtsKeywordCoverage {
-  readonly matchedKeywords: readonly string[];
-  readonly missingKeywords: readonly string[];
-}
+export interface AtsCheck { readonly label: string; readonly ok: boolean; readonly detail: string; }
+export interface AtsKeywordCoverage { readonly matchedKeywords: readonly string[]; readonly missingKeywords: readonly string[]; }
 
 export interface KeywordCoverageResult {
   readonly matchedTerms: readonly string[];
@@ -63,6 +50,7 @@ export function computeCanonicalAtsScore(input: CanonicalAtsScoreInput): number 
   const matched = Math.min(total, Math.max(0, input.matchedRequiredCount));
   const penalty = Math.max(0, input.failedStructuralCount ?? 0) * 8;
   if (total === 0) return Math.max(0, Math.min(75, Math.min(75, 58 + Math.min(17, expCount * 4)) - penalty));
+  if (matched === 0) return 0;
   const coverage = matched / total;
   if (coverage === 1) return Math.max(0, Math.min(penalty > 0 ? 89 : 100, 100 - penalty));
   const raw = Math.round(Math.min(28, 20 + expCount * 2) + coverage * 62) - penalty;

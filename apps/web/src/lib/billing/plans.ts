@@ -62,7 +62,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     durationDays: null,
     stripeMode: 'subscription',
     neverAutoRenew: false,
-    description: '50 exports/mo, 3 Role Profiles, continuous 24/7 loop. Cancel in one step.',
+    description: '50 exports/mo, 3 Role Profiles, parallel discovery & prep loops. Cancel in one step.',
   },
   sprint_30d: {
     id: 'sprint_30d',

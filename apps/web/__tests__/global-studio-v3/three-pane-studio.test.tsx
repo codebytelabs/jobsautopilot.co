@@ -3,6 +3,11 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import { restitchCvForJob } from '@ja/core/tailoring';
+import { DEFAULT_ANSWER_VAULT } from '@ja/core/types';
+import {
+  applyStudioOverrides, buildCompilerBundle, computeV2RestitchBundle, extractKeywordCoverage, resolveStudioJob,
+} from '../../src/components/cv-studio/studio-derived';
 import { ThreePaneStudio } from '../../src/components/workspace-studio/three-pane-studio';
 import { AutopilotProvider } from '../../src/lib/autopilot/autopilot-provider';
 import { INITIAL_AUTOPILOT_STATE } from '../../src/lib/autopilot/seed-state';
@@ -157,5 +162,61 @@ describe('three-pane studio (GS-14)', () => {
     expect(within(menu).queryByRole('menuitem', { name: /LaTeX \(\.tex\)/i })).not.toBeInTheDocument();
     expect(within(menu).getByRole('menuitem', { name: /Download \.MD/i })).toBeInTheDocument();
     expect(within(menu).getByRole('menuitem', { name: /Guided Apply/i })).toBeInTheDocument();
+  });
+
+  it('keeps Studio ATS score identical to restitchCvForJob even when bullets are edited or trimmed', () => {
+    const baseCv = {
+      ...INITIAL_AUTOPILOT_STATE.baseCv,
+      skills: ['Python', 'PostgreSQL'],
+      experiences: INITIAL_AUTOPILOT_STATE.baseCv.experiences.map((exp, idx) =>
+        idx === 0 ? { ...exp, bullets: ['Built Kafka and Spark telemetry.', ...exp.bullets] } : exp,
+      ),
+    };
+    const loop = INITIAL_AUTOPILOT_STATE.loops[0]!;
+    const job = {
+      ...INITIAL_AUTOPILOT_STATE.jobs[0]!,
+      requiredSkills: ['Python', 'PostgreSQL', 'Kafka', 'Spark', 'Rust'],
+    };
+    const vault = DEFAULT_ANSWER_VAULT;
+    const expected = restitchCvForJob(baseCv, loop, job, { vault }).atsCompatibilityScore;
+    const { baseline, overlay } = computeV2RestitchBundle(baseCv, loop, job, '1_page_compact', vault);
+    const { exportBaseCv, effectivePacket } = applyStudioOverrides(
+      baseCv,
+      baseline,
+      {
+        bulletOverrides: { [`${baseCv.experiences[0]!.id}-b0`]: 'Added Rust and Kafka pipeline details.' },
+        hiddenBulletIds: new Set([`${baseCv.experiences[0]!.id}-b1`]),
+        aiPacket: { ...baseline, reorderedSkills: [...baseline.reorderedSkills, 'Rust'], atsCompatibilityScore: 99 },
+      },
+      overlay,
+    );
+    const { matchedKeywords, missingKeywords } = extractKeywordCoverage(baseCv, effectivePacket, job);
+    const compiled = buildCompilerBundle(
+      exportBaseCv, loop, effectivePacket, job, 'auto', 'classic_engineering', vault, '1_page_compact',
+      { matchedKeywords, missingKeywords }, baseCv,
+    );
+    expect(matchedKeywords).toEqual(['Python', 'PostgreSQL']);
+    expect(missingKeywords).toEqual(['Kafka', 'Spark', 'Rust']);
+    expect(baseline.atsCompatibilityScore).toBe(expected);
+    expect(compiled.atsReport.score).toBe(expected);
+  });
+
+  it('never flashes ATS 100/100 on reload with real jobs or empty jobs fallback', async () => {
+    const loop = { ...INITIAL_AUTOPILOT_STATE.loops[0]!, isActive: true, highlightedSkills: INITIAL_AUTOPILOT_STATE.baseCv.skills.slice(0, 6) };
+    const fallbackJob = resolveStudioJob([], loop, null);
+    expect(fallbackJob.requiredSkills).toEqual([]);
+
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...INITIAL_AUTOPILOT_STATE, loops: [loop], jobs: [] }));
+    const emptyView = renderStudio();
+    await waitFor(() => expect(screen.getByRole('button', { name: /Format check \d+\/100/i })).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: /ATS 100\/100/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Format check 100\/100/i })).not.toBeInTheDocument();
+    emptyView.unmount();
+
+    const realJob = { ...INITIAL_AUTOPILOT_STATE.jobs[0]!, requiredSkills: ['Python', 'UnmatchedSkillA', 'UnmatchedSkillB'] };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...INITIAL_AUTOPILOT_STATE, loops: [loop], jobs: [realJob] }));
+    renderStudio();
+    await waitFor(() => expect(screen.getByRole('button', { name: /ATS \d+\/100/i })).toBeInTheDocument());
+    expect(screen.queryByRole('button', { name: /ATS 100\/100/i })).not.toBeInTheDocument();
   });
 });

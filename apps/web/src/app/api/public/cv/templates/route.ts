@@ -60,7 +60,7 @@ function htmlTemplateBody(archetype: CanonicalArchetypeId, sample: ReturnType<ty
   const body = template
     .replaceAll('{{ARCHETYPE_ID}}', archetype)
     .replaceAll('{{PAPER_SIZE}}', paper)
-    .replaceAll('{{FULL_NAME}}', 'Alex Rivera')
+    .replaceAll('{{FULL_NAME}}', 'Jordan Taylor')
     .replaceAll('{{TARGET_HEADLINE}}', 'Staff Platform Engineer');
   return body.length ? body : compilePrintHtmlCv(sample);
 }

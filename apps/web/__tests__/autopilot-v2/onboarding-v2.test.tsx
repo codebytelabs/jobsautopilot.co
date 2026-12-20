@@ -91,7 +91,7 @@ describe('onboarding v2 wizard (/onboarding)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     expect(screen.getByRole('heading', { name: /4\. Hybrid Autopilot Autonomy/i })).toBeInTheDocument();
 
-    const fullRadio = screen.getByRole('radio', { name: /Full Autopilot/i });
+    const fullRadio = screen.getByRole('radio', { name: /Auto-Prep Packets/i });
     fireEvent.click(fullRadio);
     expect(fullRadio).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(screen.getByRole('button', { name: /Save & Start My Autopilot/i }));

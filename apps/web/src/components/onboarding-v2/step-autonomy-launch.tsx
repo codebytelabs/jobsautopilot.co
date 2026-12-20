@@ -25,21 +25,21 @@ interface ModeOption {
 const MODE_OPTIONS: readonly ModeOption[] = [
   {
     mode: 'dream_review',
-    title: 'Hybrid Autopilot (Recommended)',
-    badge: 'Hold 92%+ Dream Roles',
-    description: 'Prepare tailored packets for strong matches. Hold top-fit dream roles for your review in the Guided Apply Kit.',
+    title: 'Priority Hold (92%+)',
+    badge: 'Hold 92%+ Priority Roles',
+    description: "Prepare tailored packets for strong matches and hold top-fit priority roles for closer review. You always review and submit on the employer's site.",
   },
   {
     mode: 'full_autopilot',
-    title: 'Full Autopilot',
-    badge: 'Max Daily Throughput',
-    description: 'Stage tailored packets for every direct ATS match up to your daily cap. Pauses on CAPTCHAs or portal logins.',
+    title: 'Auto-Prep Packets',
+    badge: 'Max Daily Prep',
+    description: "Stage tailored packets for every direct ATS match up to your daily packet prep cap and flag login walls or complex portals for review. You always review and submit on the employer's site.",
   },
   {
     mode: 'copilot',
-    title: 'Copilot Only',
+    title: 'Manual Prep Only',
     badge: 'Manual Review',
-    description: 'Prepare tailored CVs and drafted screening answers for every match and queue them for your sign-off.',
+    description: "Prepare tailored CVs and drafted screening answers only when you queue them for review. You always review and submit on the employer's site.",
   },
 ];
 
@@ -74,7 +74,7 @@ function LaunchSummaryCard({ activeLoopsCount, countriesSummary, dailyCap }: { a
         </span>
       </div>
       <p className="mt-2 text-sm font-medium text-ink">
-        <bdi dir="ltr" className="tabular-telemetry">{activeLoopsCount}</bdi> Active Loops · {countriesSummary} · Daily Cap{' '}
+        <bdi dir="ltr" className="tabular-telemetry">{activeLoopsCount}</bdi> Active Loops · {countriesSummary} · Daily Packet Cap{' '}
         <bdi dir="ltr" className="tabular-telemetry">{dailyCap}</bdi>
       </p>
     </div>
@@ -86,7 +86,7 @@ export function StepAutonomyLaunch(props: StepAutonomyLaunchProps): ReactElement
     <section aria-labelledby="step-autonomy-heading" className="space-y-4">
       <div>
         <h2 id="step-autonomy-heading" className="text-lg font-semibold tracking-tight text-ink">4. Hybrid Autopilot Autonomy</h2>
-        <p className="text-sm text-ink-secondary">Choose how hands-off you want packet prep and Guided Apply Kits across your active Role Loops.</p>
+        <p className="text-sm text-ink-secondary">Choose how you want packet prep and Guided Apply Kits staged across your active Role Loops. You always review and submit on the employer&apos;s site.</p>
       </div>
       <ProcessingTelemetry />
       <div role="radiogroup" aria-label="Autopilot autonomy mode" className="space-y-3">

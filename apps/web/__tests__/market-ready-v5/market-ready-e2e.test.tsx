@@ -29,9 +29,10 @@ function stubWorkspaceFetch(): void {
 
 function seedStudioState(withMissingSkill = false): void {
   const jobs = withMissingSkill
-    ? INITIAL_AUTOPILOT_STATE.jobs.map((job, idx) =>
-        idx === 0 ? { ...job, requiredSkills: [...job.requiredSkills, 'Rust'] } : job,
-      )
+    ? INITIAL_AUTOPILOT_STATE.jobs.slice(0, 1).map((job) => ({
+        ...job,
+        requiredSkills: [...job.requiredSkills, 'Rust'],
+      }))
     : INITIAL_AUTOPILOT_STATE.jobs;
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...INITIAL_AUTOPILOT_STATE, jobs }));
 }

@@ -1,6 +1,7 @@
 'use client';
 
-import type { PortalJob, ProfileLoop } from '@ja/core/types';
+import { rankAndGroupJobs } from '@ja/core/scoring';
+import type { BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
 import { AtsXrayModal } from '../cv-studio/ats-xray-modal';
@@ -58,22 +59,21 @@ function syncSelectedJobGlobal(jobId: string | null): void {
   else delete win.__jaSelectedJob;
 }
 
-function useStudioPaneState(loops: readonly ProfileLoop[], jobs: readonly PortalJob[]) {
+function useStudioPaneState(baseCv: BaseCvProfile, loops: readonly ProfileLoop[], jobs: readonly PortalJob[]) {
   const defaultLoop = useMemo(() => loops.find((loop) => loop.isActive) ?? loops[0], [loops]);
   const [selectedLoop, setSelectedLoop] = useState<ProfileLoop | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [mobilePane, setMobilePane] = useState<MobilePane>('jobs');
-  const activeLoop = useMemo(() => {
-    if (!selectedLoop) return defaultLoop;
-    return loops.find((l) => l.id === selectedLoop.id) ?? selectedLoop;
-  }, [defaultLoop, loops, selectedLoop]);
-  const selectedJob = useMemo((): PortalJob | null => {
-    if (!selectedJobId) return null;
-    return jobs.find((job) => job.id === selectedJobId) ?? null;
-  }, [selectedJobId, jobs]);
+  const activeLoop = useMemo(() => (!selectedLoop ? defaultLoop : loops.find((l) => l.id === selectedLoop.id) ?? selectedLoop), [defaultLoop, loops, selectedLoop]);
+  const topRankedJob = useMemo((): PortalJob | null => {
+    if (!activeLoop || jobs.length === 0) return null;
+    return rankAndGroupJobs({ baseCv, loops: [activeLoop], jobs, explicitLoopId: activeLoop.id })[0]?.job ?? null;
+  }, [activeLoop, baseCv, jobs]);
+  const selectedJob = useMemo((): PortalJob | null => (selectedJobId ? jobs.find((job) => job.id === selectedJobId) ?? topRankedJob : topRankedJob), [selectedJobId, jobs, topRankedJob]);
+  const effectiveJobId = selectedJob?.id ?? null;
   useEffect(() => {
-    syncSelectedJobGlobal(selectedJobId);
-  }, [selectedJobId]);
+    syncSelectedJobGlobal(effectiveJobId);
+  }, [effectiveJobId]);
   const onSelectLoop = useCallback((loop: ProfileLoop): void => {
     setSelectedLoop(loop);
     setSelectedJobId(null);
@@ -84,7 +84,7 @@ function useStudioPaneState(loops: readonly ProfileLoop[], jobs: readonly Portal
     setSelectedJobId(jobId);
     setMobilePane('cv');
   }, []);
-  return { mobilePane, setMobilePane, activeLoop, selectedJob, selectedJobId, onSelectLoop, onSelectJob };
+  return { mobilePane, setMobilePane, activeLoop, selectedJob, selectedJobId: effectiveJobId, onSelectLoop, onSelectJob };
 }
 
 function resolveLiveKeywords(
@@ -159,7 +159,7 @@ function StudioXrayLayer({
 export function ThreePaneStudio(): ReactElement {
   const { state, isHydrated, confirmSkillIntoBaseCv } = useAutopilot();
   const isGuestPeek = useGuestPeek();
-  const studio = useStudioPaneState(state.loops, state.jobs);
+  const studio = useStudioPaneState(state.baseCv, state.loops, state.jobs);
   const [xrayCtx, setXrayCtx] = useState<AtsXrayContext | null>(null);
   if (isHydrated && !isWorkspaceConfigured(state)) {
     return <WorkspaceOnboardingPrompt surfaceTitle="Studio" />;

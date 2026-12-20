@@ -4,13 +4,14 @@ import {
   scoreJobAgainstLoop,
 } from '@ja/core/scoring';
 import type { BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
-import { computeKeywordCoverage, evaluateCompiledCvAts, buildScreeningAnswers, restitchCvForJob } from '@ja/core/tailoring';
+import { computeKeywordCoverage, buildScreeningAnswers, restitchCvForJob } from '@ja/core/tailoring';
 import { DEFAULT_ANSWER_VAULT } from '@ja/core/types';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AutopilotKpiStrip } from '../src/components/autopilot/autopilot-kpi-strip';
 import { LoopCard } from '../src/components/autopilot/loop-card';
 import { AutopilotProvider } from '../src/lib/autopilot/autopilot-provider';
+import { PortalJobInspector } from '../src/components/jobs-portal/portal-job-inspector';
 import { buildImportedPortalJob, findDuplicatePortalJob } from '../src/lib/autopilot/job-import';
 import { createCleanWorkspaceState } from '../src/lib/autopilot/seed-state';
 import { buildCompilerBundle, computeV2RestitchBundle, extractKeywordCoverage } from '../src/components/cv-studio/studio-derived';
@@ -26,86 +27,36 @@ import {
 
 function makeCv(skills: string[] = ['Kubernetes', 'AWS', 'Terraform', 'Go']): BaseCvProfile {
   return {
-    fullName: 'Priya Nair',
-    headline: 'Senior Platform Engineer',
-    location: 'Singapore',
-    email: 'priya@example.com',
-    summary: 'Platform engineer building Kubernetes clusters across AWS regions.',
-    skills,
-    education: 'B.Eng.',
-    languages: ['English'],
-    experiences: [{
-      id: 'exp-1',
-      roleTitle: 'Senior Platform Engineer',
-      company: 'Horizon Cloud',
-      period: '2021 — Present',
-      location: 'Singapore',
-      bullets: ['Operated Kubernetes clusters across 3 AWS regions.'],
-    }],
-    sourceFileName: 'priya.pdf',
-    updatedAt: '2026-12-20T00:00:00.000Z',
+    fullName: 'Priya Nair', headline: 'Senior Platform Engineer', location: 'Singapore', email: 'priya@example.com',
+    summary: 'Platform engineer building Kubernetes clusters across AWS regions.', skills, education: 'B.Eng.', languages: ['English'],
+    experiences: [{ id: 'exp-1', roleTitle: 'Senior Platform Engineer', company: 'Horizon Cloud', period: '2021 — Present', location: 'Singapore', bullets: ['Operated Kubernetes clusters across 3 AWS regions.'] }],
+    sourceFileName: 'priya.pdf', updatedAt: '2026-12-20T00:00:00.000Z',
   };
 }
 
 function makeLoop(overrides: Partial<ProfileLoop> = {}): ProfileLoop {
   return {
-    id: 'loop-sg',
-    name: 'Senior Platform Engineer',
-    roleTitles: ['Senior Platform Engineer', 'Infrastructure Engineer'],
-    targetCountries: ['SG', 'WORLDWIDE_REMOTE'],
-    workModes: ['remote', 'hybrid'],
-    minSalaryUsd: 140000,
-    currency: 'SGD',
-    stretchMode: 'smart_restitch',
-    autopilotMode: 'copilot',
-    dreamThreshold: 90,
-    dailyLimit: 5,
-    visaSponsorshipNeeded: false,
-    isActive: true,
-    highlightedSkills: ['Kubernetes', 'AWS'],
-    accentAngle: '',
-    stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 },
-    ...overrides,
+    id: 'loop-sg', name: 'Senior Platform Engineer', roleTitles: ['Senior Platform Engineer', 'Infrastructure Engineer'],
+    targetCountries: ['SG', 'WORLDWIDE_REMOTE'], workModes: ['remote', 'hybrid'], minSalaryUsd: 140000, currency: 'SGD',
+    stretchMode: 'smart_restitch', autopilotMode: 'copilot', dreamThreshold: 90, dailyLimit: 5, visaSponsorshipNeeded: false,
+    isActive: true, highlightedSkills: ['Kubernetes', 'AWS'], accentAngle: '',
+    stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 }, ...overrides,
   };
 }
 
 function makeJob(id: string, overrides: Partial<PortalJob> = {}): PortalJob {
   return {
-    id,
-    title: 'Platform Engineer',
-    company: 'Cloudflare',
-    location: 'Singapore',
-    countryCode: 'SG',
-    workMode: 'hybrid',
-    salaryLabel: 'Not listed',
-    salaryMinUsd: 0,
-    atsProvider: 'Greenhouse',
-    directAutoApplySupported: false,
-    hasCaptchaOrLoginWall: false,
-    visaFriendly: false,
-    verifiedActive: false,
-    postedAgo: '1h ago',
-    matchedLoopId: 'loop-sg',
-    matchScore: 0,
-    matchReasons: [],
-    requiredSkills: ['Kubernetes', 'AWS', 'Terraform'],
-    descriptionSummary: 'Scale Kubernetes and AWS infrastructure.',
-    sourceUrl: `https://boards.greenhouse.io/cloudflare/jobs/${id}`,
+    id, title: 'Platform Engineer', company: 'Cloudflare', location: 'Singapore', countryCode: 'SG', workMode: 'hybrid',
+    salaryLabel: 'Not listed', salaryMinUsd: 0, atsProvider: 'Greenhouse', directAutoApplySupported: false,
+    hasCaptchaOrLoginWall: false, visaFriendly: false, verifiedActive: false, postedAgo: '1h ago', matchedLoopId: 'loop-sg',
+    matchScore: 0, matchReasons: [], requiredSkills: ['Kubernetes', 'AWS', 'Terraform'],
+    descriptionSummary: 'Scale Kubernetes and AWS infrastructure.', sourceUrl: `https://boards.greenhouse.io/cloudflare/jobs/${id}`,
     status: 'discovered',
     posting: {
-      sourceKind: 'official_ats',
-      postingKey: `greenhouse:cloudflare:${id}`,
-      applyUrl: `https://boards.greenhouse.io/cloudflare/jobs/${id}`,
-      checkedAt: '2026-12-20T10:00:00.000Z',
-      publication: 'listed',
-      workMode: 'hybrid',
-      countryCodes: ['SG'],
-      remoteEligibility: { kind: 'unknown', countryCodes: [] },
-      sponsorship: 'unknown',
-      salary: null,
-      publishedAt: '2026-12-20T09:00:00.000Z',
-    },
-    ...overrides,
+      sourceKind: 'official_ats', postingKey: `greenhouse:cloudflare:${id}`, applyUrl: `https://boards.greenhouse.io/cloudflare/jobs/${id}`,
+      checkedAt: '2026-12-20T10:00:00.000Z', publication: 'listed', workMode: 'hybrid', countryCodes: ['SG'],
+      remoteEligibility: { kind: 'unknown', countryCodes: [] }, sponsorship: 'unknown', salary: null, publishedAt: '2026-12-20T09:00:00.000Z',
+    }, ...overrides,
   };
 }
 
@@ -306,5 +257,51 @@ describe('UAT-4 Honest denominators, workMode parsing & counter sync', () => {
     });
     expect(screen.getByText('Matched').parentElement).toHaveTextContent('6');
     window.localStorage.clear();
+  });
+
+  it('prevents Work-Auth Clear contradiction in PortalJobInspector and keeps pasted SG onsite free of remote/hybrid labels', () => {
+    const cv = makeCv(['Python', 'Linux']);
+    const loop = makeLoop({ targetCountries: ['SG'], visaSponsorshipNeeded: false, workModes: ['remote', 'hybrid'] });
+    const vaultNeedsSponsor = { ...DEFAULT_ANSWER_VAULT, workAuthByCountry: { SG: { authorizedNow: true, needsSponsorship: true, attestedAt: '2026-12-20T00:00:00.000Z' } } };
+    const ws = { ...createCleanWorkspaceState(cv, [loop]), answerVault: vaultNeedsSponsor };
+
+    const pastedA = buildImportedPortalJob(ws, {
+      url: '', title: 'Network Engineer', company: 'SingTel', location: '', loopId: loop.id, workMode: 'unknown',
+      description: 'Location: Singapore\nThis is an on-site role based in our Singapore office. You may interact with remote teams and hybrid cloud stacks.',
+    });
+    expect(pastedA.workMode).toBe('onsite');
+    expect(pastedA.posting?.workMode).toBe('onsite');
+    expect(pastedA.countryCode).toBe('SG');
+    expect(pastedA.posting?.countryCodes).toEqual(['SG']);
+    expect(pastedA.location).toBe('Singapore (Onsite)');
+    expect(pastedA.matchReasons.join(' ').toLowerCase()).not.toContain('remote');
+    expect(pastedA.matchReasons.join(' ').toLowerCase()).not.toContain('hybrid');
+
+    const pastedB = buildImportedPortalJob(ws, {
+      url: '', title: 'Systems Engineer', company: 'DBS', location: 'Singapore — On-site', loopId: loop.id,
+      description: 'Office-based 100% onsite role with hybrid cloud infrastructure.',
+    });
+    expect(pastedB.workMode).toBe('onsite');
+    expect(pastedB.posting?.workMode).toBe('onsite');
+    expect(pastedB.countryCode).toBe('SG');
+
+    render(<PortalJobInspector baseCv={cv} loop={loop} job={pastedA} vault={vaultNeedsSponsor} onPrepare={() => {}} onRequestConfirm={() => {}} />);
+    const gate = screen.getByRole('region', { name: 'Work-Auth and Eligibility Gate' });
+    expect(gate).not.toHaveTextContent('Work-Auth Clear');
+    expect(gate).toHaveTextContent('Sponsorship Unverified');
+    expect(gate).toHaveTextContent('SG attestation');
+    expect(screen.getByText('Onsite')).toBeInTheDocument();
+  });
+
+  it('shows Work-Auth Clear in PortalJobInspector only when Answer Vault confirms domestic authorization without sponsorship', () => {
+    const cv = makeCv(['Kubernetes', 'AWS']);
+    const loop = makeLoop({ targetCountries: ['SG'], visaSponsorshipNeeded: false });
+    const job = makeJob('sg-clear', { workMode: 'onsite', location: 'Singapore (Onsite)', posting: { ...makeJob('sg-clear').posting!, workMode: 'onsite', countryCodes: ['SG'] } });
+    const clearVault = { ...DEFAULT_ANSWER_VAULT, workAuthByCountry: { SG: { authorizedNow: true, needsSponsorship: false, attestedAt: '2026-12-20T00:00:00.000Z' } } };
+    const { rerender } = render(<PortalJobInspector baseCv={cv} loop={loop} job={job} vault={DEFAULT_ANSWER_VAULT} onPrepare={() => {}} onRequestConfirm={() => {}} />);
+    expect(screen.getByRole('region', { name: 'Work-Auth and Eligibility Gate' })).not.toHaveTextContent('Work-Auth Clear');
+    expect(screen.getByRole('region', { name: 'Work-Auth and Eligibility Gate' })).toHaveTextContent('Work-Auth Unconfirmed');
+    rerender(<PortalJobInspector baseCv={cv} loop={loop} job={job} vault={clearVault} onPrepare={() => {}} onRequestConfirm={() => {}} />);
+    expect(screen.getByRole('region', { name: 'Work-Auth and Eligibility Gate' })).toHaveTextContent('Work-Auth Clear');
   });
 });

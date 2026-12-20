@@ -28,7 +28,7 @@ export interface CustomJobImportInput {
 const HYBRID_LOC_RE = /\bhybrid\b(?!\s+(?:cloud|infrastructure|architecture|environment|database|system|platform|network|data|ai|ml|storage))/i;
 const REMOTE_LOC_RE = /\bremote\b(?!\s+(?:troubleshooting|support|teams?|access|desktop|management|monitoring|sessions?|diagnostics?|endpoint|office|offices|workforce))/i;
 const HYBRID_JD_RE = /\b(hybrid\s+(?:work|role|schedule|model|position|arrangement|policy)|(?:\d+\s*)?days?\s*(?:a|per|\/)\s*(?:week|wk)\s+in\s+(?:the\s+)?office|days\s+in\s+office|in[- ]office\s+and\s+remote|remote\s+and\s+in[- ]office)\b/i;
-const ONSITE_RE = /\b(on[- ]?site|in[- ]office|in\s+office|in[- ]person|(?:work|based)\s+(?:in|from|out\s+of)\s+(?:our|the)\s+[\w\s,]{0,25}office|full[- ]?time\s+in\s+(?:our|the)\s+office)\b/i;
+const ONSITE_RE = /\b(on[- ]?site|in[- ]office|in\s+office|in[- ]person|office[- ]based|(?:100%|fully)\s+on[- ]?site|singapore\s+office|(?:work|based)\s+(?:in|from|out\s+of)\s+(?:our|the)\s+[\w\s,]{0,25}office|full[- ]?time\s+in\s+(?:our|the)\s+office)\b/i;
 const REMOTE_JD_RE = /\b(100%\s*remote|fully\s+remote|remote[- ]first|remote\s*\(|all[- ]remote|work\s+from\s+(?:home|anywhere))\b/i;
 
 function escapeSkillRegex(value: string): string {
@@ -91,12 +91,13 @@ function detectExplicitWorkMode(
   description: string,
   override?: PostingEvidence['workMode'],
 ): PostingEvidence['workMode'] {
-  if (override) return override;
+  if (override && override !== 'unknown') return override;
   if (ONSITE_RE.test(location)) return 'onsite';
   if (HYBRID_LOC_RE.test(location)) return 'hybrid';
+  if (REMOTE_LOC_RE.test(location)) return 'remote';
+  if (ONSITE_RE.test(description) && !HYBRID_JD_RE.test(description)) return 'onsite';
   if (HYBRID_JD_RE.test(description)) return 'hybrid';
-  if (ONSITE_RE.test(description)) return 'onsite';
-  if (REMOTE_LOC_RE.test(location) || REMOTE_JD_RE.test(description)) return 'remote';
+  if (REMOTE_JD_RE.test(description)) return 'remote';
   return 'unknown';
 }
 
@@ -212,6 +213,6 @@ export function buildImportedPortalJob(state: AutopilotWorkspaceState, input: Cu
     descriptionSummary: safeDesc || `Imported role at ${safeCompany}.`,
     sourceUrl: safeUrl, status: 'discovered', posting,
   };
-  const match = scoreJobAgainstLoop(state.baseCv, loop, draft);
+  const match = scoreJobAgainstLoop(state.baseCv, loop, draft, state.answerVault);
   return { ...draft, matchScore: match.score, matchReasons: match.reasons };
 }

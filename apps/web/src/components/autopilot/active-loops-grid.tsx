@@ -58,7 +58,7 @@ function QuickLoopInputs({ draft, onChange }: { draft: QuickDraftState; onChange
           value={draft.mode} onChange={(e) => onChange({ ...draft, mode: e.target.value as AutopilotMode })}
           aria-label="Autonomy mode" className="min-h-9 flex-1 rounded-md border border-border bg-canvas px-2 text-xs text-ink"
         >
-          <option value="full_autopilot">Full Autopilot</option>
+          <option value="full_autopilot">Auto-Prep Packets</option>
           <option value="dream_review">Dream Hold 92%+</option>
           <option value="copilot">Copilot Only</option>
         </select>

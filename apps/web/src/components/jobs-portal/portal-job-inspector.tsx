@@ -28,18 +28,25 @@ interface PortalJobInspectorProps {
   onRequestConfirm: (jobId: string) => void;
 }
 
+function formatWorkModeBadge(job: PortalJob): string | null {
+  const mode = job.posting?.workMode ?? job.workMode;
+  if (mode === 'onsite') return 'Onsite';
+  if (mode === 'hybrid') return 'Hybrid';
+  if (mode === 'remote') return 'Remote';
+  return null;
+}
+
 function InspectorHeader({ job, loop }: { job: PortalJob; loop: ProfileLoop }): ReactElement {
   const matchTone = getMatchTone(job.matchScore);
+  const workModeBadge = formatWorkModeBadge(job);
   return (
     <header className="border-b border-border p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
             <span className="font-semibold text-ink">{job.company}</span>
-            <span>·</span>
-            <span>{job.atsProvider}</span>
-            <span>·</span>
-            <span className="break-words">{job.location}</span>
+            <span>·</span><span>{job.atsProvider}</span>
+            <span>·</span><span className="break-words">{job.location}</span>
           </div>
           <h2 className="mt-1 break-words font-sans text-lg font-semibold tracking-tight text-ink">{job.title}</h2>
         </div>
@@ -49,13 +56,11 @@ function InspectorHeader({ job, loop }: { job: PortalJob; loop: ProfileLoop }): 
       </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
         <span className="rounded bg-cobalt-tint px-2 py-0.5 font-medium text-cobalt">Loop: {loop.name}</span>
-        <bdi dir="ltr" className="tabular-telemetry rounded border border-border bg-surface-subtle px-2 py-0.5 text-ink">
-          {job.salaryLabel}
-        </bdi>
+        {workModeBadge ? <span className="rounded border border-border bg-surface-subtle px-2 py-0.5 font-medium text-ink">{workModeBadge}</span> : null}
+        <bdi dir="ltr" className="tabular-telemetry rounded border border-border bg-surface-subtle px-2 py-0.5 text-ink">{job.salaryLabel}</bdi>
         <span className="rounded bg-emerald-tint px-2 py-0.5 font-medium text-emerald">✓ 100% Grounded in Your CV</span>
         <a href={job.sourceUrl} target="_blank" rel="noreferrer" className="ms-auto inline-flex items-center gap-1 text-xs font-medium text-ink-secondary hover:text-ink">
-          <span>Role Post</span>
-          <ExternalLink className="size-3" aria-hidden="true" />
+          <span>Role Post</span><ExternalLink className="size-3" aria-hidden="true" />
         </a>
       </div>
     </header>
@@ -63,38 +68,18 @@ function InspectorHeader({ job, loop }: { job: PortalJob; loop: ProfileLoop }): 
 }
 
 function getEligibilityTone(result: EligibilityGateResult): {
-  containerClass: string;
-  badgeClass: string;
-  Icon: typeof ShieldCheck;
+  containerClass: string; badgeClass: string; Icon: typeof ShieldCheck;
 } {
-  if (result.status === 'fail') {
-    return {
-      containerClass: 'border-crimson-border bg-crimson-tint',
-      badgeClass: 'text-crimson',
-      Icon: ShieldAlert,
-    };
-  }
-  if (result.status === 'pass') {
-    return {
-      containerClass: 'border-emerald-border bg-emerald-tint',
-      badgeClass: 'text-emerald',
-      Icon: ShieldCheck,
-    };
-  }
+  if (result.status === 'fail') return { containerClass: 'border-crimson-border bg-crimson-tint', badgeClass: 'text-crimson', Icon: ShieldAlert };
+  if (result.status === 'pass') return { containerClass: 'border-emerald-border bg-emerald-tint', badgeClass: 'text-emerald', Icon: ShieldCheck };
   if (result.status === 'unverified') {
     return {
-      containerClass: result.highRiskSector
-        ? 'border-amber-border bg-amber-tint'
-        : 'border-border bg-surface-subtle',
+      containerClass: result.highRiskSector ? 'border-amber-border bg-amber-tint' : 'border-border bg-surface-subtle',
       badgeClass: result.highRiskSector ? 'text-amber' : 'text-ink-secondary',
       Icon: AlertTriangle,
     };
   }
-  return {
-    containerClass: 'border-border bg-surface-subtle',
-    badgeClass: 'text-ink-secondary',
-    Icon: ShieldCheck,
-  };
+  return { containerClass: 'border-border bg-surface-subtle', badgeClass: 'text-ink-secondary', Icon: ShieldCheck };
 }
 
 function EligibilityGateBanner({ result }: { result: EligibilityGateResult }): ReactElement {
@@ -272,17 +257,16 @@ export function PortalJobInspector({
   onRequestConfirm,
 }: PortalJobInspectorProps): ReactElement {
   const packet = useMemo(() => restitchCvForJob(baseCv, loop, job, vault ? { vault } : undefined), [baseCv, loop, job, vault]);
-  const eligibility = useMemo(
-    () =>
-      evaluateEligibilityGate({
-        jobText: `${job.title}. ${job.descriptionSummary}`,
-        jobCountryCode: job.countryCode,
-        visaFriendlyFlag: job.visaFriendly,
-        candidateNeedsSponsorship: loop.visaSponsorshipNeeded,
-        ...(loop.visaSponsorshipNeeded ? {} : { authorizedCountries: loop.targetCountries }),
-      }),
-    [job, loop],
-  );
+  const eligibility = useMemo(() => evaluateEligibilityGate({
+    jobText: `${job.title}. ${job.descriptionSummary}`,
+    jobCountryCode: job.countryCode,
+    evidencedCountryCodes: job.posting?.countryCodes,
+    jobWorkMode: job.posting?.workMode ?? job.workMode,
+    visaFriendlyFlag: job.posting ? job.posting.sponsorship === 'offered' : job.visaFriendly,
+    sponsorshipEvidence: job.posting ? job.posting.sponsorship : (job.visaFriendly ? 'offered' : 'unknown'),
+    candidateNeedsSponsorship: loop.visaSponsorshipNeeded,
+    workAuthByCountry: vault?.workAuthByCountry ?? {},
+  }), [job, loop, vault]);
 
   return (
     <article aria-label={`Job inspector for ${job.title} at ${job.company}`} className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface">

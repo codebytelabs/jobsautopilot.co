@@ -1,5 +1,5 @@
-import type { BaseCvProfile, PortalJob, ProfileLoop } from '../types/autopilot';
-import { evaluateEligibilityGate, type EligibilityGateResult } from './eligibility-gate';
+import type { AnswerVault, BaseCvProfile, PortalJob, ProfileLoop } from '../types/autopilot';
+import { evaluateEligibilityGate, type EligibilityGateInput, type EligibilityGateResult } from './eligibility-gate';
 import { evaluatePostingGeography, type PostingGeographyEvaluation } from './location-match';
 
 export type RoleFamily =
@@ -225,10 +225,35 @@ function buildReasons(
   return [familyReason, skillReason, `${ctx.geography.locationLabel}${sponsorSuffix}`];
 }
 
+function buildEligibilityInput(
+  loop: ProfileLoop,
+  job: PortalJob,
+  geography: PostingGeographyEvaluation,
+  sponsorship: 'offered' | 'not_offered' | 'unknown',
+  vault?: AnswerVault,
+): EligibilityGateInput {
+  return {
+    jobText: `${job.title}. ${job.descriptionSummary}`,
+    jobCountryCode: geography.countryCodes[0] ?? job.countryCode,
+    visaFriendlyFlag: job.posting ? sponsorship === 'offered' : job.visaFriendly,
+    sponsorshipEvidence: sponsorship,
+    candidateNeedsSponsorship: loop.visaSponsorshipNeeded,
+    ...(loop.visaSponsorshipNeeded ? {} : { authorizedCountries: loop.targetCountries }),
+    ...(vault
+      ? {
+          workAuthByCountry: vault.workAuthByCountry ?? {},
+          evidencedCountryCodes: job.posting?.countryCodes ?? geography.countryCodes,
+          jobWorkMode: job.posting?.workMode ?? job.workMode,
+        }
+      : {}),
+  };
+}
+
 export function scoreJobAgainstLoop(
   baseCv: BaseCvProfile,
   loop: ProfileLoop,
   job: PortalJob,
+  vault?: AnswerVault,
 ): LoopMatchResult {
   const { verifiedSkills, requiredCount } = collectVerifiedJobSkills(baseCv, job);
   const loopFamily = classifyLoopFamily(loop);
@@ -247,14 +272,7 @@ export function scoreJobAgainstLoop(
   };
   const score = computeScore(ctx);
   const reasons = buildReasons(ctx, loopFamily, jobFamily);
-  const eligibility = evaluateEligibilityGate({
-    jobText: `${job.title}. ${job.descriptionSummary}`,
-    jobCountryCode: geography.countryCodes[0] ?? job.countryCode,
-    visaFriendlyFlag: job.posting ? sponsorship === 'offered' : job.visaFriendly,
-    sponsorshipEvidence: sponsorship,
-    candidateNeedsSponsorship: loop.visaSponsorshipNeeded,
-    ...(loop.visaSponsorshipNeeded ? {} : { authorizedCountries: loop.targetCountries }),
-  });
+  const eligibility = evaluateEligibilityGate(buildEligibilityInput(loop, job, geography, sponsorship, vault));
   return {
     score,
     reasons,

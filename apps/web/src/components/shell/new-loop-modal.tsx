@@ -10,7 +10,7 @@ import { CurrencySelector } from '../global-inputs/currency-selector';
 import { GlobalLocationPicker } from '../global-inputs/global-location-picker';
 
 const STRETCH_MODES: readonly [StretchMode, string][] = [['strict', 'Strict Match'], ['smart_restitch', 'Smart Re-Stitch'], ['stretch_pivot', 'Stretch Pivot']];
-const AUTOPILOT_MODES: readonly [AutopilotMode, string][] = [['full_autopilot', 'Full Autopilot'], ['dream_review', 'Dream Hold (92%+)'], ['copilot', 'Copilot Only']];
+const AUTOPILOT_MODES: readonly [AutopilotMode, string][] = [['full_autopilot', 'Auto-Prep Packets'], ['dream_review', 'Dream Hold (92%+)'], ['copilot', 'Copilot Only']];
 
 interface LoopFormDraft {
   name: string;

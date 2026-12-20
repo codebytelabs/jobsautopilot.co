@@ -1,4 +1,4 @@
-import type { BaseCvProfile, PortalJob, ProfileLoop } from '../types/autopilot';
+import type { AnswerVault, BaseCvProfile, PortalJob, ProfileLoop } from '../types/autopilot';
 import type { EligibilityGateResult } from './eligibility-gate';
 import { evaluatePostingGeography } from './location-match';
 import { scoreJobAgainstLoop } from './loop-matcher';
@@ -38,6 +38,7 @@ export interface RankJobsInput {
   loops: readonly ProfileLoop[];
   jobs: readonly PortalJob[];
   explicitLoopId?: string;
+  vault?: AnswerVault | undefined;
 }
 
 export interface GroupedRankedJobs {
@@ -88,8 +89,8 @@ function classifyFitGroup(
   return { group: 'target_fit', groupReasons: [] };
 }
 
-function evaluateEntry(baseCv: BaseCvProfile, loop: ProfileLoop, job: PortalJob): RankedJobEntry {
-  const match = scoreJobAgainstLoop(baseCv, loop, job);
+function evaluateEntry(baseCv: BaseCvProfile, loop: ProfileLoop, job: PortalJob, vault?: AnswerVault): RankedJobEntry {
+  const match = scoreJobAgainstLoop(baseCv, loop, job, vault);
   const { group, groupReasons } = classifyFitGroup(job, loop, match);
   const requiredCount = match.requiredCount ?? job.requiredSkills.length;
   const eligibility: EligibilityGateResult = match.eligibility ?? {
@@ -133,15 +134,16 @@ export function selectBestLoopForJob(
   loops: readonly ProfileLoop[],
   job: PortalJob,
   explicitLoopId?: string,
+  vault?: AnswerVault,
 ): RankedJobEntry | null {
   if (loops.length === 0) return null;
   if (explicitLoopId && explicitLoopId !== 'all') {
     const explicit = loops.find((l) => l.id === explicitLoopId);
-    if (explicit) return evaluateEntry(baseCv, explicit, job);
+    if (explicit) return evaluateEntry(baseCv, explicit, job, vault);
   }
   const active = loops.filter((l) => l.isActive);
   const candidates = active.length > 0 ? active : loops;
-  const evaluated = candidates.map((loop) => evaluateEntry(baseCv, loop, job));
+  const evaluated = candidates.map((loop) => evaluateEntry(baseCv, loop, job, vault));
   evaluated.sort((a, b) => {
     const cmp = compareEntries(a, b);
     if (cmp !== 0) return cmp;
@@ -153,7 +155,7 @@ export function selectBestLoopForJob(
 export function rankAndGroupJobs(input: RankJobsInput): RankedJobEntry[] {
   const entries: RankedJobEntry[] = [];
   for (const job of input.jobs) {
-    const best = selectBestLoopForJob(input.baseCv, input.loops, job, input.explicitLoopId);
+    const best = selectBestLoopForJob(input.baseCv, input.loops, job, input.explicitLoopId, input.vault);
     if (best) entries.push(best);
   }
   entries.sort(compareEntries);

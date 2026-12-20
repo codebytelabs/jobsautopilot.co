@@ -1,10 +1,11 @@
 'use client';
 
-import type { ActionHoldReason, AppliedApplication } from '@ja/core/types';
+import { restitchCvForJob } from '@ja/core/tailoring';
+import type { ActionHoldReason, AnswerVault, AppliedApplication, BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
 import { getMatchTone } from '@ja/ui';
 import { ArrowUpRight, CheckCircle2, Eye, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type ReactElement } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { isLiveJob } from '../../lib/autopilot/live-jobs';
 import { ConfirmSubmissionDialog } from '../applied/confirm-submission-dialog';
@@ -28,7 +29,28 @@ function getHoldMeta(reason: ActionHoldReason | undefined, score: number): HoldM
   return { label: `Dream Role ${score}%`, pillClass: 'bg-amber-tint text-amber', viaMode: '1click_approved' };
 }
 
-function HoldCardHeader({ app, meta }: { app: AppliedApplication; meta: HoldMeta }): ReactElement {
+interface LivePacketAts {
+  score: number;
+  isSnapshot: boolean;
+}
+
+function resolveLivePacketAts(
+  app: AppliedApplication,
+  baseCv: BaseCvProfile,
+  loops: readonly ProfileLoop[],
+  jobs: readonly PortalJob[],
+  vault: AnswerVault | undefined,
+): LivePacketAts {
+  const job = jobs.find((item) => item.id === app.jobId);
+  const loop = loops.find((item) => item.id === app.loopId) ?? loops[0];
+  if (!job || !loop) return { score: app.restitchedPacket.atsCompatibilityScore, isSnapshot: true };
+  return {
+    score: restitchCvForJob(baseCv, loop, job, vault ? { vault } : undefined).atsCompatibilityScore,
+    isSnapshot: false,
+  };
+}
+
+function HoldCardHeader({ app, meta, ats }: { app: AppliedApplication; meta: HoldMeta; ats: LivePacketAts }): ReactElement {
   return (
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="min-w-0">
@@ -41,9 +63,14 @@ function HoldCardHeader({ app, meta }: { app: AppliedApplication; meta: HoldMeta
         </div>
         <h3 className="mt-1 font-sans text-sm font-semibold tracking-tight text-ink">{app.roleTitle}</h3>
       </div>
-      <span className={`tabular-telemetry rounded-md border px-2 py-1 text-xs font-semibold ${getMatchTone(app.matchScore).className}`}>
-        <bdi dir="ltr">{app.matchScore}%</bdi> match
-      </span>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className={`tabular-telemetry rounded-md border px-2 py-1 text-xs font-semibold ${getMatchTone(app.matchScore).className}`}>
+          <bdi dir="ltr">{app.matchScore}%</bdi> match
+        </span>
+        <span className={`tabular-telemetry rounded-md border px-2 py-1 text-xs font-semibold ${ats.score >= 85 ? 'border-emerald/30 bg-emerald-tint text-emerald' : 'border-amber/40 bg-amber-tint text-amber'}`}>
+          {ats.isSnapshot ? 'Saved snapshot ATS ' : 'ATS '}<bdi dir="ltr">{ats.score}%</bdi>
+        </span>
+      </div>
     </div>
   );
 }
@@ -103,10 +130,12 @@ function HoldCardActions({
 
 function HoldApplicationCard({
   app,
+  ats,
   liveUrl,
   onReview,
 }: {
   app: AppliedApplication;
+  ats: LivePacketAts;
   liveUrl: string | null;
   onReview: (app: AppliedApplication) => void;
 }): ReactElement {
@@ -115,7 +144,7 @@ function HoldApplicationCard({
 
   return (
     <article className="space-y-3 rounded-xl border border-border bg-canvas p-4 hover:border-border-strong">
-      <HoldCardHeader app={app} meta={meta} />
+      <HoldCardHeader app={app} meta={meta} ats={ats} />
       <HoldCardSnippet snippet={bulletSnippet} />
       <HoldCardActions app={app} liveUrl={liveUrl} onReview={onReview} />
     </article>
@@ -126,6 +155,10 @@ export function ActionHoldTray(): ReactElement {
   const { state, confirmExternalSubmission } = useAutopilot();
   const [confirmApp, setConfirmApp] = useState<AppliedApplication | null>(null);
   const heldItems = state.applications.filter((app) => app.stage === 'needs_1click');
+  const atsByAppId = useMemo(
+    () => new Map(heldItems.map((app) => [app.id, resolveLivePacketAts(app, state.baseCv, state.loops, state.jobs, state.answerVault)])),
+    [heldItems, state.baseCv, state.loops, state.jobs, state.answerVault],
+  );
   const liveUrlFor = (jobId: string): string | null => {
     const job = state.jobs.find((j) => j.id === jobId);
     return job && isLiveJob(job) ? job.sourceUrl : null;
@@ -146,7 +179,7 @@ export function ActionHoldTray(): ReactElement {
           <span>All caught up — no prepared packets awaiting review.</span>
         </div>
       ) : (
-        <div className="space-y-3">{heldItems.map((app) => <HoldApplicationCard key={app.id} app={app} liveUrl={liveUrlFor(app.jobId)} onReview={setConfirmApp} />)}</div>
+        <div className="space-y-3">{heldItems.map((app) => <HoldApplicationCard key={app.id} app={app} ats={atsByAppId.get(app.id) ?? { score: app.restitchedPacket.atsCompatibilityScore, isSnapshot: true }} liveUrl={liveUrlFor(app.jobId)} onReview={setConfirmApp} />)}</div>
       )}
       <ConfirmSubmissionDialog open={Boolean(confirmApp)} company={confirmApp?.company ?? ''} roleTitle={confirmApp?.roleTitle ?? ''} onCancel={() => setConfirmApp(null)} onConfirm={onConfirm} />
     </section>

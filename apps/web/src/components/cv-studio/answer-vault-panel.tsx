@@ -178,8 +178,8 @@ function VaultLinkFields({
 }): ReactElement {
   return (
     <>
-      <Field id="vault-linkedin" label="LinkedIn URL" value={vault.linkedinUrl} onChange={(linkedinUrl) => patch({ linkedinUrl })} />
-      <Field id="vault-github" label="GitHub URL" value={vault.githubUrl} onChange={(githubUrl) => patch({ githubUrl })} />
+      <Field id="vault-linkedin" label="LinkedIn URL" value={vault.linkedinUrl} placeholder="https://linkedin.com/in/your-handle" onChange={(linkedinUrl) => patch({ linkedinUrl })} />
+      <Field id="vault-github" label="GitHub URL" value={vault.githubUrl} placeholder="https://github.com/your-handle" onChange={(githubUrl) => patch({ githubUrl })} />
       <Field
         id="vault-cefr"
         label="CEFR languages summary"
@@ -200,10 +200,10 @@ function VaultContactHeaderFields({ email, phone, portfolioUrl, onPatchCv, patch
 }): ReactElement {
   return (
     <div className="grid grid-cols-1 gap-2.5 rounded-lg border border-border bg-surface-subtle p-3 sm:grid-cols-2">
-      <Field id="vault-cv-email" label="CV Header Email" value={email} placeholder="alex@example.com" onChange={(v) => onPatchCv({ email: v })} />
-      <Field id="vault-cv-phone" label="CV Header Phone" value={phone} placeholder="+1 (415) 555-0194" onChange={(v) => onPatchCv({ phone: v })} />
+      <Field id="vault-cv-email" label="CV Header Email" value={email} placeholder="you@example.com" onChange={(v) => onPatchCv({ email: v })} />
+      <Field id="vault-cv-phone" label="CV Header Phone" value={phone} placeholder="+65 9000 0000 or +1 555 010 0000" onChange={(v) => onPatchCv({ phone: v })} />
       <div className="sm:col-span-2">
-        <Field id="vault-portfolio" label="Portfolio / Personal Site" value={portfolioUrl} placeholder="https://alexrivera.dev" onChange={(v) => patchVault({ portfolioUrl: v })} />
+        <Field id="vault-portfolio" label="Portfolio / Personal Site" value={portfolioUrl} placeholder="https://your-portfolio.example" onChange={(v) => patchVault({ portfolioUrl: v })} />
       </div>
     </div>
   );

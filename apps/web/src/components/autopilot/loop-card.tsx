@@ -11,7 +11,7 @@ import { countConfirmedSubmissionsForLoop } from '../../lib/autopilot/submission
 import { useOptionalEntitlement } from '../../lib/billing/entitlement-provider';
 
 const MODE_OPTIONS: Array<{ value: AutopilotMode; label: string }> = [
-  { value: 'full_autopilot', label: 'Full Autopilot' },
+  { value: 'full_autopilot', label: 'Auto-Prep Packets' },
   { value: 'dream_review', label: 'Dream Hold' },
   { value: 'copilot', label: 'Copilot' },
 ];

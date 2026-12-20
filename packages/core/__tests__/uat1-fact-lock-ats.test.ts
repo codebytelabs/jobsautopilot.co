@@ -187,7 +187,8 @@ describe('UAT-1 honest computeAtsScore', () => {
     const allFive = computeAtsScore(4, job5, 4, 5); // 100%
     const emptyReq = computeAtsScore(6, makeJob([]), 0, 0);
 
-    expect(zeroMatch).toBeLessThan(50);
+    expect(zeroMatch).toBe(0);
+    expect(computeCanonicalAtsScore({ expCount: 4, totalRequiredCount: 5, matchedRequiredCount: 0, failedStructuralCount: 0 })).toBe(0);
     expect(twoOfFive).toBeLessThanOrEqual(68);
     expect(twoOfFive).toBeGreaterThanOrEqual(45);
     expect(threeOfFive).toBeLessThanOrEqual(78);
@@ -227,5 +228,23 @@ describe('UAT-1 honest computeAtsScore', () => {
     const unknownWw = { ...makeJob(['Python']), countryCode: 'WW', workMode: 'onsite' as const, location: 'Location not specified' };
     expect(evaluatePostingGeography(loop, unknownWw).locationLabel).not.toContain('(WW)');
     expect(evaluatePostingGeography(loop, unknownWw).locationLabel).toContain('location unknown');
+  });
+
+  it('returns <= 75 and never 100 when evaluateCompiledCvAts has no JD coverage', () => {
+    const cv = makeInfraCv();
+    const loop: ProfileLoop = {
+      id: 'loop-infra', name: 'Infra', roleTitles: ['Infrastructure Engineer'], targetCountries: ['SG'],
+      workModes: ['remote'], minSalaryUsd: 140000, currency: 'SGD', stretchMode: 'smart_restitch',
+      autopilotMode: 'copilot', dreamThreshold: 90, dailyLimit: 5, visaSponsorshipNeeded: false,
+      isActive: true, highlightedSkills: ['AWS', 'Terraform'], accentAngle: '',
+      stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 },
+    };
+    const packet = restitchCvForJob(cv, loop, makeJob([]), { vault: DEFAULT_ANSWER_VAULT });
+    const noJdEval = evaluateCompiledCvAts(
+      { baseCv: cv, loop, packet, archetype: 'apac_metrics_a4', theme: 'classic_engineering', vault: DEFAULT_ANSWER_VAULT },
+      undefined,
+    );
+    expect(noJdEval.score).toBeLessThanOrEqual(75);
+    expect(noJdEval.score).not.toBe(100);
   });
 });

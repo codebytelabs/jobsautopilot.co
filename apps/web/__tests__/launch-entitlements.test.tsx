@@ -440,7 +440,7 @@ describe('LR-04 honest Free Explorer copy & BillingShell split', () => {
 
     const { container } = render(<BillingShell />);
     await waitFor(() => {
-      expect(container.textContent).toMatch(/1\/3\s+exports used on\s+Free Explorer/);
+      expect(container.textContent).toMatch(/1 of 3 used · 2 free exports left on\s+Free Explorer/);
     });
     expect(screen.getByText(/Guest allowance is tracked per browser/i)).toBeInTheDocument();
     expect(screen.getByText(/Viewing billing never starts a trial or debits quota/i)).toBeInTheDocument();

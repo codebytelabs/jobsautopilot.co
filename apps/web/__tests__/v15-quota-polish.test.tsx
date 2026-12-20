@@ -113,6 +113,7 @@ describe('V15-05 Unified 3-free guest export model', () => {
       expect(screen.getByRole('dialog')).toBeInTheDocument();
     });
     expect(screen.getByText(/3\/3 free watermark-free exports used/i)).toBeInTheDocument();
+    expect(screen.getByText(/3 of 3 free exports used \(0 left\)/i)).toBeInTheDocument();
   });
 });
 
@@ -141,7 +142,7 @@ describe('V15-05 Quota labels, free profile cap & KPI accuracy', () => {
     );
 
     await waitFor(() => {
-      expect(container.textContent).toMatch(/2\/3\s+free exports/i);
+      expect(container.textContent).toMatch(/2\/3\s+free exports left/i);
     });
     expect(container.textContent).toMatch(/Profiles\s+2\/2/);
     expect(screen.getByText('CVs Generated').parentElement).toHaveTextContent('1');

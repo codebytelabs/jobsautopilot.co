@@ -152,7 +152,7 @@ function ExportQuotaPill(): ReactElement {
   const isFree = (snap?.planId ?? 'aim_free') === 'aim_free';
   return (
     <span className="tabular-telemetry shrink-0 whitespace-nowrap rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
-      <bdi dir="ltr">{remaining}/{limit}</bdi> {isFree ? 'free exports' : 'exports'}
+      <bdi dir="ltr">{remaining}/{limit}</bdi> {isFree ? 'free exports left' : 'exports left'}
     </span>
   );
 }

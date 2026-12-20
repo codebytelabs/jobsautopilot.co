@@ -182,4 +182,140 @@ describe('evaluateEligibilityGate', () => {
     expect(result.eligibility?.status).toBe('fail');
     expect(result.eligibility?.quotedClause).toBe('We will not sponsor visas for this position.');
   });
+
+  it('uses workAuthByCountry as single source of truth over loop.visaSponsorshipNeeded and loop.targetCountries', () => {
+    const sgNeedsSponsor = {
+      SG: { authorizedNow: true, needsSponsorship: true, attestedAt: '2026-12-20T00:00:00.000Z' },
+    };
+    const sgUnauthNeedsSponsor = {
+      SG: { authorizedNow: false, needsSponsorship: true, attestedAt: '2026-12-20T00:00:00.000Z' },
+    };
+    const neutral = evaluateEligibilityGate({
+      jobText: 'Join our Singapore infrastructure team.',
+      jobCountryCode: 'SG',
+      evidencedCountryCodes: ['SG'],
+      jobWorkMode: 'onsite',
+      candidateNeedsSponsorship: false,
+      authorizedCountries: ['SG'],
+      workAuthByCountry: sgNeedsSponsor,
+    });
+    expect(neutral.status).toBe('unverified');
+    expect(neutral.label).toBe('Sponsorship Unverified');
+    expect(neutral.reason).toContain('SG attestation');
+
+    const sponsored = evaluateEligibilityGate({
+      jobText: 'We sponsor work visas for Singapore roles.',
+      jobCountryCode: 'SG',
+      evidencedCountryCodes: ['SG'],
+      jobWorkMode: 'onsite',
+      candidateNeedsSponsorship: false,
+      authorizedCountries: ['SG'],
+      workAuthByCountry: sgUnauthNeedsSponsor,
+    });
+    expect(sponsored.status).toBe('pass');
+    expect(sponsored.label).toBe('Visa Sponsorship Verified');
+    expect(sponsored.reason).toContain('SG attestation');
+
+    const blocked = evaluateEligibilityGate({
+      jobText: 'Unable to sponsor visas for this role.',
+      jobCountryCode: 'SG',
+      evidencedCountryCodes: ['SG'],
+      jobWorkMode: 'onsite',
+      candidateNeedsSponsorship: false,
+      authorizedCountries: ['SG'],
+      workAuthByCountry: sgNeedsSponsor,
+    });
+    expect(blocked.status).toBe('fail');
+    expect(blocked.label).toBe('Eligibility Hard Stop');
+    expect(blocked.reason).toContain('SG attestation');
+
+    const loopResult = scoreJobAgainstLoop(
+      makeBaseCv(),
+      makeLoop({ targetCountries: ['SG'], visaSponsorshipNeeded: false }),
+      makeJob({ countryCode: 'SG', workMode: 'onsite', descriptionSummary: 'Run distributed services in Singapore.' }),
+      {
+        workAuthorizationSummary: '',
+        requireSponsorshipDefault: false,
+        noticePeriodLabel: '',
+        compensationExpectation: '',
+        workAuthByCountry: sgNeedsSponsor,
+        linkedinUrl: '',
+        githubUrl: '',
+        portfolioUrl: '',
+        cefrLanguagesSummary: '',
+        optionalNationality: '',
+        showPhotoPlaceholder: false,
+        customAnswers: {},
+      },
+    );
+    expect(loopResult.eligibility?.label).not.toBe('Work-Auth Clear');
+    expect(loopResult.eligibility?.status).toBe('unverified');
+  });
+
+  it('never returns Work-Auth Clear when attestation is missing, remote, or multi-country', () => {
+    const missing = evaluateEligibilityGate({
+      jobText: 'Join our Singapore team.',
+      jobCountryCode: 'SG',
+      evidencedCountryCodes: ['SG'],
+      jobWorkMode: 'onsite',
+      candidateNeedsSponsorship: false,
+      authorizedCountries: ['SG'],
+      workAuthByCountry: {},
+    });
+    expect(missing.status).toBe('unverified');
+    expect(missing.label).toBe('Work-Auth Unconfirmed');
+    expect(missing.reason).toContain('SG');
+
+    const hardStopMissing = evaluateEligibilityGate({
+      jobText: 'Must be a Singapore citizen.',
+      jobCountryCode: 'SG',
+      evidencedCountryCodes: ['SG'],
+      jobWorkMode: 'onsite',
+      candidateNeedsSponsorship: false,
+      authorizedCountries: ['SG'],
+      workAuthByCountry: {},
+    });
+    expect(hardStopMissing.status).toBe('fail');
+    expect(hardStopMissing.label).toBe('Eligibility Hard Stop');
+
+    const clearAtt = {
+      SG: { authorizedNow: true, needsSponsorship: false, attestedAt: '2026-12-20T00:00:00.000Z' },
+    };
+    const remote = evaluateEligibilityGate({
+      jobText: 'Remote engineering role.',
+      jobCountryCode: 'SG',
+      evidencedCountryCodes: ['SG'],
+      jobWorkMode: 'remote',
+      candidateNeedsSponsorship: false,
+      authorizedCountries: ['SG'],
+      workAuthByCountry: clearAtt,
+    });
+    expect(remote.status).toBe('unverified');
+    expect(remote.label).toBe('Work-Auth Unconfirmed');
+
+    const multi = evaluateEligibilityGate({
+      jobText: 'Singapore or Australia role.',
+      jobCountryCode: 'SG',
+      evidencedCountryCodes: ['SG', 'AU'],
+      jobWorkMode: 'onsite',
+      candidateNeedsSponsorship: false,
+      authorizedCountries: ['SG'],
+      workAuthByCountry: clearAtt,
+    });
+    expect(multi.status).toBe('unverified');
+    expect(multi.label).toBe('Work-Auth Unconfirmed');
+
+    const clear = evaluateEligibilityGate({
+      jobText: 'Join our Singapore team.',
+      jobCountryCode: 'SG',
+      evidencedCountryCodes: ['SG'],
+      jobWorkMode: 'onsite',
+      candidateNeedsSponsorship: false,
+      authorizedCountries: [],
+      workAuthByCountry: clearAtt,
+    });
+    expect(clear.status).toBe('not_applicable');
+    expect(clear.label).toBe('Work-Auth Clear');
+    expect(clear.reason).toContain('SG Answer Vault attestation');
+  });
 });

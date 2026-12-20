@@ -160,7 +160,7 @@ function useJobsPortalState() {
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [confirmApp, setConfirmApp] = useState<AppliedApplication | null>(null);
-  const rankedEntries = useMemo(() => rankAndGroupJobs({ baseCv: state.baseCv, loops: state.loops, jobs: state.jobs, explicitLoopId: filters.loopId }), [state.baseCv, state.loops, state.jobs, filters.loopId]);
+  const rankedEntries = useMemo(() => rankAndGroupJobs({ baseCv: state.baseCv, loops: state.loops, jobs: state.jobs, explicitLoopId: filters.loopId, vault: state.answerVault }), [state.baseCv, state.loops, state.jobs, filters.loopId, state.answerVault]);
   const filteredEntries = useMemo(() => rankedEntries.filter((entry) => matchesPortalFilters(entry, filters)), [rankedEntries, filters]);
   const selectedEntry = filteredEntries.find((e) => e.job.id === selectedJobId) ?? filteredEntries[0] ?? null;
   return { state, isHydrated, liveJobs, filters, setFilters, setSelectedJobId, isImportOpen, setIsImportOpen, confirmApp, setConfirmApp, filteredEntries, selectedEntry, prepareApplication, confirmExternalSubmission, importCustomJob };

@@ -11,8 +11,8 @@ function GuardrailSliders({ settings, onUpdate }: { settings: AutopilotGlobalSet
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="space-y-1.5 rounded-xl border border-border bg-canvas p-3.5 text-xs font-medium text-ink-secondary">
         <div className="flex items-center justify-between">
-          <span>Daily Application Cap</span>
-          <bdi dir="ltr" className="tabular-telemetry font-semibold text-ink">{settings.dailyApplicationCap} / day</bdi>
+          <span>Daily Packet Prep Cap</span>
+          <bdi dir="ltr" className="tabular-telemetry font-semibold text-ink">{settings.dailyApplicationCap} packets/day</bdi>
         </div>
         <input type="range" min={1} max={30} value={settings.dailyApplicationCap} onChange={(e) => onUpdate({ dailyApplicationCap: Number(e.target.value) })} className="w-full accent-cobalt" />
       </label>
@@ -37,7 +37,7 @@ function BlockedCompaniesEditor({ blocked, onUpdate }: { blocked: readonly strin
   }
   return (
     <div className="space-y-2.5">
-      <span className="text-xs font-medium text-ink-secondary">Blocked Companies (Never Apply)</span>
+      <span className="text-xs font-medium text-ink-secondary">Blocked Companies (Excluded)</span>
       <div className="flex flex-wrap gap-1.5">
         {blocked.length === 0 ? (
           <p className="text-xs text-ink-tertiary">No excluded employers yet.</p>
@@ -122,12 +122,12 @@ export function AutopilotGuardrailsCard(): ReactElement {
           <h2 className="font-sans text-base font-semibold text-ink">Autopilot Guardrails &amp; Tracking</h2>
         </div>
         <button type="button" role="switch" aria-checked={settings.masterAutopilotEnabled} onClick={toggleMasterAutopilot} className={`rounded-full px-3 py-1 text-xs font-semibold ${settings.masterAutopilotEnabled ? 'bg-emerald-tint text-emerald' : 'bg-surface-subtle text-ink-secondary'}`}>
-          {settings.masterAutopilotEnabled ? '● Master Autopilot ON' : 'Master Autopilot Paused'}
+          {settings.masterAutopilotEnabled ? '● Packet Prep ON' : 'Packet Prep Paused'}
         </button>
       </div>
       <GuardrailSliders settings={settings} onUpdate={updateSettings} />
       <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-canvas p-3.5 text-xs font-medium text-ink">
-        <span>Pause for manual review on CAPTCHA, login walls, or external portals</span>
+        <span>Flag login walls and complex portals for manual review</span>
         <input type="checkbox" checked={settings.pauseOnCaptchaOrLogin} onChange={(e) => updateSettings({ pauseOnCaptchaOrLogin: e.target.checked })} className="h-4 w-4 accent-cobalt" />
       </label>
       <BlockedCompaniesEditor blocked={settings.blockedCompanies} onUpdate={(blockedCompanies) => updateSettings({ blockedCompanies })} />

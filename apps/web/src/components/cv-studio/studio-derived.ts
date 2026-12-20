@@ -1,7 +1,8 @@
 import { resolveCvArchetype, type CanonicalArchetypeId, type CvArchetypePolicy } from '@ja/core/country';
 import {
-  buildCanonicalCvDocument, draftCoverAndRecruiterNote, evaluateCompiledCvAts,
-  overlayToRestitchedPacket, restitchCvForJob, restitchCvForJobV2,
+  buildCanonicalCvDocument, computeCanonicalAtsScore, countBaseCvStructuralIssues,
+  draftCoverAndRecruiterNote, evaluateCompiledCvAts, overlayToRestitchedPacket,
+  restitchCvForJob, restitchCvForJobV2,
   type AtsEvaluation, type AtsKeywordCoverage, type CanonicalCvDocument, type CvCompilerInput, type PageDensity, type TailoredCvOverlay,
 } from '@ja/core/tailoring';
 import {
@@ -75,8 +76,8 @@ export function resolveStudioJob(jobs: PortalJob[], loop: ProfileLoop, selected:
     location: loop.targetCountries[0] ?? 'Remote', countryCode: 'WW', workMode: loop.workModes[0] ?? 'remote',
     salaryLabel: 'Market rate', salaryMinUsd: loop.minSalaryUsd, atsProvider: 'Greenhouse',
     directAutoApplySupported: false, hasCaptchaOrLoginWall: false, visaFriendly: true, verifiedActive: true,
-    postedAgo: 'Preview', matchedLoopId: loop.id, matchScore: 82, matchReasons: ['Profile loop alignment preview'],
-    requiredSkills: loop.highlightedSkills.slice(0, 6), descriptionSummary: `Preview tailoring for ${loop.name}.`,
+    postedAgo: 'Preview', matchedLoopId: loop.id, matchScore: 0, matchReasons: ['No job selected yet — structural format check only'],
+    requiredSkills: [], descriptionSummary: `Preview tailoring for ${loop.name}.`,
     sourceUrl: 'https://jobsautopilot.co/studio', status: 'discovered',
   };
 }
@@ -118,6 +119,7 @@ export function computeV2RestitchBundle(
     ...v2Packet,
     tailoredHeadline: legacy.tailoredHeadline,
     tailoredSummary: baseCv.summary.trim() ? legacy.tailoredSummary : v2Packet.tailoredSummary,
+    atsCompatibilityScore: legacy.atsCompatibilityScore,
   };
   return { baseline, overlay };
 }
@@ -160,19 +162,19 @@ export function applyStudioOverrides(
 
 export function extractKeywordCoverage(
   baseCv: BaseCvProfile,
-  packet: RestitchedCvPacket,
+  _packet: RestitchedCvPacket,
   job: PortalJob,
 ): { matchedKeywords: string[]; missingKeywords: string[] } {
-  const skillSet = new Set(
-    [...baseCv.skills, ...packet.reorderedSkills, ...packet.bulletDiffs.flatMap((d) => d.matchedKeywords)]
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean),
-  );
+  const skillSet = new Set(baseCv.skills.map((s) => s.trim().toLowerCase()).filter(Boolean));
+  const seen = new Set<string>();
   const matchedKeywords: string[] = [];
   const missingKeywords: string[] = [];
   for (const skill of job.requiredSkills) {
     const clean = skill.trim();
-    if (clean) (skillSet.has(clean.toLowerCase()) ? matchedKeywords : missingKeywords).push(clean);
+    const key = clean.toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    (skillSet.has(key) ? matchedKeywords : missingKeywords).push(clean);
   }
   return { matchedKeywords, missingKeywords };
 }
@@ -195,12 +197,21 @@ export function buildCompilerBundle(
   baseCv: BaseCvProfile, activeLoop: ProfileLoop, packet: RestitchedCvPacket,
   effectiveJob: PortalJob, selectedArchetype: CvArchetypeId, theme: CvVisualTheme,
   vault: AnswerVault, pageDensity: PageDensity = 'auto', keywordCoverage?: AtsKeywordCoverage,
+  scoringBaseCv?: BaseCvProfile,
 ): Pick<StudioDerived, 'archetype' | 'canonicalDoc' | 'compilerInput' | 'atsReport'> {
   const resolved = resolveCvArchetype(effectiveJob.countryCode, selectedArchetype);
   const archetypeId: CanonicalArchetypeId = resolved.id;
   const canonicalDoc = buildCanonicalCvDocument({ baseCv, packet, archetype: archetypeId, theme, pageDensity, vault });
   const compilerInput: CvCompilerInput = { baseCv, loop: activeLoop, packet, archetype: archetypeId, theme, vault };
-  return { archetype: resolved, canonicalDoc, compilerInput, atsReport: evaluateCompiledCvAts(compilerInput, keywordCoverage) };
+  const evaluated = evaluateCompiledCvAts(compilerInput, keywordCoverage);
+  const scoreCv = scoringBaseCv ?? baseCv;
+  const canonicalScore = computeCanonicalAtsScore({
+    expCount: scoreCv.experiences.length,
+    totalRequiredCount: evaluated.totalKeywordCount ?? 0,
+    matchedRequiredCount: evaluated.matchedKeywordCount ?? 0,
+    failedStructuralCount: countBaseCvStructuralIssues(scoreCv, vault.linkedinUrl),
+  });
+  return { archetype: resolved, canonicalDoc, compilerInput, atsReport: { ...evaluated, score: canonicalScore } };
 }
 
 export function canonicalDocToJsonResume(doc: CanonicalCvDocument, baseCv: BaseCvProfile): Record<string, unknown> {

@@ -20,18 +20,28 @@ interface CopySpec {
 }
 
 const REASON_COPY: Record<PaywallReason, (ctx: PaywallContext) => CopySpec> = {
-  guest_signin_required: (ctx) => ({
-    title: 'All 3 free exports unlocked — save to your account',
-    badge: `${ctx.used ?? 0}/${ctx.limit ?? 3} Free Exports Used`,
-    description: 'Enjoy all 3 watermark-free combined CV and Cover Letter exports in Local Workspace. Create a free account anytime to sync across devices.',
-    showSignIn: true, showSwapLoop: false,
-  }),
-  download_quota_exceeded: (ctx) => ({
-    title: '3/3 free watermark-free exports used',
-    badge: `${ctx.used ?? 3}/${ctx.limit ?? 3} Free Exports`,
-    description: 'Your 3 combined CV and Cover Letter exports on Free Explorer are complete. Upgrade for more exports, or keep using free text, JSON, and print forever.',
-    showSignIn: false, showSwapLoop: false,
-  }),
+  guest_signin_required: (ctx) => {
+    const used = ctx.used ?? 0;
+    const limit = ctx.limit ?? 3;
+    const left = Math.max(0, limit - used);
+    return {
+      title: 'All 3 free exports unlocked — save to your account',
+      badge: `${used} of ${limit} free exports used (${left} left)`,
+      description: 'Enjoy all 3 watermark-free combined CV and Cover Letter exports in Local Workspace. Create a free account anytime to sync across devices.',
+      showSignIn: true, showSwapLoop: false,
+    };
+  },
+  download_quota_exceeded: (ctx) => {
+    const used = ctx.used ?? 3;
+    const limit = ctx.limit ?? 3;
+    const left = Math.max(0, limit - used);
+    return {
+      title: `${used}/${limit} free watermark-free exports used`,
+      badge: `${used} of ${limit} free exports used (${left} left)`,
+      description: 'Your 3 combined CV and Cover Letter exports on Free Explorer are complete. Upgrade for more exports, or keep using free text, JSON, and print forever.',
+      showSignIn: false, showSwapLoop: false,
+    };
+  },
   profile_limit_exceeded: (ctx) => ({
     title: '2/2 free Role Profiles active',
     badge: `${ctx.used ?? 2}/${ctx.limit ?? 2} Profiles`,

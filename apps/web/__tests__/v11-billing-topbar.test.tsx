@@ -134,7 +134,7 @@ describe('V11-02 BillingShell guest-safe quotas, Closed Beta banner & plan cards
     expect(calledUrls.some((u) => u.includes('/api/v1/billing/entitlement'))).toBe(false);
     expect(calledUrls.some((u) => u.includes('/api/public/guest-quota'))).toBe(true);
 
-    expect(container.textContent).toMatch(/1\/3\s+exports used on\s+Free Explorer/);
+    expect(container.textContent).toMatch(/1 of 3\s+used · 2\s+free exports left on\s+Free Explorer/);
     expect(container.textContent).toMatch(/2\/3\s+free exports left/);
     expect(container.textContent?.match(/Profiles\s+1\/2/g)?.length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/Closed Beta — Free Explorer exports are live now/i)).toBeInTheDocument();
@@ -154,7 +154,7 @@ describe('V11-02 BillingShell guest-safe quotas, Closed Beta banner & plan cards
     const { container } = render(<BillingShell />);
 
     await waitFor(() => {
-      expect(container.textContent).toMatch(/2\/3\s+exports used on\s+Free Explorer/);
+      expect(container.textContent).toMatch(/2 of 3\s+used · 1\s+free exports left on\s+Free Explorer/);
     });
 
     const calledUrls = fetchMock.mock.calls.map(([input]) => (typeof input === 'string' ? input : input.toString()));

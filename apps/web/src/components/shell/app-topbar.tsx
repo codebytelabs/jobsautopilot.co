@@ -33,8 +33,7 @@ function QuotaUsagePills(props: {
     <Link href="/billing" title="View plan usage and billing" className="flex shrink-0 items-center gap-1.5">
       <span className={`${pill} inline-flex`}>
         <bdi dir="ltr">{props.exportsRemaining}/{props.exportsLimit}</bdi>{' '}
-        <span>{props.isFreePlan ? 'free exports' : 'exports'}</span>
-        <span className="sr-only"> left</span>
+        <span>{props.isFreePlan ? 'free exports left' : 'exports left'}</span>
       </span>
       <span className={`${pill} hidden sm:inline-flex`}>
         <span>Profiles</span>{' '}

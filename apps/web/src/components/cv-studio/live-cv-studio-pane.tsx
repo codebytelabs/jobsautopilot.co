@@ -76,6 +76,8 @@ function StudioTopBar(props: {
   const badgeTone = props.atsScore >= 85
     ? 'border-emerald/30 bg-emerald-tint text-emerald'
     : 'border-amber/40 bg-amber-tint text-amber';
+  const hasJdKeywords = props.matchedKeywordCount + props.missingKeywordCount > 0;
+  const atsLabel = hasJdKeywords ? `ATS ${props.atsScore}/100` : `Format check ${props.atsScore}/100`;
   const atsTitle = formatAtsTooltip(props.matchedKeywordCount, props.missingKeywordCount);
   return (
     <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
@@ -86,8 +88,8 @@ function StudioTopBar(props: {
             Highlight JD
           </button>
         ) : null}
-        <button type="button" onClick={props.onOpenAtsXray} title={atsTitle} aria-label={`ATS ${props.atsScore}/100 — ${atsTitle}`} className={`tabular-telemetry whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors hover:border-cobalt-border hover:text-ink ${badgeTone}`}>
-          ATS {props.atsScore}/100
+        <button type="button" onClick={props.onOpenAtsXray} title={atsTitle} aria-label={`${atsLabel} — ${atsTitle}`} className={`tabular-telemetry whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors hover:border-cobalt-border hover:text-ink ${badgeTone}`}>
+          {atsLabel}
         </button>
         <span className="tabular-telemetry whitespace-nowrap text-[11px] text-ink-secondary">
           {props.estimatedPages > props.maxPages ? `${props.estimatedPages} pages (${props.maxPages} pg target) · ${props.paperSize.toUpperCase()}` : `Page 1 of ${props.estimatedPages} · ${props.paperSize.toUpperCase()}`}
@@ -125,12 +127,12 @@ function useStudioDerived(
 ): StudioDerived {
   const baseCv = state.baseCv;
   const vault = state.answerVault ?? DEFAULT_ANSWER_VAULT;
-  const { baseline, overlay } = useMemo(() => computeV2RestitchBundle(baseCv, activeLoop, effectiveJob, pageDensity), [baseCv, activeLoop, effectiveJob, pageDensity]);
+  const { baseline, overlay } = useMemo(() => computeV2RestitchBundle(baseCv, activeLoop, effectiveJob, pageDensity, vault), [baseCv, activeLoop, effectiveJob, pageDensity, vault]);
   const { exportBaseCv, effectivePacket } = useMemo(() => applyStudioOverrides(baseCv, baseline, edits, overlay), [baseCv, baseline, edits, overlay]);
-  const { matchedKeywords, missingKeywords } = useMemo(() => extractKeywordCoverage(exportBaseCv, effectivePacket, effectiveJob), [exportBaseCv, effectivePacket, effectiveJob]);
+  const { matchedKeywords, missingKeywords } = useMemo(() => extractKeywordCoverage(baseCv, effectivePacket, effectiveJob), [baseCv, effectivePacket, effectiveJob]);
   const { archetype, canonicalDoc, compilerInput, atsReport } = useMemo(
-    () => buildCompilerBundle(exportBaseCv, activeLoop, effectivePacket, effectiveJob, selectedArchetype, theme, vault, pageDensity, { matchedKeywords, missingKeywords }),
-    [exportBaseCv, activeLoop, effectivePacket, effectiveJob, selectedArchetype, theme, vault, pageDensity, matchedKeywords, missingKeywords],
+    () => buildCompilerBundle(exportBaseCv, activeLoop, effectivePacket, effectiveJob, selectedArchetype, theme, vault, pageDensity, { matchedKeywords, missingKeywords }, baseCv),
+    [exportBaseCv, activeLoop, effectivePacket, effectiveJob, selectedArchetype, theme, vault, pageDensity, matchedKeywords, missingKeywords, baseCv],
   );
   const coverDraft = useMemo(() => draftCoverAndRecruiterNote(exportBaseCv, activeLoop, effectiveJob, effectivePacket), [exportBaseCv, activeLoop, effectiveJob, effectivePacket]);
   const previewApplication = useMemo(() => buildPreviewApplication(activeLoop, effectiveJob, effectivePacket), [activeLoop, effectiveJob, effectivePacket]);

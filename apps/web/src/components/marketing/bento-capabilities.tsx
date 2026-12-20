@@ -36,7 +36,7 @@ const CAPABILITIES: readonly CapabilityCard[] = [
     badge: 'Human-Confirmed Flow',
     title: 'Guided Apply Kit (You Always Click Submit)',
     description:
-      '24/7 discovery & fact-locked tailoring + Guided Apply Kit (Copy Answer Vault + Open Official Posting — you always review & submit). No unattended auto-submit.',
+      'Live board discovery & fact-locked tailoring + Guided Apply Kit (Copy Answer Vault + Open Official Posting — you always review & submit). No unattended auto-submit.',
     tone: 'amber',
     icon: 'shield',
   },
@@ -121,7 +121,7 @@ export function BentoCapabilities(): ReactElement {
             Fact-locked tailoring under the hood. You always click Submit on stage.
           </h2>
           <p className="mt-3 text-base text-ink-secondary">
-            Built for senior candidates who want 24/7 discovery and tailored packets without spam bots or invented resume claims.
+            Built for senior candidates who want continuous board discovery and tailored packets without spam bots or invented resume claims.
           </p>
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-3">

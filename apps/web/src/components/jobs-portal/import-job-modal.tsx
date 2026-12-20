@@ -184,7 +184,11 @@ function useImportModalForm(defaultLoopId: string, onImport: (input: CustomJobIm
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    onImport({ ...form, url: mode === 'paste' ? '' : form.url, loopId: form.loopId || defaultLoopId });
+    const loopId = form.loopId || defaultLoopId;
+    const payload: CustomJobImportInput = mode === 'paste'
+      ? { url: '', title: form.title, company: form.company, location: form.location, loopId, description: form.description }
+      : { ...form, loopId };
+    onImport(payload);
     setForm(empty);
     setUrlNote(null);
   }

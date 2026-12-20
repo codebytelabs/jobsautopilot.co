@@ -65,7 +65,7 @@ export function MarketingFooter(): ReactElement {
             <BrandLogo variant="lockup" size="sm" showDomain />
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-secondary">
-            Upload one Base CV, run parallel Role Loops globally, and apply 24/7 with full transparency and zero invented claims.
+            Upload one Base CV, run parallel Role Loops globally, and prepare fact-locked application packets with full transparency and zero invented claims.
           </p>
         </div>
         <FooterLinkColumn heading="Autopilot Workspace" links={PRODUCT_LINKS} />

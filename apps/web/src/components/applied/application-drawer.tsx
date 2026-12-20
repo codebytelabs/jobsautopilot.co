@@ -1,7 +1,7 @@
 'use client';
 
 import { resolveCvArchetype } from '@ja/core/country';
-import { compileLatexCv, draftCoverAndRecruiterNote } from '@ja/core/tailoring';
+import { compileLatexCv, draftCoverAndRecruiterNote, restitchCvForJob } from '@ja/core/tailoring';
 import type { AnswerVault, ApplicationStage, AppliedApplication, BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
 import { DEFAULT_ANSWER_VAULT } from '@ja/core/types';
 import { getMatchTone, getStageTone } from '@ja/ui';
@@ -57,14 +57,21 @@ function triggerLatexDownload(app: AppliedApplication, baseCv: BaseCvProfile, lo
   saveBlob(new Blob([tex], { type: 'application/x-tex;charset=utf-8' }), `${fileSlug(app)}-cv.tex`);
 }
 
+interface DrawerAtsInfo {
+  score: number;
+  isSnapshot: boolean;
+}
+
 function DrawerHeader(props: {
   app: AppliedApplication;
   baseCv: BaseCvProfile;
   loop: ProfileLoop;
   vault: AnswerVault;
+  ats: DrawerAtsInfo;
   closeRef: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
 }): ReactElement {
+  const atsTone = props.ats.score >= 85 ? 'border-emerald/30 bg-emerald-tint text-emerald' : 'border-amber/40 bg-amber-tint text-amber';
   return (
     <div className="flex items-start justify-between gap-3 border-b border-border p-5">
       <div className="min-w-0">
@@ -72,6 +79,7 @@ function DrawerHeader(props: {
           <span className="text-xs font-medium text-cobalt">{props.app.loopName}</span>
           <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${stageToneClass(props.app.stage)}`}>{getApplicationStageDisplayLabel(props.app)}</span>
           <bdi dir="ltr" className={`tabular-telemetry rounded border px-2 py-0.5 text-xs font-semibold ${getMatchTone(props.app.matchScore).className}`}>{props.app.matchScore}% match</bdi>
+          <span className={`tabular-telemetry rounded border px-2 py-0.5 text-xs font-semibold ${atsTone}`}>{props.ats.isSnapshot ? 'Saved snapshot ATS ' : 'ATS '}<bdi dir="ltr">{props.ats.score}%</bdi></span>
         </div>
         <h2 id="drawer-app-title" className="mt-1.5 truncate font-sans text-lg font-semibold text-ink">{props.app.roleTitle}</h2>
         <p className="mt-0.5 text-sm text-ink-secondary">{props.app.company} · {props.app.location}</p>
@@ -217,6 +225,23 @@ function SubmissionActionBar({ app, onRequestConfirm, onUndo }: { app: AppliedAp
   );
 }
 
+function useDrawerAtsInfo(
+  app: AppliedApplication | null,
+  baseCv: BaseCvProfile,
+  loop: ProfileLoop | undefined,
+  job: PortalJob | undefined,
+  vault: AnswerVault,
+): DrawerAtsInfo {
+  return useMemo(() => {
+    if (!app) return { score: 0, isSnapshot: true };
+    if (!job || !loop) return { score: app.restitchedPacket.atsCompatibilityScore, isSnapshot: true };
+    return {
+      score: restitchCvForJob(baseCv, loop, job, { vault }).atsCompatibilityScore,
+      isSnapshot: false,
+    };
+  }, [app, baseCv, job, loop, vault]);
+}
+
 export function ApplicationDrawer({ app, onClose }: { app: AppliedApplication | null; onClose: () => void }): ReactElement | null {
   const { state, confirmExternalSubmission, undoSubmissionRecord } = useAutopilot();
   const [tab, setTab] = useState<DrawerTab>('cv');
@@ -225,6 +250,7 @@ export function ApplicationDrawer({ app, onClose }: { app: AppliedApplication | 
   const loop = app ? state.loops.find((item) => item.id === app.loopId) ?? state.loops[0] : undefined;
   const job = app ? state.jobs.find((item) => item.id === app.jobId) : undefined;
   const vault = state.answerVault ?? DEFAULT_ANSWER_VAULT;
+  const atsInfo = useDrawerAtsInfo(app, state.baseCv, loop, job, vault);
   const coverBody = useDrawerCoverBody(app, loop, job, state.baseCv);
   useDrawerEscapeClose(app, onClose, closeRef);
   if (!app || !loop) return null;
@@ -233,7 +259,7 @@ export function ApplicationDrawer({ app, onClose }: { app: AppliedApplication | 
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
       <button type="button" aria-label="Dismiss drawer backdrop" onClick={onClose} className="flex-1 cursor-default" />
       <div role="dialog" aria-modal="true" aria-labelledby="drawer-app-title" className="fixed inset-y-0 end-0 z-50 flex w-full max-w-2xl flex-col border-s border-border bg-surface shadow-2xl">
-        <DrawerHeader app={app} baseCv={state.baseCv} loop={loop} vault={vault} closeRef={closeRef} onClose={onClose} />
+        <DrawerHeader app={app} baseCv={state.baseCv} loop={loop} vault={vault} ats={atsInfo} closeRef={closeRef} onClose={onClose} />
         <SubmissionActionBar app={app} onRequestConfirm={() => setConfirmOpen(true)} onUndo={() => undoSubmissionRecord(app.id)} />
         <div role="tablist" aria-label="Application packet sections" className="flex gap-2 border-b border-border px-5 pt-3">
           {DRAWER_TABS.map((item) => (

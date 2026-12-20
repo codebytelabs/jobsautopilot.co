@@ -112,7 +112,7 @@ function LoopModeSelectors({ loop, onUpdate }: { loop: ProfileLoop; onUpdate: (p
       <label className="space-y-1 text-xs font-medium text-ink-secondary">
         <span>Autopilot Mode</span>
         <select value={loop.autopilotMode} onChange={(e) => onUpdate({ autopilotMode: e.target.value as AutopilotMode })} className="w-full rounded-lg border border-border bg-canvas px-2.5 py-1.5 text-xs text-ink">
-          <option value="full_autopilot">Full Autopilot</option>
+          <option value="full_autopilot">Auto-Prep Packets</option>
           <option value="dream_review">Dream Hold ({loop.dreamThreshold}%+)</option>
           <option value="copilot">Copilot Only</option>
         </select>
