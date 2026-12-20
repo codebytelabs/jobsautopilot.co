@@ -20,7 +20,7 @@ function getHoldMeta(reason: ActionHoldReason | undefined, score: number): HoldM
     return { label: 'Captcha / Login Pause', pillClass: 'bg-amber-tint text-amber', viaMode: 'browser_companion' };
   }
   if (reason === 'portal_1click') {
-    return { label: 'Portal 1-Click', pillClass: 'bg-amber-tint text-amber', viaMode: 'browser_companion' };
+    return { label: 'Portal Review', pillClass: 'bg-amber-tint text-amber', viaMode: 'browser_companion' };
   }
   if (reason === 'copilot_review') {
     return { label: 'Copilot Review', pillClass: 'bg-cobalt-tint text-cobalt', viaMode: '1click_approved' };
@@ -50,7 +50,7 @@ function HoldCardHeader({ app, meta }: { app: AppliedApplication; meta: HoldMeta
 
 function humanizeHoldText(text: string): string {
   return text
-    .replaceAll('Paused (portal 1click)', 'Ready for 1-click fill')
+    .replaceAll('Paused (portal 1click)', 'Ready for Guided Apply review')
     .replaceAll('Paused (captcha or login)', 'Awaiting login or check');
 }
 
@@ -132,7 +132,7 @@ export function ActionHoldTray(): ReactElement {
   };
   const onConfirm = (): void => { if (confirmApp) confirmExternalSubmission(confirmApp.id, { confirmed: true }); setConfirmApp(null); };
   return (
-    <section aria-label="Needs your 1-click action" className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
+    <section aria-label="Prepared packets awaiting your review" className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
       <header className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <ShieldAlert className="size-4 text-amber" aria-hidden="true" />

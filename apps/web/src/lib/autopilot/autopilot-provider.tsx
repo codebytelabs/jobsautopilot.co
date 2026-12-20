@@ -14,7 +14,7 @@ import { isCloudSyncEnabled, isDemoMode, isQuickFillEnabled } from '../release-m
 import {
   appendSkillToBaseCv, applyImportedJobState, applyOnboardingState,
   checkAndNotifyQuota as checkQuotaWithSnapshot, clampOnboardingLoops, createFreeQuotaSnapshot,
-  mergeBaseCvUpdate, mergeImportedJobIntoExisting, type OnboardingCompletionPayload,
+  mergeBaseCvUpdate, mergeImportedJobIntoExisting, removeLoopFromState, type OnboardingCompletionPayload,
 } from './autopilot-state-helpers';
 import {
   CloudSyncBanner, fetchCloudWorkspaceState, hasActiveSessionCookie,
@@ -29,7 +29,7 @@ import {
 import { emitLifecycleTelemetry } from './lifecycle-telemetry';
 import { createCleanWorkspaceState, isWorkspaceConfigured } from './seed-state';
 import { buildLiveJobsRefreshKey, useLiveJobsSync, type LiveJobsMeta } from './use-live-jobs';
-import { isExactSeedSampleWorkspace, migrateWorkspaceState } from './workspace-migration';
+import { isExactSeedSampleWorkspace, migrateWorkspaceState, remediateLegacyActiveLoops } from './workspace-migration';
 
 export type { OnboardingCompletionPayload };
 
@@ -44,6 +44,7 @@ export interface AutopilotContextValue {
   toggleLoopActive: (loopId: string) => void;
   updateLoop: (loopId: string, patch: Partial<ProfileLoop>) => void;
   createLoop: (input: Omit<ProfileLoop, 'id' | 'stats'>) => ProfileLoop | null;
+  deleteLoop: (loopId: string) => void;
   updateBaseCv: (patch: Partial<BaseCvProfile>) => void;
   updateBaseCvV2: (v2: CvProfileV2) => void;
   updateSettings: (patch: Partial<AutopilotGlobalSettings>) => void;
@@ -73,18 +74,21 @@ function checkAndNotifyQuota(before: AutopilotWorkspaceState, after: AutopilotWo
   return checkQuotaWithSnapshot(before, after, quotaRef.current, sourceAction, setBanner);
 }
 
-function useQuotaSnapshot(): QuotaRef {
+function useQuotaSnapshot(commit: Commit): QuotaRef {
   const quotaRef = useRef<QuotaCheckSnapshot>(createFreeQuotaSnapshot());
   useEffect(() => {
     let active = true;
     const load = async (): Promise<void> => {
       try {
-  const res = await fetch('/api/public/guest-quota', { cache: 'no-store' });
+        const res = await fetch('/api/public/guest-quota', { cache: 'no-store' });
         if (!res?.ok) return;
         const data = (await res.json()) as { authenticated?: boolean; entitlement?: Partial<QuotaCheckSnapshot> };
         const e = data?.authenticated ? data.entitlement : undefined;
         if (active && e && e.planId && typeof e.roleProfilesLimit === 'number' && typeof e.activeLoopsLimit === 'number') {
           quotaRef.current = { planId: e.planId, roleProfilesLimit: e.roleProfilesLimit, activeLoopsLimit: e.activeLoopsLimit, trialStartedAt: e.trialStartedAt ?? null, trialEndsAt: e.trialEndsAt ?? null };
+          commit((p) => remediateLegacyActiveLoops(p, quotaRef.current.activeLoopsLimit));
+        } else if (active && !data?.authenticated) {
+          commit((p) => remediateLegacyActiveLoops(p, quotaRef.current.activeLoopsLimit));
         }
       } catch { /* stay on free defaults */ }
     };
@@ -92,7 +96,7 @@ function useQuotaSnapshot(): QuotaRef {
     const onRefresh = (): void => { void load(); };
     window.addEventListener('ja:entitlement-refresh', onRefresh);
     return () => { active = false; window.removeEventListener('ja:entitlement-refresh', onRefresh); };
-  }, []);
+  }, [commit]);
   return quotaRef;
 }
 
@@ -121,10 +125,11 @@ function useProfileActions(ref: MutableRefObject<AutopilotWorkspaceState>, quota
     commit((p) => ({ ...p, loops: [...p.loops, created] }));
     return created;
   }, [ref, quotaRef, commit, setBanner]);
+  const deleteLoop = useCallback((loopId: string) => { commit((p) => removeLoopFromState(p, loopId)); }, [commit]);
   const updateBaseCv = useCallback((patch: Partial<BaseCvProfile>) => { commit((p) => mergeBaseCvUpdate(p, patch)); }, [commit]);
   const updateBaseCvV2 = useCallback((v2: CvProfileV2) => { commit((p) => mergeBaseCvUpdate(p, projectV2ToLegacyBaseCv(v2))); }, [commit]);
   const updateSettings = useCallback((patch: Partial<AutopilotGlobalSettings>) => { commit((p) => ({ ...p, settings: { ...p.settings, ...patch } })); }, [commit]);
-  return { toggleMasterAutopilot, toggleLoopActive, updateLoop, createLoop, updateBaseCv, updateBaseCvV2, updateSettings };
+  return { toggleMasterAutopilot, toggleLoopActive, updateLoop, createLoop, deleteLoop, updateBaseCv, updateBaseCvV2, updateSettings };
 }
 
 function useCycleAndApplyActions(ref: MutableRefObject<AutopilotWorkspaceState>, commit: Commit, setBanner: (msg: string | null) => void) {
@@ -237,18 +242,20 @@ function scheduleCloudPush(timerRef: MutableRefObject<ReturnType<typeof setTimeo
 function useWorkspaceHydration(
   stateRef: MutableRefObject<AutopilotWorkspaceState>, setState: (s: AutopilotWorkspaceState) => void,
   setHydrated: (v: boolean) => void, syncTimerRef: MutableRefObject<ReturnType<typeof setTimeout> | null>,
+  quotaRef: QuotaRef,
 ): void {
   useEffect(() => {
     const storedRaw = readLocalWorkspaceState();
     const stripFixtures = process.env.NODE_ENV !== 'test' && !isDemoMode();
     const isStaleSeed = Boolean(storedRaw && stripFixtures && isExactSeedSampleWorkspace(storedRaw));
-    const stored = storedRaw && !isStaleSeed ? migrateWorkspaceState(storedRaw, { stripSampleFixtures: stripFixtures }) : null;
-    const initial = isStaleSeed ? createCleanWorkspaceState() : stored;
-    if (initial) { stateRef.current = initial; setState(initial); if (isStaleSeed) writeLocalWorkspaceState(initial); }
+    const migrated = storedRaw && !isStaleSeed ? migrateWorkspaceState(storedRaw, { stripSampleFixtures: stripFixtures }) : null;
+    const remediated = migrated && !hasActiveSessionCookie() ? remediateLegacyActiveLoops(migrated, quotaRef.current.activeLoopsLimit) : migrated;
+    const initial = isStaleSeed ? createCleanWorkspaceState() : remediated;
+    if (initial) { stateRef.current = initial; setState(initial); if (isStaleSeed || remediated !== migrated) writeLocalWorkspaceState(initial); }
     setHydrated(true);
     if (isCloudSyncEnabled()) {
       void fetchCloudWorkspaceState().then((remote) => {
-        if (remote && !stored && !(stripFixtures && isExactSeedSampleWorkspace(remote))) {
+        if (remote && !migrated && !(stripFixtures && isExactSeedSampleWorkspace(remote))) {
           const clean = migrateWorkspaceState(remote, { stripSampleFixtures: stripFixtures });
           stateRef.current = clean; setState(clean); writeLocalWorkspaceState(clean);
         }
@@ -256,7 +263,7 @@ function useWorkspaceHydration(
     }
     const timerRef = syncTimerRef;
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
-  }, [stateRef, setState, setHydrated, syncTimerRef]);
+  }, [stateRef, setState, setHydrated, syncTimerRef, quotaRef]);
 }
 
 export function AutopilotProvider({ children }: { children: ReactNode }): ReactElement {
@@ -264,7 +271,6 @@ export function AutopilotProvider({ children }: { children: ReactNode }): ReactE
   const [isHydrated, setIsHydrated] = useState(false);
   const [cycleBannerMessage, setCycleBannerMessage] = useState<string | null>(null);
   const stateRef = useRef<AutopilotWorkspaceState>(state);
-  const quotaRef = useQuotaSnapshot();
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commitState = useCallback((updater: StateUpdater): boolean => {
     const next = updater(stateRef.current);
@@ -272,7 +278,8 @@ export function AutopilotProvider({ children }: { children: ReactNode }): ReactE
     stateRef.current = next; setState(next); scheduleCloudPush(syncTimerRef, next);
     return true;
   }, []);
-  useWorkspaceHydration(stateRef, setState, setIsHydrated, syncTimerRef);
+  const quotaRef = useQuotaSnapshot(commitState);
+  useWorkspaceHydration(stateRef, setState, setIsHydrated, syncTimerRef, quotaRef);
   const clearCycleBanner = useCallback(() => setCycleBannerMessage(null), []);
   const loopKey = useMemo(() => buildLiveJobsRefreshKey(state), [state]);
   const { liveJobs, refreshLiveJobs } = useLiveJobsSync(stateRef, commitState, isHydrated && isWorkspaceConfigured(state), loopKey);

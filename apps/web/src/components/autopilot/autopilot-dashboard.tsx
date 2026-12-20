@@ -19,7 +19,7 @@ function CommandHeader(): ReactElement {
           Autopilot Command Center
         </h1>
         <p className="text-sm text-ink-secondary">
-          100% Grounded in Your CV across parallel Role Loops, tailored packets, and 1-click sign-off.
+          100% Grounded in Your CV across parallel Role Loops, tailored packets, and human-confirmed review.
         </p>
       </div>
       <Link

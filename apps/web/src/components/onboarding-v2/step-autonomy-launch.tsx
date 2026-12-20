@@ -38,7 +38,7 @@ const MODE_OPTIONS: readonly ModeOption[] = [
   {
     mode: 'copilot',
     title: 'Copilot Only',
-    badge: '1-Click Review',
+    badge: 'Manual Review',
     description: 'Prepare tailored CVs and drafted screening answers for every match and queue them for your sign-off.',
   },
 ];

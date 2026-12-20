@@ -1,10 +1,12 @@
 'use client';
 
-import type { ProfileLoop } from '@ja/core/types';
+import type { ApplicationStage, ProfileLoop } from '@ja/core/types';
 import { LayoutGrid, Search, Table2 } from 'lucide-react';
 import { useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { isWorkspaceConfigured } from '../../lib/autopilot/seed-state';
+import { POST_SUBMISSION_STAGES } from '../../lib/autopilot/submission-mutations';
+import { isConfirmedSelfReported } from '../../lib/autopilot/submission-state';
 import { WorkspaceOnboardingPrompt } from '../shell/workspace-onboarding-prompt';
 import { ApplicationDrawer } from './application-drawer';
 import { AppliedBoard } from './applied-board';
@@ -96,6 +98,11 @@ export function AppliedView(): ReactElement {
     const app = state.applications.find((item) => item.jobId === jobId);
     if (app) setConfirmAppId(app.id);
   };
+  const handleMoveStage = (applicationId: string, stage: ApplicationStage): void => {
+    const app = state.applications.find((item) => item.id === applicationId);
+    if (!app || (POST_SUBMISSION_STAGES.has(stage) && !isConfirmedSelfReported(app))) return;
+    moveApplicationStage(applicationId, stage);
+  };
   const onConfirm = (): void => { if (confirmApp) confirmExternalSubmission(confirmApp.id, { confirmed: true }); setConfirmAppId(null); };
   if (isHydrated && !isWorkspaceConfigured(state)) return <WorkspaceOnboardingPrompt surfaceTitle="Applied Pipeline" />;
   return (
@@ -103,8 +110,8 @@ export function AppliedView(): ReactElement {
       <AppliedHeader totalCount={filtered.length} viewMode={viewMode} onChangeView={setViewMode} />
       <AppliedFilters loops={state.loops} selectedLoopId={selectedLoopId} searchQuery={searchQuery} onSelectLoop={setSelectedLoopId} onSearchChange={setSearchQuery} />
       {viewMode === 'board'
-        ? <AppliedBoard applications={filtered} onSelect={setSelectedAppId} onMoveStage={moveApplicationStage} onApproveJob={handleReviewJob} />
-        : <AppliedTable applications={filtered} onSelect={setSelectedAppId} onMoveStage={moveApplicationStage} onApproveJob={handleReviewJob} />}
+        ? <AppliedBoard applications={filtered} onSelect={setSelectedAppId} onMoveStage={handleMoveStage} onApproveJob={handleReviewJob} />
+        : <AppliedTable applications={filtered} onSelect={setSelectedAppId} onMoveStage={handleMoveStage} onApproveJob={handleReviewJob} />}
       <ApplicationDrawer app={selectedApp} onClose={() => setSelectedAppId(null)} />
       <ConfirmSubmissionDialog open={Boolean(confirmApp)} company={confirmApp?.company ?? ''} roleTitle={confirmApp?.roleTitle ?? ''} onCancel={() => setConfirmAppId(null)} onConfirm={onConfirm} />
     </div>

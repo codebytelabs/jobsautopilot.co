@@ -4,7 +4,8 @@ import {
   scoreJobAgainstLoop,
 } from '@ja/core/scoring';
 import type { BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
-import { computeKeywordCoverage } from '@ja/core/tailoring';
+import { computeKeywordCoverage, evaluateCompiledCvAts, buildScreeningAnswers, restitchCvForJob } from '@ja/core/tailoring';
+import { DEFAULT_ANSWER_VAULT } from '@ja/core/types';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AutopilotKpiStrip } from '../src/components/autopilot/autopilot-kpi-strip';
@@ -12,6 +13,7 @@ import { LoopCard } from '../src/components/autopilot/loop-card';
 import { AutopilotProvider } from '../src/lib/autopilot/autopilot-provider';
 import { buildImportedPortalJob, findDuplicatePortalJob } from '../src/lib/autopilot/job-import';
 import { createCleanWorkspaceState } from '../src/lib/autopilot/seed-state';
+import { buildCompilerBundle, computeV2RestitchBundle, extractKeywordCoverage } from '../src/components/cv-studio/studio-derived';
 import { buildLiveJobsRefreshKey } from '../src/lib/autopilot/use-live-jobs';
 import { buildDto, inferWorkMode, inferWorkModeEvidence } from '../src/lib/jobs/live-normalize';
 import {
@@ -240,6 +242,52 @@ describe('UAT-4 Honest denominators, workMode parsing & counter sync', () => {
     expect(cfDto?.posting?.workMode).toBe('unknown');
     expect(inferWorkMode('Singapore / Sydney', 'hybrid cloud network')).not.toBe('hybrid');
     expect(inferWorkModeEvidence('Singapore; Sydney', '')).toBe('unknown');
+  });
+
+  it('infers SG countryCode, Singapore (Onsite) label, SG attestation trigger, and identical ATS score across panels', () => {
+    const cv = makeCv(['Python', 'Linux']);
+    const loop = makeLoop({ name: 'Network Operations Engineer', roleTitles: ['Network Operations Engineer'], highlightedSkills: ['Python', 'Linux'] });
+    const vault = {
+      ...DEFAULT_ANSWER_VAULT,
+      workAuthByCountry: {
+        SG: { authorizedNow: true, needsSponsorship: false, attestedAt: '2026-12-19T00:00:00.000Z' },
+      },
+    };
+    const ws = createCleanWorkspaceState(cv, [loop]);
+    const built = buildImportedPortalJob(ws, {
+      url: '',
+      title: 'Optical Network Engineer',
+      company: 'SingTel',
+      location: '',
+      loopId: loop.id,
+      description: 'Singapore (Onsite). Work in our Singapore office operating optical networks with Juniper, Cisco, DWDM, BGP, Python, Linux.',
+    });
+    expect(built.countryCode).toBe('SG');
+    expect(built.posting?.countryCodes).toEqual(['SG']);
+    expect(built.workMode).toBe('onsite');
+    expect(built.posting?.workMode).toBe('onsite');
+    expect(built.posting?.remoteEligibility).toEqual({ kind: 'unknown', countryCodes: [] });
+    expect(built.location).toBe('Singapore (Onsite)');
+
+    const answers = buildScreeningAnswers({ baseCv: cv, loop, job: built, vault });
+    const visaQa = answers.find((q) => q.id.startsWith('qa-visa::'));
+    expect(visaQa?.answer).toContain('Draft from your SG attestation');
+    expect(visaQa?.answer).toContain('authorized to work in SG');
+    expect(visaQa?.answer).toContain('does not require sponsorship in SG');
+
+    const packet = restitchCvForJob(cv, loop, built, { vault });
+    const { baseline } = computeV2RestitchBundle(cv, loop, built, 'auto', vault);
+    const { matchedKeywords, missingKeywords } = extractKeywordCoverage(cv, baseline, built);
+    const studio = buildCompilerBundle(cv, loop, baseline, built, 'auto', 'classic_engineering', vault, 'auto', { matchedKeywords, missingKeywords });
+    expect(studio.atsReport.score).toBe(packet.atsCompatibilityScore);
+    expect(baseline.atsCompatibilityScore).toBe(packet.atsCompatibilityScore);
+
+    const proseOnly = buildImportedPortalJob(ws, {
+      url: '', title: 'Systems Engineer', company: 'Acme', location: '', loopId: loop.id,
+      description: 'Build IT systems with NO downtime and USER ID authentication.',
+    });
+    expect(proseOnly.countryCode).toBe('WW');
+    expect(proseOnly.posting?.countryCodes).toEqual([]);
   });
 
   it('keeps KPI Jobs Matched and LoopCard Matched synced strictly to state.jobs', async () => {

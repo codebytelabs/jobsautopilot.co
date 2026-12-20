@@ -147,6 +147,13 @@ export function undoSubmissionRecord(
   };
 }
 
+export const POST_SUBMISSION_STAGES: ReadonlySet<ApplicationStage> = new Set([
+  'auto_applied',
+  'screening',
+  'interview',
+  'offer',
+]);
+
 export function moveApplicationStageSafe(
   state: AutopilotWorkspaceState,
   applicationId: string,
@@ -154,7 +161,7 @@ export function moveApplicationStageSafe(
 ): AutopilotWorkspaceState {
   const existing = state.applications.find((app) => app.id === applicationId);
   if (!existing) return state;
-  if (stage === 'auto_applied' && !isConfirmedSelfReported(existing)) return state;
+  if (POST_SUBMISSION_STAGES.has(stage) && !isConfirmedSelfReported(existing)) return state;
   return {
     ...state,
     applications: state.applications.map((app) => (app.id === applicationId ? { ...app, stage } : app)),

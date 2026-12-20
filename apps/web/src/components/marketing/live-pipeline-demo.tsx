@@ -44,7 +44,7 @@ const DEMO_SCENARIOS: readonly DemoLoopScenario[] = [
     restitchedBullet: 'Engineered multi-region Go & Kafka streams sustaining 42,000 events/sec at 18ms p99 latency with zero settlement loss.',
     feed: [
       { company: 'Linear', role: 'Senior Backend Systems', score: '93%', status: 'Packet Ready', tone: 'emerald', timeAgo: '2m ago' },
-      { company: 'Stripe', role: 'Staff Infrastructure Eng', score: '96%', status: 'Held · 1-Click', tone: 'amber', timeAgo: '11m ago' },
+      { company: 'Stripe', role: 'Staff Infrastructure Eng', score: '96%', status: 'Held · Review', tone: 'amber', timeAgo: '11m ago' },
       { company: 'Cloudflare', role: 'Distributed Edge Eng', score: '91%', status: 'Packet Ready', tone: 'emerald', timeAgo: '18m ago' },
     ],
   },
@@ -63,7 +63,7 @@ const DEMO_SCENARIOS: readonly DemoLoopScenario[] = [
     restitchedBullet: 'Built production Python + pgvector RAG orchestration over 14M records achieving 94% precision and 99.2% eval coverage.',
     feed: [
       { company: 'Mistral', role: 'AI Platform Eng (Paris)', score: '89%', status: 'Packet Ready', tone: 'emerald', timeAgo: '6m ago' },
-      { company: 'Anthropic', role: 'AI Systems · London', score: '95%', status: 'Held · 1-Click', tone: 'amber', timeAgo: '14m ago' },
+      { company: 'Anthropic', role: 'AI Systems · London', score: '95%', status: 'Held · Review', tone: 'amber', timeAgo: '14m ago' },
       { company: 'Grab', role: 'Staff LLM Platform · SG', score: '88%', status: 'Packet Ready', tone: 'emerald', timeAgo: '29m ago' },
     ],
   },

@@ -78,7 +78,7 @@ function buildSeedEvent(row: EventTuple): AutopilotActivityEvent {
 const SEED_APPLICATION_SPECS: AppSpecTuple[] = [
   [
     'app-stripe', 'job-stripe', 'needs_1click', '1click_approved', '11m ago',
-    'Held at 96% dream-role threshold for your 1-click sign-off.',
+    'Held at 96% dream-role threshold for your Guided Apply review.',
     ['Walk through PayFlow Kafka 42k events/sec settlement design.', 'Highlight 38% p99 tail-latency reduction in PostgreSQL.'],
     'dream_role_hold',
   ],
@@ -99,7 +99,7 @@ const SEED_APPLICATION_SPECS: AppSpecTuple[] = [
   ],
   [
     'app-anthropic', 'job-anthropic', 'needs_1click', 'browser_companion', '1h ago',
-    'Workday multi-step portal paused cleanly for 1-click browser fill.',
+    'Workday multi-step portal paused cleanly — ready for Guided Apply review.',
     ['Highlight Verve AI safety and grounding eval harness design.', 'Explain Kubernetes inference scaling at 31% lower token spend.'],
     'portal_1click',
   ],
@@ -113,7 +113,7 @@ const SEED_APPLICATION_SPECS: AppSpecTuple[] = [
 
 const SEED_ACTIVITY_ROWS: EventTuple[] = [
   ['evt-1', '2m ago', 'loop-backend', 'Senior Backend Engineer', 'job-linear', 'Linear', 'Senior Backend Systems Engineer', 'auto_applied', 'Submitted to Linear after your confirmation.'],
-  ['evt-2', '11m ago', 'loop-backend', 'Senior Backend Engineer', 'job-stripe', 'Stripe', 'Staff Infrastructure Engineer', 'held_dream_role', 'Held at 96% match (>=92% dream threshold) for your 1-click approval.'],
+  ['evt-2', '11m ago', 'loop-backend', 'Senior Backend Engineer', 'job-stripe', 'Stripe', 'Staff Infrastructure Engineer', 'held_dream_role', 'Held at 96% match (>=92% dream threshold) for your manual review.'],
   ['evt-3', '24m ago', 'loop-founding', 'Founding Full-Stack Engineer', 'job-vercel', 'Vercel', 'Senior AI Platform Engineer', 'reply_received', 'Recruiter invited you to a 45-min technical architecture screen.'],
   ['evt-4', '35m ago', 'loop-backend', 'Senior Backend Engineer', 'job-datadog', 'Datadog', 'Principal SRE & Telemetry Lead', 'paused_captcha', 'Paused cleanly at external login wall — ready for Guided Apply review.'],
   ['evt-5', '42m ago', 'loop-founding', 'Founding Full-Stack Engineer', 'job-raycast', 'Raycast', 'Founding Product Engineer', 'auto_applied', 'Submitted to Raycast after your confirmation; screening active.'],

@@ -2,7 +2,7 @@
 
 import { restitchCvForJob } from '@ja/core/tailoring';
 import type { AutopilotMode, BaseCvProfile, PortalJob, ProfileLoop, StretchMode, WorkArrangement } from '@ja/core/types';
-import { Layers, Plus } from 'lucide-react';
+import { Layers, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState, type FormEvent, type ReactElement } from 'react';
 import { CurrencySelector } from '../global-inputs/currency-selector';
 import { GlobalLocationPicker } from '../global-inputs/global-location-picker';
@@ -169,26 +169,39 @@ function LoopRestitchPreview({ baseCv, loop, sampleJob }: { baseCv: BaseCvProfil
   );
 }
 
-function LoopStudioHeader({ selectedLoop, onToggle }: { selectedLoop: ProfileLoop | undefined; onToggle: (l: ProfileLoop) => void }): ReactElement {
+function LoopStudioHeader({
+  selectedLoop, canDelete, onToggle, onDelete,
+}: {
+  selectedLoop: ProfileLoop | undefined; canDelete: boolean; onToggle: (l: ProfileLoop) => void; onDelete?: ((l: ProfileLoop) => void) | undefined;
+}): ReactElement {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="font-sans text-base font-semibold text-ink">Role Loop Studio</h2>
       {selectedLoop ? (
-        <button type="button" onClick={() => onToggle(selectedLoop)} className={`rounded-full px-3 py-1 text-xs font-semibold ${selectedLoop.isActive ? 'bg-emerald-tint text-emerald' : 'bg-surface-subtle text-ink-secondary'}`}>
-          {selectedLoop.isActive ? '● Loop Active' : 'Loop Paused'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => onToggle(selectedLoop)} className={`rounded-full px-3 py-1 text-xs font-semibold ${selectedLoop.isActive ? 'bg-emerald-tint text-emerald' : 'bg-surface-subtle text-ink-secondary'}`}>
+            {selectedLoop.isActive ? '● Loop Active' : 'Loop Paused'}
+          </button>
+          {onDelete ? (
+            <button type="button" disabled={!canDelete} onClick={() => onDelete(selectedLoop)} title={canDelete ? 'Remove this saved role profile' : 'At least one profile is required'} className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-amber hover:text-ink disabled:cursor-not-allowed disabled:opacity-50">
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Remove profile</span>
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
 }
 
 export function LoopStudioPanel({
-  baseCv, loops, jobs, profileLimit = 2, activeLimit = 1, onUpdateLoop, onCreateLoop,
+  baseCv, loops, jobs, profileLimit = 2, activeLimit = 1, onUpdateLoop, onCreateLoop, onDeleteLoop,
 }: {
   baseCv: BaseCvProfile; loops: readonly ProfileLoop[]; jobs: readonly PortalJob[];
   profileLimit?: number; activeLimit?: number;
   onUpdateLoop: (loopId: string, patch: Partial<ProfileLoop>) => void;
   onCreateLoop?: (input: Omit<ProfileLoop, 'id' | 'stats'>) => ProfileLoop | null;
+  onDeleteLoop?: (loopId: string) => void;
 }): ReactElement {
   const [selectedId, setSelectedId] = useState(loops[0]?.id ?? '');
   const selectedLoop = loops.find((l) => l.id === selectedId) ?? loops[0];
@@ -198,24 +211,20 @@ export function LoopStudioPanel({
     if (created) setSelectedId(created.id);
     return created;
   };
+  const handleDelete = (loop: ProfileLoop): void => {
+    if (loops.length <= 1 || !onDeleteLoop) return;
+    const next = loops.find((l) => l.id !== loop.id);
+    if (next) setSelectedId(next.id);
+    onDeleteLoop(loop.id);
+  };
   const sampleJob = selectedLoop ? (jobs.find((j) => j.matchedLoopId === selectedLoop.id) ?? jobs[0]) : undefined;
   return (
     <section aria-label="Role Loop Studio" className="space-y-4 rounded-2xl border border-border bg-surface p-5">
-      <LoopStudioHeader selectedLoop={selectedLoop} onToggle={(l) => onUpdateLoop(l.id, { isActive: !l.isActive })} />
-      {showQuotaNote ? (
-        <p role="status" className="rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-ink-secondary">
-          Free pilot includes up to {profileLimit} saved Role Profiles ({activeLimit} active loop at a time).
-        </p>
-      ) : null}
+      <LoopStudioHeader selectedLoop={selectedLoop} canDelete={loops.length > 1} onToggle={(l) => onUpdateLoop(l.id, { isActive: !l.isActive })} onDelete={onDeleteLoop ? handleDelete : undefined} />
+      {showQuotaNote ? <p role="status" className="rounded-lg border border-border bg-surface-subtle px-3 py-2 text-xs text-ink-secondary">Free pilot includes up to {profileLimit} saved Role Profiles ({activeLimit} active loop at a time).</p> : null}
       {loops.length > 0 ? <LoopSelectorBar loops={loops} selectedId={selectedLoop?.id ?? ''} onSelect={setSelectedId} /> : <p className="text-sm text-ink-tertiary">No Role Loops configured yet.</p>}
       {onCreateLoop ? <AddProfileLoopForm baseCv={baseCv} onCreate={handleCreate} /> : null}
-      {selectedLoop ? (
-        <>
-          <LoopConfigFields loop={selectedLoop} onUpdate={(patch) => onUpdateLoop(selectedLoop.id, patch)} />
-          <LoopRegionsWorkModes loop={selectedLoop} onUpdate={(patch) => onUpdateLoop(selectedLoop.id, patch)} />
-          <LoopRestitchPreview baseCv={baseCv} loop={selectedLoop} sampleJob={sampleJob} />
-        </>
-      ) : null}
+      {selectedLoop ? <><LoopConfigFields loop={selectedLoop} onUpdate={(patch) => onUpdateLoop(selectedLoop.id, patch)} /><LoopRegionsWorkModes loop={selectedLoop} onUpdate={(patch) => onUpdateLoop(selectedLoop.id, patch)} /><LoopRestitchPreview baseCv={baseCv} loop={selectedLoop} sampleJob={sampleJob} /></> : null}
     </section>
   );
 }

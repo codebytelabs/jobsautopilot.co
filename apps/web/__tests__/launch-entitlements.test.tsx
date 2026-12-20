@@ -7,6 +7,7 @@ import { GET as guestQuotaGet } from '../src/app/api/public/guest-quota/route';
 import { BillingShell } from '../src/components/billing/billing-shell';
 import { AnswerVaultPanel } from '../src/components/cv-studio/answer-vault-panel';
 import { OnboardingWizard } from '../src/components/onboarding-v2/onboarding-wizard';
+import { ProfilesStudio } from '../src/components/profiles/profiles-studio';
 import { ProfilesTrackPane } from '../src/components/workspace-studio/profiles-track-pane';
 import { AutopilotProvider, useAutopilot } from '../src/lib/autopilot/autopilot-provider';
 import { STORAGE_KEY } from '../src/lib/autopilot/cloud-sync';
@@ -465,10 +466,12 @@ function makeLoop(id: string, name: string, isActive: boolean, countries: string
 function makePortalJob(id: string, countryCode: string, location: string): PortalJob {
   return {
     id, title: 'Staff Engineer', company: 'Acme', location, countryCode, workMode: 'onsite',
-    sourcePortal: 'Ashby', sourceUrl: `https://jobs.ashbyhq.com/acme/${id}`,
-    salaryRangeLabel: 'SGD 150k', salaryUsdMax: 150000, postedLabel: 'Today',
-    requiredSkills: ['TypeScript'], descriptionSummary: 'Build distributed systems.',
-    directAutoApplySupported: false, matchScore: 90, matchReasons: ['Skills'], matchedLoopId: 'l-1', status: 'queued',
+    salaryLabel: 'SGD 150k', salaryMinUsd: 150000, atsProvider: 'Ashby',
+    directAutoApplySupported: false, hasCaptchaOrLoginWall: false, visaFriendly: false,
+    verifiedActive: true, postedAgo: 'Today', matchedLoopId: 'l-1', matchScore: 90,
+    matchReasons: ['Skills'], requiredSkills: ['TypeScript'],
+    descriptionSummary: 'Build distributed systems.',
+    sourceUrl: `https://jobs.ashbyhq.com/acme/${id}`, status: 'queued',
   };
 }
 
@@ -575,5 +578,50 @@ describe('UAT-3 strict provider quota enforcement & work-auth vault sync', () =>
     const usVisa = buildScreeningAnswers({ baseCv: saved.baseCv, loop: saved.loops[0], job: makePortalJob('j-us', 'US', 'New York, NY'), vault: saved.answerVault }).find((q) => q.id.startsWith('qa-visa::'));
     expect(sgVisa?.answer).toMatch(/authorized to work in SG; does not require sponsorship in SG/i);
     expect(usVisa?.answer).toMatch(/Needs your answer/i);
+  });
+
+  it('remediates legacy 3/2 profiles & 3/1 active loops on hydration without deleting profiles and supports Remove profile', () => {
+    const legacy = {
+      ...makeSeedWorkspace([
+        makeLoop('l-1', 'Loop 1', true),
+        makeLoop('l-2', 'Loop 2', true),
+        makeLoop('l-3', 'Loop 3', true),
+      ]),
+      jobs: [{ ...makePortalJob('j-legacy', 'SG', 'Singapore'), matchedLoopId: 'l-1' }],
+    };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(legacy));
+    render(<AutopilotProvider><ProfilesStudio /><QuotaProbe /></AutopilotProvider>);
+
+    const read = (): AutopilotWorkspaceState => JSON.parse(screen.getByTestId('uat3-state').textContent ?? '{}') as AutopilotWorkspaceState;
+    expect(read().loops).toHaveLength(3);
+    expect(read().loops.filter((l) => l.isActive)).toHaveLength(1);
+    const header = screen.getByRole('banner');
+    expect(header.textContent).toMatch(/3\/2\s*saved profiles/);
+    expect(header.textContent).toMatch(/1\/1\s*active loops/);
+    expect(
+      screen.getByText(/Your workspace has 3\/2 saved profiles from an earlier session\. Remove 1 profile\(s\) below to get back within the free limit, or continue editing existing profiles\./i),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Remove profile/i }));
+    expect(read().loops).toHaveLength(2);
+    expect(read().jobs[0]?.matchedLoopId).toBe('l-2');
+    expect(screen.queryByText(/from an earlier session/i)).toBeNull();
+  });
+
+  it('reports current 2/2 usage (not 3/2) when blocking a 3rd profile in ProfilesStudio', () => {
+    const blocked: Array<{ error?: string; used?: number; limit?: number }> = [];
+    const onBlocked = (e: Event): void => { blocked.push((e as CustomEvent<{ error?: string; used?: number; limit?: number }>).detail); };
+    window.addEventListener('ja:quota-blocked', onBlocked);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(makeSeedWorkspace([makeLoop('l-1', 'Loop 1', true), makeLoop('l-2', 'Loop 2', false)])));
+    render(<AutopilotProvider><ProfilesStudio /><QuotaProbe /></AutopilotProvider>);
+
+    fireEvent.click(screen.getByRole('button', { name: /Add Role Profile/i }));
+    fireEvent.change(screen.getByLabelText(/New role profile name/i), { target: { value: 'Third Loop' } });
+    fireEvent.click(screen.getByRole('button', { name: /Create Profile/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/Usage:\s*2\/2/);
+
+    fireEvent.click(screen.getByRole('button', { name: 'add-paused' }));
+    expect(blocked.some((b) => b.error === 'ROLE_PROFILE_LIMIT_EXCEEDED' && b.used === 2 && b.limit === 2)).toBe(true);
+    window.removeEventListener('ja:quota-blocked', onBlocked);
   });
 });

@@ -2,6 +2,7 @@ import type { BaseCvExperience, BaseCvProfile, PortalJob, ProfileLoop, Restitche
 import type { CvExperienceV2, CvProfileV2, CvSkillCategory } from '../types/cv-canonical';
 import type { AnswerVault } from '../types/studio-v3';
 import type { PageDensity } from './cv-document';
+import { countBaseCvStructuralIssues } from './ats-verifier';
 import { verifyBulletFacts, verifyBulletFactsV2 } from './fact-verifier';
 import {
   buildHeadline, buildSummary, classifyVerifiedSkills, computeAtsScore, ensureSentence,
@@ -65,7 +66,10 @@ export function restitchCvForJob(baseCv: BaseCvProfile, loop: ProfileLoop, job: 
       baseCv, loop, job, vault: options.vault, selectedCountryCode: options.selectedCountryCode,
       headline: baseCv.headline, accentAngle: safeAngle, verifiedFocus: headlineSkills, topFactLabel: bulletDiffs[0]?.groundedFactLabel,
     }),
-    atsCompatibilityScore: computeAtsScore(baseCv.experiences.length, job, triple.length, jobVerified.length),
+    atsCompatibilityScore: computeAtsScore(
+      baseCv.experiences.length, job, triple.length, jobVerified.length,
+      countBaseCvStructuralIssues(baseCv, options.vault?.linkedinUrl),
+    ),
   };
 }
 
@@ -148,6 +152,18 @@ function restitchExperienceV2(
   return { experienceId: exp.id, roleTitle: exp.roleTitle, company: exp.company, periodRaw: exp.periodRaw, location: exp.location, bulletOrder: bullets.map((b) => b.highlightId), bullets };
 }
 
+function countV2StructuralIssues(baseCvV2: CvProfileV2, linkedinUrl?: string): number {
+  const loc = baseCvV2.identity.location;
+  return countBaseCvStructuralIssues({
+    fullName: baseCvV2.identity.fullName,
+    location: loc.raw || loc.city || loc.country,
+    experiences: baseCvV2.experiences.map((e) => ({
+      period: e.periodRaw,
+      bullets: e.highlights.length > 0 ? e.highlights.map((h) => h.text) : (e.subProjects ?? []).flatMap((sp) => sp.bullets),
+    })),
+  }, linkedinUrl);
+}
+
 export function restitchCvForJobV2(baseCvV2: CvProfileV2, job: PortalJob, options: RestitchV2Options = {}): TailoredCvOverlay {
   const allSkills = uniqueBaseSkills(baseCvV2.skillCategories.flatMap((c) => c.items));
   const { triple, jobVerified, loopVerified, reorderedSkills } = classifyVerifiedSkills(allSkills, options.loop, job);
@@ -181,7 +197,7 @@ export function restitchCvForJobV2(baseCvV2: CvProfileV2, job: PortalJob, option
       vault: options.vault, selectedCountryCode: options.selectedCountryCode,
       headline: tailoredHeadline, accentAngle: '', verifiedFocus: focusSkills, topFactLabel: topBullet?.groundedFactLabel,
     }),
-    atsCompatibilityScore: computeAtsScore(baseCvV2.experiences.length, job, triple.length, jobVerified.length),
+    atsCompatibilityScore: computeAtsScore(baseCvV2.experiences.length, job, triple.length, jobVerified.length, countV2StructuralIssues(baseCvV2, options.vault?.linkedinUrl)),
   };
 }
 

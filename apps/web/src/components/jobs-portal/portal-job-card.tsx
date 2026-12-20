@@ -120,6 +120,21 @@ function CardTitleRow({ job }: { job: PortalJob }): ReactElement {
   );
 }
 
+function formatCardLocation(job: PortalJob): string {
+  const raw = job.location.trim();
+  if (raw && raw !== 'Location not specified') return raw;
+  const code = job.posting?.countryCodes[0];
+  if (!code) return raw || 'Location not specified';
+  let label = code;
+  try {
+    label = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code;
+  } catch {
+    label = code;
+  }
+  const mode = job.posting?.workMode;
+  return mode && mode !== 'unknown' ? `${label} (${mode[0]!.toUpperCase()}${mode.slice(1)})` : label;
+}
+
 export function PortalJobCard({
   job,
   applications = [],
@@ -138,7 +153,7 @@ export function PortalJobCard({
     <button type="button" onClick={() => onSelect(job.id)} aria-pressed={isSelected} className={containerClass}>
       <CardTitleRow job={job} />
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary">
-        <span>{job.location}</span>
+        <span>{formatCardLocation(job)}</span>
         <bdi dir="ltr" className="tabular-telemetry font-medium text-ink">{salaryText}</bdi>
         <bdi dir="ltr" className="tabular-telemetry text-ink-tertiary">{job.postedAgo}</bdi>
       </div>

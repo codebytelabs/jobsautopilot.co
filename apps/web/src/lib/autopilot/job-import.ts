@@ -5,6 +5,7 @@ import { extractRequirementAcronyms, SKILL_VOCAB } from '../jobs/live-normalize'
 import {
   computePostingKey,
   extractCountryCodes,
+  extractCountryCodesFromJdText,
   inferRemoteEligibility,
   inferSponsorshipEvidence,
   resolveJobPostingKey,
@@ -27,7 +28,7 @@ export interface CustomJobImportInput {
 const HYBRID_LOC_RE = /\bhybrid\b(?!\s+(?:cloud|infrastructure|architecture|environment|database|system|platform|network|data|ai|ml|storage))/i;
 const REMOTE_LOC_RE = /\bremote\b(?!\s+(?:troubleshooting|support|teams?|access|desktop|management|monitoring|sessions?|diagnostics?|endpoint|office|offices|workforce))/i;
 const HYBRID_JD_RE = /\b(hybrid\s+(?:work|role|schedule|model|position|arrangement|policy)|(?:\d+\s*)?days?\s*(?:a|per|\/)\s*(?:week|wk)\s+in\s+(?:the\s+)?office|days\s+in\s+office|in[- ]office\s+and\s+remote|remote\s+and\s+in[- ]office)\b/i;
-const ONSITE_RE = /\b(on[- ]?site|in[- ]office|in\s+office|in[- ]person|work\s+(?:in|from)\s+(?:our|the)\s+[\w\s,]{0,25}office|full[- ]?time\s+in\s+(?:our|the)\s+office)\b/i;
+const ONSITE_RE = /\b(on[- ]?site|in[- ]office|in\s+office|in[- ]person|(?:work|based)\s+(?:in|from|out\s+of)\s+(?:our|the)\s+[\w\s,]{0,25}office|full[- ]?time\s+in\s+(?:our|the)\s+office)\b/i;
 const REMOTE_JD_RE = /\b(100%\s*remote|fully\s+remote|remote[- ]first|remote\s*\(|all[- ]remote|work\s+from\s+(?:home|anywhere))\b/i;
 
 function escapeSkillRegex(value: string): string {
@@ -91,10 +92,27 @@ function detectExplicitWorkMode(
   override?: PostingEvidence['workMode'],
 ): PostingEvidence['workMode'] {
   if (override) return override;
-  if (HYBRID_LOC_RE.test(location) || HYBRID_JD_RE.test(description)) return 'hybrid';
-  if (ONSITE_RE.test(location) || ONSITE_RE.test(description)) return 'onsite';
+  if (ONSITE_RE.test(location)) return 'onsite';
+  if (HYBRID_LOC_RE.test(location)) return 'hybrid';
+  if (HYBRID_JD_RE.test(description)) return 'hybrid';
+  if (ONSITE_RE.test(description)) return 'onsite';
   if (REMOTE_LOC_RE.test(location) || REMOTE_JD_RE.test(description)) return 'remote';
   return 'unknown';
+}
+
+function formatInferredLocation(countryCodes: readonly string[], workMode: PostingEvidence['workMode']): string {
+  if (countryCodes.length === 0) return 'Location not specified';
+  let display: Intl.DisplayNames | null = null;
+  try {
+    display = new Intl.DisplayNames(['en'], { type: 'region' });
+  } catch {
+    display = null;
+  }
+  const names = countryCodes.map((code) => display?.of(code) ?? code).join(', ');
+  if (workMode === 'onsite') return `${names} (Onsite)`;
+  if (workMode === 'hybrid') return `${names} (Hybrid)`;
+  if (workMode === 'remote') return `${names} (Remote)`;
+  return names;
 }
 
 function formatPastedSalary(salary: PostingEvidence['salary']): string {
@@ -147,6 +165,8 @@ function buildPostingEvidence(input: {
   isOfficial: boolean; workMode: PostingEvidence['workMode']; salary: PostingEvidence['salary'];
   applyUrl?: string | null | undefined; checkedAt?: string | null | undefined;
 }): PostingEvidence {
+  const locCodes = extractCountryCodes(input.safeLocation);
+  const countryCodes = locCodes.length > 0 ? locCodes : extractCountryCodesFromJdText(`${input.safeTitle} ${input.safeDesc}`);
   return {
     sourceKind: input.isOfficial ? 'official_ats' : 'pasted',
     postingKey: computePostingKey({ url: input.safeUrl, company: input.safeCompany, title: input.safeTitle, location: input.safeLocation, text: input.safeDesc }),
@@ -154,7 +174,7 @@ function buildPostingEvidence(input: {
     checkedAt: input.isOfficial ? (input.checkedAt ?? new Date().toISOString()) : null,
     publication: input.isOfficial ? 'listed' : 'unknown',
     workMode: input.workMode,
-    countryCodes: extractCountryCodes(input.safeLocation),
+    countryCodes,
     remoteEligibility: inferRemoteEligibility(input.safeLocation, input.workMode, input.safeDesc),
     sponsorship: inferSponsorshipEvidence(`${input.safeTitle} ${input.safeDesc}`),
     salary: input.salary,
@@ -177,7 +197,7 @@ export function buildImportedPortalJob(state: AutopilotWorkspaceState, input: Cu
   const posting = buildPostingEvidence({ safeUrl, safeCompany, safeTitle, safeLocation, safeDesc, isOfficial, workMode, salary, applyUrl: input.applyUrl, checkedAt: input.checkedAt });
   const draft: PortalJob = {
     id: `job-custom-${Date.now().toString(36)}`,
-    title: safeTitle, company: safeCompany, location: safeLocation || 'Location not specified',
+    title: safeTitle, company: safeCompany, location: safeLocation || formatInferredLocation(posting.countryCodes, workMode),
     countryCode: posting.countryCodes[0] ?? 'WW',
     workMode: workMode === 'unknown' ? 'onsite' : workMode,
     salaryLabel: formatPastedSalary(salary),

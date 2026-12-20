@@ -97,6 +97,26 @@ export function extractCountryCodes(location: string): string[] {
   return [...out];
 }
 
+const JD_LOCATION_CLAUSE_RE = /\b(?:location|based\s+in|located\s+in|offices?\s+in|(?:work|based)\s+(?:in|from|out\s+of)\s+(?:our|the))\s*[:-]?\s*([^\n.;]{2,80})/gi;
+const BOUNDED_ISO_RE = /(?:,\s*|\()(US|CA|MX|BR|GB|UK|IE|DE|AT|FR|ES|IT|PT|NL|BE|PL|SE|NO|DK|FI|CH|SA|AE|SG|HK|JP|KR|TW|IN|ID|VN|PH|MY|AU|NZ|ZA|NG)\b/g;
+
+/** Extracts explicit country codes from JD header/location clauses without matching bare prose acronyms like IT/IN/NO. */
+export function extractCountryCodesFromJdText(text: string): string[] {
+  const out = new Set<string>();
+  const addFullNames = (chunk: string): void => {
+    for (const [code, re] of COUNTRY_TOKEN_RULES) if (re.test(chunk)) out.add(code);
+  };
+  for (const match of text.matchAll(JD_LOCATION_CLAUSE_RE)) {
+    const clause = match[1] ?? '';
+    addFullNames(clause);
+    for (const iso of clause.matchAll(BOUNDED_ISO_RE)) if (iso[1]) out.add(ISO_ALIAS[iso[1]] ?? iso[1]);
+  }
+  const header = text.slice(0, 400);
+  addFullNames(header);
+  for (const iso of header.matchAll(BOUNDED_ISO_RE)) if (iso[1]) out.add(ISO_ALIAS[iso[1]] ?? iso[1]);
+  return [...out];
+}
+
 export function inferRemoteEligibility(
   location: string,
   workMode: PostingEvidence['workMode'],

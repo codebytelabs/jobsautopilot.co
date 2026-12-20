@@ -202,7 +202,7 @@ function SubmissionActionBar({ app, onRequestConfirm, onUndo }: { app: AppliedAp
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-subtle px-5 py-2.5 text-xs">
       <span className="font-medium text-ink-secondary">
-        {confirmed ? 'Recorded as submitted by you (self-reported).' : getApplicationStageDisplayLabel(app) === 'Submission unverified' ? 'Legacy record — submission is unverified.' : 'Packet prepared — not yet marked submitted.'}
+        {confirmed ? 'Recorded as submitted by you (self-reported).' : getApplicationStageDisplayLabel(app) === 'Submission unverified' ? 'Legacy record — confirm submission first to advance stages.' : 'Packet prepared — confirm submission first to advance stages.'}
       </span>
       {confirmed ? (
         <button type="button" onClick={onUndo} className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-border-strong">

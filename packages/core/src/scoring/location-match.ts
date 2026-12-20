@@ -181,6 +181,8 @@ function buildLocationLabel(
   remoteEligibility: PostingEvidence['remoteEligibility'],
   fallbackCountry: string,
 ): string {
+  const normFallback = normalizeCountryCode(fallbackCountry);
+  const safeFallback = normFallback && !NON_COUNTRY_MARKERS.has(normFallback) ? normFallback : 'location unknown';
   const place =
     workMode === 'remote' && remoteEligibility.kind === 'worldwide'
       ? 'worldwide'
@@ -188,7 +190,7 @@ function buildLocationLabel(
         ? `restricted to ${remoteEligibility.countryCodes.join('/')}`
         : countryCodes.length > 0
           ? countryCodes.join('/')
-          : fallbackCountry || 'location unknown';
+          : safeFallback;
   if (geoStatus === 'mismatch') return `Outside target region · ${workMode} (${place})`;
   if (modeStatus === 'mismatch') return `Work mode outside target · ${workMode} (${place})`;
   if (geoStatus === 'unknown' || modeStatus === 'unknown') {

@@ -246,7 +246,7 @@ function LiveJobActions({ job, onPrepare, onRequestConfirm }: { job: PortalJob; 
 
 function InspectorFooterCta({ job, applications, onPrepare, onRequestConfirm }: { job: PortalJob; applications: readonly AppliedApplication[]; onPrepare: (jobId: string) => void; onRequestConfirm: (jobId: string) => void }): ReactElement {
   const lifecycle = getJobLifecycleLabel(job, applications);
-  const caption = `Guided ${job.atsProvider} apply · packet ready, you submit on employer site`;
+  const caption = 'Packet ready · copy Answer Vault and submit on employer site';
   return (
     <footer className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface px-4 py-3">
       <span className="text-xs text-ink-secondary">{caption}</span>

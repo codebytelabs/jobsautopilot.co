@@ -62,7 +62,7 @@ const AIAPPLY_COMPARISON: ComparisonPageData = {
     {
       criterion: 'Inbox & interview ownership',
       jobsAutopilot:
-        'Applies through your own browser and personal email — you retain 100% ownership of employer replies and interview invites even if a pass expires.',
+        'You submit directly on the employer’s official site using your own browser and personal email — you retain 100% ownership of employer replies and interview invites even if a pass expires.',
       competitor:
         'Proxy or platform-routed email workflows can gate or complicate access to employer interview threads once a subscription lapses.',
     },
@@ -109,7 +109,7 @@ const AIAPPLY_FAQS: readonly FaqEntry[] = [
   {
     question: 'Who owns employer interview emails if my JobsAutopilot pass expires?',
     answer:
-      'You do. JobsAutopilot submits applications using your own browser session and personal email address, never proxying or locking employer interview threads.',
+      'You do. You submit directly on the employer’s official application page using your own browser and personal email address — JobsAutopilot prepares your tailored packet and never submits or proxies employer interview threads.',
   },
   {
     question: 'Can I test exports free before paying for a Sprint Pass?',

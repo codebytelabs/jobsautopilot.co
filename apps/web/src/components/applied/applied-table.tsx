@@ -4,6 +4,7 @@ import type { ApplicationStage, AppliedApplication } from '@ja/core/types';
 import { getMatchTone, getStageTone } from '@ja/ui';
 import { Eye } from 'lucide-react';
 import type { ReactElement } from 'react';
+import { POST_SUBMISSION_STAGES } from '../../lib/autopilot/submission-mutations';
 import { getApplicationStageDisplayLabel, isConfirmedSelfReported } from '../../lib/autopilot/submission-state';
 
 function stageToneClass(stage: ApplicationStage): string {
@@ -57,9 +58,12 @@ function StageSelectCell({
       </span>
       <select aria-label={`Stage for ${app.company}`} value={app.stage} onChange={(e) => onMoveStage(app.id, e.target.value as ApplicationStage)} className="rounded-md border border-border bg-canvas px-2 py-1 text-xs text-ink">
         {STAGE_OPTIONS.map((opt) => (
-          <option key={opt.value} value={opt.value} disabled={opt.value === 'auto_applied' && !confirmed}>{opt.label}</option>
+          <option key={opt.value} value={opt.value} disabled={POST_SUBMISSION_STAGES.has(opt.value) && !confirmed}>{opt.label}</option>
         ))}
       </select>
+      {!confirmed ? (
+        <span className="text-[11px] text-ink-tertiary">Confirm submission first</span>
+      ) : null}
     </div>
   );
 }

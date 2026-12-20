@@ -67,7 +67,7 @@ const RAW_JOB_TUPLES: JobTuple[] = [
     ['TypeScript', 'PostgreSQL', 'Redis', 'Node.js'],
     'Scale real-time sync engines and low-latency query pipelines.',
     'https://jobs.ashbyhq.com/linear/920114', 'applied',
-    ['Matches Senior Backend Loop', '4/4 TypeScript & PostgreSQL skills verified', 'Direct Ashby auto-apply'],
+    ['Matches Senior Backend Loop', '4/4 TypeScript & PostgreSQL skills verified', 'Guided Apply packet ready (Ashby)'],
   ],
   [
     'job-raycast', 'Raycast', 'Founding Product Engineer', 'London, UK · Remote', 'UK', 'remote',
@@ -91,7 +91,7 @@ const RAW_JOB_TUPLES: JobTuple[] = [
     ['Python', 'Kubernetes', 'LLM Evals', 'RAG', 'Go'],
     'Scale safety evaluation harnesses and distributed model inference clusters.',
     'https://anthropic.wd5.myworkdayjobs.com/careers/job/88210', 'needs_1click',
-    ['Matches AI Platform Loop (95%)', '5/5 Python & LLM Evals skills verified', 'Workday 1-click hold'],
+    ['Matches AI Platform Loop (95%)', '5/5 Python & LLM Evals skills verified', 'Workday Guided Apply review hold'],
   ],
   [
     'job-mistral', 'Mistral', 'AI Platform Engineer', 'Amsterdam, NL · Hybrid', 'NL', 'hybrid',
@@ -131,7 +131,7 @@ const RAW_JOB_TUPLES: JobTuple[] = [
     ['Go', 'Kafka', 'Redis', 'PostgreSQL', 'gRPC'],
     'Architect UPI high-TPS payment orchestration and zero-downtime ledger shards.',
     'https://boards.greenhouse.io/razorpay/jobs/442190', 'discovered',
-    ['Matches Senior Backend Loop', '5/5 Go, Kafka & gRPC skills verified', 'Direct Greenhouse auto-apply'],
+    ['Matches Senior Backend Loop', '5/5 Go, Kafka & gRPC skills verified', 'Guided Apply packet ready (Greenhouse)'],
   ],
   [
     'job-canva', 'Canva', 'Senior AI Infrastructure Engineer', 'Sydney, AU · Hybrid', 'AU', 'hybrid',
@@ -147,7 +147,7 @@ const RAW_JOB_TUPLES: JobTuple[] = [
     ['Go', 'gRPC', 'Kubernetes', 'Terraform', 'Docker'],
     'Build globally distributed edge control planes and ultra-low latency routing.',
     'https://boards.greenhouse.io/cloudflare/jobs/903112', 'discovered',
-    ['Matches Senior Backend Loop', '5/5 Go, gRPC & Kubernetes skills verified', 'Direct Greenhouse auto-apply'],
+    ['Matches Senior Backend Loop', '5/5 Go, gRPC & Kubernetes skills verified', 'Guided Apply packet ready (Greenhouse)'],
   ],
   [
     'job-supabase', 'Supabase', 'Founding Postgres & AI Engineer', 'Global Remote', 'Remote', 'remote',
@@ -163,7 +163,7 @@ const RAW_JOB_TUPLES: JobTuple[] = [
     ['Go', 'PostgreSQL', 'Redis', 'Kubernetes', 'AWS'],
     'Scale real-time multiplayer state persistence and global asset delivery.',
     'https://jobs.lever.co/figma/662901', 'discovered',
-    ['Matches Senior Backend Loop', '5/5 Go, PostgreSQL & Redis skills verified', 'Direct Lever auto-apply'],
+    ['Matches Senior Backend Loop', '5/5 Go, PostgreSQL & Redis skills verified', 'Guided Apply packet ready (Lever)'],
   ],
   [
     'job-datadog', 'Datadog', 'Principal SRE & Telemetry Lead', 'New York, US · Hybrid', 'US', 'hybrid',
@@ -179,7 +179,7 @@ const RAW_JOB_TUPLES: JobTuple[] = [
     ['TypeScript', 'React', 'Node.js', 'PostgreSQL'],
     'Build AI workflow builders and enterprise internal-app primitives.',
     'https://boards.greenhouse.io/retool/jobs/381920', 'discovered',
-    ['Matches Founding Full-Stack Loop', '4/4 TypeScript & React skills verified', 'Direct Greenhouse auto-apply'],
+    ['Matches Founding Full-Stack Loop', '4/4 TypeScript & React skills verified', 'Guided Apply packet ready (Greenhouse)'],
   ],
   [
     'job-posthog', 'PostHog', 'Product & Analytics Engineer', 'Global Remote', 'Remote', 'remote',
@@ -195,7 +195,7 @@ const RAW_JOB_TUPLES: JobTuple[] = [
     ['TypeScript', 'React', 'Node.js', 'PostgreSQL'],
     'Craft high-density recruiting workflows and structured hiring analytics.',
     'https://jobs.ashbyhq.com/ashby/182301', 'discovered',
-    ['Matches Founding Full-Stack Loop', '4/4 TypeScript & Node.js skills verified', 'Direct Ashby auto-apply'],
+    ['Matches Founding Full-Stack Loop', '4/4 TypeScript & Node.js skills verified', 'Guided Apply packet ready (Ashby)'],
   ],
   [
     'job-cohere', 'Cohere', 'AI Evaluation & RAG Engineer', 'London, UK · Hybrid', 'UK', 'hybrid',

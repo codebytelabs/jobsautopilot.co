@@ -133,6 +133,25 @@ function hydrateSeedContactIfFixture(baseCv: BaseCvProfile): BaseCvProfile {
   return baseCv;
 }
 
+export function remediateLegacyActiveLoops(
+  state: AutopilotWorkspaceState,
+  activeLoopsLimit: number,
+): AutopilotWorkspaceState {
+  const safeLimit = Math.max(0, activeLoopsLimit);
+  let activeSeen = 0;
+  let changed = false;
+  const loops = state.loops.map((loop) => {
+    if (!loop.isActive) return loop;
+    if (activeSeen < safeLimit) {
+      activeSeen += 1;
+      return loop;
+    }
+    changed = true;
+    return { ...loop, isActive: false };
+  });
+  return changed ? { ...state, loops } : state;
+}
+
 export function migrateWorkspaceState(
   state: AutopilotWorkspaceState,
   options: MigrateWorkspaceOptions = {},

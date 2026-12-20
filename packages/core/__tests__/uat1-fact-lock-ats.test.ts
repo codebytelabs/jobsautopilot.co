@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { draftCoverAndRecruiterNote } from '../src/tailoring/outreach-drafter';
 import { restitchCvForJob, restitchCvForJobV2 } from '../src/tailoring/restitcher';
+import { computeCanonicalAtsScore, evaluateCompiledCvAts } from '../src/tailoring/ats-verifier';
 import { computeAtsScore, verifyAccentAngle } from '../src/tailoring/restitcher-helpers';
+import { DEFAULT_ANSWER_VAULT } from '../src/types/studio-v3';
+import { evaluatePostingGeography } from '../src/scoring/location-match';
 import { expandAdjacentJobProfiles, parseOpenEndedIntent } from '../src/tailoring/role-expander';
 import { upgradeBaseCvToV2, type BaseCvProfile, type PortalJob, type ProfileLoop } from '../src/types';
 
@@ -198,5 +201,31 @@ describe('UAT-1 honest computeAtsScore', () => {
     const dupJob = makeJob(['AWS', 'aws', 'Rust', 'Kafka', 'Go']);
     const score = computeAtsScore(4, dupJob, 1, 1);
     expect(score).toBeLessThanOrEqual(68);
+  });
+
+  it('produces identical ATS score across restitchCvForJob, restitchCvForJobV2, and evaluateCompiledCvAts', () => {
+    const cv = makeInfraCv({ skills: ['Python', 'Linux'], experiences: [{ id: 'e1', roleTitle: 'Network Engineer', company: 'Core', period: '2022–Present', location: 'Singapore', bullets: ['Operated optical networks.'] }] });
+    const loop: ProfileLoop = {
+      id: 'loop-net', name: 'Network Ops', roleTitles: ['Network Engineer'], targetCountries: ['SG'],
+      workModes: ['onsite'], minSalaryUsd: 120000, currency: 'SGD', stretchMode: 'smart_restitch',
+      autopilotMode: 'copilot', dreamThreshold: 90, dailyLimit: 5, visaSponsorshipNeeded: false,
+      isActive: true, highlightedSkills: ['Python', 'Linux'], accentAngle: '',
+      stats: { matchedCount: 0, restitchedCount: 0, autoAppliedCount: 0, needsActionCount: 0, repliesCount: 0 },
+    };
+    const job = makeJob(['Juniper', 'Cisco', 'DWDM', 'BGP', 'Python', 'Linux']);
+    const packet = restitchCvForJob(cv, loop, job, { vault: DEFAULT_ANSWER_VAULT });
+    const v2Overlay = restitchCvForJobV2(upgradeBaseCvToV2(cv), job, { loop, vault: DEFAULT_ANSWER_VAULT });
+    const atsEval = evaluateCompiledCvAts(
+      { baseCv: cv, loop, packet, archetype: 'apac_metrics_a4', theme: 'classic_engineering', vault: DEFAULT_ANSWER_VAULT },
+      { matchedKeywords: ['Python', 'Linux'], missingKeywords: ['Juniper', 'Cisco', 'DWDM', 'BGP'] },
+    );
+    const direct = computeCanonicalAtsScore({ expCount: 1, totalRequiredCount: 6, matchedRequiredCount: 2, failedStructuralCount: 1 });
+    expect(packet.atsCompatibilityScore).toBe(direct);
+    expect(v2Overlay.atsCompatibilityScore).toBe(direct);
+    expect(atsEval.score).toBe(direct);
+
+    const unknownWw = { ...makeJob(['Python']), countryCode: 'WW', workMode: 'onsite' as const, location: 'Location not specified' };
+    expect(evaluatePostingGeography(loop, unknownWw).locationLabel).not.toContain('(WW)');
+    expect(evaluatePostingGeography(loop, unknownWw).locationLabel).toContain('location unknown');
   });
 });

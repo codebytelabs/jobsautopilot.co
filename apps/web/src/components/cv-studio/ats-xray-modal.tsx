@@ -5,6 +5,7 @@ import type { BaseCvExperience } from '@ja/core/types';
 import { AlertTriangle, ArrowRight, CheckCircle2, FileEdit, Plus, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { useAutopilot, type AutopilotContextValue } from '../../lib/autopilot/autopilot-provider';
+import { SkillAttestationDialog } from './skill-attestation-dialog';
 
 export interface AtsXrayModalProps {
   open: boolean;
@@ -136,11 +137,7 @@ function WeaveSelectors({
   );
 }
 
-function AttestationInputField({
-  keyword, context, onChange,
-}: {
-  keyword: string; context: string; onChange: (val: string) => void;
-}): ReactElement {
+function AttestationInputField({ keyword, context, onChange }: { keyword: string; context: string; onChange: (val: string) => void }): ReactElement {
   return (
     <div className="space-y-1">
       <label htmlFor="ats-attestation-input" className="block text-xs font-medium text-ink">
@@ -271,8 +268,9 @@ export function AtsXrayModal(props: AtsXrayModalProps): ReactElement | null {
   const autopilot = useOptionalAutopilot();
   const experiences = useMemo(() => props.experiences ?? autopilot?.state.baseCv.experiences ?? [], [props.experiences, autopilot?.state.baseCv.experiences]);
   const [weaveTarget, setWeaveTarget] = useState<WeaveTarget | null>(null);
+  const [pendingSkill, setPendingSkill] = useState<string | null>(null);
   const rows = useMemo(() => buildKeywordMatrix(props.matchedKeywords, props.missingKeywords, props.jobDescription, experiences), [props.matchedKeywords, props.missingKeywords, props.jobDescription, experiences]);
-  useXrayEscapeKey(props.open, props.onClose);
+  useXrayEscapeKey(props.open && !pendingSkill, props.onClose);
   if (!props.open) return null;
 
   const applyWeave = (expId: string, bulletIndex: number, afterText: string): void => {
@@ -284,15 +282,18 @@ export function AtsXrayModal(props: AtsXrayModalProps): ReactElement | null {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 p-4 backdrop-blur-sm" onPointerDown={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="ats-xray-title" className="max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-border-strong bg-surface p-5 shadow-2xl">
-        <XrayHeader score={props.score} estimatedPages={props.estimatedPages} maxPages={props.maxPages} archetypeLabel={props.archetypeLabel} onClose={props.onClose} />
-        <div className="mt-4 space-y-4">
-          <ParserChecksSection checks={props.checks} />
-          {weaveTarget && experiences.length > 0 ? <WeavePreviewPanel key={weaveTarget.keyword} target={weaveTarget} experiences={experiences} onSelectBullet={(experienceId, bulletIndex) => setWeaveTarget({ keyword: weaveTarget.keyword, experienceId, bulletIndex })} onApply={applyWeave} onCancel={() => setWeaveTarget(null)} /> : null}
-          <KeywordMatrixSection rows={rows} hasExperiences={experiences.length > 0} onConfirmSkill={props.onConfirmSkill} onStartWeave={(keyword) => setWeaveTarget({ keyword, experienceId: experiences[0]?.id ?? '', bulletIndex: 0 })} />
+    <>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 p-4 backdrop-blur-sm" onPointerDown={(e) => { if (e.target === e.currentTarget) props.onClose(); }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="ats-xray-title" className="max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-border-strong bg-surface p-5 shadow-2xl">
+          <XrayHeader score={props.score} estimatedPages={props.estimatedPages} maxPages={props.maxPages} archetypeLabel={props.archetypeLabel} onClose={props.onClose} />
+          <div className="mt-4 space-y-4">
+            <ParserChecksSection checks={props.checks} />
+            {weaveTarget && experiences.length > 0 ? <WeavePreviewPanel key={weaveTarget.keyword} target={weaveTarget} experiences={experiences} onSelectBullet={(experienceId, bulletIndex) => setWeaveTarget({ keyword: weaveTarget.keyword, experienceId, bulletIndex })} onApply={applyWeave} onCancel={() => setWeaveTarget(null)} /> : null}
+            <KeywordMatrixSection rows={rows} hasExperiences={experiences.length > 0} onConfirmSkill={setPendingSkill} onStartWeave={(keyword) => setWeaveTarget({ keyword, experienceId: experiences[0]?.id ?? '', bulletIndex: 0 })} />
+          </div>
         </div>
       </div>
-    </div>
+      <SkillAttestationDialog skill={pendingSkill} onCancel={() => setPendingSkill(null)} onConfirm={(skill) => { props.onConfirmSkill(skill); setPendingSkill(null); }} />
+    </>
   );
 }

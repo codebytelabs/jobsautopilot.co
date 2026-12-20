@@ -135,6 +135,14 @@ describe('Market-Readiness v5 End-to-End Release Gate (MR-12)', () => {
     expect(within(dialog).getByText('Rust')).toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole('button', { name: /I have this skill/i }));
+    const attestDialog = await screen.findByRole('dialog', {
+      name: /Confirm real experience with "Rust"/i,
+    });
+    fireEvent.change(within(attestDialog).getByRole('textbox'), {
+      target: { value: 'Built Rust settlement service at Acme Corp (2024)' },
+    });
+    fireEvent.click(within(attestDialog).getByRole('checkbox'));
+    fireEvent.click(within(attestDialog).getByRole('button', { name: /Confirm & Add to Base CV/i }));
     await waitFor(() => {
       expect(
         within(dialog).getByText(/All listed job keywords are already verified in your Base CV/i),

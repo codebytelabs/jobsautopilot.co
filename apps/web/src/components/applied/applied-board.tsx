@@ -4,6 +4,7 @@ import type { ApplicationStage, AppliedApplication } from '@ja/core/types';
 import { getMatchTone, getStageTone } from '@ja/ui';
 import { Eye } from 'lucide-react';
 import type { ReactElement } from 'react';
+import { POST_SUBMISSION_STAGES } from '../../lib/autopilot/submission-mutations';
 import { getSubmissionLabel, isConfirmedSelfReported } from '../../lib/autopilot/submission-state';
 
 interface StageColumnDef {
@@ -65,10 +66,13 @@ function BoardCardActions({
         <bdi dir="ltr" className="tabular-telemetry text-xs text-ink-tertiary">{app.appliedAtLabel}</bdi>
         <select aria-label={`Move ${app.company} stage`} value={app.stage} onChange={(e) => onMoveStage(app.id, e.target.value as ApplicationStage)} className="rounded-md border border-border bg-canvas px-2 py-1 text-xs text-ink-secondary">
           {STAGE_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value} disabled={opt.value === 'auto_applied' && !confirmed}>{opt.label}</option>
+            <option key={opt.value} value={opt.value} disabled={POST_SUBMISSION_STAGES.has(opt.value) && !confirmed}>{opt.label}</option>
           ))}
         </select>
       </div>
+      {!confirmed ? (
+        <p className="text-[11px] text-ink-tertiary">Confirm submission first</p>
+      ) : null}
       {app.stage === 'needs_1click' ? (
         <button type="button" onClick={() => onApproveJob(app.jobId)} className="inline-flex min-h-8 w-full items-center justify-center gap-1.5 rounded-lg bg-cobalt-btn px-2.5 py-1.5 text-xs font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover">
           <Eye className="h-3.5 w-3.5" aria-hidden="true" /><span>Review application</span>

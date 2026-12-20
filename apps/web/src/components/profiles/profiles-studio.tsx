@@ -24,6 +24,23 @@ const CODE_TO_PAYWALL_REASON: Record<QuotaTransitionCode, PaywallReason> = {
   AUTOPILOT_TRIAL_EXPIRED: 'autopilot_trial_expired',
 };
 
+function resolveCurrentUsed(denial: QuotaDenial, loopsCount: number, activeCount: number): number {
+  if (denial.code === 'ROLE_PROFILE_LIMIT_EXCEEDED') return loopsCount;
+  if (denial.code === 'ACTIVE_LOOP_LIMIT_EXCEEDED') return activeCount;
+  return denial.used;
+}
+
+function LegacyOverLimitBanner({ loopsCount, profileLimit }: { loopsCount: number; profileLimit: number }): ReactElement {
+  return (
+    <div role="status" className="flex flex-wrap items-start gap-2.5 rounded-xl border border-amber/40 bg-amber-tint/40 p-4 text-xs text-ink">
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
+      <p className="font-medium text-ink">
+        Your workspace has {loopsCount}/{profileLimit} saved profiles from an earlier session. Remove {loopsCount - profileLimit} profile(s) below to get back within the free limit, or continue editing existing profiles.
+      </p>
+    </div>
+  );
+}
+
 function QuotaDenialBanner({ denial, onDismiss }: { denial: QuotaDenial; onDismiss: () => void }): ReactElement {
   return (
     <div role="alert" className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-amber/40 bg-amber-tint/40 p-4 text-xs text-ink">
@@ -46,7 +63,7 @@ function QuotaDenialBanner({ denial, onDismiss }: { denial: QuotaDenial; onDismi
   );
 }
 
-function useProfilesQuotaSnapshot(): { snapshot: QuotaCheckSnapshot; openPaywall: ((d: QuotaDenial) => void) | null } {
+function useProfilesQuotaSnapshot(loopsCount: number, activeCount: number): { snapshot: QuotaCheckSnapshot; openPaywall: ((d: QuotaDenial) => void) | null } {
   const entitlementCtx = useOptionalEntitlement();
   const snapshot = useMemo<QuotaCheckSnapshot>(() => {
     if (entitlementCtx) {
@@ -72,7 +89,7 @@ function useProfilesQuotaSnapshot(): { snapshot: QuotaCheckSnapshot; openPaywall
     ? (denial: QuotaDenial): void => {
         entitlementCtx.openPaywall({
           reason: CODE_TO_PAYWALL_REASON[denial.code],
-          used: denial.used,
+          used: resolveCurrentUsed(denial, loopsCount, activeCount),
           limit: denial.limit,
           trialEndsAt: snapshot.trialEndsAt,
           sourceAction: 'profiles_studio',
@@ -105,40 +122,51 @@ function ProfilesHeader({
   );
 }
 
-export function ProfilesStudio(): ReactElement {
-  const { state, updateBaseCv, updateLoop, createLoop } = useAutopilot();
-  const { snapshot, openPaywall } = useProfilesQuotaSnapshot();
-  const [denial, setDenial] = useState<QuotaDenial | null>(null);
-  const activeCount = state.loops.filter((l) => l.isActive).length;
+function checkLoopMutationQuota(
+  loops: readonly ProfileLoop[],
+  masterAutopilotEnabled: boolean,
+  snapshot: QuotaCheckSnapshot,
+  mode: { kind: 'activate'; loopId: string } | { kind: 'create'; isActive: boolean },
+): QuotaTransitionResult {
+  const before = { loops: loops.map((l) => ({ id: l.id, isActive: l.isActive })), masterAutopilotEnabled };
+  const afterLoops = mode.kind === 'activate'
+    ? loops.map((l) => ({ id: l.id, isActive: l.id === mode.loopId ? true : l.isActive }))
+    : [...before.loops, { id: '__pending_loop__', isActive: mode.isActive }];
+  return checkWorkspaceQuotaTransition({ before, after: { loops: afterLoops, masterAutopilotEnabled }, snapshot });
+}
 
-  const reject = (result: QuotaDenial): false => { setDenial(result); openPaywall?.(result); return false; };
+export function ProfilesStudio(): ReactElement {
+  const { state, updateBaseCv, updateLoop, createLoop, deleteLoop } = useAutopilot();
+  const activeCount = state.loops.filter((l) => l.isActive).length;
+  const { snapshot, openPaywall } = useProfilesQuotaSnapshot(state.loops.length, activeCount);
+  const [denial, setDenial] = useState<QuotaDenial | null>(null);
+  const reject = (result: QuotaDenial): false => {
+    const normalized: QuotaDenial = { ...result, used: resolveCurrentUsed(result, state.loops.length, activeCount) };
+    setDenial(normalized);
+    openPaywall?.(normalized);
+    return false;
+  };
   const handleUpdateLoop = (loopId: string, patch: Partial<ProfileLoop>): boolean => {
     if (patch.isActive === true) {
-      const before = { loops: state.loops.map((l) => ({ id: l.id, isActive: l.isActive })), masterAutopilotEnabled: state.settings.masterAutopilotEnabled };
-      const after = { loops: state.loops.map((l) => ({ id: l.id, isActive: l.id === loopId ? true : l.isActive })), masterAutopilotEnabled: state.settings.masterAutopilotEnabled };
-      const check = checkWorkspaceQuotaTransition({ before, after, snapshot });
+      const check = checkLoopMutationQuota(state.loops, state.settings.masterAutopilotEnabled, snapshot, { kind: 'activate', loopId });
       if (!check.allowed) return reject(check);
     }
-    setDenial(null);
-    updateLoop(loopId, patch);
-    return true;
+    setDenial(null); updateLoop(loopId, patch); return true;
   };
   const handleCreateLoop = (input: Omit<ProfileLoop, 'id' | 'stats'>): ProfileLoop | null => {
-    const before = { loops: state.loops.map((l) => ({ id: l.id, isActive: l.isActive })), masterAutopilotEnabled: state.settings.masterAutopilotEnabled };
-    const after = { loops: [...before.loops, { id: '__pending_loop__', isActive: input.isActive }], masterAutopilotEnabled: state.settings.masterAutopilotEnabled };
-    const check = checkWorkspaceQuotaTransition({ before, after, snapshot });
+    const check = checkLoopMutationQuota(state.loops, state.settings.masterAutopilotEnabled, snapshot, { kind: 'create', isActive: input.isActive });
     if (!check.allowed) { reject(check); return null; }
-    setDenial(null);
-    return createLoop(input);
+    setDenial(null); return createLoop(input);
   };
-
+  const handleDeleteLoop = (loopId: string): void => { setDenial(null); deleteLoop(loopId); };
   return (
     <div className="space-y-6">
       <ProfilesHeader experiencesCount={state.baseCv.experiences.length} skillsCount={state.baseCv.skills.length} loopsCount={state.loops.length} profileLimit={snapshot.roleProfilesLimit} activeCount={activeCount} activeLimit={snapshot.activeLoopsLimit} />
+      {state.loops.length > snapshot.roleProfilesLimit ? <LegacyOverLimitBanner loopsCount={state.loops.length} profileLimit={snapshot.roleProfilesLimit} /> : null}
       {denial ? <QuotaDenialBanner denial={denial} onDismiss={() => setDenial(null)} /> : null}
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5"><BaseCvEditor baseCv={state.baseCv} onUpdate={updateBaseCv} /></div>
-        <div className="lg:col-span-7"><LoopStudioPanel baseCv={state.baseCv} loops={state.loops} jobs={state.jobs} profileLimit={snapshot.roleProfilesLimit} activeLimit={snapshot.activeLoopsLimit} onUpdateLoop={handleUpdateLoop} onCreateLoop={handleCreateLoop} /></div>
+        <div className="lg:col-span-7"><LoopStudioPanel baseCv={state.baseCv} loops={state.loops} jobs={state.jobs} profileLimit={snapshot.roleProfilesLimit} activeLimit={snapshot.activeLoopsLimit} onUpdateLoop={handleUpdateLoop} onCreateLoop={handleCreateLoop} onDeleteLoop={handleDeleteLoop} /></div>
       </div>
     </div>
   );

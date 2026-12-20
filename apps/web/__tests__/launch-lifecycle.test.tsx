@@ -23,6 +23,9 @@ import {
 } from '../src/lib/autopilot/engine-runner';
 import { createCleanWorkspaceState, INITIAL_AUTOPILOT_STATE } from '../src/lib/autopilot/seed-state';
 import {
+  POST_SUBMISSION_STAGES,
+} from '../src/lib/autopilot/submission-mutations';
+import {
   CONFIRM_SUBMISSION_QUESTION,
   countConfirmedSubmissions,
   getSubmissionLabel,
@@ -193,7 +196,14 @@ describe('LR-01 submission lifecycle invariants', () => {
     expect(preppedAgain.created).toBe(false);
     expect(preppedAgain.nextState.applications).toHaveLength(1);
 
-    // Stage move cannot promote to auto_applied
+    // Stage move cannot promote to auto_applied or any post-submission stage
+    expect(Array.from(POST_SUBMISSION_STAGES).sort()).toEqual(['auto_applied', 'interview', 'offer', 'screening']);
+    for (const blockedStage of ['auto_applied', 'screening', 'interview', 'offer'] as const) {
+      const afterMove = moveApplicationStageSafe(prepped.nextState, appId, blockedStage);
+      expect(afterMove).toBe(prepped.nextState);
+      expect(afterMove.applications[0]!.stage).toBe('needs_1click');
+      expect(countConfirmedSubmissions(afterMove.applications)).toBe(0);
+    }
     const afterMove = moveApplicationStageSafe(prepped.nextState, appId, 'auto_applied');
     expect(afterMove.applications[0]!.stage).toBe('needs_1click');
     expect(countConfirmedSubmissions(afterMove.applications)).toBe(0);
@@ -215,6 +225,12 @@ describe('LR-01 submission lifecycle invariants', () => {
       confirmedAt: '2026-12-20T10:00:00.000Z',
     });
     expect(countConfirmedSubmissions(firstConfirm.nextState.applications)).toBe(1);
+
+    // Once confirmed, all post-submission stages unlock cleanly
+    for (const unlockedStage of ['screening', 'interview', 'offer'] as const) {
+      const moved = moveApplicationStageSafe(firstConfirm.nextState, appId, unlockedStage);
+      expect(moved.applications[0]!.stage).toBe(unlockedStage);
+    }
 
     // Double-click repeat is idempotent: preserves timestamp & avoids duplicate events
     const eventCountBefore = firstConfirm.nextState.activityFeed.length;
@@ -295,10 +311,29 @@ describe('LR-01 submission lifecycle invariants', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Not yet' }));
     expect(screen.getByTestId('confirmed-count')).toHaveTextContent('0');
 
+    // Unconfirmed board & table disable post-submission stage options
+    const boardSelect = screen.getByLabelText(/Move Stripe stage/i);
+    for (const label of ['Submitted', 'Screening', 'Interview', 'Offer']) {
+      expect(within(boardSelect).getByRole('option', { name: label })).toBeDisabled();
+    }
+    expect(within(boardSelect).getByRole('option', { name: 'Archived' })).not.toBeDisabled();
+    expect(screen.getByText('Confirm submission first')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Table$/i }));
+    const tableSelect = screen.getByLabelText(/Stage for Stripe/i);
+    for (const label of ['Submitted', 'Screening', 'Interview', 'Offer']) {
+      expect(within(tableSelect).getByRole('option', { name: label })).toBeDisabled();
+    }
+    expect(within(tableSelect).getByRole('option', { name: 'Archived' })).not.toBeDisabled();
+    expect(screen.getByText('Confirm submission first')).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: /Review application/i }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Yes, I submitted it' }));
     expect(screen.getByTestId('confirmed-count')).toHaveTextContent('1');
     expect(events).toEqual(['submission_recorded']);
+    const unlockedSelect = screen.getByLabelText(/Stage for Stripe/i);
+    for (const label of ['Submitted', 'Screening', 'Interview', 'Offer']) {
+      expect(within(unlockedSelect).getByRole('option', { name: label })).not.toBeDisabled();
+    }
     window.removeEventListener('ja:lifecycle-telemetry', listener);
   });
 

@@ -159,9 +159,15 @@ function projectQuota(s: AutopilotWorkspaceState) {
   return { loops: s.loops.map((l) => ({ id: l.id, isActive: l.isActive })), masterAutopilotEnabled: s.settings.masterAutopilotEnabled };
 }
 
-function dispatchQuotaBlocked(denial: QuotaDenial, sourceAction: string): void {
+function resolveCurrentQuotaUsed(before: AutopilotWorkspaceState, denial: QuotaDenial): number {
+  if (denial.code === 'ROLE_PROFILE_LIMIT_EXCEEDED') return before.loops.length;
+  if (denial.code === 'ACTIVE_LOOP_LIMIT_EXCEEDED') return before.loops.filter((l) => l.isActive).length;
+  return denial.used;
+}
+
+function dispatchQuotaBlocked(denial: QuotaDenial, used: number, sourceAction: string): void {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent('ja:quota-blocked', { detail: { error: denial.code, used: denial.used, limit: denial.limit, sourceAction } }));
+  window.dispatchEvent(new CustomEvent('ja:quota-blocked', { detail: { error: denial.code, used, limit: denial.limit, sourceAction } }));
 }
 
 export function checkAndNotifyQuota(
@@ -173,9 +179,23 @@ export function checkAndNotifyQuota(
 ): boolean {
   const res = checkWorkspaceQuotaTransition({ before: projectQuota(before), after: projectQuota(after), snapshot });
   if (res.allowed) return true;
-  dispatchQuotaBlocked(res, sourceAction);
+  dispatchQuotaBlocked(res, resolveCurrentQuotaUsed(before, res), sourceAction);
   setBanner?.(res.message);
   return false;
+}
+
+export function removeLoopFromState(
+  state: AutopilotWorkspaceState,
+  loopId: string,
+): AutopilotWorkspaceState {
+  if (!state.loops.some((l) => l.id === loopId)) return state;
+  const remaining = state.loops.filter((l) => l.id !== loopId);
+  if (remaining.length === 0) return { ...state, loops: remaining };
+  const fallbackLoopId = remaining[0]!.id;
+  const jobs = state.jobs.map((job) =>
+    job.matchedLoopId === loopId ? { ...job, matchedLoopId: fallbackLoopId } : job,
+  );
+  return syncLoopMatchedCounts({ ...state, loops: remaining, jobs });
 }
 
 export function clampOnboardingLoops(loops: ProfileLoop[], snapshot: QuotaCheckSnapshot): ProfileLoop[] {

@@ -3,6 +3,19 @@ import type { BaseCvProfile, ProfileLoop } from '../types/autopilot';
 import { DEFAULT_ANSWER_VAULT } from '../types/studio-v3';
 import { compileMarkdownCv, compilePrintHtmlCv, type CvCompilerInput } from './cv-compiler';
 
+export interface CanonicalAtsScoreInput {
+  readonly expCount: number;
+  readonly totalRequiredCount: number;
+  readonly matchedRequiredCount: number;
+  readonly failedStructuralCount?: number | undefined;
+}
+
+export interface BaseCvStructuralInput {
+  readonly fullName: string;
+  readonly location: string;
+  readonly experiences: readonly { readonly period: string; readonly bullets: readonly string[] }[];
+}
+
 export interface AtsCheck {
   readonly label: string;
   readonly ok: boolean;
@@ -41,22 +54,35 @@ const PHOTO_WARN_ARCHETYPES = new Set<CanonicalArchetypeId>([
   'oceania_a4',
 ]);
 
-function countQuantifiedBullets(input: CvCompilerInput): { total: number; quantified: number } {
-  let total = 0;
-  let quantified = 0;
-  const numRe = /\d/;
-  for (const exp of input.baseCv.experiences) {
-    for (const bullet of exp.bullets) {
-      total += 1;
-      if (numRe.test(bullet)) quantified += 1;
-    }
-  }
+const PERIOD_RE = /(\d{4}|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|\d{2}\/\d{4})/i;
+
+/** Single canonical ATS score shared across /jobs, /profiles, and /studio. */
+export function computeCanonicalAtsScore(input: CanonicalAtsScoreInput): number {
+  const expCount = Math.max(0, input.expCount);
+  const total = Math.max(0, input.totalRequiredCount);
+  const matched = Math.min(total, Math.max(0, input.matchedRequiredCount));
+  const penalty = Math.max(0, input.failedStructuralCount ?? 0) * 8;
+  if (total === 0) return Math.max(0, Math.min(75, Math.min(75, 58 + Math.min(17, expCount * 4)) - penalty));
+  const coverage = matched / total;
+  if (coverage === 1) return Math.max(0, Math.min(penalty > 0 ? 89 : 100, 100 - penalty));
+  const raw = Math.round(Math.min(28, 20 + expCount * 2) + coverage * 62) - penalty;
+  return Math.max(0, Math.min(coverage < 0.5 ? 68 : 78, raw));
+}
+
+function countQuantifiedBullets(exps: readonly { readonly bullets: readonly string[] }[]): { total: number; quantified: number } {
+  let [total, quantified] = [0, 0];
+  for (const exp of exps) for (const b of exp.bullets) { total += 1; if (/\d/.test(b)) quantified += 1; }
   return { total, quantified };
 }
 
-function datesLookConsistent(input: CvCompilerInput): boolean {
-  const periodRe = /(\d{4}|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|\d{2}\/\d{4})/i;
-  return input.baseCv.experiences.every((exp) => periodRe.test(exp.period));
+/** Counts base-CV structural ATS issues identically to evaluateCompiledCvAts (excluding archetype photo rule). */
+export function countBaseCvStructuralIssues(baseCv: BaseCvStructuralInput, linkedinUrl = ''): number {
+  let failed = 0;
+  if (!(baseCv.fullName.trim().length > 0 && (baseCv.location.trim().length > 0 || linkedinUrl.length > 0))) failed += 1;
+  const { total, quantified } = countQuantifiedBullets(baseCv.experiences);
+  if (total > 0 && quantified / total < 0.35) failed += 1;
+  if (!baseCv.experiences.every((exp) => PERIOD_RE.test(exp.period))) failed += 1;
+  return failed;
 }
 
 function estimatePages(input: CvCompilerInput): number {
@@ -99,9 +125,9 @@ function buildStructuralChecks(input: CvCompilerInput): AtsCheck[] {
   const hasName = markdown.includes(input.baseCv.fullName);
   const hasContact = markdown.includes(input.baseCv.location) || input.vault.linkedinUrl.length > 0;
   const multiColumn = /column-count|grid-template-columns:\s*[^;]*\s1fr\s+1fr/i.test(html);
-  const { total, quantified } = countQuantifiedBullets(input);
+  const { total, quantified } = countQuantifiedBullets(input.baseCv.experiences);
   const ratio = total === 0 ? 0 : quantified / total;
-  const datesOk = datesLookConsistent(input);
+  const datesOk = input.baseCv.experiences.every((exp) => PERIOD_RE.test(exp.period));
   return [
     {
       label: 'Contact parseability',
@@ -130,10 +156,11 @@ function buildStructuralChecks(input: CvCompilerInput): AtsCheck[] {
 function computeKeywordAwareScore(
   checks: AtsCheck[],
   keywordCoverage: AtsKeywordCoverage | undefined,
+  expCount: number,
 ): { score: number; matchedKeywordCount?: number; missingKeywordCount?: number; totalKeywordCount?: number } {
-  const failedStructural = checks.filter((c) => !c.ok).length;
+  const failedStructuralCount = checks.filter((c) => !c.ok).length;
   if (!keywordCoverage) {
-    return { score: Math.max(0, Math.min(100, 100 - failedStructural * 12)) };
+    return { score: computeCanonicalAtsScore({ expCount, totalRequiredCount: 0, matchedRequiredCount: 0, failedStructuralCount }) };
   }
   const matchedList = dedupeKeywords(keywordCoverage.matchedKeywords);
   const matchedSet = new Set(matchedList.map((k) => k.toLowerCase()));
@@ -141,10 +168,8 @@ function computeKeywordAwareScore(
   const total = matchedList.length + missingList.length;
   if (total === 0) {
     return {
-      score: Math.max(0, Math.min(100, 100 - failedStructural * 12)),
-      matchedKeywordCount: 0,
-      missingKeywordCount: 0,
-      totalKeywordCount: 0,
+      score: computeCanonicalAtsScore({ expCount, totalRequiredCount: 0, matchedRequiredCount: 0, failedStructuralCount }),
+      matchedKeywordCount: 0, missingKeywordCount: 0, totalKeywordCount: 0,
     };
   }
   checks.push({
@@ -154,14 +179,9 @@ function computeKeywordAwareScore(
       ? `All ${total}/${total} JD keywords verified in Base CV`
       : `${missingList.length}/${total} JD keywords missing from Base CV (${matchedList.length}/${total} matched)`,
   });
-  const structuralPts = Math.max(0, 40 - failedStructural * 8);
-  const keywordPts = Math.round((60 * matchedList.length) / total);
-  const rawScore = Math.max(0, Math.min(100, structuralPts + keywordPts));
   return {
-    score: missingList.length > 0 ? Math.min(rawScore, 94) : rawScore,
-    matchedKeywordCount: matchedList.length,
-    missingKeywordCount: missingList.length,
-    totalKeywordCount: total,
+    score: computeCanonicalAtsScore({ expCount, totalRequiredCount: total, matchedRequiredCount: matchedList.length, failedStructuralCount }),
+    matchedKeywordCount: matchedList.length, missingKeywordCount: missingList.length, totalKeywordCount: total,
   };
 }
 
@@ -221,7 +241,7 @@ export function evaluateCompiledCvAts(
 ): AtsEvaluation {
   const policy = CV_ARCHETYPES[input.archetype];
   const checks = buildStructuralChecks(input);
-  const scored = computeKeywordAwareScore(checks, keywordCoverage);
+  const scored = computeKeywordAwareScore(checks, keywordCoverage, input.baseCv.experiences.length);
   const coverageSummary = buildKeywordCoverageSummary(keywordCoverage);
   const estimatedPages = estimatePages(input);
   const maxPages = policy.maxPages;

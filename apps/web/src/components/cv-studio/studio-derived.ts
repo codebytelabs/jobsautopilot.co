@@ -108,10 +108,11 @@ export function computeV2RestitchBundle(
   loop: ProfileLoop,
   job: PortalJob,
   pageDensity: PageDensity,
+  vault?: AnswerVault,
 ): { baseline: RestitchedCvPacket; overlay: TailoredCvOverlay } {
-  const legacy = restitchCvForJob(baseCv, loop, job);
+  const legacy = restitchCvForJob(baseCv, loop, job, vault ? { vault } : undefined);
   const v2 = upgradeBaseCvToV2(baseCv);
-  const overlay = restitchCvForJobV2(v2, job, { loop, pageDensity });
+  const overlay = restitchCvForJobV2(v2, job, { loop, pageDensity, ...(vault ? { vault } : {}) });
   const v2Packet = overlayToRestitchedPacket(overlay);
   const baseline: RestitchedCvPacket = {
     ...v2Packet,

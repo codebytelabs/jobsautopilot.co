@@ -1,4 +1,5 @@
 import type { BaseCvProfile, PortalJob, ProfileLoop } from '../types/autopilot';
+import { computeCanonicalAtsScore } from './ats-verifier';
 
 export const JD_NOISE = new Set([
   'and', 'the', 'for', 'with', 'from', 'that', 'this', 'will', 'are', 'our',
@@ -140,20 +141,16 @@ export function normalizeBulletText(bullet: string): string {
 export function computeAtsScore(
   expCount: number,
   job: PortalJob,
-  tripleCount: number,
+  _tripleCount: number,
   jobVerifiedCount: number,
+  failedStructuralCount = 0,
 ): number {
-  const uniqueRequiredCount = toLowerSet(job.requiredSkills).size;
-  if (uniqueRequiredCount === 0) {
-    return Math.min(75, 58 + Math.min(17, Math.max(0, expCount) * 4));
-  }
-  const matched = Math.min(uniqueRequiredCount, Math.max(0, jobVerifiedCount));
-  const coverage = matched / uniqueRequiredCount;
-  const structurePoints = Math.min(28, 20 + Math.max(0, expCount) * 2);
-  const raw = Math.round(structurePoints + coverage * 62 + Math.min(10, Math.max(0, tripleCount) * 3));
-  if (coverage < 0.5) return Math.max(0, Math.min(68, raw));
-  if (coverage < 1) return Math.max(0, Math.min(78, raw));
-  return Math.max(0, Math.min(100, raw));
+  return computeCanonicalAtsScore({
+    expCount,
+    totalRequiredCount: toLowerSet(job.requiredSkills).size,
+    matchedRequiredCount: jobVerifiedCount,
+    failedStructuralCount,
+  });
 }
 
 export function fingerprintText(text: string): string {
