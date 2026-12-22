@@ -33,17 +33,17 @@
 
 ## Canonical URLs
 
-- Home: https://jobsautopilot-iota.vercel.app/
-- CV Studio: https://jobsautopilot-iota.vercel.app/studio
-- Jobs Portal: https://jobsautopilot-iota.vercel.app/jobs
-- Role Profiles & Base CV: https://jobsautopilot-iota.vercel.app/profiles
-- Pricing: https://jobsautopilot-iota.vercel.app/pricing
-- Billing & Sprint Passes: https://jobsautopilot-iota.vercel.app/billing
-- Compare vs AIApply: https://jobsautopilot-iota.vercel.app/compare/aiapply
-- Compare vs Jobright: https://jobsautopilot-iota.vercel.app/compare/jobright
-- Compare vs Kickresume: https://jobsautopilot-iota.vercel.app/compare/kickresume
-- Investors & Thesis: https://jobsautopilot-iota.vercel.app/investors
-- Privacy Policy: https://jobsautopilot-iota.vercel.app/privacy
-- Terms & Refund Policy: https://jobsautopilot-iota.vercel.app/terms
-- Sign In: https://jobsautopilot-iota.vercel.app/login
-- Sign Up: https://jobsautopilot-iota.vercel.app/signup
+- Home: https://jobsautopilot.co/
+- CV Studio: https://jobsautopilot.co/studio
+- Jobs Portal: https://jobsautopilot.co/jobs
+- Role Profiles & Base CV: https://jobsautopilot.co/profiles
+- Pricing: https://jobsautopilot.co/pricing
+- Billing & Sprint Passes: https://jobsautopilot.co/billing
+- Compare vs AIApply: https://jobsautopilot.co/compare/aiapply
+- Compare vs Jobright: https://jobsautopilot.co/compare/jobright
+- Compare vs Kickresume: https://jobsautopilot.co/compare/kickresume
+- Investors & Thesis: https://jobsautopilot.co/investors
+- Privacy Policy: https://jobsautopilot.co/privacy
+- Terms & Refund Policy: https://jobsautopilot.co/terms
+- Sign In: https://jobsautopilot.co/login
+- Sign Up: https://jobsautopilot.co/signup

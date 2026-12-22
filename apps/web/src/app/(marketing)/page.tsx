@@ -8,7 +8,12 @@ import { LivePipelineDemo } from '../../components/marketing/live-pipeline-demo'
 import { PricingSection } from '../../components/marketing/pricing-section';
 import { TrustProofStrip } from '../../components/marketing/trust-proof-strip';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jobsautopilot-iota.vercel.app';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://jobsautopilot.co';
+const PUBLISHER_ORG = {
+  '@type': 'Organization',
+  name: 'Codebyte Labs',
+  url: 'https://codebytelabs.com',
+} as const;
 
 function buildHomeStructuredData(): Record<string, unknown> {
   return {
@@ -19,6 +24,7 @@ function buildHomeStructuredData(): Record<string, unknown> {
         name: 'JobsAutopilot',
         url: SITE_URL,
         email: 'privacy@jobsautopilot.co',
+        parentOrganization: PUBLISHER_ORG,
       },
       {
         '@type': 'SoftwareApplication',
@@ -26,6 +32,7 @@ function buildHomeStructuredData(): Record<string, unknown> {
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web',
         url: SITE_URL,
+        publisher: PUBLISHER_ORG,
         offers: [
           { '@type': 'Offer', name: 'Free Explorer', price: '0', priceCurrency: 'USD' },
           { '@type': 'Offer', name: 'Starter Monthly', price: '12', priceCurrency: 'USD' },

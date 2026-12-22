@@ -5,7 +5,7 @@ const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
 export const SITE_URL: string =
   rawSiteUrl && rawSiteUrl.length > 0
     ? rawSiteUrl.replace(/\/+$/, '')
-    : 'https://jobsautopilot-iota.vercel.app';
+    : 'https://jobsautopilot.co';
 
 export const DEFAULT_SITE_TITLE =
   'JobsAutopilot — Fact-Locked AI CV Studio & Global Job Autopilot';
@@ -73,6 +73,11 @@ function buildOrganizationNode(): Record<string, unknown> {
     name: 'JobsAutopilot',
     url: SITE_URL,
     logo: `${SITE_URL}/icon.svg`,
+    parentOrganization: {
+      '@type': 'Organization',
+      name: 'Codebyte Labs',
+      url: 'https://codebytelabs.com',
+    },
   };
 }
 
@@ -95,6 +100,11 @@ export function buildSoftwareApplicationNode(): Record<string, unknown> {
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     description: truncateMetaDescription(DEFAULT_SITE_DESCRIPTION, 155),
+    publisher: {
+      '@type': 'Organization',
+      name: 'Codebyte Labs',
+      url: 'https://codebytelabs.com',
+    },
     offers: buildSoftwareOffers(),
   };
 }

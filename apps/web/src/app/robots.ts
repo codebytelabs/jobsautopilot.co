@@ -6,10 +6,13 @@ const ALLOWED_CRAWLERS: readonly string[] = [
   'Googlebot',
   'Bingbot',
   'GPTBot',
+  'OAI-SearchBot',
   'ChatGPT-User',
-  'PerplexityBot',
   'ClaudeBot',
+  'PerplexityBot',
+  'Google-Extended',
   'Applebot',
+  'Applebot-Extended',
 ];
 
 export default function robots(): MetadataRoute.Robots {

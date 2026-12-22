@@ -34,7 +34,17 @@ describe('V9 SEO robots & sitemap', () => {
     const rules = Array.isArray(config.rules) ? config.rules : [config.rules];
     const agents = rules.map((r) => r.userAgent);
     expect(agents).toEqual(
-      expect.arrayContaining(['Googlebot', 'GPTBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot']),
+      expect.arrayContaining([
+        'Googlebot',
+        'Bingbot',
+        'GPTBot',
+        'OAI-SearchBot',
+        'ChatGPT-User',
+        'ClaudeBot',
+        'PerplexityBot',
+        'Google-Extended',
+        'Applebot-Extended',
+      ]),
     );
     for (const rule of rules) {
       expect(rule.allow).toBe('/');

@@ -169,7 +169,7 @@ describe('V12-01 Digest builder & test-email route', () => {
     expect(digest.subject).toContain('1 fresh role');
     expect(digest.html).not.toContain('<script>');
     expect(digest.html).not.toContain('javascript:alert(1)');
-    expect(digest.html).toContain('https://jobsautopilot-iota.vercel.app/studio');
+    expect(digest.html).toContain('https://jobsautopilot.co/studio');
     expect(digest.html).toContain('Open in CV Studio');
     expect(digest.text).toContain('96%');
     expect(digest.text).toContain('Open in CV Studio:');
