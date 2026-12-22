@@ -66,17 +66,39 @@ function badgeToneClass(tone: CapabilityCard['tone']): string {
 
 function ProofPillsRow({ pills }: { pills: readonly string[] }): ReactElement {
   return (
-    <ul className="mt-4 flex flex-wrap gap-2 md:mt-0 md:shrink-0" aria-label="Tailoring engine guarantees">
-      {pills.map((pill) => (
-        <li
-          key={pill}
-          className="inline-flex items-center gap-1.5 rounded-full border border-emerald/25 bg-emerald-tint px-3 py-1 text-xs font-medium text-emerald"
+    <div className="mt-4 flex flex-col gap-2 md:mt-0 md:shrink-0 md:items-end">
+      <ul className="flex flex-wrap gap-2" aria-label="Tailoring engine guarantees">
+        {pills.map((pill) => (
+          <li
+            key={pill}
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald/25 bg-emerald-tint px-3 py-1 text-xs font-medium text-emerald"
+          >
+            <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>{pill}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-ink-secondary">
+        Verified on 160-case eval (120 adversarial, 40 valid):{' '}
+        <a
+          href="https://github.com/codebytelabs/jobsautopilot.co/blob/main/services/engine/app/tailoring/eval_cli.py"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-cobalt hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
         >
-          <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
-          <span>{pill}</span>
-        </li>
-      ))}
-    </ul>
+          0.0% leak runner
+        </a>
+        {' · '}
+        <a
+          href="https://github.com/codebytelabs/jobsautopilot.co/blob/main/evals/datasets/150_fabrication_adversarial.jsonl"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-cobalt hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+        >
+          dataset
+        </a>
+      </p>
+    </div>
   );
 }
 

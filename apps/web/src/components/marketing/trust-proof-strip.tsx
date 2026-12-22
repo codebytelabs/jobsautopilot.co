@@ -6,6 +6,8 @@ interface TrustItem {
   readonly iconClassName: string;
   readonly title: string;
   readonly subtitle: string;
+  readonly proofHref?: string;
+  readonly proofLabel?: string;
 }
 
 const TRUST_ITEMS: readonly TrustItem[] = [
@@ -20,6 +22,8 @@ const TRUST_ITEMS: readonly TrustItem[] = [
     iconClassName: 'text-cobalt',
     title: 'Zero Fake Skills',
     subtitle: 'Every tailored bullet stays locked to your real CV',
+    proofHref: 'https://github.com/codebytelabs/jobsautopilot.co/blob/main/services/engine/app/tailoring/eval_cli.py',
+    proofLabel: '160-case eval: 0.0% leak',
   },
   {
     icon: Lock,
@@ -49,6 +53,16 @@ export function TrustProofStrip(): ReactElement {
               <div>
                 <p className="text-sm font-semibold text-ink">{item.title}</p>
                 <p className="text-xs leading-snug text-ink-secondary">{item.subtitle}</p>
+                {item.proofHref && item.proofLabel ? (
+                  <a
+                    href={item.proofHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-0.5 inline-block text-xs font-medium text-cobalt hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+                  >
+                    {item.proofLabel}
+                  </a>
+                ) : null}
               </div>
             </div>
           );

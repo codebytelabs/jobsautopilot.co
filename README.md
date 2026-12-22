@@ -32,7 +32,16 @@ Most AI resume tools fabricate skills you don't have and blast employers with au
 
 ## Current Stage
 
-**Closed Beta (`guided_pilot`):** Live at [jobsautopilot-iota.vercel.app](https://jobsautopilot-iota.vercel.app). Invite-only free explorer mode with Guided Apply Kit, local workspace persistence, and zero live charges. Public launch will add cloud accounts/multi-device sync and open billing.
+**Closed Beta (`guided_pilot`):** Live at [jobsautopilot.co](https://jobsautopilot.co). Invite-only free explorer mode with Guided Apply Kit, local workspace persistence, and zero live charges. Public launch will add cloud accounts/multi-device sync and open billing.
+
+## Verified Fact-Lock Eval
+
+The deterministic 4-lock fact verifier ([`verifier.py`](services/engine/app/tailoring/verifier.py)) is tested against a 160-case adversarial dataset ([`150_fabrication_adversarial.jsonl`](evals/datasets/150_fabrication_adversarial.jsonl): 120 adversarial, 40 valid rephrasings) via [`eval_cli.py`](services/engine/app/tailoring/eval_cli.py) and TypeScript parity test [`fact-verifier.test.ts`](packages/core/__tests__/fact-verifier.test.ts).
+
+```bash
+.venv/bin/python services/engine/app/tailoring/eval_cli.py
+# TOTAL=160 ADVERSARIAL=120 VALID=40 FABRICATION_RATE=0.0000 VALID_PASS_RATE=1.0000
+```
 
 ## Repo Layout
 

@@ -4,7 +4,7 @@ export const SEED_BASE_CV: BaseCvProfile = {
   fullName: 'Alex Rivera',
   headline: 'Principal Backend & AI Platform Engineer',
   location: 'San Francisco, CA · Open to Global Remote',
-  email: 'alex.rivera@example.com',
+  email: 'alex.rivera@example.invalid',
   phone: '+1 (415) 555-0194',
   linkedinUrl: 'linkedin.com/in/alexrivera',
   githubUrl: 'github.com/alexrivera',

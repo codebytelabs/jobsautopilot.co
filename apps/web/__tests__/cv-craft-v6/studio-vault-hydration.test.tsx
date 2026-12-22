@@ -32,14 +32,14 @@ describe('Studio Legacy Hydration & Contact Header Sync (v6)', () => {
     expect(screen.getByRole('heading', { name: 'Studio' })).toBeInTheDocument();
     await waitFor(() => {
       const sheet = screen.getByLabelText(/Live CV sheet —/i);
-      expect(sheet.textContent).toContain('alex.rivera@example.com');
+      expect(sheet.textContent).toContain('alex.rivera@example.invalid');
       expect(sheet.textContent).toContain('+1 (415) 555-0194');
     });
 
     fireEvent.click(screen.getByRole('tab', { name: 'Answer Vault' }));
     const emailInput = (await screen.findByLabelText('CV Header Email')) as HTMLInputElement;
     const phoneInput = screen.getByLabelText('CV Header Phone') as HTMLInputElement;
-    expect(emailInput.value).toBe('alex.rivera@example.com');
+    expect(emailInput.value).toBe('alex.rivera@example.invalid');
     expect(phoneInput.value).toBe('+1 (415) 555-0194');
     expect(screen.queryByText(/Answer vault is not ready yet/i)).not.toBeInTheDocument();
 

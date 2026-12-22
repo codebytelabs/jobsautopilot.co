@@ -5,6 +5,7 @@ import { PLANS, type PlanId } from '../../lib/billing/plans';
 
 type PricingCardsProps = {
   currentPlanId: PlanId;
+  previewMode?: boolean;
   onSelect?: (planId: PlanId) => void;
 };
 
@@ -13,7 +14,7 @@ function formatUsd(cents: number): string {
   return `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
 }
 
-export function PricingCards({ currentPlanId, onSelect }: PricingCardsProps): ReactElement {
+export function PricingCards({ currentPlanId, previewMode = true, onSelect }: PricingCardsProps): ReactElement {
   const purchasable: PlanId[] = ['sprint_30d', 'pass_90d', 'pro_monthly', 'career_radar'];
   return (
     <div
@@ -25,7 +26,7 @@ export function PricingCards({ currentPlanId, onSelect }: PricingCardsProps): Re
       }}
     >
       {purchasable.map((id) => (
-        <PlanCard key={id} id={id} isCurrent={id === currentPlanId} onSelect={onSelect} />
+        <PlanCard key={id} id={id} isCurrent={id === currentPlanId} previewMode={previewMode} onSelect={onSelect} />
       ))}
     </div>
   );
@@ -36,15 +37,14 @@ function formatExportQuota(planId: PlanId): string {
   return plan.stripeMode === 'subscription' ? `${plan.downloadsLimit} exports/mo` : `${plan.downloadsLimit} exports`;
 }
 
-function PlanCard({
-  id,
-  isCurrent,
-  onSelect,
-}: {
+type PlanCardProps = {
   id: PlanId;
   isCurrent: boolean;
+  previewMode: boolean;
   onSelect: ((planId: PlanId) => void) | undefined;
-}): ReactElement {
+};
+
+function PlanCard({ id, isCurrent, previewMode, onSelect }: PlanCardProps): ReactElement {
   const plan = PLANS[id];
   const indiaNote = id === 'sprint_30d' ? 'India: ₹1,299 one-time via Razorpay.' : null;
   const cadence = plan.stripeMode === 'subscription' ? ' / month' : plan.durationDays ? ' one-time' : '';
@@ -68,8 +68,11 @@ function PlanCard({
       <p style={{ marginBlockEnd: 'var(--space-3, 0.75rem)', fontSize: '0.875rem' }}>{plan.description}</p>
       {indiaNote ? <p style={{ fontSize: '0.8125rem', marginBlockEnd: 'var(--space-3, 0.75rem)' }}>{indiaNote}</p> : null}
       {plan.neverAutoRenew ? <p style={{ fontSize: '0.8125rem', marginBlockEnd: 'var(--space-3, 0.75rem)' }}>No auto-renewal.</p> : null}
+      {previewMode ? (
+        <p style={{ fontSize: '0.75rem', marginBlockEnd: 'var(--space-2, 0.5rem)' }}>Closed Beta (preview, no charge)</p>
+      ) : null}
       <button type="button" disabled={isCurrent} onClick={() => onSelect?.(id)} style={{ inlineSize: '100%', paddingBlock: '0.5rem', paddingInline: '0.75rem', cursor: isCurrent ? 'default' : 'pointer' }}>
-        {isCurrent ? 'Current plan' : 'Choose plan'}
+        {isCurrent ? 'Current plan' : previewMode ? 'Preview plan (no charge)' : 'Choose plan'}
       </button>
     </article>
   );

@@ -52,6 +52,8 @@ export const PROOF_LINKS = [
   { href: '/api/public/digest-preview', label: 'Digest Preview API' },
   { href: '/api/public/jobs/live', label: 'Live ATS Feed JSON' },
   { href: '/api/public/cv/templates?format=tex&archetype=americas_letter', label: 'LaTeX Starter API' },
+  { href: 'https://github.com/codebytelabs/jobsautopilot.co/blob/main/services/engine/app/tailoring/eval_cli.py', label: '160-Case Fact-Lock Eval' },
+  { href: 'https://github.com/codebytelabs/jobsautopilot.co/blob/main/evals/datasets/150_fabrication_adversarial.jsonl', label: 'Adversarial Eval Dataset' },
 ] as const;
 
 export const fmt = (value: number | null): string =>

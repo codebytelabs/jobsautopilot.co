@@ -2,12 +2,14 @@
 
 import { rankAndGroupJobs } from '@ja/core/scoring';
 import type { BaseCvProfile, PortalJob, ProfileLoop } from '@ja/core/types';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from 'react';
 import { AtsXrayModal } from '../cv-studio/ats-xray-modal';
 import { LiveCvStudioPane, type AtsXrayContext } from '../cv-studio/live-cv-studio-pane';
 import { useAutopilot } from '../../lib/autopilot/autopilot-provider';
 import { isWorkspaceConfigured } from '../../lib/autopilot/seed-state';
+import { useOptionalEntitlement } from '../../lib/billing/entitlement-provider';
 import { WorkspaceOnboardingPrompt } from '../shell/workspace-onboarding-prompt';
 import { ProfilesTrackPane } from './profiles-track-pane';
 import { SuitabilityFeedPane } from './suitability-feed-pane';
@@ -156,15 +158,28 @@ function StudioXrayLayer({
   );
 }
 
+function GuestPreviewNotice(): ReactElement {
+  return (
+    <div role="note" className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-border bg-amber-tint/50 px-3 py-1.5 text-xs text-ink">
+      <span>
+        <strong className="font-semibold text-amber">Closed Beta (preview, no charge):</strong>{' '}
+        Running as guest in local browser storage with 3 free exports active.
+      </span>
+      <span className="flex items-center gap-3 font-medium">
+        <Link href="/login" className="text-cobalt hover:underline">Sign in</Link>
+        <Link href="/pricing" className="text-cobalt hover:underline">Pricing</Link>
+      </span>
+    </div>
+  );
+}
+
 export function ThreePaneStudio(): ReactElement {
   const { state, isHydrated, confirmSkillIntoBaseCv } = useAutopilot();
+  const entitlement = useOptionalEntitlement();
   const isGuestPeek = useGuestPeek();
   const studio = useStudioPaneState(state.baseCv, state.loops, state.jobs);
   const [xrayCtx, setXrayCtx] = useState<AtsXrayContext | null>(null);
-  if (isHydrated && !isWorkspaceConfigured(state)) {
-    return <WorkspaceOnboardingPrompt surfaceTitle="Studio" />;
-  }
-  if (!studio.activeLoop) {
+  if ((isHydrated && !isWorkspaceConfigured(state)) || !studio.activeLoop) {
     return <WorkspaceOnboardingPrompt surfaceTitle="Studio" />;
   }
   return (
@@ -175,6 +190,7 @@ export function ThreePaneStudio(): ReactElement {
           Switch profiles, rank roles, and tailor verified CV sheets on-device.
         </p>
       </header>
+      {!entitlement?.isAuthenticated ? <GuestPreviewNotice /> : null}
       <MobilePaneSwitcher active={studio.mobilePane} onChange={studio.setMobilePane} />
       <StudioTwoPaneGrid
         mobilePane={studio.mobilePane}

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { ReactElement } from 'react';
 import type { EntitlementState } from '../../lib/billing/entitlements';
 import { getCatalogEntry } from '../../lib/billing/plan-catalog';
@@ -29,20 +30,30 @@ export function PreviewModeBanner({
     );
   }
   return (
-    <div role="note" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-border bg-amber-tint/60 px-4 py-3 text-sm text-ink">
+    <div role="note" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-border bg-amber-tint/60 px-4 py-3 text-sm text-ink">
       <div>
-        <p className="font-semibold text-amber">Closed Beta — Free Explorer exports are live now. Paid Sprint &amp; Pro checkout activates at public launch.</p>
-        <p className="text-xs text-ink-secondary">Selecting a plan previews your pass selection with zero live charges during Closed Beta.</p>
+        <p className="font-semibold text-amber">Closed Beta (preview, no charge). Free Explorer exports are live now.</p>
+        <p className="text-xs text-ink-secondary">
+          Paid Sprint &amp; Pro checkout activates at public launch. Selecting a plan previews your selection with zero live charges.
+        </p>
       </div>
-      <span className="rounded-full border border-amber-border bg-surface px-2.5 py-0.5 text-xs font-medium text-amber">Closed Beta</span>
+      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <Link href="/login" className="rounded-lg border border-border-strong bg-surface px-2.5 py-1 text-cobalt hover:border-cobalt">
+          Sign in
+        </Link>
+        <Link href="/signup" className="rounded-lg border border-border-strong bg-surface px-2.5 py-1 text-ink hover:border-cobalt">
+          Create account
+        </Link>
+        <span className="rounded-full border border-amber-border bg-surface px-2.5 py-0.5 text-xs font-medium text-amber">Closed Beta</span>
+      </div>
     </div>
   );
 }
 
-function resolveCardCtaLabel(id: PlanId, isCurrent: boolean): string {
+function resolveCardCtaLabel(id: PlanId, isCurrent: boolean, previewMode: boolean): string {
   if (isCurrent) return 'Current plan';
   if (id === 'aim_free') return 'Included free';
-  return 'Choose plan';
+  return previewMode ? 'Preview plan (no charge)' : 'Choose plan';
 }
 
 function resolveCardTone(disabled: boolean, highlighted: boolean): string {
@@ -51,17 +62,15 @@ function resolveCardTone(disabled: boolean, highlighted: boolean): string {
   return 'border border-border-strong bg-surface-subtle text-ink hover:border-cobalt cursor-pointer';
 }
 
-export function BillingPlanCard({
-  id,
-  isCurrent,
-  highlighted,
-  onSelect,
-}: {
+type BillingPlanCardProps = {
   id: PlanId;
   isCurrent: boolean;
   highlighted: boolean;
+  previewMode?: boolean;
   onSelect: (planId: PlanId) => void;
-}): ReactElement {
+};
+
+export function BillingPlanCard({ id, isCurrent, highlighted, previewMode = true, onSelect }: BillingPlanCardProps): ReactElement {
   const plan = PLANS[id];
   const isSub = plan.stripeMode === 'subscription';
   const inrLabel = formatInr(getCatalogEntry(id)?.priceInrPaise, isSub);
@@ -87,7 +96,7 @@ export function BillingPlanCard({
         {inrLabel ? <p className="text-xs font-medium text-cobalt">India PPP: <bdi dir="ltr">{inrLabel}</bdi> via Razorpay</p> : null}
       </div>
       <button type="button" disabled={disabled} onClick={() => onSelect(id)} className={`mt-5 inline-flex w-full items-center justify-center rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${resolveCardTone(disabled, highlighted)}`}>
-        {resolveCardCtaLabel(id, isCurrent)}
+        {resolveCardCtaLabel(id, isCurrent, previewMode)}
       </button>
     </article>
   );
@@ -125,10 +134,10 @@ export function GuaranteesGrid({
 
 export function CheckoutNoticeBanner({ notice }: { notice: CheckoutNotice | null }): ReactElement | null {
   if (!notice) return null;
-  const cadence = notice.mode === 'payment' ? 'one-time payment — never auto-renews' : 'monthly — 1-click cancel';
+  const cadence = notice.mode === 'payment' ? 'one-time payment, never auto-renews' : 'monthly, 1-click cancel';
   return (
     <p role="status" className="rounded-xl border border-cobalt-border bg-cobalt-tint/60 px-4 py-3 text-sm text-ink">
-      {notice.live ? 'Redirecting to checkout: ' : 'Preview checkout prepared: '}
+      {notice.live ? 'Redirecting to checkout: ' : 'Closed Beta preview prepared (no charge): '}
       <strong>{PLANS[notice.planId].label}</strong> ({cadence}).
     </p>
   );

@@ -160,7 +160,7 @@ export const HERO_CV_SAMPLE: CandidatePaperSample = {
   fileName: 'john_doe_cv.pdf',
   name: 'John Doe',
   title: 'Senior Database Infrastructure Engineer',
-  contactParts: ['Berlin, Germany', '+49-30-9000-1122', 'john.doe@example.com', 'linkedin.com/in/john-doe'],
+  contactParts: ['Berlin, Germany', '+49-30-9000-1122', 'john.doe@example.invalid', 'linkedin.com/in/john-doe'],
   summary:
     'Principal-track database reliability engineer with 8+ years architecting multi-region PostgreSQL, AlwaysOn SQL, and zero-downtime disaster recovery across regulated banking platforms.',
   roles: [

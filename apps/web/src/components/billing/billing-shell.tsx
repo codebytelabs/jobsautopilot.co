@@ -35,13 +35,13 @@ function PilotAllowanceNote({ isAuthenticated }: { isAuthenticated: boolean }): 
   );
 }
 
-function PlansGrid({ currentPlanId, highlightedPlan, onSelect }: { currentPlanId: PlanId; highlightedPlan: PlanId; onSelect: (planId: PlanId) => void }): ReactElement {
+function PlansGrid({ currentPlanId, highlightedPlan, previewMode, onSelect }: { currentPlanId: PlanId; highlightedPlan: PlanId; previewMode: boolean; onSelect: (planId: PlanId) => void }): ReactElement {
   return (
     <section aria-labelledby="billing-plans-heading" className="space-y-3">
       <h2 id="billing-plans-heading" className="font-sans text-lg font-semibold text-ink">Available Plans &amp; Passes</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         {BILLING_PLANS.map((id) => (
-          <BillingPlanCard key={id} id={id} isCurrent={id === currentPlanId} highlighted={id === highlightedPlan} onSelect={onSelect} />
+          <BillingPlanCard key={id} id={id} isCurrent={id === currentPlanId} highlighted={id === highlightedPlan} previewMode={previewMode} onSelect={onSelect} />
         ))}
       </div>
     </section>
@@ -83,7 +83,7 @@ export function BillingShell({ stripeLive = false, razorpayLive = false }: Billi
         ) : null}
       </div>
       <CheckoutNoticeBanner notice={checkoutNotice} />
-      <PlansGrid currentPlanId={activeEnt.planId} highlightedPlan={highlightedPlan} onSelect={selectPlan} />
+      <PlansGrid currentPlanId={activeEnt.planId} highlightedPlan={highlightedPlan} previewMode={!stripeLive && !razorpayLive} onSelect={selectPlan} />
       <GuaranteesGrid entitlement={entitlement} onPortalAction={(a) => void portalAction(a)} onRequestRefund={submitRefund} />
     </div>
   );

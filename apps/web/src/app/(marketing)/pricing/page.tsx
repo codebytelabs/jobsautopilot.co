@@ -26,6 +26,25 @@ function PricingHeroHeader(): ReactElement {
         <p className="mt-3 max-w-2xl text-base text-ink-secondary">
           Start free with 3 watermark-free exports and 2 Role Profiles. Upgrade to a one-time Sprint Pass or a 1-click-cancel monthly plan only when your search needs more volume.
         </p>
+        <div role="note" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-border bg-amber-tint/60 px-4 py-3 text-sm text-ink">
+          <div>
+            <p className="font-semibold text-amber">Closed Beta (preview, no charge)</p>
+            <p className="mt-0.5 text-xs text-ink-secondary">
+              Free Explorer is live now as a guest local workspace with 3 free exports. Paid passes and monthly plans are previews only with zero live billing during Closed Beta.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <Link href="/signup" className="rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-ink hover:border-cobalt">
+              Create account
+            </Link>
+            <Link href="/login" className="rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-cobalt hover:border-cobalt">
+              Sign in
+            </Link>
+            <Link href="/studio" className="rounded-lg bg-cobalt-btn px-3 py-1.5 text-ink-on-cobalt hover:bg-cobalt-hover">
+              Open Studio (guest)
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -42,7 +61,7 @@ function GuaranteeCards(): ReactElement {
           </h2>
         </div>
         <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-          Cancel Starter or Pro Monthly in a single click directly inside Billing — no retention maze or support tickets. One-time 30-Day and 90-Day Sprint Passes never auto-renew.
+          Cancel Starter or Pro Monthly in a single click directly inside Billing with no retention maze or support tickets. One-time 30-Day and 90-Day Sprint Passes never auto-renew.
         </p>
       </article>
       <article className="rounded-xl border border-border bg-surface p-6 text-start">

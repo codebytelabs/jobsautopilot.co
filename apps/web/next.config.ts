@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
     return [
       { source: '/tools', destination: '/', permanent: false },
       { source: '/tools/:path*', destination: '/', permanent: false },
+      { source: '/templates', destination: '/#cv-standards', permanent: true },
+      { source: '/templates/:path*', destination: '/#cv-standards', permanent: true },
     ];
   },
   async headers(): Promise<

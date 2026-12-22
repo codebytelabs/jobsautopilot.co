@@ -49,7 +49,7 @@ describe('CV Craft v6 Exports & Standards (CV-08)', () => {
         INITIAL_AUTOPILOT_STATE.baseCv,
         { archetype, theme: 'harvard_finance', vault: INITIAL_AUTOPILOT_STATE.answerVault },
       );
-      expect(payload.contact.email).toBe('alex.rivera@example.com');
+      expect(payload.contact.email).toBe('alex.rivera@example.invalid');
       expect(payload.contact.email).not.toContain('jobsautopilot.co');
       expect(JSON.stringify(payload)).not.toContain('Tailored for ');
       expect(JSON.stringify(payload)).not.toContain('Compensation:');

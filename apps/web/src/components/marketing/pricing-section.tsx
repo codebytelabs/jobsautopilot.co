@@ -22,12 +22,12 @@ const PRICING_TIERS: readonly PricingTier[] = [
     name: 'Free Explorer',
     price: '$0',
     cadence: 'forever',
-    summary: '3 shared PDF/DOCX downloads (pilot allowance — Print/preview/copy free), 2 Role Profiles, and a 7-day trial on 1 active prep loop.',
+    summary: '3 shared PDF/DOCX downloads (pilot allowance; print, preview, and copy free), 2 Role Profiles, and a 7-day trial on 1 active prep loop.',
     ctaLabel: 'Start Free',
     ctaHref: '/onboarding',
     highlighted: false,
     features: [
-      '3 shared PDF/DOCX downloads (pilot allowance — Print/preview/copy free)',
+      '3 shared PDF/DOCX downloads (pilot allowance; print, preview, and copy free)',
       'Up to 2 saved Role Profiles · 1 active prep loop (7-day trial)',
       'Unlimited CV editing, Paper Preview, Print & text copy',
       'Guided Apply Kit for human-reviewed applications',
@@ -41,7 +41,7 @@ const PRICING_TIERS: readonly PricingTier[] = [
     altPricing: 'India PPP: \u20b9399 / month via Razorpay',
     badge: 'Grad & PPP',
     summary: 'Built for grads and steady searchers with 50 exports/month and 1-click cancel.',
-    ctaLabel: 'Start Starter ($12/mo)',
+    ctaLabel: 'Preview Starter ($12/mo)',
     ctaHref: '/billing?plan=starter_monthly',
     highlighted: false,
     features: [
@@ -58,15 +58,15 @@ const PRICING_TIERS: readonly PricingTier[] = [
     cadence: 'one-time · Zero Auto-Renew',
     altPricing: 'India PPP: \u20b91,299 one-time via Razorpay',
     badge: 'Most Popular',
-    summary: 'Full power for a focused 30-day job search sprint — single payment, never auto-renews.',
-    ctaLabel: 'Get 30-Day Sprint ($39)',
+    summary: 'Full power for a focused 30-day job search sprint. Single payment, never auto-renews.',
+    ctaLabel: 'Preview 30-Day Sprint ($39)',
     ctaHref: '/billing?plan=sprint_30d',
     highlighted: true,
     features: [
       '120 CV & Cover Letter exports across all 5 RenderCV themes',
       '5 Role Profiles & 5 continuous parallel Autopilot loops',
       'Guided Apply Kit (Copy Answer Vault + Open Official Posting)',
-      'Single payment — Zero Auto-Renew guarantee',
+      'Single payment with Zero Auto-Renew guarantee',
     ],
   },
   {
@@ -125,9 +125,16 @@ function PricingCard({ tier }: { tier: PricingTier }): ReactElement {
         <p className="mt-2 text-sm text-ink-secondary">{tier.summary}</p>
         <FeatureList features={tier.features} />
       </div>
-      <Link href={tier.ctaHref} className={`mt-6 inline-flex min-h-[42px] w-full items-center justify-center whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${ctaClass}`}>
-        {tier.ctaLabel}
-      </Link>
+      <div className="mt-6">
+        <Link href={tier.ctaHref} className={`inline-flex min-h-[42px] w-full items-center justify-center whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt ${ctaClass}`}>
+          {tier.ctaLabel}
+        </Link>
+        {tier.id !== 'aim_free' ? (
+          <p className="mt-1.5 text-center text-[11px] font-medium text-amber">
+            Closed Beta (preview, no charge)
+          </p>
+        ) : null}
+      </div>
     </article>
   );
 }
@@ -141,7 +148,19 @@ function PricingComparisonBar(): ReactElement {
 
   return (
     <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-5 py-3.5 text-sm">
-      <span className="font-medium text-ink">Comparing options?</span>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="font-medium text-ink">Comparing options?</span>
+        <span className="text-xs text-ink-secondary">
+          Cloud accounts:{' '}
+          <Link href="/login" className="font-medium text-cobalt hover:underline">
+            Sign in
+          </Link>
+          {' · '}
+          <Link href="/signup" className="font-medium text-cobalt hover:underline">
+            Create account
+          </Link>
+        </span>
+      </div>
       <nav aria-label="Comparison and refund policy links" className="flex flex-wrap items-center gap-x-5 gap-y-2">
         {links.map((item) => (
           <Link
@@ -185,10 +204,17 @@ export function PricingSection({ hideHeader = false }: PricingSectionProps = {})
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {hideHeader ? null : <PricingHeader />}
-        <div className={`${gridMargin} grid gap-4 sm:grid-cols-2 lg:grid-cols-4`}>
-          {PRICING_TIERS.map((tier) => (
-            <PricingCard key={tier.id} tier={tier} />
-          ))}
+        <div className={gridMargin}>
+          {hideHeader ? null : (
+            <p className="mb-4 inline-flex items-center rounded-full border border-amber-border bg-amber-tint/60 px-3 py-1 text-xs font-medium text-amber">
+              Closed Beta (preview, no charge): Paid passes preview selection only with no live billing.
+            </p>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PRICING_TIERS.map((tier) => (
+              <PricingCard key={tier.id} tier={tier} />
+            ))}
+          </div>
         </div>
         <PricingComparisonBar />
       </div>

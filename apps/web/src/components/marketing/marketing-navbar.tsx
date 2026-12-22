@@ -13,28 +13,19 @@ const NAV_ANCHORS: readonly { href: string; label: string }[] = [
   { href: '/pricing', label: 'Pricing' },
 ];
 
-function NavbarActions({
-  menuOpen,
-  onToggleMenu,
-}: {
-  menuOpen: boolean;
-  onToggleMenu: () => void;
-}): ReactElement {
+function NavbarActions({ menuOpen, onToggleMenu }: { menuOpen: boolean; onToggleMenu: () => void }): ReactElement {
   return (
     <div className="flex shrink-0 items-center gap-2 sm:gap-3">
       <div className="inline-flex [&>button]:h-10 [&>button]:w-10 2xl:[&>button]:w-auto">
         <ThemeToggle />
       </div>
-      <Link
-        href="/studio"
-        className="hidden shrink-0 whitespace-nowrap rounded-sm text-sm font-medium text-ink-secondary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:inline-flex"
-      >
+      <Link href="/login" className="hidden shrink-0 whitespace-nowrap rounded-sm text-sm font-medium text-ink-secondary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt md:inline-flex">
+        Sign in
+      </Link>
+      <Link href="/studio" className="hidden shrink-0 whitespace-nowrap rounded-sm text-sm font-medium text-ink-secondary transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt sm:inline-flex">
         Open Studio
       </Link>
-      <Link
-        href="/onboarding"
-        className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-md bg-cobalt-btn px-3.5 py-2 text-sm font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
-      >
+      <Link href="/onboarding" className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-md bg-cobalt-btn px-3.5 py-2 text-sm font-medium text-ink-on-cobalt transition-colors hover:bg-cobalt-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt">
         Start Free
       </Link>
       <button
@@ -77,6 +68,13 @@ function MobileNavDrawer({ open, onClose }: { open: boolean; onClose: () => void
             {item.label}
           </Link>
         ))}
+        <Link
+          href="/login"
+          onClick={onClose}
+          className="rounded-md px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt"
+        >
+          Sign in
+        </Link>
         <Link
           href="/studio"
           onClick={onClose}

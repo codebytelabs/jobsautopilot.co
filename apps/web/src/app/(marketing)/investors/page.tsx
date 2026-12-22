@@ -76,12 +76,21 @@ function LiveProofStrip(): ReactElement {
   return (
     <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-ink-tertiary">
       <span className="font-medium text-ink-secondary">Verifiable endpoints:</span>
-      {PROOF_LINKS.map((item) => (
-        <a key={item.href} href={item.href} className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-cobalt hover:underline">
-          <span>{item.label}</span>
-          <ExternalLink className="size-3" aria-hidden="true" />
-        </a>
-      ))}
+      {PROOF_LINKS.map((item) => {
+        const isExternal = item.href.startsWith('https://');
+        return (
+          <a
+            key={item.href}
+            href={item.href}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-cobalt hover:underline"
+          >
+            <span>{item.label}</span>
+            <ExternalLink className="size-3" aria-hidden="true" />
+          </a>
+        );
+      })}
     </div>
   );
 }

@@ -175,7 +175,7 @@ export function buildSampleDocxPayload(archetype: CanonicalArchetypeId): DocxRes
   const vault = { ...DEFAULT_ANSWER_VAULT };
   const baseCv: BaseCvProfile = {
     fullName: 'Jordan Taylor', headline: 'Staff Platform Engineer', location: 'Austin, TX',
-    email: 'jordan.taylor@example.com', phone: '+1 555 010 0000',
+    email: 'jordan.taylor@example.invalid', phone: '+1 555 010 0000',
     linkedinUrl: 'linkedin.com/in/your-handle', githubUrl: 'github.com/your-handle',
     summary: 'Platform engineer shipping reliable distributed systems.',
     skills: ['Go', 'TypeScript', 'PostgreSQL', 'Kubernetes'],
