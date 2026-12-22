@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense, type ReactElement } from 'react';
+import { GuestPreviewNotice } from '../../../components/workspace-studio/guest-preview-notice';
 import { ThreePaneStudio } from '../../../components/workspace-studio/three-pane-studio';
 import { buildPageMetadata } from '../../../lib/seo/site-metadata';
 
@@ -21,8 +22,11 @@ function StudioFallback(): ReactElement {
 
 export default function StudioPage(): ReactElement {
   return (
-    <Suspense fallback={<StudioFallback />}>
-      <ThreePaneStudio />
-    </Suspense>
+    <div className="w-full min-w-0">
+      <GuestPreviewNotice />
+      <Suspense fallback={<StudioFallback />}>
+        <ThreePaneStudio />
+      </Suspense>
+    </div>
   );
 }

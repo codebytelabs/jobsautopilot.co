@@ -9,6 +9,7 @@ import NotFoundPage from '../src/app/not-found';
 import { BillingPlanCard } from '../src/components/billing/billing-plan-card';
 import { MarketingNavbar } from '../src/components/marketing/marketing-navbar';
 import { HERO_CV_SAMPLE } from '../src/components/marketing/hero-paper-samples';
+import { GuestPreviewNotice } from '../src/components/workspace-studio/guest-preview-notice';
 import { SEED_BASE_CV } from '../src/lib/autopilot/seed-profile';
 import { buildSampleDocxPayload } from '../src/lib/cv/build-docx-payload';
 
@@ -46,6 +47,14 @@ describe('UAT Dec 22 fixes (P1 #4, P1 #5, P2 #9)', () => {
   it('P1 #5: exposes Sign in link in the marketing navbar', () => {
     render(<MarketingNavbar />);
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+  });
+
+  it('P1 #5: renders guest Closed Beta banner outside Suspense for unauthenticated /studio visitors', () => {
+    render(<GuestPreviewNotice />);
+    expect(screen.getByText(/Closed Beta \(preview, no charge\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Guest mode using local browser storage \(3 free exports active\)\./i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing');
   });
 
   it('P2 #9: permanently redirects /templates to /#cv-standards and renders styled not-found page', async () => {
